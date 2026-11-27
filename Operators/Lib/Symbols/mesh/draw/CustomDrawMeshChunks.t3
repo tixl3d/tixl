@@ -219,6 +219,14 @@
       "Outputs": []
     },
     {
+      "Id": "20ea2825-8841-4317-b564-dbcd59f1113d"/*ChunkIndicesSrv*/,
+      "SymbolId": "80dff680-5abf-484a-b9e0-81d72f3b7aa4",
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Name": "ChunkIndicesSrv",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "21305e8c-1c49-4644-9456-fd21f1386d9c"/*PickBuffer*/,
       "SymbolId": "e6bbbeef-08d8-4105-b84d-39edadb549c0",
       "SymbolName": "Lib.render._dx11.buffer.PickBuffer",
@@ -416,6 +424,14 @@
       "Outputs": []
     },
     {
+      "Id": "73f86374-f6ab-4410-90e9-fc017d15bb02"/*ChunkDefsSrv*/,
+      "SymbolId": "80dff680-5abf-484a-b9e0-81d72f3b7aa4",
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Name": "ChunkDefsSrv",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "75aaa313-2fec-4b2a-9590-440a2ba0ca85"/*PrevPoints*/,
       "SymbolId": "80dff680-5abf-484a-b9e0-81d72f3b7aa4",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
@@ -441,6 +457,13 @@
       "Id": "8e2b00b0-83b8-484d-a83d-2e87008c77da"/*FloatsToBuffer*/,
       "SymbolId": "724da755-2d0c-42ab-8335-8c88ec5fb078",
       "SymbolName": "Lib.render._dx11.api.FloatsToBuffer",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "8ffbff99-ee54-40e2-9249-009e91b7f414"/*_MeshChunkPivotPoints*/,
+      "SymbolId": "b2bccbce-8b78-4392-8887-3d2d88077236",
+      "SymbolName": "Lib.mesh.draw._._MeshChunkPivotPoints",
       "InputValues": [],
       "Outputs": []
     },
@@ -590,6 +613,14 @@
       "Outputs": []
     },
     {
+      "Id": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf"/*PointsOrChunkPivots*/,
+      "SymbolId": "b4a8a055-6ae3-4b56-8b65-1b7b5f87d19a",
+      "SymbolName": "Lib.render._dx11.buffer.FirstValidBuffer",
+      "Name": "PointsOrChunkPivots",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "e733b234-d625-4b3d-b777-a181cc116e7d"/*Vector4Components*/,
       "SymbolId": "b15e4950-5c72-4655-84bc-c00647319030",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
@@ -659,6 +690,14 @@
       "SymbolName": "Types.Gfx.DepthStencilState",
       "InputValues": [],
       "Outputs": []
+    },
+    {
+      "Id": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7"/*ChunkAttributesSrv*/,
+      "SymbolId": "80dff680-5abf-484a-b9e0-81d72f3b7aa4",
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Name": "ChunkAttributesSrv",
+      "InputValues": [],
+      "Outputs": []
     }
   ],
   "Connections": [
@@ -705,8 +744,8 @@
       "TargetSlotId": "04776dc8-7b84-41f5-973c-22cadbf44f02"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf",
+      "SourceParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "21305e8c-1c49-4644-9456-fd21f1386d9c",
       "TargetSlotId": "6b1c6232-819a-4021-82a9-994f8928be13"
     },
@@ -945,6 +984,24 @@
       "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
     },
     {
+      "SourceParentOrChildId": "20ea2825-8841-4317-b564-dbcd59f1113d",
+      "SourceSlotId": "1368ab8e-d75e-429f-8ecd-0944f3ede9ab",
+      "TargetParentOrChildId": "c7d79230-8185-4253-b772-5ec745c96a0e",
+      "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
+    },
+    {
+      "SourceParentOrChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02",
+      "SourceSlotId": "1368ab8e-d75e-429f-8ecd-0944f3ede9ab",
+      "TargetParentOrChildId": "c7d79230-8185-4253-b772-5ec745c96a0e",
+      "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
+    },
+    {
+      "SourceParentOrChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7",
+      "SourceSlotId": "1368ab8e-d75e-429f-8ecd-0944f3ede9ab",
+      "TargetParentOrChildId": "c7d79230-8185-4253-b772-5ec745c96a0e",
+      "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
+    },
+    {
       "SourceParentOrChildId": "1cb2e070-f741-47a1-a111-6b84c41fd1a5",
       "SourceSlotId": "7a76d147-4b8e-48cf-aa3e-aac3aa90e888",
       "TargetParentOrChildId": "c7d79230-8185-4253-b772-5ec745c96a0e",
@@ -1005,8 +1062,8 @@
       "TargetSlotId": "cc866663-5bfa-4a17-9efc-e2f381767317"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf",
+      "SourceParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "e8371030-93ad-41f9-a1d8-2895ea6d1971",
       "TargetSlotId": "07ca7e81-02b8-4cb4-92f4-7afaaa07b751"
     },
@@ -1037,6 +1094,24 @@
     {
       "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
       "SourceSlotId": "8b7d4a79-dc3c-41c9-af74-ffdf829a5e19",
+      "TargetParentOrChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0",
+      "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
+    },
+    {
+      "SourceParentOrChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02",
+      "SourceSlotId": "d7918fd8-906e-424d-8c5c-9631941cfc9d",
+      "TargetParentOrChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0",
+      "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
+    },
+    {
+      "SourceParentOrChildId": "20ea2825-8841-4317-b564-dbcd59f1113d",
+      "SourceSlotId": "d7918fd8-906e-424d-8c5c-9631941cfc9d",
+      "TargetParentOrChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0",
+      "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
+    },
+    {
+      "SourceParentOrChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7",
+      "SourceSlotId": "d7918fd8-906e-424d-8c5c-9631941cfc9d",
       "TargetParentOrChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0",
       "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
     },
@@ -1101,8 +1176,8 @@
       "TargetSlotId": "595ea09b-f995-4359-8acc-3cb5ce2fe5fb"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf",
+      "SourceParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "778fb4e5-ea36-4bf4-b8f2-076bc9692b6f",
       "TargetSlotId": "b79e3a8e-ceac-4d4d-998d-27f125217896"
     },
@@ -1113,8 +1188,8 @@
       "TargetSlotId": "dea56386-8447-4f3e-8c1a-bef2ec4f3795"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf",
+      "SourceParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "03821ca4-ab3f-4b2a-81ea-d25869d6f15d",
       "TargetSlotId": "7a13b834-21e5-4cef-ad5b-23c3770ea763"
     },
@@ -1279,6 +1354,42 @@
       "SourceSlotId": "1d866b8f-e7af-4b47-b968-2b9042e3433f",
       "TargetParentOrChildId": "9891f8a1-1153-4577-b5a6-ac28bc7ab876",
       "TargetSlotId": "78fb7501-74d9-4a27-8db2-596f25482c87"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "0c9a14a8-ea56-406d-b546-42b1521bdcf1",
+      "TargetParentOrChildId": "20ea2825-8841-4317-b564-dbcd59f1113d",
+      "TargetSlotId": "7a13b834-21e5-4cef-ad5b-23c3770ea763"
+    },
+    {
+      "SourceParentOrChildId": "aaec86dc-d5ac-49c3-9448-057c1bcd40a2",
+      "SourceSlotId": "8fef2e09-4f1e-4ba8-8d62-858c3fb0ac23",
+      "TargetParentOrChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02",
+      "TargetSlotId": "7a13b834-21e5-4cef-ad5b-23c3770ea763"
+    },
+    {
+      "SourceParentOrChildId": "aaec86dc-d5ac-49c3-9448-057c1bcd40a2",
+      "SourceSlotId": "9ffb9511-dbcc-4139-a4cb-94e786002f90",
+      "TargetParentOrChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7",
+      "TargetSlotId": "7a13b834-21e5-4cef-ad5b-23c3770ea763"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf",
+      "TargetParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "TargetSlotId": "73cf2380-b592-4c63-9e62-70411e4f3ad5"
+    },
+    {
+      "SourceParentOrChildId": "8ffbff99-ee54-40e2-9249-009e91b7f414",
+      "SourceSlotId": "5556036f-a83b-4dee-9920-4bd41b7b0872",
+      "TargetParentOrChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
+      "TargetSlotId": "73cf2380-b592-4c63-9e62-70411e4f3ad5"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "6d4337b7-ad8f-46c1-9e4f-1a02db39e722",
+      "TargetParentOrChildId": "8ffbff99-ee54-40e2-9249-009e91b7f414",
+      "TargetSlotId": "dfc516bf-6e17-41f1-9b41-0aa256e9687f"
     }
   ]
 }

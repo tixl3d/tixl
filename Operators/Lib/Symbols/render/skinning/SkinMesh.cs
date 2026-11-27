@@ -24,7 +24,9 @@ internal sealed class SkinMesh : Instance<SkinMesh>, IStatusProvider
         _lastErrorMessage = null;
 
         var mesh = Mesh.GetValue(context);
-        var weights = SkinWeights.GetValue(context);
+
+        // Connected weights win; otherwise use the ones the mesh carries, e.g. from [LoadGltfScene].
+        var weights = SkinWeights.GetValue(context) ?? mesh?.SkinWeightsBuffer;
         var matrices = SkinMatrices.GetValue(context);
 
         if (mesh?.VertexBuffer?.Srv == null || mesh.VertexBuffer.Srv.IsDisposed)
@@ -85,10 +87,13 @@ internal sealed class SkinMesh : Instance<SkinMesh>, IStatusProvider
         csStage.SetShaderResource(2, null);
         csStage.Set(null);
 
-        // Index and chunk buffers are shared with the source mesh - only vertices are replaced
+        // Index and chunk buffers are shared with the source mesh - only vertices are replaced. The skin weights
+        // are dropped, because skinning the result again would deform it twice.
         _resultMesh.VertexBuffer = _skinnedVertexBuffer;
         _resultMesh.IndicesBuffer = mesh.IndicesBuffer;
         _resultMesh.ChunkDefsBuffer = mesh.ChunkDefsBuffer;
+        _resultMesh.ChunkAttributesBuffer = mesh.ChunkAttributesBuffer;
+        _resultMesh.SkinWeightsBuffer = null;
         Result.Value = _resultMesh;
     }
 

@@ -1,0 +1,12 @@
+{
+  "FormatVersion": 3,
+  "Id": "b2bccbce-8b78-4392-8887-3d2d88077236"/*_MeshChunkPivotPoints*/,
+  "Inputs": [
+    {
+      "Id": "dfc516bf-6e17-41f1-9b41-0aa256e9687f"/*Mesh*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

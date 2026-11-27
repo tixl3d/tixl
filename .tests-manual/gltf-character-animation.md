@@ -75,6 +75,16 @@ Start playback.
 - The motion loops seamlessly when the clip reaches its end.
 - Shading follows the deformation - lit and shaded sides update as parts rotate.
 
+## Step: Skin weights carried by the mesh
+
+**Action:**
+While the clip plays, disconnect the **SkinWeights** connection into the [SkinMesh], then connect it again.
+
+**Expected:**
+- The fox keeps animating exactly the same way without the connection: the [LoadGltfScene] **Mesh** carries
+  its skin weights, and [SkinMesh] uses them when SkinWeights isn't connected.
+- [SkinMesh] shows no warning in either state.
+
 ## Step: Switching clips and loop behavior
 
 **Action:**

@@ -324,7 +324,26 @@ another readback.
 - Ideally run step 1 as a spike (a new op beside the old one) on a 100 k-face fracture and a glTF scene
   before replacing anything.
 
-## MeshBuffers side-cars (proposal, 2026-11-27)
+## MeshBuffers side-cars (implemented 2026-11-27)
+
+**Built:**
+- `MeshBuffers.ChunkAttributesBuffer` (`MeshChunkAttributes`, 48 B: Pivot, MaterialIndex, Color, BoundingRadius,
+  SeedIndex) and `MeshBuffers.SkinWeightsBuffer`, both nullable references that `Dispose()` leaves alone.
+  `ChunkDefsBuffer` stays where it was, so the grouped `Chunks` / `Skin` classes below were not introduced:
+  moving it would break code compiled against Core.
+- Producers: `GeometryToMeshChunks` (pivot, radius, seed index), `LoadGltfScene` chunk path (material index,
+  base color, radius; the buffer is owned by the op) and its per-primitive and combined meshes (skin weights).
+- Consumers: `SkinMesh` uses the mesh's weights when SkinWeights is unconnected, forwards the chunk attributes and
+  drops the weights from its result. `_MeshBufferComponents` / `_AssembleMeshBuffers` expose both buffers.
+  `[CustomDrawMeshChunks]` gets `pin.chunkIndex` and `Chunk` (shared rule in `shared/mesh-chunks.hlsl`).
+- Verified live: connected vs. carried skin weights render pixel-identical at a fixed pose; per-letter and
+  per-glTF-chunk colors from the attributes. Manual set: `.tests-manual/mesh-chunk-drawing.md`.
+
+**Open:** `[DrawMeshChunks]` ignores the attributes (multiplying `Chunk.Color` would double-apply the first
+glTF material's base color that `UseMaterial` already sets), the mesh output UI has no Chunks table, and
+per-material draws for textured glTF scenes are still step 5.
+
+### Original proposal
 
 Question: extend `MeshBuffers` like `Texture2D` (which carries an optional `RenderBundle`) with chunk info, skin
 data etc.? Recommendation: yes, as **optional, nullable side-cars** that keep every `Mesh` input compatible.

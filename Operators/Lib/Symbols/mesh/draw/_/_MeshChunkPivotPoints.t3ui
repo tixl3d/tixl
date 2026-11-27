@@ -1,0 +1,26 @@
+{
+  "FormatVersion": 3,
+  "Id": "b2bccbce-8b78-4392-8887-3d2d88077236"/*_MeshChunkPivotPoints*/,
+  "Description": "Internal helper that writes one point per chunk of a mesh, at the chunk's pivot.\n\nThe pivots come from the mesh's chunk attributes, e.g. from [GeometryToMeshChunks]; without them every point sits at the origin, which is where [LoadGltfScene] chunks belong. [DrawMeshChunks] and [CustomDrawMeshChunks] use these points when GPoints is not connected.",
+  "SymbolTags": "16",
+  "InputUis": [
+    {
+      "InputId": "dfc516bf-6e17-41f1-9b41-0aa256e9687f"/*Mesh*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": -200.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "5556036f-a83b-4dee-9920-4bd41b7b0872"/*Points*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

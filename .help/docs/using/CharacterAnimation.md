@@ -28,7 +28,8 @@ skeleton (for a quick test, the free Khronos sample models `Fox.glb` or `CesiumM
 work well). Besides the usual mesh and material outputs, a rigged file fills three more
 outputs:
 
-- **SkinWeights** — how strongly each part of the mesh follows each bone.
+- **SkinWeights** — how strongly each part of the mesh follows each bone. The **Mesh**
+  output carries the same weights, so [SkinMesh] doesn't need this connection.
 - **SkeletonPoints** — the skeleton's rest pose as points. Connect it to [DrawPoints]
   to see the joints floating in place over the model.
 - **ResultSetup** — the scene setup, which now also carries the skeleton and all
@@ -49,8 +50,8 @@ Wire it up like this:
 - [LoadGltfScene] **ResultSetup** → [SampleGltfAnimation] **Setup** and
   [PoseToSkinMatrices] **Setup**
 - [SampleGltfAnimation] **Pose** → [PoseToSkinMatrices] **Pose**
-- [LoadGltfScene] **Mesh** and **SkinWeights**, plus [PoseToSkinMatrices]
-  **SkinMatrices** → [SkinMesh]
+- [LoadGltfScene] **Mesh**, plus [PoseToSkinMatrices] **SkinMatrices** → [SkinMesh]
+  (the mesh brings its skin weights along)
 - [SkinMesh] **Result** → your usual mesh drawing, e.g. [DrawMesh] with the
   material from [LoadGltfScene]
 
@@ -86,12 +87,13 @@ Most setups that don't work have one of these connections wrong:
 - **ResultSetup goes to several places.** [SampleGltfAnimation], [PoseToSkinMatrices]
   and, when used, [BindToSkeleton] each need the **Setup** from the same
   [LoadGltfScene]. The pose itself doesn't carry the skeleton.
-- **Mesh and SkinWeights must match.** Both come from the same [LoadGltfScene] and
-  follow its **MeshChildIndex** — together with **Material**. If a model consists of
-  several meshes, change **MeshChildIndex** until you get the skinned part, and use one
-  [LoadGltfScene] per part you want to deform.
+- **Mesh and SkinWeights must match.** The **Mesh** output carries its own weights, so
+  this only matters when SkinWeights is connected explicitly: then both have to come from
+  the same [LoadGltfScene] and follow its **MeshChildIndex** — together with **Material**.
+  If a model consists of several meshes, change **MeshChildIndex** until you get the
+  skinned part, and use one [LoadGltfScene] per part you want to deform.
 - **The pose goes into PoseToSkinMatrices, not into SkinMesh.** [SkinMesh] only takes
-  the mesh, the weights and the matrices.
+  the mesh, the matrices and, optionally, the weights.
 - **SkeletonIndex has to agree.** Files with more than one skeleton need the same
   **SkeletonIndex** on every operator of a chain.
 

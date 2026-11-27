@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "5b9f1d97-4e10-4f31-ba83-4cbf7be9719b"/*_MeshBufferComponents*/,
-  "Description": "Internal helper that gives access to the vertex, index and chunk definition buffers of a mesh.\n\nThe buffers can be combined again with [_AssembleMeshBuffers].",
+  "Description": "Internal helper that gives access to the vertex, index and chunk definition buffers of a mesh, and to its optional chunk attributes and skin weights.\n\nThe buffers can be combined again with [_AssembleMeshBuffers].",
   "SymbolTags": "16",
   "InputUis": [
     {
@@ -30,10 +30,24 @@
       }
     },
     {
+      "OutputId": "7f8937ad-6d19-48e0-ac5a-7970250775dc"/*SkinWeights*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 200.0
+      }
+    },
+    {
       "OutputId": "8fef2e09-4f1e-4ba8-8d62-858c3fb0ac23"/*ChunkDefs*/,
       "Position": {
         "X": 0.0,
         "Y": 100.0
+      }
+    },
+    {
+      "OutputId": "9ffb9511-dbcc-4139-a4cb-94e786002f90"/*ChunkAttributes*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 150.0
       }
     }
   ]

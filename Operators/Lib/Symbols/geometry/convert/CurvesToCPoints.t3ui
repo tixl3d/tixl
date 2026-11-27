@@ -52,7 +52,7 @@
         "X": 0.0,
         "Y": 270.0
       },
-      "GroupTitle": "Point Fields",
+      "GroupTitle": "Set Point Attribute",
       "Description": "What F1 of each point gets. <Default> keeps 1. <Index> counts the points along each curve, <NormalizedIndex> runs from 0 to 1 by point count and <NormalizedLength> from 0 to 1 by distance along the curve, e.g. to taper lines in [DrawLines]. <CurveIndex> and <PartIndex> number the curves and parts. Any float or int attribute can be picked too: point and vertex values are interpolated along the curve, primitive and part values fill the whole curve.",
       "Usage": "CustomDropdown"
     },

@@ -26,6 +26,8 @@ internal sealed class _AssembleMeshBuffers : Instance<_AssembleMeshBuffers>
         var vertices = Vertices.GetValue(context);
         var indices = Indices.GetValue(context);
         var chunks = ChunkDefs.GetValue(context);
+        var chunkAttributes = ChunkAttributes.GetValue(context);
+        var skinWeights = SkinWeights.GetValue(context);
             
         if (vertices == null || indices == null)
         {
@@ -36,6 +38,8 @@ internal sealed class _AssembleMeshBuffers : Instance<_AssembleMeshBuffers>
         _result.VertexBuffer = vertices;
         _result.IndicesBuffer = indices;
         _result.ChunkDefsBuffer = chunks;
+        _result.ChunkAttributesBuffer = chunkAttributes;
+        _result.SkinWeightsBuffer = skinWeights;
         NewMeshBuffers.Value = _result;
     }
 
@@ -51,6 +55,12 @@ internal sealed class _AssembleMeshBuffers : Instance<_AssembleMeshBuffers>
     [Input(Guid = "87116A9A-BEB0-4E2A-A2EF-F3E0B357F81D")]
     public readonly InputSlot<BufferWithViews> ChunkDefs = new();
     
+    [Input(Guid = "f5fb892f-c129-4aa3-b997-ebcba558bfee")]
+    public readonly InputSlot<BufferWithViews> ChunkAttributes = new();
+
+    [Input(Guid = "729bfa9c-5247-4eda-a6fc-3cf52635a957")]
+    public readonly InputSlot<BufferWithViews> SkinWeights = new();
+
     [Input(Guid = "5E82E351-E8A8-4594-83E3-E86C888D0588")]
     public readonly InputSlot<Command> PrepareCommand = new();
 }

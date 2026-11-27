@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "9c56088a-cef4-49d1-8f7d-b11d72fe641d"/*CustomDrawMeshChunks*/,
-  "Description": "Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.\n\nWorks like [DrawMeshChunks]: the mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene], and ChunkIndices selects the chunk for each point. ShaderCode replaces the pixel shading. The default code reproduces [DrawMeshChunks], and Points[pin.pointIndex] gives access to the point a fragment belongs to, so per-point attributes like F1, F2 or Color can drive the material. A connected FragmentField is sampled with GetField().\n\nSee also: [CustomDrawMesh], [DrawMeshChunks]",
+  "Description": "Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.\n\nWorks like [DrawMeshChunks]: the mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene], and ChunkIndices selects the chunk for each point. ShaderCode replaces the pixel shading. The default code reproduces [DrawMeshChunks]. Points[pin.pointIndex] is the point a fragment belongs to, pin.chunkIndex the chunk it shows, and Chunk holds that chunk's attributes (Color, MaterialIndex, Pivot, BoundingRadius, SeedIndex) when the mesh carries them, e.g. from [GeometryToMeshChunks] or [LoadGltfScene]. A connected FragmentField is sampled with GetField().\n\nSee also: [CustomDrawMesh], [DrawMeshChunks]",
   "SymbolTags": "192",
   "InputUis": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "InputId": "0c9a14a8-ea56-406d-b546-42b1521bdcf1"/*ChunkIndices*/,
-      "Relevancy": "Required",
+      "Relevancy": "Relevant",
       "Position": {
         "X": 1900.0,
         "Y": 4170.0
@@ -119,7 +119,7 @@
         "X": 1900.0,
         "Y": 4205.0
       },
-      "Description": "HLSL code inserted into the pixel shader. It must assign the output color to c.\n\nSetupFrag(pin) fills frag from the mesh material, ComputeShadedColor(pin) applies the Shading mode. Points[pin.pointIndex] is the point this chunk is drawn at. A, B, C, D, Offset, Biased(f), SampleGradient(f) and Image are available.",
+      "Description": "HLSL code inserted into the pixel shader. It must assign the output color to c.\n\nSetupFrag(pin) fills frag from the mesh material, ComputeShadedColor(pin) applies the Shading mode. Points[pin.pointIndex] is the point this chunk is drawn at, pin.chunkIndex the chunk, and Chunk its attributes (Chunk.Color, Chunk.MaterialIndex, Chunk.SeedIndex, ...). A, B, C, D, Offset, Biased(f), SampleGradient(f) and Image are available.",
       "Usage": "Code",
       "CodeLanguage": "Hlsl",
       "GroupTitle": "Shader"
@@ -174,11 +174,12 @@
     },
     {
       "InputId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf"/*GPoints*/,
-      "Relevancy": "Required",
+      "Relevancy": "Relevant",
       "Position": {
         "X": 1900.0,
         "Y": 4100.0
-      }
+      },
+      "Description": "The points to draw the chunks at, one chunk per point. Without a connection, every chunk is drawn once at its pivot, i.e. where it was before [GeometryToMeshChunks] separated it."
     },
     {
       "InputId": "beb2c4f4-23f8-4fb1-ab1a-9cd30b7649f3"/*A*/,
@@ -322,6 +323,14 @@
       "Position": {
         "X": 3913.1294,
         "Y": 4698.457
+      }
+    },
+    {
+      "ChildId": "20ea2825-8841-4317-b564-dbcd59f1113d"/*ChunkIndicesSrv*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3633.13,
+        "Y": 4800.0
       }
     },
     {
@@ -469,6 +478,14 @@
       }
     },
     {
+      "ChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02"/*ChunkDefsSrv*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3633.13,
+        "Y": 4835.0
+      }
+    },
+    {
       "ChildId": "75aaa313-2fec-4b2a-9590-440a2ba0ca85"/*PrevPoints*/,
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
@@ -498,6 +515,14 @@
       "Position": {
         "X": 3553.2158,
         "Y": 4138.5107
+      }
+    },
+    {
+      "ChildId": "8ffbff99-ee54-40e2-9249-009e91b7f414"/*_MeshChunkPivotPoints*/,
+      "SymbolName": "Lib.mesh.draw._._MeshChunkPivotPoints",
+      "Position": {
+        "X": 2080.0,
+        "Y": 4170.0
       }
     },
     {
@@ -623,6 +648,14 @@
       }
     },
     {
+      "ChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf"/*PointsOrChunkPivots*/,
+      "SymbolName": "Lib.render._dx11.buffer.FirstValidBuffer",
+      "Position": {
+        "X": 2080.0,
+        "Y": 4100.0
+      }
+    },
+    {
       "ChildId": "e733b234-d625-4b3d-b777-a181cc116e7d"/*Vector4Components*/,
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Style": "Resizable",
@@ -673,6 +706,14 @@
       "Position": {
         "X": 3913.1292,
         "Y": 5504.547
+      }
+    },
+    {
+      "ChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7"/*ChunkAttributesSrv*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3633.13,
+        "Y": 4870.0
       }
     }
   ],

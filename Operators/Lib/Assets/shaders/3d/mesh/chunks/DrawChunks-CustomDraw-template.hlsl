@@ -4,6 +4,7 @@
 #include "shared/pbr.hlsl"
 #include "shared/velocity-functions.hlsl"
 #include "shared/bias-functions.hlsl"
+#include "shared/mesh-chunks.hlsl"
 
 cbuffer Transforms : register(b0)
 {
@@ -54,6 +55,11 @@ cbuffer IntParams : register(b3) //2:3
     int UseStretch;
     int IsShadowPass;
     int ShadingMode; // 0 shaded, 1 flat, 2 unlit
+
+    // From the CPU: Vulkan binds a zeroed placeholder to an empty slot, so GetDimensions can't tell a missing buffer.
+    int ChunkCount;
+    int ChunkIndexCount; // 0 places chunk n at point n
+    int ChunkAttributeCount; // 0 without chunk attributes
 };
 
 cbuffer FogParams : register(b4) //3:4
@@ -106,6 +112,7 @@ struct psInput
     float4 clipPosition : CLIP_POSITION;
     float4 previousClipPosition : PREVIOUS_CLIP_POSITION;
     nointerpolation uint pointIndex : POINT_INDEX;
+    nointerpolation int chunkIndex : CHUNK_INDEX;
 };
 
 
@@ -131,6 +138,9 @@ TextureCube<float4> PrefilteredSpecular : register(t8); //7:8
 Texture2D<float> ShadowMap : register(t9); // 9:9
 Texture2D<float4> Gradient : register(t10);
 Texture2D<float4> Image : register(t11);
+StructuredBuffer<int> ChunkIndices : register(t12);
+StructuredBuffer<ChunkDef> ChunkDefs : register(t13);
+StructuredBuffer<MeshChunkAttributes> ChunkAttributes : register(t14);
 
 
 
@@ -142,6 +152,8 @@ psInput vsMain(uint vertexIndex : SV_VertexID, uint firstInstance : SV_StartInst
 
     uint pointIndex = firstInstance;
     output.pointIndex = pointIndex;
+
+    output.chunkIndex = GetChunkIndexForPoint(pointIndex, ChunkIndices, ChunkIndexCount, max(ChunkCount, 1));
 
     PbrVertex vertex = PbrVertices[vertexIndex];
     float4 posInObject = float4(vertex.Position, 1);
@@ -244,7 +256,7 @@ inline float ComputeShadowFactor(float3 shadowCoord, float2 texelSize, float bia
 /*{GLOBALS}*/
 
 //=== Additional Resources ==========================================
-/*{RESOURCES(t12)}*/
+/*{RESOURCES(t15)}*/
 
 //=== Field functions ===============================================
 /*{FIELD_FUNCTIONS}*/
@@ -289,6 +301,9 @@ float ComputeShadow(float4 positionInLightClipSpace)
 
 /** Set by psMain. Back faces of meshes drawn without culling need their normal flipped to face the viewer. */
 static bool IsFrontFacing = true;
+
+/** Set by psMain: the attributes of the chunk this pixel belongs to, neutral when the mesh has none. */
+static MeshChunkAttributes Chunk;
 
 float3 ComputeNormal(psInput pin)
 {
@@ -362,6 +377,7 @@ struct psOutput
 psOutput psMain(psInput pin, bool isFrontFace : SV_IsFrontFace)
 {
     IsFrontFacing = isFrontFace;
+    Chunk = GetChunkAttributesOrDefault(ChunkAttributes, ChunkAttributeCount, pin.chunkIndex);
     float4 c = float4(1, 1, 1, 1);
 
 {

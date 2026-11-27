@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "e0849edd-ea1b-4657-b22d-5aa646318aa8"/*_AssembleMeshBuffers*/,
-  "Description": "Internal helper that combines vertex, index and chunk definition buffers into a mesh.\n\nIt is the reverse of [_MeshBufferComponents].",
+  "Description": "Internal helper that combines vertex, index and chunk definition buffers, and optional side buffers, into a mesh.\n\nIt is the reverse of [_MeshBufferComponents].",
   "SymbolTags": "16",
   "InputUis": [
     {
@@ -11,6 +11,14 @@
         "Y": -58.396233
       },
       "Description": "Optional command evaluated before the buffers are read, e.g. a compute shader that fills them."
+    },
+    {
+      "InputId": "729bfa9c-5247-4eda-a6fc-3cf52635a957"/*SkinWeights*/,
+      "Position": {
+        "X": -200.0,
+        "Y": 210.0
+      },
+      "Description": "Optional skin weights per vertex, in the layout [SkinMesh] reads."
     },
     {
       "InputId": "87116a9a-beb0-4e2a-a2ef-f3e0b357f81d"/*ChunkDefs*/,
@@ -34,6 +42,14 @@
         "X": -200.0,
         "Y": 0.0
       }
+    },
+    {
+      "InputId": "f5fb892f-c129-4aa3-b997-ebcba558bfee"/*ChunkAttributes*/,
+      "Position": {
+        "X": -200.0,
+        "Y": 165.0
+      },
+      "Description": "Optional MeshChunkAttributes per chunk."
     }
   ],
   "SymbolChildUis": [],

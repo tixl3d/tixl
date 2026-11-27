@@ -1,15 +1,34 @@
-﻿using System;
+#nullable enable
+using System;
 
 namespace T3.Core.DataTypes;
 
 /// <summary>
 /// Combines buffers required for mesh rendering
 /// </summary>
+/// <remarks>
+/// Besides the vertices, faces and chunk definitions a mesh can carry optional side buffers, like a rendered
+/// <see cref="Texture2D"/> carries its <see cref="Texture2D.Bundle"/>. Every mesh input accepts the mesh either way;
+/// ops that understand a side buffer read it unless the same data is connected explicitly, and ops that output a
+/// new mesh forward the side buffers they don't invalidate. Side buffers are references: <see cref="Dispose"/>
+/// leaves them to the op that created them, because several meshes may share them.
+/// </remarks>
 public class MeshBuffers: IDisposable
 {
     public BufferWithViews VertexBuffer = new ();
     public BufferWithViews IndicesBuffer = new ();
     public BufferWithViews ChunkDefsBuffer = new ();
+
+    /// <summary>
+    /// Optional <see cref="T3.Core.Rendering.MeshChunkAttributes"/> per chunk, parallel to <see cref="ChunkDefsBuffer"/>.
+    /// </summary>
+    public BufferWithViews? ChunkAttributesBuffer;
+
+    /// <summary>
+    /// Optional joint indices (int4) and weights (float4) per vertex for skinning, in the layout of the skinning
+    /// shaders. Only valid for the vertices it was built for: ops that deform or skin the vertices drop it.
+    /// </summary>
+    public BufferWithViews? SkinWeightsBuffer;
 
     public override string ToString()
     {
@@ -25,7 +44,13 @@ public class MeshBuffers: IDisposable
                                    ? IndicesBuffer.Srv.Description.Buffer.ElementCount
                                    : 0;
 
-            return $"{vertexCount} vertices {indicesCount} faces";
+            var chunkCount = ChunkDefsBuffer?.Srv != null
+                                 ? ChunkDefsBuffer.Srv.Description.Buffer.ElementCount
+                                 : 0;
+            var chunks = chunkCount > 0 ? $" {chunkCount} chunks" : string.Empty;
+            var attributes = ChunkAttributesBuffer?.Srv != null ? " +attributes" : string.Empty;
+            var skin = SkinWeightsBuffer?.Srv != null ? " +skin" : string.Empty;
+            return $"{vertexCount} vertices {indicesCount} faces{chunks}{attributes}{skin}";
         }
         catch
         {

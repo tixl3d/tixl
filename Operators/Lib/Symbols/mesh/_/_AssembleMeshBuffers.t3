@@ -7,6 +7,10 @@
       "DefaultValue": null
     },
     {
+      "Id": "729bfa9c-5247-4eda-a6fc-3cf52635a957"/*SkinWeights*/,
+      "DefaultValue": null
+    },
+    {
       "Id": "87116a9a-beb0-4e2a-a2ef-f3e0b357f81d"/*ChunkDefs*/,
       "DefaultValue": null
     },
@@ -16,6 +20,10 @@
     },
     {
       "Id": "ba53b274-62ca-40a2-b8d2-87d08f0bc259"/*Vertices*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "f5fb892f-c129-4aa3-b997-ebcba558bfee"/*ChunkAttributes*/,
       "DefaultValue": null
     }
   ],

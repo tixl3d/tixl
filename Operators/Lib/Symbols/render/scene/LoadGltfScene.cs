@@ -176,6 +176,7 @@ public class LoadGltfScene : Instance<LoadGltfScene>
 
         _skeletonPointBuffers.Clear();
         DisposeCombinedMesh();
+        _chunkAttributesBuffer?.Dispose();
 
         Log.Debug("Destroying LoadGltfScene");
     }
@@ -202,6 +203,8 @@ public class LoadGltfScene : Instance<LoadGltfScene>
         _jointIndicesForNodes.Clear();
         _primitiveUsages.Clear();
         DisposeCombinedMesh();
+        _chunkAttributesBuffer?.Dispose();
+        _chunkAttributesBuffer = null;
 
         foreach (var pointBuffer in _skeletonPointBuffers)
         {
@@ -275,6 +278,7 @@ public class LoadGltfScene : Instance<LoadGltfScene>
                                   VertexBufferData = new PbrVertex[totalCounts.VertexCount],
                                   IndexBufferData = new Int3[totalCounts.FaceCount],
                                   ChunksDefs = new List<MeshChunkDef>(),
+                                  ChunkAttributes = new List<MeshChunkAttributes>(),
                               };
         
         var meshBufferReference = new MeshBuffers(); // empty references that will be filled later
@@ -309,6 +313,9 @@ public class LoadGltfScene : Instance<LoadGltfScene>
         ResourceManager.CreateStructuredBufferSrv(meshBufferReference.ChunkDefsBuffer.Buffer, ref meshBufferReference.ChunkDefsBuffer.Srv);
         ResourceManager.CreateStructuredBufferUav(meshBufferReference.ChunkDefsBuffer.Buffer, UnorderedAccessViewBufferFlags.None,
                                                   ref meshBufferReference.ChunkDefsBuffer.Uav);
+
+        ResourceManager.SetupBufferWithViews(meshDataSet.ChunkAttributes!.ToArray(), ref _chunkAttributesBuffer);
+        meshBufferReference.ChunkAttributesBuffer = _chunkAttributesBuffer;
         
         
         // TODO: Create instance points -> See [GetPointsFromSceneDef]
@@ -322,6 +329,7 @@ public class LoadGltfScene : Instance<LoadGltfScene>
         public PbrVertex[]? VertexBufferData;
         public Int3[]? IndexBufferData;
         public List<MeshChunkDef>? ChunksDefs;
+        public List<MeshChunkAttributes>? ChunkAttributes;
     }
 
     
@@ -387,7 +395,8 @@ public class LoadGltfScene : Instance<LoadGltfScene>
     {
         foreach (var child in visualChildren)
         {
-            if (child == null || meshData.VertexBufferData == null || meshData.IndexBufferData == null || meshData.ChunksDefs == null)
+            if (child == null || meshData.VertexBufferData == null || meshData.IndexBufferData == null || meshData.ChunksDefs == null
+                || meshData.ChunkAttributes == null)
                 continue;
             
             var t = child.LocalTransform.GetDecomposed();
@@ -419,6 +428,8 @@ public class LoadGltfScene : Instance<LoadGltfScene>
                     if(meshPrimitive == null)
                         continue;
                     
+                    var materialDef = GetOrCreateMaterialDefinition(meshPrimitive.Material);
+
                     if(!_chunkDefIndicesForPrimitives.TryGetValue(meshPrimitive, out var chunkDefIndex))
                     {
                         
@@ -443,6 +454,13 @@ public class LoadGltfScene : Instance<LoadGltfScene>
                                                     StartVertexIndex = counters.VertexCount,
                                                     VertexCount = vertexBufferData.Length,
                                                 });
+                        meshData.ChunkAttributes.Add(MeshChunkAttributes.Default with
+                                                         {
+                                                             MaterialIndex = meshPrimitive.Material?.LogicalIndex ?? -1,
+                                                             Color = materialDef?.PbrParameters.BaseColor ?? Vector4.One,
+                                                             BoundingRadius = BoundingRadius(vertexBufferData),
+                                                             SeedIndex = currentChunkIndex,
+                                                         });
                         _chunkDefIndicesForPrimitives[meshPrimitive] = currentChunkIndex;
                         counters.VertexCount += vertexBufferData.Length;
                         counters.FaceCount += indexBufferData.Length;
@@ -450,8 +468,6 @@ public class LoadGltfScene : Instance<LoadGltfScene>
                         
                         chunkDefIndex = currentChunkIndex;
                     }
-                    
-                    var materialDef = GetOrCreateMaterialDefinition(meshPrimitive.Material);
 
                     if (useStructureNodeForMesh)
                     {
@@ -548,6 +564,10 @@ public class LoadGltfScene : Instance<LoadGltfScene>
 
                         _meshBuffersForPrimitives[meshPrimitive] = meshBuffers;
                     }
+
+                    // Weights belong to the primitive's vertices, so every node using this mesh can share them.
+                    if (skinWeights != null)
+                        meshBuffers.SkinWeightsBuffer = skinWeights;
                     
                     Log.Debug($" mesh:{child.Name} {child.Mesh?.Name}  {meshIndex}");
                     
@@ -1543,6 +1563,7 @@ public class LoadGltfScene : Instance<LoadGltfScene>
         _combinedMesh = meshBuffers;
         _combinedMaterial = material?.PbrMaterial;
         _combinedSkinWeights = weights != null ? CreateSkinWeightsBuffer(weights.ToArray()) : null;
+        meshBuffers.SkinWeightsBuffer = _combinedSkinWeights;
         _combinedSkeletonIndex = skeletonIndex;
     }
 
@@ -1556,10 +1577,25 @@ public class LoadGltfScene : Instance<LoadGltfScene>
         _combinedSkeletonIndex = -1;
     }
 
+    /** Distance of the farthest vertex from the mesh origin, which is the pivot of glTF chunks. */
+    private static float BoundingRadius(PbrVertex[] vertices)
+    {
+        var maxLengthSquared = 0f;
+        foreach (var vertex in vertices)
+        {
+            maxLengthSquared = MathF.Max(maxLengthSquared, vertex.Position.LengthSquared());
+        }
+
+        return MathF.Sqrt(maxLengthSquared);
+    }
+
     private readonly record struct PrimitiveUsage(MeshPrimitive Primitive, Matrix4x4 WorldMatrix, SceneSetup.SceneMaterial? Material, int SkeletonIndex);
 
     private readonly List<PrimitiveUsage> _primitiveUsages = new();
     private MeshBuffers? _combinedMesh;
+
+    /** Owned here rather than by the chunk mesh, whose Dispose leaves side buffers alone. */
+    private BufferWithViews? _chunkAttributesBuffer;
     private BufferWithViews? _combinedSkinWeights;
     private PbrMaterial? _combinedMaterial;
     private int _combinedSkeletonIndex = -1;

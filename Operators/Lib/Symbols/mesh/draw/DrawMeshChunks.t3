@@ -201,6 +201,14 @@
       "Outputs": []
     },
     {
+      "Id": "4631f074-9693-4256-87d4-bf02d67bfad9"/*PointsOrChunkPivots*/,
+      "SymbolId": "b4a8a055-6ae3-4b56-8b65-1b7b5f87d19a",
+      "SymbolName": "Lib.render._dx11.buffer.FirstValidBuffer",
+      "Name": "PointsOrChunkPivots",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "4d06644c-be05-47b2-a4d0-fd868d861beb"/*_TransformsCBuffer*/,
       "SymbolId": "a60adc26-d7c6-4615-af78-8d2d6da46b79",
       "SymbolName": "Lib.render._dx11.api._TransformsCBuffer",
@@ -465,6 +473,13 @@
       "Outputs": []
     },
     {
+      "Id": "f2e538c9-f10e-4cae-bf46-8db54046037b"/*_MeshChunkPivotPoints*/,
+      "SymbolId": "b2bccbce-8b78-4392-8887-3d2d88077236",
+      "SymbolName": "Lib.mesh.draw._._MeshChunkPivotPoints",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "f4937ffb-b31f-44fe-a40a-f9cf502dffcb"/*GetBufferComponents*/,
       "SymbolId": "80dff680-5abf-484a-b9e0-81d72f3b7aa4",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
@@ -523,8 +538,8 @@
       "TargetSlotId": "04776dc8-7b84-41f5-973c-22cadbf44f02"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
+      "SourceParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "19c7d3e5-a84f-4f60-b2d1-e6a03b9c574f",
       "TargetSlotId": "6b1c6232-819a-4021-82a9-994f8928be13"
     },
@@ -617,6 +632,18 @@
       "SourceSlotId": "1eeab949-c741-4abe-a5aa-be0819097cda",
       "TargetParentOrChildId": "337eb176-ed2f-4afa-b22d-c02e0ec8d0b4",
       "TargetSlotId": "914ea6e8-abc6-4294-b895-8bfbe5afea0e"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
+      "TargetParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "TargetSlotId": "73cf2380-b592-4c63-9e62-70411e4f3ad5"
+    },
+    {
+      "SourceParentOrChildId": "f2e538c9-f10e-4cae-bf46-8db54046037b",
+      "SourceSlotId": "5556036f-a83b-4dee-9920-4bd41b7b0872",
+      "TargetParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "TargetSlotId": "73cf2380-b592-4c63-9e62-70411e4f3ad5"
     },
     {
       "SourceParentOrChildId": "39d2f4db-14da-4000-8d01-4b4a89cbf613",
@@ -793,8 +820,8 @@
       "TargetSlotId": "9571b16e-72d1-4544-aa98-8a08b63bb5f6"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
+      "SourceParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "b45f1e7a-6c3d-4a92-8b0e-2d7c9f16e35b",
       "TargetSlotId": "07ca7e81-02b8-4cb4-92f4-7afaaa07b751"
     },
@@ -895,8 +922,8 @@
       "TargetSlotId": "a5e83232-0ece-4f14-b2a3-6965b44a95e4"
     },
     {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
+      "SourceParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "e76c44ca-19fc-4e32-8ebd-c4f57a6aa6cd",
       "TargetSlotId": "b79e3a8e-ceac-4d4d-998d-27f125217896"
     },
@@ -908,7 +935,13 @@
     },
     {
       "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
+      "SourceSlotId": "821e86ce-9118-429d-94d8-d30f5df9e455",
+      "TargetParentOrChildId": "f2e538c9-f10e-4cae-bf46-8db54046037b",
+      "TargetSlotId": "dfc516bf-6e17-41f1-9b41-0aa256e9687f"
+    },
+    {
+      "SourceParentOrChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "SourceSlotId": "bf3a690e-8611-470c-aad0-8099908e63c8",
       "TargetParentOrChildId": "f4937ffb-b31f-44fe-a40a-f9cf502dffcb",
       "TargetSlotId": "7a13b834-21e5-4cef-ad5b-23c3770ea763"
     },

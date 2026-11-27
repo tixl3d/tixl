@@ -59,33 +59,45 @@ internal sealed class GeometryToMeshChunks : Instance<GeometryToMeshChunks>
             _pointList.SetLength(chunks.Length);
         if (_chunkIndices.Length != chunks.Length)
             _chunkIndices = new int[chunks.Length];
+        if (_chunkAttributes.Length != chunks.Length)
+            _chunkAttributes = new MeshChunkAttributes[chunks.Length];
 
         for (var chunkIndex = 0; chunkIndex < chunks.Length; chunkIndex++)
         {
             // Part-less geometry is a single chunk anchored at the origin, so it renders where it was
             var pivot = parts.Length > 0 ? parts[chunkIndex].Pivot : Vector3.Zero;
-            var scale = writeSizeToScale ? new Vector3(BoundingRadius(chunks[chunkIndex])) : Vector3.One;
+            var seedIndex = parts.Length > 0 ? parts[chunkIndex].SeedIndex : 0;
+            var boundingRadius = BoundingRadius(chunks[chunkIndex]);
+            var scale = writeSizeToScale ? new Vector3(boundingRadius) : Vector3.One;
             _pointList.TypedElements[chunkIndex] = new Point
                                                        {
                                                            Position = pivot,
                                                            F1 = 1,
-                                                           F2 = parts.Length > 0 ? parts[chunkIndex].SeedIndex : 0,
+                                                           F2 = seedIndex,
                                                            Orientation = Quaternion.Identity,
                                                            Scale = scale,
                                                            Color = Vector4.One,
                                                        };
             _chunkIndices[chunkIndex] = chunkIndex;
+            _chunkAttributes[chunkIndex] = MeshChunkAttributes.Default with
+                                               {
+                                                   Pivot = pivot,
+                                                   BoundingRadius = boundingRadius,
+                                                   SeedIndex = seedIndex,
+                                               };
         }
 
         ResourceManager.SetupBufferWithViews(_compiler.Vertices, ref _vertexBuffer);
         ResourceManager.SetupBufferWithViews(_compiler.Triangles, ref _indexBuffer);
         ResourceManager.SetupBufferWithViews(chunks, ref _chunkDefsBuffer);
+        ResourceManager.SetupBufferWithViews(_chunkAttributes, ref _chunkAttributesBuffer);
         ResourceManager.SetupBufferWithViews(_pointList.TypedElements, ref _pointsBuffer);
         ResourceManager.SetupBufferWithViews(_chunkIndices, ref _chunkIndicesBuffer);
 
         _meshBuffers.VertexBuffer = _vertexBuffer;
         _meshBuffers.IndicesBuffer = _indexBuffer;
         _meshBuffers.ChunkDefsBuffer = _chunkDefsBuffer;
+        _meshBuffers.ChunkAttributesBuffer = _chunkAttributesBuffer;
 
         Buffers.Value = _meshBuffers;
         Points.Value = _pointList;
@@ -111,9 +123,11 @@ internal sealed class GeometryToMeshChunks : Instance<GeometryToMeshChunks>
     private readonly GeometryMeshCompiler _compiler = new();
     private readonly StructuredList<Point> _pointList = new(1);
     private int[] _chunkIndices = [];
+    private MeshChunkAttributes[] _chunkAttributes = [];
     private BufferWithViews _vertexBuffer;
     private BufferWithViews _indexBuffer;
     private BufferWithViews _chunkDefsBuffer;
+    private BufferWithViews _chunkAttributesBuffer;
     private BufferWithViews _pointsBuffer;
     private BufferWithViews _chunkIndicesBuffer;
     private readonly MeshBuffers _meshBuffers = new();

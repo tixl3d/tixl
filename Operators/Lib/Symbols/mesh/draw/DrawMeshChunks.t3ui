@@ -47,11 +47,12 @@
     },
     {
       "InputId": "40e840c7-b707-4f63-8ae8-bd7498d34f54"/*GPoints*/,
-      "Relevancy": "Required",
+      "Relevancy": "Relevant",
       "Position": {
         "X": 2776.8105,
         "Y": 4893.3477
-      }
+      },
+      "Description": "The points to draw the chunks at, one chunk per point. Without a connection, every chunk is drawn once at its pivot, i.e. where it was before [GeometryToMeshChunks] separated it."
     },
     {
       "InputId": "43527e99-7da1-459a-b51d-0addeeb6786a"/*Color*/,
@@ -96,7 +97,7 @@
     },
     {
       "InputId": "8cdea8a6-7e39-433d-a616-2f64e5e04ed7"/*ChunkIndices*/,
-      "Relevancy": "Required",
+      "Relevancy": "Relevant",
       "Position": {
         "X": 3913.1292,
         "Y": 5669.718
@@ -268,6 +269,14 @@
       "Position": {
         "X": 3913.1294,
         "Y": 4698.457
+      }
+    },
+    {
+      "ChildId": "4631f074-9693-4256-87d4-bf02d67bfad9",
+      "SymbolName": "Lib.render._dx11.buffer.FirstValidBuffer",
+      "Position": {
+        "X": 2956.8105,
+        "Y": 4893.3477
       }
     },
     {
@@ -470,6 +479,14 @@
       }
     },
     {
+      "ChildId": "f2e538c9-f10e-4cae-bf46-8db54046037b",
+      "SymbolName": "Lib.mesh.draw._._MeshChunkPivotPoints",
+      "Position": {
+        "X": 2956.8105,
+        "Y": 4963.3477
+      }
+    },
+    {
       "ChildId": "f4937ffb-b31f-44fe-a40a-f9cf502dffcb",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
@@ -541,27 +558,5 @@
       "LinkUrl": "https://www.figma.com/design/wBNGUlaACjaCDOTdeBvBvR/ComputeShader-Ideas?node-id=928-405&t=WS7jHQP1VOaxf4kA-1",
       "LinkType": "TutorialVideo"
     }
-  ],
-  "ConnectionRoutes": {
-    "Points": [
-      {
-        "Id": "b967689e-ebe6-4e76-88fb-91dea567b4ca",
-        "Position": {
-          "X": 3370.057,
-          "Y": 5617.218
-        }
-      }
-    ],
-    "Routes": [
-      {
-        "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-        "SourceSlotId": "40e840c7-b707-4f63-8ae8-bd7498d34f54",
-        "TargetParentOrChildId": "e76c44ca-19fc-4e32-8ebd-c4f57a6aa6cd",
-        "TargetSlotId": "b79e3a8e-ceac-4d4d-998d-27f125217896",
-        "PointIds": [
-          "b967689e-ebe6-4e76-88fb-91dea567b4ca"
-        ]
-      }
-    ]
-  }
+  ]
 }

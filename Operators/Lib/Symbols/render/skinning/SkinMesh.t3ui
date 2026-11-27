@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "c3d8f6b2-51ae-47c9-8e04-b96d20a15f73"/*SkinMesh*/,
-  "Description": "Deforms a mesh with skin weights and skinning matrices on the GPU.\n\nConnect the Mesh and SkinWeights outputs of a [LoadGltfScene] with a rigged model and the matrices from [PoseToSkinMatrices]. The result is a regular mesh in the standard vertex layout, so it can be rendered and processed like any other mesh.",
+  "Description": "Deforms a mesh with skin weights and skinning matrices on the GPU.\n\nConnect the Mesh output of a [LoadGltfScene] with a rigged model, which carries its skin weights, and the matrices from [PoseToSkinMatrices]. A connected SkinWeights input, e.g. from [BindToSkeleton], replaces the mesh's own weights. The result is a regular mesh in the standard vertex layout, so it can be rendered and processed like any other mesh.",
   "InputUis": [
     {
       "InputId": "3b7f2ac9-e650-48d2-b12a-94c8607df3e6"/*SkinMatrices*/,
@@ -23,12 +23,12 @@
     },
     {
       "InputId": "d94a70b6-1f28-45c1-83b7-6ea0d5429c15"/*SkinWeights*/,
-      "Relevancy": "Required",
+      "Relevancy": "Relevant",
       "Position": {
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "Skin weights matching the mesh vertices, e.g. from [LoadGltfScene] or [BindToSkeleton]."
+      "Description": "Skin weights matching the mesh vertices, e.g. from [BindToSkeleton]. Without a connection, the weights the mesh carries are used (meshes of a rigged [LoadGltfScene] have them)."
     }
   ],
   "SymbolChildUis": [],

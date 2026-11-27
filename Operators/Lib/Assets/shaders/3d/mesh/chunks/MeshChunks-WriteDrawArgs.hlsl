@@ -1,13 +1,7 @@
 // One indexed indirect draw record per point: the index range of the chunk it places, read through the mesh
 // index buffer. The draw reads the point index back from firstInstance.
 
-struct ChunkDef
-{
-    int StartFaceIndex;
-    int FaceCount;
-    int StartVertexIndex;
-    int VertexCount;
-};
+#include "shared/mesh-chunks.hlsl"
 
 cbuffer Params : register(b0)
 {
@@ -37,8 +31,7 @@ void main(uint3 threadId : SV_DispatchThreadID)
     if (pointIndex >= (uint)PointCount)
         return;
 
-    int chunk = ChunkIndexCount > 0 ? ChunkIndices[pointIndex % (uint)ChunkIndexCount] : (int)pointIndex;
-    chunk = ((chunk % ChunkCount) + ChunkCount) % ChunkCount;
+    int chunk = GetChunkIndexForPoint(pointIndex, ChunkIndices, ChunkIndexCount, ChunkCount);
 
     ChunkDef def = ChunkDefs[chunk];
     IndexedDrawArgs args;
