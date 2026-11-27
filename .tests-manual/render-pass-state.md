@@ -49,7 +49,7 @@ Inside [RenderWithMotionBlur], read `__MotionBlurPass` with [GetIntVar]; inside 
 ## Step: Shadows and TXAA after the render pass state change
 
 **Action:**
-Open a scene with [SetShadow] and [DrawMeshWithShadow] (or [DrawMeshChunksAtPoints]), then one with [TXAA] on a still
+Open a scene with [SetShadow] and [DrawMeshWithShadow] (or [DrawMeshChunks]), then one with [TXAA] on a still
 scene.
 
 **Expected:**

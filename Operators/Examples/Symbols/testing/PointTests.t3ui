@@ -78,7 +78,7 @@
     },
     {
       "ChildId": "48b0be05-b6d9-4f9b-8eaf-ae8f903f79d0",
-      "SymbolName": "Examples.Lib.mesh.DrawMeshChunksAtPointsExample",
+      "SymbolName": "Examples.Lib.mesh.DrawMeshChunksExample",
       "Position": {
         "X": -172.30002,
         "Y": 566.841

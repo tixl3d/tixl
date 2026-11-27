@@ -402,9 +402,9 @@
       "Outputs": []
     },
     {
-      "Id": "ef7b3a7e-adf4-47c3-9676-1fe4d2950ba7"/*DrawMeshChunksAtPoints*/,
+      "Id": "ef7b3a7e-adf4-47c3-9676-1fe4d2950ba7"/*DrawMeshChunks*/,
       "SymbolId": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e",
-      "SymbolName": "Lib.mesh.draw.DrawMeshChunksAtPoints",
+      "SymbolName": "Lib.mesh.draw.DrawMeshChunks",
       "InputValues": [],
       "Outputs": []
     },

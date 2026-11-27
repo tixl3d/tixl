@@ -5,7 +5,7 @@ namespace Lib.geometry.convert;
 
 /// <summary>
 /// Compiles geometry parts into one mesh buffer with a chunk per part, plus the
-/// pivot points and chunk indices that [DrawMeshChunksAtPoints] needs. Vertices are
+/// pivot points and chunk indices that [DrawMeshChunks] needs. Vertices are
 /// stored relative to their part's pivot, so moving, rotating or scaling a pivot
 /// point transforms the whole chunk on the GPU.
 /// </summary>

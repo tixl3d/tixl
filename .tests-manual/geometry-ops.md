@@ -197,7 +197,7 @@ Select (or pin) the `[VoronoiFracture]` itself, then the `[BevelGeometry]`.
 **Action:**
 Feed the `[VoronoiFracture]` into a `[GeometryToMeshChunks]`. Connect its `Buffers`
 to `Mesh`, `GPoints` to `GPoints` and `ChunkIndices` to `ChunkIndices` of a
-`[DrawMeshChunksAtPoints]`; pin that op. Then insert a `[TransformPoints]`
+`[DrawMeshChunks]`; pin that op. Then insert a `[TransformPoints]`
 between `GPoints` and the draw op and raise its `Scale` to ~1.8.
 
 **Expected:**

@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e"/*DrawMeshChunksAtPoints*/,
+  "Id": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e"/*DrawMeshChunks*/,
   "Inputs": [
     {
       "Id": "010d4e6c-26b8-444e-8d22-3be0d93222ef"/*AlphaCutOff*/,
@@ -54,6 +54,10 @@
     {
       "Id": "93561534-b33e-4e72-9601-36216031e5d2"/*Size*/,
       "DefaultValue": 1.0
+    },
+    {
+      "Id": "9a458243-d21a-49d4-969e-86969e2e2876"/*Shading*/,
+      "DefaultValue": 0
     },
     {
       "Id": "c159c08f-ceef-43b3-8e69-91bfb943c226"/*FillMode*/,
@@ -815,6 +819,12 @@
     {
       "SourceParentOrChildId": "38a8717b-f99d-41ea-9492-402866c7c4ba",
       "SourceSlotId": "ff5b0eca-419d-4e4e-bf77-102c2065115b",
+      "TargetParentOrChildId": "bd231b3d-c6fe-4bdf-ba6d-cd61051ee611",
+      "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "9a458243-d21a-49d4-969e-86969e2e2876",
       "TargetParentOrChildId": "bd231b3d-c6fe-4bdf-ba6d-cd61051ee611",
       "TargetSlotId": "49556d12-4cd1-4341-b9d8-c356668d296c"
     },

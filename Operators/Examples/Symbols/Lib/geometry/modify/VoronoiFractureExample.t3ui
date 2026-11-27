@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "15d86cab-dafe-4741-bd0a-519a2f7c1eb5"/*VoronoiFractureExample*/,
-  "Description": "How to combine [VoronoiFracture], [DrawMeshChunksAtPoints] and [ParticleSystem] with [ReconstructiveForce]",
+  "Description": "How to combine [VoronoiFracture], [DrawMeshChunks] and [ParticleSystem] with [ReconstructiveForce]",
   "InputUis": [],
   "SymbolChildUis": [
     {
@@ -182,7 +182,7 @@
     },
     {
       "ChildId": "ef7b3a7e-adf4-47c3-9676-1fe4d2950ba7",
-      "SymbolName": "Lib.mesh.draw.DrawMeshChunksAtPoints",
+      "SymbolName": "Lib.mesh.draw.DrawMeshChunks",
       "Position": {
         "X": 668.9785,
         "Y": 159.04297

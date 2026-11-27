@@ -103,7 +103,7 @@ Many operators produce geometry with several parts: one per glyph, OBJ group or 
 Disable **FillInterior** on [VoronoiFracture] to omit cells lying entirely inside a solid.
 Open input surfaces keep their original openings with either setting.
 
-To animate parts on the GPU instead of rebuilding geometry every frame, compile them with [GeometryToMeshChunks]. It outputs one mesh with a chunk per part plus a point per pivot; move those points with any point operator and draw the result with [DrawMeshChunksAtPoints].
+To animate parts on the GPU instead of rebuilding geometry every frame, compile them with [GeometryToMeshChunks]. It outputs one mesh with a chunk per part plus a point per pivot; move those points with any point operator and draw the result with [DrawMeshChunks].
 
 ## Copying geometry to points
 

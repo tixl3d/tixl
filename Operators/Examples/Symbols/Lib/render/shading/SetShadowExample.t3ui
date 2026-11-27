@@ -104,7 +104,7 @@
     },
     {
       "ChildId": "a6805582-297d-4952-bf94-134582468da3",
-      "SymbolName": "Lib.mesh.draw.DrawMeshChunksAtPoints",
+      "SymbolName": "Lib.mesh.draw.DrawMeshChunks",
       "Position": {
         "X": -37.48889,
         "Y": -46.973816

@@ -1,13 +1,21 @@
-# Chunk draw rework (DrawMeshChunksAtPoints)
+# Chunk draw rework (DrawMeshChunks)
 
-Status (2026-11-27): **MDII implemented in `[DrawMeshChunksAtPoints]`** (same inputs; the graph uses
-`_DrawChunksIndirect`). `_BuildChunkDrawData`, the MDI/MDII spike ops and the dead
+Status (2026-11-27): **MDII implemented in `[DrawMeshChunks]`** (renamed from `DrawMeshChunksAtPoints`, same
+symbol id; the graph uses `_DrawChunksIndirect`). `_BuildChunkDrawData`, the MDI/MDII spike ops and the dead
 `MeshChunks-Update*` shaders are deleted. Vulkan only: the Windows Player still defaults to D3D11, where
-the op renders nothing. The sections below are the research and spike history.
+the op renders nothing.
+
+Also done:
+- `Shading` (Shaded / Flat / Unlit) on `[DrawMeshChunks]`, as the 5th int of `IntParams`. Unlit skips shadows.
+- `[CustomDrawMeshChunks]`: the chunk graph with the `CustomDrawMesh` pixel hooks
+  (`DrawChunks-CustomDraw-template.hlsl`). PS only; `Points[pin.pointIndex]` gives per-point data. Default code is
+  pixel-identical to `[DrawMeshChunks]`. No vertex hook and no per-chunk attributes yet (see below).
+
+The sections below are the research and spike history.
 
 ## How it works today
 
-`DrawMeshChunksAtPoints` → `_BuildChunkDrawData` (C#) → `Draw(vertexCount)`.
+`DrawMeshChunks` → `_BuildChunkDrawData` (C#) → `Draw(vertexCount)`.
 
 1. `_BuildChunkDrawData` reads back `MeshBuffers.ChunkDefsBuffer` and the `ChunkIndices` buffer
    (synchronous staging copy + Map).
@@ -123,7 +131,7 @@ realistic sizes. Shadow and main pass would then share it.
 - *Multi-draw-indirect:* not in D3D11.
 
 **Compatibility:**
-- Inputs and outputs of `DrawMeshChunksAtPoints` stay as they are, and the VS bindings stay the same
+- Inputs and outputs of `DrawMeshChunks` stay as they are, and the VS bindings stay the same
   except t2 (`DrawData` → `FaceEnds`).
 - `UpdateDrawData` becomes a no-op. Keep the slot so saved graphs load, and hide it in the `.t3ui`.
 
@@ -184,7 +192,7 @@ Next: a Vulkan spike that benchmarks MDI against the search path (100k-face frac
   - a compute pass writes `{faces*3, 1, startFace*3, point}` per point;
   - the records are copied into a `DrawIndirectArguments` buffer, then drawn with one command;
   - rebuilt when `Mesh` / `ChunkIndices` are dirty or a count changes.
-- Spike op `[DrawMeshChunksAtPointsMdi]`: a copy of `[DrawMeshChunksAtPoints]` using it and
+- Spike op `[DrawMeshChunksMdi]`: a copy of `[DrawMeshChunks]` using it and
   `DrawChunksAtPoints-mdi.hlsl` (VS: `face = (SV_StartVertexLocation + SV_VertexID) / 3`,
   `point = SV_StartInstanceLocation`).
 
@@ -218,7 +226,7 @@ Next: a Vulkan spike that benchmarks MDI against the search path (100k-face frac
 - `MeshChunks-WriteIndexedDrawArgs.hlsl`: 20-byte records `{indexCount, 1, firstIndex, 0, point}`.
 - `DrawChunksAtPoints-mdii.hlsl`: `PbrVertices[SV_VertexID]`; slang gives the raw index for a zero
   vertex offset.
-- An `Indexed` switch on `_DrawChunksMultiIndirect`, and the `[DrawMeshChunksAtPointsMdii]` spike op.
+- An `Indexed` switch on `_DrawChunksMultiIndirect`, and the `[DrawMeshChunksMdii]` spike op.
 - **Spike shortcut to replace:** `VulkanConvert` gives every storage buffer index-buffer usage. The real
   version sets it only on mesh index buffers.
 
@@ -299,7 +307,7 @@ another readback.
 ## Order
 
 0. Dirty-flag rebuild gate in `_BuildChunkDrawData` (see "Change detection").
-1. GPU draw args + VS search in `DrawMeshChunksAtPoints` (ideal tier).
+1. GPU draw args + VS search in `DrawMeshChunks` (ideal tier).
    - Verify against `.tests-manual/geometry-ops.md`, the D3D11 and Vulkan validation layers, and the
      benchmark suite.
 2. Integration fixes (`_GetSceneDefinitionPoints`, dead shaders).
@@ -315,3 +323,27 @@ another readback.
   debug layer. Expected to, since it is a common pattern, but measure it.
 - Ideally run step 1 as a spike (a new op beside the old one) on a 100 k-face fracture and a glTF scene
   before replacing anything.
+
+## MeshBuffers side-cars (proposal, 2026-11-27)
+
+Question: extend `MeshBuffers` like `Texture2D` (which carries an optional `RenderBundle`) with chunk info, skin
+data etc.? Recommendation: yes, as **optional, nullable side-cars** that keep every `Mesh` input compatible.
+
+- **Shape:** small grouped classes instead of a flat field list, like `RenderBundle`:
+  - `MeshBuffers.Chunks`: `ChunkDefsBuffer` (moved, frozen 16 B layout) plus `ChunkAttributesBuffer`
+    (material index, pivot, bounds, base color, see above).
+  - `MeshBuffers.Skin`: the joint index/weight buffer that `BindToSkeleton` and `LoadGltfScene` produce today
+    and `SkinMesh` takes as a separate `SkinWeights` slot.
+  - Later: CPU bounds for culling, material list for per-material draws.
+- **Consumer rule (same as RenderBundle):** an explicitly connected slot wins; otherwise read the side-car.
+  `SkinMesh.SkinWeights` keeps working and becomes optional.
+- **Producer rule:** an op that outputs a new `MeshBuffers` forwards the side-cars it doesn't change
+  (`SkinMesh` keeps `Chunks`; a vertex deformer keeps `Skin`).
+- **Ownership is the real risk.** `MeshBuffers.Dispose()` disposes every buffer it holds. Once side-cars are
+  forwarded by reference, one op's dispose would destroy another op's data. Side-cars must be referenced,
+  not owned: only the op that created a buffer disposes it.
+- **Core change:** `MeshBuffers` is in Core and the Player needs the data, so this belongs there; keep it to
+  the nullable fields and the two small classes.
+- **Order:** chunk attributes first (they unlock per-chunk data in `[CustomDrawMeshChunks]` and glTF
+  materials through chunks), skin second, together with the SceneDocument skinning work.
+

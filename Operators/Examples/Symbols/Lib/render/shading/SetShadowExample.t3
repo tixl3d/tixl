@@ -240,9 +240,9 @@
       "Outputs": []
     },
     {
-      "Id": "a6805582-297d-4952-bf94-134582468da3"/*DrawMeshChunksAtPoints*/,
+      "Id": "a6805582-297d-4952-bf94-134582468da3"/*DrawMeshChunks*/,
       "SymbolId": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e",
-      "SymbolName": "Lib.mesh.draw.DrawMeshChunksAtPoints",
+      "SymbolName": "Lib.mesh.draw.DrawMeshChunks",
       "InputValues": [
         {
           "Id": "2ba5d5a0-2292-409a-b603-867bc2c347c7"/*ShadowOffset*/,

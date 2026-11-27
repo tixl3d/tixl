@@ -3,8 +3,15 @@ using T3.Core.Utils;
 namespace Lib.mesh.draw;
 
 [Guid("0e313329-74fb-4f2a-b1c2-136e1ecf9b3e")]
-internal sealed class DrawMeshChunksAtPoints : Instance<DrawMeshChunksAtPoints>
+internal sealed class DrawMeshChunks : Instance<DrawMeshChunks>
 {
+    private enum ShadingModes
+    {
+        Shaded = 0,
+        Flat = 1,
+        Unlit = 2,
+    }
+
     [Output(Guid = "aec2ae24-3b64-48ae-a61c-49291829f284", DirtyFlagTrigger = DirtyFlagTrigger.Always)]
     public readonly Slot<Command> Output = new();
 
@@ -13,6 +20,9 @@ internal sealed class DrawMeshChunksAtPoints : Instance<DrawMeshChunksAtPoints>
 
     [Input(Guid = "43527e99-7da1-459a-b51d-0addeeb6786a")]
     public readonly InputSlot<Vector4> Color = new InputSlot<Vector4>();
+
+    [Input(Guid = "9a458243-d21a-49d4-969e-86969e2e2876", MappedType = typeof(ShadingModes))]
+    public readonly InputSlot<int> Shading = new InputSlot<int>();
 
     [Input(Guid = "93561534-b33e-4e72-9601-36216031e5d2")]
     public readonly InputSlot<float> Size = new InputSlot<float>();
@@ -50,12 +60,12 @@ internal sealed class DrawMeshChunksAtPoints : Instance<DrawMeshChunksAtPoints>
     [Input(Guid = "fc846c4a-ac50-4260-8267-4484ced2d22f")]
     public readonly InputSlot<bool> UpdateDrawData = new InputSlot<bool>();
 
-            [Input(Guid = "2ba5d5a0-2292-409a-b603-867bc2c347c7")]
-        public readonly InputSlot<float> ShadowOffset = new InputSlot<float>();
+    [Input(Guid = "2ba5d5a0-2292-409a-b603-867bc2c347c7")]
+    public readonly InputSlot<float> ShadowOffset = new InputSlot<float>();
 
-        [Input(Guid = "271ffc87-bf9a-4958-ab9f-387f27744aee")]
-        public readonly InputSlot<float> ShadowBias = new InputSlot<float>();
+    [Input(Guid = "271ffc87-bf9a-4958-ab9f-387f27744aee")]
+    public readonly InputSlot<float> ShadowBias = new InputSlot<float>();
 
-        [Input(Guid = "c54759f0-759d-470e-8000-03cdfe609f1c")]
-        public readonly InputSlot<System.Numerics.Vector4> ShadowColor = new InputSlot<System.Numerics.Vector4>();
+    [Input(Guid = "c54759f0-759d-470e-8000-03cdfe609f1c")]
+    public readonly InputSlot<System.Numerics.Vector4> ShadowColor = new InputSlot<System.Numerics.Vector4>();
 }

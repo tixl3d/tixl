@@ -92,9 +92,9 @@
       "Outputs": []
     },
     {
-      "Id": "48b0be05-b6d9-4f9b-8eaf-ae8f903f79d0"/*DrawMeshChunksAtPointsExample*/,
+      "Id": "48b0be05-b6d9-4f9b-8eaf-ae8f903f79d0"/*DrawMeshChunksExample*/,
       "SymbolId": "786ad268-9a76-4675-a755-6c2922fb3916",
-      "SymbolName": "Examples.Lib.mesh.DrawMeshChunksAtPointsExample",
+      "SymbolName": "Examples.Lib.mesh.DrawMeshChunksExample",
       "InputValues": [],
       "Outputs": []
     },

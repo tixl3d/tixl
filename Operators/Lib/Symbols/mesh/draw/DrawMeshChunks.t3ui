@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e"/*DrawMeshChunksAtPoints*/,
+  "Id": "0e313329-74fb-4f2a-b1c2-136e1ecf9b3e"/*DrawMeshChunks*/,
   "Description": "Draws one chunk of a multi-chunk mesh at each point, with PBR shading and optional shadows.\n\nThe mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene]. ChunkIndices selects the chunk for each point (repeated if shorter than the point list, wrapped by the chunk count); without it, point n draws chunk n. Shadows are rendered when used with [SetShadow].\n\nSee also: [DrawMeshAtPoints]",
   "SymbolTags": "192",
   "InputUis": [
@@ -113,6 +113,14 @@
       "Description": "Uniform scale of each instance.",
       "Min": 0.0,
       "Max": 5.0
+    },
+    {
+      "InputId": "9a458243-d21a-49d4-969e-86969e2e2876"/*Shading*/,
+      "Position": {
+        "X": 3133.2158,
+        "Y": 4243.511
+      },
+      "Description": "Shaded: lit with PBR using the mesh normals.\nFlat: lit with facet normals computed per pixel, giving a faceted look.\nUnlit: the base color and texture as they are, without lighting or shadows."
     },
     {
       "InputId": "c159c08f-ceef-43b3-8e69-91bfb943c226"/*FillMode*/,

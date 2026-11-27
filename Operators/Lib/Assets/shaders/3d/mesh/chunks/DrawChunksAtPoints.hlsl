@@ -52,6 +52,7 @@ cbuffer IntParams : register(b3) //2:3
     int UseWForSize;
     int UseStretch;
     int IsShadowPass;
+    int ShadingMode; // 0 shaded, 1 flat, 2 unlit
 };
 
 cbuffer FogParams : register(b4) //3:4
@@ -95,8 +96,8 @@ struct psInput
 sampler WrappedSampler : register(s0);
 sampler ClampedSampler : register(s1);
 
-// t2 and t10 are unused: each point is its own sub-draw of an indexed multi-draw indirect command, and the
-// hardware reads the chunk's faces from the bound index buffer.
+// Each point is its own sub-draw of an indexed multi-draw indirect command; the hardware reads the chunk's faces
+// from the bound index buffer, so no face buffer is bound.
 
 Texture2D<float4> BaseColorMap : register(t0); // 3-0
 Texture2D<float4> EmissiveColorMap : register(t1); // 4:1
@@ -264,21 +265,46 @@ psOutput psMain(psInput pin, bool isFrontFace : SV_IsFrontFace)
     frag.fog = pin.fog;
     frag.worldPosition = pin.worldPosition;
 
-    float3 N = normalize(2.0 * NormalMap.Sample(WrappedSampler, pin.texCoord).rgb - 1.0);
-    N = normalize(mul(N, pin.tbnToWorld));
+    float3 normalDetail = normalize(2.0 * NormalMap.Sample(WrappedSampler, pin.texCoord).rgb - 1.0);
+    float3 N;
+    if (ShadingMode == 1)
+    {
+        // The facet normal from screen-space derivatives already faces the viewer.
+        float3 dpdx = ddx(pin.worldPosition);
+        float3 dpdy = ddy(pin.worldPosition);
+        float3 facetNormal = normalize(cross(dpdy, dpdx));
+        float3 T = normalize(dpdx);
+        float3 B = normalize(cross(facetNormal, T));
+        T = cross(B, facetNormal);
+        N = normalize(mul(normalDetail, float3x3(T, B, facetNormal)));
+    }
+    else
+    {
+        N = normalize(mul(normalDetail, pin.tbnToWorld));
 
-    // Back faces of geometry drawn without culling need the normal facing the viewer.
-    if (!isFrontFace)
-        N = -N;
+        // Back faces of geometry drawn without culling need the normal facing the viewer.
+        if (!isFrontFace)
+            N = -N;
+    }
 
     frag.N = N;
 
     float3 eyePosition = mul(float4(0, 0, 0, 1), CameraToWorld).xyz;
     frag.Lo = normalize(eyePosition - frag.worldPosition);
 
-    float4 litColor = ComputePbr();
-    float shadow = ComputeShadow(pin.positionInLightClipSpace);
-    litColor.rgb = lerp(litColor.rgb, ShadowColor.rgb, (1 - shadow) * ShadowColor.a);
+    float4 litColor;
+    if (ShadingMode == 2)
+    {
+        // Unlit: the texture as it is, e.g. a video that must keep its exact colors.
+        litColor = frag.albedo * Color;
+        litColor.rgb = lerp(litColor.rgb, FogColor.rgb, frag.fog * FogColor.a);
+    }
+    else
+    {
+        litColor = ComputePbr();
+        float shadow = ComputeShadow(pin.positionInLightClipSpace);
+        litColor.rgb = lerp(litColor.rgb, ShadowColor.rgb, (1 - shadow) * ShadowColor.a);
+    }
 
     psOutput output;
     output.Color = litColor;

@@ -91,7 +91,7 @@ Draw operators fall into two groups.
 **Stylized and specialized shading** has its own lighting and only knows point lights for now:
 
 - [DrawMeshCelShading], [DrawMeshHatched]
-- [DrawMeshAtPoints2], [DrawMeshChunksAtPoints]
+- [DrawMeshAtPoints2], [DrawMeshChunks]
 - [DrawTubes], [DrawRibbons], [DrawPointSpritesShaded]
 
 These treat a spot light as a point light at its position, without the cone. A directional light reaches them as

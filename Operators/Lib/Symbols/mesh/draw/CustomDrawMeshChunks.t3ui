@@ -1,0 +1,695 @@
+{
+  "FormatVersion": 3,
+  "Id": "9c56088a-cef4-49d1-8f7d-b11d72fe641d"/*CustomDrawMeshChunks*/,
+  "Description": "Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.\n\nWorks like [DrawMeshChunks]: the mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene], and ChunkIndices selects the chunk for each point. ShaderCode replaces the pixel shading. The default code reproduces [DrawMeshChunks], and Points[pin.pointIndex] gives access to the point a fragment belongs to, so per-point attributes like F1, F2 or Color can drive the material. A connected FragmentField is sampled with GetField().\n\nSee also: [CustomDrawMesh], [DrawMeshChunks]",
+  "SymbolTags": "192",
+  "InputUis": [
+    {
+      "InputId": "001ff8f6-f8a9-473a-b3ad-0b313f8ee1c0"/*C*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4310.0
+      }
+    },
+    {
+      "InputId": "0ab88642-1075-4025-8eb3-ad9e9fb6b4e4"/*ShadowColor*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4835.0
+      },
+      "Description": "Color of shadowed areas. Alpha controls the shadow intensity.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true,
+      "ClampMax": true
+    },
+    {
+      "InputId": "0c9a14a8-ea56-406d-b546-42b1521bdcf1"/*ChunkIndices*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 1900.0,
+        "Y": 4170.0
+      },
+      "Description": "Optional int buffer with one chunk index per point.",
+      "AddPadding": "True"
+    },
+    {
+      "InputId": "14053dc8-ae9a-4b1d-83ec-7e0594db2aaf"/*FillMode*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4905.0
+      },
+      "Description": "Solid or wireframe rendering."
+    },
+    {
+      "InputId": "1d866b8f-e7af-4b47-b968-2b9042e3433f"/*ShaderTemplatePath*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 5080.0
+      },
+      "Description": "The shader template the code is inserted into. A copy of the default template can add vertex code or resources.",
+      "Usage": "FilePath"
+    },
+    {
+      "InputId": "234cba02-c58f-48b9-a801-2ead89c0f808"/*ShadowOffset*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4765.0
+      },
+      "Description": "Offsets the shadow lookup position along the surface normal. Helps against self-shadowing artifacts.",
+      "AddPadding": "True",
+      "Min": -0.01,
+      "Max": 0.01,
+      "Scale": 0.001,
+      "Format": "{0:0.0000}",
+      "GroupTitle": "Shadows"
+    },
+    {
+      "InputId": "37a9f85e-6261-4d55-84ee-453dba31b18e"/*AlphaCutOff*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4730.0
+      },
+      "Description": "Fragments with an alpha below this value are discarded. 0 disables alpha testing.",
+      "GroupTitle": "Advanced"
+    },
+    {
+      "InputId": "39713fab-d6da-4e3a-9699-c8f58a2bc20e"/*CullMode*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4870.0
+      },
+      "Description": "Which faces are hidden.\n\nNone: both sides are drawn.\nFront: front faces are hidden, only back faces are visible.\nBack: back faces are hidden (default).",
+      "GroupTitle": "Render State"
+    },
+    {
+      "InputId": "47fc89b1-8428-49d5-9e2c-9937051b4396"/*EnableZTest*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 5010.0
+      },
+      "Description": "If enabled, fragments hidden behind already drawn geometry (according to the depth buffer) are discarded."
+    },
+    {
+      "InputId": "4ae8d11b-56f9-4293-b11c-b38f045fa9e0"/*Gradient*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4450.0
+      }
+    },
+    {
+      "InputId": "4bdec550-776e-4403-860d-5a0870a28300"/*D*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4345.0
+      }
+    },
+    {
+      "InputId": "619889f1-a59d-4d64-9458-f1106c568f9e"/*EnableZWrite*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4975.0
+      },
+      "Description": "If enabled, the mesh writes into the depth buffer so it can occlude itself and geometry drawn later.",
+      "AddPadding": "True"
+    },
+    {
+      "InputId": "6275129c-3a46-49eb-b2c3-5d0a21f2196b"/*ShaderCode*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4205.0
+      },
+      "Description": "HLSL code inserted into the pixel shader. It must assign the output color to c.\n\nSetupFrag(pin) fills frag from the mesh material, ComputeShadedColor(pin) applies the Shading mode. Points[pin.pointIndex] is the point this chunk is drawn at. A, B, C, D, Offset, Biased(f), SampleGradient(f) and Image are available.",
+      "Usage": "Code",
+      "CodeLanguage": "Hlsl",
+      "GroupTitle": "Shader"
+    },
+    {
+      "InputId": "6d4337b7-ad8f-46c1-9e4f-1a02db39e722"/*Mesh*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 1900.0,
+        "Y": 4135.0
+      }
+    },
+    {
+      "InputId": "72713135-4d07-4088-8c2d-b47842d05b5f"/*UseStretch*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4695.0
+      },
+      "Description": "Stretches each instance by the point's Scale attribute.\n\nOff by default: points from [GeometryToMeshChunks] with WriteSizeToScale, and particles emitted from them, carry the fragment size in Scale, which would scale each chunk by its own size."
+    },
+    {
+      "InputId": "8797ba70-f75a-47e6-818c-1af58632e736"/*GainAndBias*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4415.0
+      },
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true,
+      "ClampMax": true,
+      "Format": "{0:0.000}",
+      "UseVec2Control": "GainAndBias"
+    },
+    {
+      "InputId": "8b7d4a79-dc3c-41c9-af74-ffdf829a5e19"/*Shading*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4590.0
+      },
+      "Description": "Shaded: lit with PBR using the mesh normals.\nFlat: lit with facet normals computed per pixel, giving a faceted look.\nUnlit: the base color and texture as they are, without lighting or shadows."
+    },
+    {
+      "InputId": "9ee3c736-8ce0-4d2f-ba06-b6789c660b29"/*AdditionalDefines*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 5045.0
+      },
+      "Usage": "Code",
+      "CodeLanguage": "Hlsl",
+      "GroupTitle": "Template",
+      "Description": "HLSL code inserted above the pixel shader, e.g. #defines or helper functions used by ShaderCode."
+    },
+    {
+      "InputId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf"/*GPoints*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 1900.0,
+        "Y": 4100.0
+      }
+    },
+    {
+      "InputId": "beb2c4f4-23f8-4fb1-ab1a-9cd30b7649f3"/*A*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4240.0
+      }
+    },
+    {
+      "InputId": "bf1812d9-ca0a-4e54-a08a-518e14114309"/*Offset*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4380.0
+      }
+    },
+    {
+      "InputId": "d02cb45a-5ecf-4fe6-af29-172591f970d9"/*BlendMode*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4940.0
+      },
+      "AddPadding": "True"
+    },
+    {
+      "InputId": "d448b63e-45b5-4672-aef6-174599582d61"/*Color*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4555.0
+      },
+      "GroupTitle": "Settings"
+    },
+    {
+      "InputId": "d8a1c8d3-6e03-44ce-9fea-d93908e328ac"/*FragmentField*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4520.0
+      },
+      "Description": "Optional field whose color is multiplied with each fragment, evaluated at the world position.\n\nTry [SphereSDF] -> [SDFToColor] -> FragmentField."
+    },
+    {
+      "InputId": "e5564d78-3ef1-43fe-9196-4a24b4347f5d"/*UseF1ForSize*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4660.0
+      },
+      "Description": "Scales each instance by the point's F1 attribute."
+    },
+    {
+      "InputId": "e5f2353c-26fc-4db0-99d0-ba9a2e65b96b"/*B*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4275.0
+      }
+    },
+    {
+      "InputId": "ee4bdc0b-6396-48b1-a00f-8e3a5511e940"/*Size*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4625.0
+      },
+      "Description": "Uniform scale of each instance.",
+      "Min": 0.0,
+      "Max": 5.0
+    },
+    {
+      "InputId": "f6467ac2-67b2-4b7f-b943-1f9047868897"/*ShadowBias*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4800.0
+      },
+      "Description": "Depth tolerance when comparing against the shadow map. Increase it to remove shadow acne, decrease it if shadows detach from objects.",
+      "Min": -0.01,
+      "Max": 0.01,
+      "Format": "{0:0.0000}"
+    },
+    {
+      "InputId": "fe8c63fd-cc6f-42a8-9c9f-d7822cde1a6d"/*Image*/,
+      "Position": {
+        "X": 1900.0,
+        "Y": 4485.0
+      }
+    }
+  ],
+  "SymbolChildUis": [
+    {
+      "ChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0"/*IntsToBuffer*/,
+      "SymbolName": "Lib.numbers.int.process.IntsToBuffer",
+      "Position": {
+        "X": 3553.2158,
+        "Y": 4706.787
+      }
+    },
+    {
+      "ChildId": "03821ca4-ab3f-4b2a-81ea-d25869d6f15d"/*GetBufferComponents*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4671.787
+      }
+    },
+    {
+      "ChildId": "0813af52-a09e-4de0-bba8-7ef0d945d795"/*SamplerState*/,
+      "SymbolName": "Types.Gfx.SamplerState",
+      "Position": {
+        "X": 3913.1294,
+        "Y": 5153.457
+      }
+    },
+    {
+      "ChildId": "18074d59-45c3-4ffe-af6c-c94b72a43cdf"/*GetRenderPassState*/,
+      "SymbolName": "Lib.flow.context.GetRenderPassState",
+      "Position": {
+        "X": 3277.9082,
+        "Y": 5080.487
+      }
+    },
+    {
+      "ChildId": "1ac9c284-4e72-44e7-8a1c-701d08f51568"/*Vector3Components*/,
+      "SymbolName": "Lib.numbers.vec3.Vector3Components",
+      "Position": {
+        "X": 3033.1258,
+        "Y": 3634.106
+      }
+    },
+    {
+      "ChildId": "1cb2e070-f741-47a1-a111-6b84c41fd1a5"/*_TransformsCBuffer*/,
+      "SymbolName": "Lib.render._dx11.api._TransformsCBuffer",
+      "Style": "Expanded",
+      "Size": {
+        "X": 110.0,
+        "Y": 23.0
+      },
+      "Position": {
+        "X": 3913.129,
+        "Y": 4558.457
+      }
+    },
+    {
+      "ChildId": "1d2295d5-5758-43e6-804d-06e441bae715"/*ContextCBuffers*/,
+      "SymbolName": "Lib.render.shading._.ContextCBuffers",
+      "Position": {
+        "X": 3913.1294,
+        "Y": 4698.457
+      }
+    },
+    {
+      "ChildId": "21305e8c-1c49-4644-9456-fd21f1386d9c"/*PickBuffer*/,
+      "SymbolName": "Lib.render._dx11.buffer.PickBuffer",
+      "Position": {
+        "X": 3488.8093,
+        "Y": 5011.9937
+      }
+    },
+    {
+      "ChildId": "349ce1c3-022e-4934-b1bf-abeae3841f92"/*GradientsToTexture*/,
+      "SymbolName": "Lib.numbers.color.GradientsToTexture",
+      "Position": {
+        "X": 2642.848,
+        "Y": 3038.4227
+      }
+    },
+    {
+      "ChildId": "3525ac1b-8b20-4c16-9cab-83d62ab40bd7"/*Vertices*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3913.129,
+        "Y": 5048.457
+      }
+    },
+    {
+      "ChildId": "37caf0d1-4e35-4e10-adbf-8026d3bf35d8"/*SrvFromTexture2d*/,
+      "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
+      "Position": {
+        "X": 2782.848,
+        "Y": 3038.4227
+      }
+    },
+    {
+      "ChildId": "381d82ee-5cb2-4526-9fdc-91bafa5230ea"/*Vector2Components*/,
+      "SymbolName": "Lib.numbers.vec2.Vector2Components",
+      "Position": {
+        "X": 3033.1258,
+        "Y": 3774.106
+      }
+    },
+    {
+      "ChildId": "3e60b868-2676-4b18-8f4b-d6ea24665070"/*GetRenderPassState*/,
+      "SymbolName": "Lib.flow.context.GetRenderPassState",
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4811.787
+      }
+    },
+    {
+      "ChildId": "41182165-d1dc-4a1b-82e9-2000255a9189"/*SearchAndReplace*/,
+      "SymbolName": "Lib.string.search.SearchAndReplace",
+      "Position": {
+        "X": 3173.1257,
+        "Y": 4123.46
+      }
+    },
+    {
+      "ChildId": "413db1b8-643e-4e43-b0a2-9bcb91416139"/*PickBlendMode*/,
+      "SymbolName": "Lib.render._dx11.fxsetup.PickBlendMode",
+      "Position": {
+        "X": 3913.1292,
+        "Y": 5469.547
+      }
+    },
+    {
+      "ChildId": "44d73607-feef-4782-a85b-e4447a21d0a3"/*FirstValidTexture*/,
+      "SymbolName": "Lib.image.use.FirstValidTexture",
+      "Position": {
+        "X": 2720.2548,
+        "Y": 2775.343
+      }
+    },
+    {
+      "ChildId": "4da1efa1-8c74-4503-9794-13a2d51c1db4"/*SamplerState*/,
+      "SymbolName": "Types.Gfx.SamplerState",
+      "Position": {
+        "X": 3913.1294,
+        "Y": 5188.457
+      }
+    },
+    {
+      "ChildId": "591864f6-d912-4cdd-afa2-581cd852ffe1"/*RasterizerState*/,
+      "SymbolName": "Types.Gfx.RasterizerState",
+      "Position": {
+        "X": 3913.1292,
+        "Y": 5391.681
+      }
+    },
+    {
+      "ChildId": "5c44a8fb-fb3a-416e-b8c7-940bcf30f4d6"/*BoolToInt*/,
+      "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4741.787
+      }
+    },
+    {
+      "ChildId": "5e432e1f-1cd0-47a0-b930-16fa27264d4d"/*SrvFromTexture2d*/,
+      "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
+      "Position": {
+        "X": 2942.2171,
+        "Y": 2795.5728
+      }
+    },
+    {
+      "ChildId": "63512978-6dfb-4a64-90eb-40468f3618b3"/*OutputMergerStage*/,
+      "SymbolName": "Lib.render._dx11.api.OutputMergerStage",
+      "Position": {
+        "X": 4053.1294,
+        "Y": 5469.547
+      }
+    },
+    {
+      "ChildId": "64007a41-9860-418d-9cf0-e538e96b5bcf"/*GetPbrParameters*/,
+      "SymbolName": "Lib.render.shading._.GetPbrParameters",
+      "Position": {
+        "X": 3913.129,
+        "Y": 4768.457
+      }
+    },
+    {
+      "ChildId": "683a7288-b36b-4460-89a8-878b381ce67e"/*LoadImage*/,
+      "SymbolName": "Lib.image.generate.load.LoadImage",
+      "Position": {
+        "X": 2580.2548,
+        "Y": 2810.343
+      }
+    },
+    {
+      "ChildId": "6e241c1f-38c5-4e6d-8d98-13cba75287c6"/*GetShadowMap*/,
+      "SymbolName": "Lib.render.shading._.GetTextureFromContext",
+      "Position": {
+        "X": 3773.129,
+        "Y": 5118.457
+      }
+    },
+    {
+      "ChildId": "6f61f212-5626-4e31-b119-ed3709ebe49c"/*GetMatrixVar*/,
+      "SymbolName": "Lib.flow.context.GetMatrixVar",
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4138.5107
+      }
+    },
+    {
+      "ChildId": "75aaa313-2fec-4b2a-9590-440a2ba0ca85"/*PrevPoints*/,
+      "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
+      "Position": {
+        "X": 3913.129,
+        "Y": 5013.457
+      }
+    },
+    {
+      "ChildId": "778fb4e5-ea36-4bf4-b8f2-076bc9692b6f"/*_DrawChunksIndirect*/,
+      "SymbolName": "Lib.mesh.draw._._DrawChunksIndirect",
+      "Position": {
+        "X": 4053.1294,
+        "Y": 5599.718
+      }
+    },
+    {
+      "ChildId": "8df40a62-ed3d-49d9-8837-fa49b4e5ef33"/*Rasterizer*/,
+      "SymbolName": "Lib.render._dx11.api.Rasterizer",
+      "Position": {
+        "X": 4053.1294,
+        "Y": 5391.681
+      }
+    },
+    {
+      "ChildId": "8e2b00b0-83b8-484d-a83d-2e87008c77da"/*FloatsToBuffer*/,
+      "SymbolName": "Lib.render._dx11.api.FloatsToBuffer",
+      "Position": {
+        "X": 3553.2158,
+        "Y": 4138.5107
+      }
+    },
+    {
+      "ChildId": "9891f8a1-1153-4577-b5a6-ac28bc7ab876"/*VertexShader*/,
+      "SymbolName": "Types.Gfx.VertexShader",
+      "Position": {
+        "X": 3913.1294,
+        "Y": 4488.457
+      }
+    },
+    {
+      "ChildId": "aaec86dc-d5ac-49c3-9448-057c1bcd40a2"/*_MeshBufferComponents*/,
+      "SymbolName": "Lib.mesh._._MeshBufferComponents",
+      "Position": {
+        "X": 3773.129,
+        "Y": 5048.457
+      }
+    },
+    {
+      "ChildId": "b28087ad-5fc0-4c56-8d38-87f0b1d98555"/*SearchAndReplace*/,
+      "SymbolName": "Lib.string.search.SearchAndReplace",
+      "Position": {
+        "X": 3173.1257,
+        "Y": 4053.46
+      }
+    },
+    {
+      "ChildId": "b3beff4b-fbd6-4159-a976-78db43c30a24"/*draw*/,
+      "SymbolName": "Lib.flow.Execute",
+      "Style": "Resizable",
+      "Size": {
+        "X": 71.43443,
+        "Y": 1515.3278
+      },
+      "Position": {
+        "X": 4511.3286,
+        "Y": 5210.674
+      }
+    },
+    {
+      "ChildId": "c1a33c8b-8f1e-41ed-b32d-ec6635ba3f8e"/*FloatsToBuffer*/,
+      "SymbolName": "Lib.render._dx11.api.FloatsToBuffer",
+      "Position": {
+        "X": 3173.1257,
+        "Y": 3459.106
+      }
+    },
+    {
+      "ChildId": "c466c759-1e69-4dd8-9dd5-f162ab483ebf"/*GetForegroundColor*/,
+      "SymbolName": "Lib.flow.context.GetForegroundColor",
+      "Position": {
+        "X": 3273.2158,
+        "Y": 4138.5107
+      }
+    },
+    {
+      "ChildId": "c5424308-bf42-4033-8653-a8c7e61a057c"/*PixelShaderFromSource*/,
+      "SymbolName": "Types.Gfx.PixelShaderFromSource",
+      "Position": {
+        "X": 3313.1262,
+        "Y": 4123.46
+      }
+    },
+    {
+      "ChildId": "c684310a-e646-437c-af1a-04cdea946cf1"/*InputAssemblerStage*/,
+      "SymbolName": "Lib.render._dx11.api.InputAssemblerStage",
+      "Position": {
+        "X": 4053.1294,
+        "Y": 5315.2534
+      }
+    },
+    {
+      "ChildId": "c7d79230-8185-4253-b772-5ec745c96a0e"/*SetPixelAndVertexShaderStage*/,
+      "SymbolName": "Lib.render._dx11.fxsetup.SetPixelAndVertexShaderStage",
+      "Position": {
+        "X": 4053.1292,
+        "Y": 4488.457
+      }
+    },
+    {
+      "ChildId": "cafcf1d4-7970-42e3-ac46-0eb24f044633"/*SrvFromTexture2d*/,
+      "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
+      "Position": {
+        "X": 3913.129,
+        "Y": 5118.457
+      }
+    },
+    {
+      "ChildId": "cf579fd6-378c-439f-a9c9-54cae1ac2d18"/*SrvFromTexture2d*/,
+      "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
+      "Position": {
+        "X": 3913.1292,
+        "Y": 5083.457
+      }
+    },
+    {
+      "ChildId": "cfc82d12-5cac-4fe8-ad98-852e7874e7a4"/*BlendColors*/,
+      "SymbolName": "Lib.numbers.color.BlendColors",
+      "Position": {
+        "X": 3273.2158,
+        "Y": 4173.511
+      }
+    },
+    {
+      "ChildId": "dbeeb20c-4743-42fe-92fb-a38f12bbba16"/*padding*/,
+      "SymbolName": "Types.Values.Value",
+      "Position": {
+        "X": 3033.1258,
+        "Y": 3739.106
+      }
+    },
+    {
+      "ChildId": "e0ca5422-e688-48a0-b75e-d25aeb716e18"/*Vector4Components*/,
+      "SymbolName": "Lib.numbers.vec4.Vector4Components",
+      "Style": "Resizable",
+      "Size": {
+        "X": 111.079544,
+        "Y": 59.905018
+      },
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4453.5117
+      }
+    },
+    {
+      "ChildId": "e733b234-d625-4b3d-b777-a181cc116e7d"/*Vector4Components*/,
+      "SymbolName": "Lib.numbers.vec4.Vector4Components",
+      "Style": "Resizable",
+      "Size": {
+        "X": 111.079544,
+        "Y": 59.905018
+      },
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4173.511
+      }
+    },
+    {
+      "ChildId": "e8371030-93ad-41f9-a1d8-2895ea6d1971"/*KeepPreviousPointBuffer*/,
+      "SymbolName": "Lib.point.usse.KeepPreviousPointBuffer",
+      "Position": {
+        "X": 3277.9082,
+        "Y": 5004.814
+      }
+    },
+    {
+      "ChildId": "e927fe6d-81ef-4dd4-ae3c-bd801d74e276"/*GetTextureFromContext*/,
+      "SymbolName": "Lib.render.shading._.GetTextureFromContext",
+      "Position": {
+        "X": 3773.1292,
+        "Y": 5083.457
+      }
+    },
+    {
+      "ChildId": "ed5b2a09-615e-4440-b7e2-1810b39f1e5a"/*BoolToInt*/,
+      "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
+      "Position": {
+        "X": 3413.2158,
+        "Y": 4776.787
+      }
+    },
+    {
+      "ChildId": "efd90ca3-16c4-4460-863f-41c61cc500d9"/*GenerateShaderGraphCode*/,
+      "SymbolName": "Lib.field.render._.GenerateShaderGraphCode",
+      "Position": {
+        "X": 3173.1257,
+        "Y": 3878.46
+      }
+    },
+    {
+      "ChildId": "f659da0e-5638-4c7b-a8db-a5ef1e1906d2"/*DepthStencilState*/,
+      "SymbolName": "Types.Gfx.DepthStencilState",
+      "Position": {
+        "X": 3913.1292,
+        "Y": 5504.547
+      }
+    }
+  ],
+  "OutputUis": [
+    {
+      "OutputId": "b9c33a97-1b54-46eb-8774-19f388be3da2",
+      "Position": {
+        "X": 4511.3286,
+        "Y": 5385.674
+      }
+    },
+    {
+      "OutputId": "4fcf25f8-c5d2-41d4-b019-039038151850",
+      "Position": {
+        "X": 4511.3286,
+        "Y": 5455.674
+      }
+    }
+  ]
+}

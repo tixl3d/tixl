@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "786ad268-9a76-4675-a755-6c2922fb3916"/*DrawMeshChunksAtPointsExample*/,
+  "Id": "786ad268-9a76-4675-a755-6c2922fb3916"/*DrawMeshChunksExample*/,
   "Description": "",
   "InputUis": [],
   "SymbolChildUis": [
@@ -41,7 +41,7 @@
     },
     {
       "ChildId": "1831ee2a-6388-4a44-84a0-72d8f5a51784",
-      "SymbolName": "Lib.mesh.draw.DrawMeshChunksAtPoints",
+      "SymbolName": "Lib.mesh.draw.DrawMeshChunks",
       "SectionId": "676994e0-30d5-4efd-95f3-a51e0479fc64",
       "Position": {
         "X": 1320.9945,
