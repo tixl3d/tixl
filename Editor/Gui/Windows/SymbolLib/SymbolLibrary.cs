@@ -585,7 +585,8 @@ internal sealed class SymbolLibrary : Window
     /// </summary>
     private static void HandleDroppingNamespace(NamespaceTreeNode subtree)
     {
-        if (subtree.Namespace.StartsWith(_draggedNamespace))
+        // Dropping a namespace into itself or one of its sub-namespaces
+        if (IsSameOrSubNamespace(subtree.Namespace, _draggedNamespace))
             return;
 
         var targetNamespace = subtree.Namespace;
@@ -601,9 +602,9 @@ internal sealed class SymbolLibrary : Window
             return;
         }
 
-        if (!EditableSymbolProject.TryGetEditableProjectOfNamespace(targetNamespace, out var targetProject))
+        if (!EditableSymbolProject.TryGetEditableProjectOfNamespace(targetNamespace, out _))
         {
-            Log.Warning($"Can't find editable project for {_draggedNamespace}");
+            Log.Warning($"Can't find editable project for {targetNamespace}");
             return;
         }
 
@@ -611,7 +612,7 @@ internal sealed class SymbolLibrary : Window
 
         foreach (var symbol in sourceProject.Symbols.Values)
         {
-            if (!symbol.Namespace.StartsWith(_draggedNamespace, StringComparison.OrdinalIgnoreCase))
+            if (!IsSameOrSubNamespace(symbol.Namespace, _draggedNamespace))
                 continue;
 
             draggedSymbols.Add(symbol);
@@ -622,20 +623,14 @@ internal sealed class SymbolLibrary : Window
                                     ? _draggedNamespace[(lastNamespacePartIndex + 1)..]
                                     : _draggedNamespace;
 
+        // The dragged namespace keeps its name below the target, sub-namespaces keep their path below it:
+        // dragging "a.b" onto "x" moves "a.b.c.d" to "x.b.c.d".
+        var movedNamespaceRoot = targetNamespace + "." + lastNamespacePart;
+
         for (var index = 0; index < draggedSymbols.Count; index++)
         {
             var symbol = draggedSymbols[index];
-            var target = targetNamespace;
-
-            if (symbol.Namespace.StartsWith(_draggedNamespace, StringComparison.OrdinalIgnoreCase)
-                && symbol.Namespace.Length > _draggedNamespace.Length)
-            {
-                target += (symbol.Namespace[_draggedNamespace.Length..]);
-            }
-            else
-            {
-                target = targetNamespace + "." + lastNamespacePart;
-            }
+            var target = movedNamespaceRoot + symbol.Namespace[_draggedNamespace.Length..];
 
             var skipProjectReload = index < draggedSymbols.Count - 1;
             if (!MoveSymbolToNamespace(symbol.Id, target, out var reason, skipProjectReload))
@@ -645,6 +640,12 @@ internal sealed class SymbolLibrary : Window
         }
 
         EditorSymbolPackage.NotifySymbolStructureChange();
+    }
+
+    private static bool IsSameOrSubNamespace(string nameSpace, string parentNamespace)
+    {
+        return nameSpace.StartsWith(parentNamespace, StringComparison.OrdinalIgnoreCase)
+               && (nameSpace.Length == parentNamespace.Length || nameSpace[parentNamespace.Length] == '.');
     }
 
     /// <summary>
