@@ -429,7 +429,7 @@
     {
       "Id": "b89bc6a9-aeab-4eaa-85a7-5b5883eb1d9e"/*_SimulateBoids2*/,
       "SymbolId": "9c3f142f-76d2-4395-9796-3857413084e2",
-      "SymbolName": "Examples.user.pixtur.research._06_boids._SimulateBoids2",
+      "SymbolName": "Examples.Community.pixtur.research._06_boids._SimulateBoids2",
       "InputValues": [
         {
           "Id": "143cf325-a279-4a3b-aac5-32a3dd63a117"/*JitterCellLookup*/,
@@ -567,7 +567,7 @@
     {
       "Id": "fc6691c5-085e-4e89-92ee-d9c721f53ceb"/*_BoidDefinition*/,
       "SymbolId": "6b8db50a-383c-486c-8065-3aefe8c85576",
-      "SymbolName": "Examples.user.pixtur.research._06_boids._BoidDefinition",
+      "SymbolName": "Examples.Community.pixtur.research._06_boids._BoidDefinition",
       "InputValues": [
         {
           "Id": "0ef87235-ea06-406a-b291-5808bd947d8c"/*MaxSpeed*/,

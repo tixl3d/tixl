@@ -1000,7 +1000,7 @@
         {
           "Id": "2aa976e3-a63c-4c7e-80a5-a459b3240388"/*AudioFile*/,
           "Type": "System.String",
-          "Value": "Examples:user/wake/proj-synchotron/soundtrack/synthjam.mp3"
+          "Value": "pixtur.DemosByStill:proj-synchotron/soundtrack/synthjam.mp3"
         },
         {
           "Id": "7110399e-fd85-4053-9a49-cc09760dceb6"/*Volume*/,

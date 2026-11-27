@@ -56,13 +56,13 @@
         "X": 1900.0,
         "Y": 4765.0
       },
+      "GroupTitle": "Shadows",
       "Description": "Offsets the shadow lookup position along the surface normal. Helps against self-shadowing artifacts.",
       "AddPadding": "True",
       "Min": -0.01,
       "Max": 0.01,
       "Scale": 0.001,
-      "Format": "{0:0.0000}",
-      "GroupTitle": "Shadows"
+      "Format": "{0:0.0000}"
     },
     {
       "InputId": "37a9f85e-6261-4d55-84ee-453dba31b18e"/*AlphaCutOff*/,
@@ -70,8 +70,8 @@
         "X": 1900.0,
         "Y": 4730.0
       },
-      "Description": "Fragments with an alpha below this value are discarded. 0 disables alpha testing.",
-      "GroupTitle": "Advanced"
+      "GroupTitle": "Advanced",
+      "Description": "Fragments with an alpha below this value are discarded. 0 disables alpha testing."
     },
     {
       "InputId": "39713fab-d6da-4e3a-9699-c8f58a2bc20e"/*CullMode*/,
@@ -79,8 +79,8 @@
         "X": 1900.0,
         "Y": 4870.0
       },
-      "Description": "Which faces are hidden.\n\nNone: both sides are drawn.\nFront: front faces are hidden, only back faces are visible.\nBack: back faces are hidden (default).",
-      "GroupTitle": "Render State"
+      "GroupTitle": "Render State",
+      "Description": "Which faces are hidden.\n\nNone: both sides are drawn.\nFront: front faces are hidden, only back faces are visible.\nBack: back faces are hidden (default)."
     },
     {
       "InputId": "47fc89b1-8428-49d5-9e2c-9937051b4396"/*EnableZTest*/,
@@ -119,10 +119,10 @@
         "X": 1900.0,
         "Y": 4205.0
       },
+      "GroupTitle": "Shader",
       "Description": "HLSL code inserted into the pixel shader. It must assign the output color to c.\n\nSetupFrag(pin) fills frag from the mesh material, ComputeShadedColor(pin) applies the Shading mode. Points[pin.pointIndex] is the point this chunk is drawn at, pin.chunkIndex the chunk, and Chunk its attributes (Chunk.Color, Chunk.MaterialIndex, Chunk.SeedIndex, ...). A, B, C, D, Offset, Biased(f), SampleGradient(f) and Image are available.",
       "Usage": "Code",
-      "CodeLanguage": "Hlsl",
-      "GroupTitle": "Shader"
+      "CodeLanguage": "Hlsl"
     },
     {
       "InputId": "6d4337b7-ad8f-46c1-9e4f-1a02db39e722"/*Mesh*/,
@@ -167,10 +167,10 @@
         "X": 1900.0,
         "Y": 5045.0
       },
-      "Usage": "Code",
-      "CodeLanguage": "Hlsl",
       "GroupTitle": "Template",
-      "Description": "HLSL code inserted above the pixel shader, e.g. #defines or helper functions used by ShaderCode."
+      "Description": "HLSL code inserted above the pixel shader, e.g. #defines or helper functions used by ShaderCode.",
+      "Usage": "Code",
+      "CodeLanguage": "Hlsl"
     },
     {
       "InputId": "a6f4cb80-ed5e-4824-bbee-968c10a6a6bf"/*GPoints*/,
@@ -265,7 +265,7 @@
   ],
   "SymbolChildUis": [
     {
-      "ChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0"/*IntsToBuffer*/,
+      "ChildId": "005db991-6484-4d74-8c13-3c0e638bb6b0",
       "SymbolName": "Lib.numbers.int.process.IntsToBuffer",
       "Position": {
         "X": 3553.2158,
@@ -273,7 +273,7 @@
       }
     },
     {
-      "ChildId": "03821ca4-ab3f-4b2a-81ea-d25869d6f15d"/*GetBufferComponents*/,
+      "ChildId": "03821ca4-ab3f-4b2a-81ea-d25869d6f15d",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3413.2158,
@@ -281,7 +281,7 @@
       }
     },
     {
-      "ChildId": "0813af52-a09e-4de0-bba8-7ef0d945d795"/*SamplerState*/,
+      "ChildId": "0813af52-a09e-4de0-bba8-7ef0d945d795",
       "SymbolName": "Types.Gfx.SamplerState",
       "Position": {
         "X": 3913.1294,
@@ -289,7 +289,7 @@
       }
     },
     {
-      "ChildId": "18074d59-45c3-4ffe-af6c-c94b72a43cdf"/*GetRenderPassState*/,
+      "ChildId": "18074d59-45c3-4ffe-af6c-c94b72a43cdf",
       "SymbolName": "Lib.flow.context.GetRenderPassState",
       "Position": {
         "X": 3277.9082,
@@ -297,15 +297,15 @@
       }
     },
     {
-      "ChildId": "1ac9c284-4e72-44e7-8a1c-701d08f51568"/*Vector3Components*/,
+      "ChildId": "1ac9c284-4e72-44e7-8a1c-701d08f51568",
       "SymbolName": "Lib.numbers.vec3.Vector3Components",
       "Position": {
-        "X": 3033.1258,
+        "X": 3033.1257,
         "Y": 3634.106
       }
     },
     {
-      "ChildId": "1cb2e070-f741-47a1-a111-6b84c41fd1a5"/*_TransformsCBuffer*/,
+      "ChildId": "1cb2e070-f741-47a1-a111-6b84c41fd1a5",
       "SymbolName": "Lib.render._dx11.api._TransformsCBuffer",
       "Style": "Expanded",
       "Size": {
@@ -318,7 +318,7 @@
       }
     },
     {
-      "ChildId": "1d2295d5-5758-43e6-804d-06e441bae715"/*ContextCBuffers*/,
+      "ChildId": "1d2295d5-5758-43e6-804d-06e441bae715",
       "SymbolName": "Lib.render.shading._.ContextCBuffers",
       "Position": {
         "X": 3913.1294,
@@ -326,7 +326,7 @@
       }
     },
     {
-      "ChildId": "20ea2825-8841-4317-b564-dbcd59f1113d"/*ChunkIndicesSrv*/,
+      "ChildId": "20ea2825-8841-4317-b564-dbcd59f1113d",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3633.13,
@@ -334,7 +334,7 @@
       }
     },
     {
-      "ChildId": "21305e8c-1c49-4644-9456-fd21f1386d9c"/*PickBuffer*/,
+      "ChildId": "21305e8c-1c49-4644-9456-fd21f1386d9c",
       "SymbolName": "Lib.render._dx11.buffer.PickBuffer",
       "Position": {
         "X": 3488.8093,
@@ -342,15 +342,15 @@
       }
     },
     {
-      "ChildId": "349ce1c3-022e-4934-b1bf-abeae3841f92"/*GradientsToTexture*/,
+      "ChildId": "349ce1c3-022e-4934-b1bf-abeae3841f92",
       "SymbolName": "Lib.numbers.color.GradientsToTexture",
       "Position": {
         "X": 2642.848,
-        "Y": 3038.4227
+        "Y": 3038.4226
       }
     },
     {
-      "ChildId": "3525ac1b-8b20-4c16-9cab-83d62ab40bd7"/*Vertices*/,
+      "ChildId": "3525ac1b-8b20-4c16-9cab-83d62ab40bd7",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3913.129,
@@ -358,23 +358,23 @@
       }
     },
     {
-      "ChildId": "37caf0d1-4e35-4e10-adbf-8026d3bf35d8"/*SrvFromTexture2d*/,
+      "ChildId": "37caf0d1-4e35-4e10-adbf-8026d3bf35d8",
       "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
       "Position": {
         "X": 2782.848,
-        "Y": 3038.4227
+        "Y": 3038.4226
       }
     },
     {
-      "ChildId": "381d82ee-5cb2-4526-9fdc-91bafa5230ea"/*Vector2Components*/,
+      "ChildId": "381d82ee-5cb2-4526-9fdc-91bafa5230ea",
       "SymbolName": "Lib.numbers.vec2.Vector2Components",
       "Position": {
-        "X": 3033.1258,
+        "X": 3033.1257,
         "Y": 3774.106
       }
     },
     {
-      "ChildId": "3e60b868-2676-4b18-8f4b-d6ea24665070"/*GetRenderPassState*/,
+      "ChildId": "3e60b868-2676-4b18-8f4b-d6ea24665070",
       "SymbolName": "Lib.flow.context.GetRenderPassState",
       "Position": {
         "X": 3413.2158,
@@ -382,7 +382,7 @@
       }
     },
     {
-      "ChildId": "41182165-d1dc-4a1b-82e9-2000255a9189"/*SearchAndReplace*/,
+      "ChildId": "41182165-d1dc-4a1b-82e9-2000255a9189",
       "SymbolName": "Lib.string.search.SearchAndReplace",
       "Position": {
         "X": 3173.1257,
@@ -390,7 +390,7 @@
       }
     },
     {
-      "ChildId": "413db1b8-643e-4e43-b0a2-9bcb91416139"/*PickBlendMode*/,
+      "ChildId": "413db1b8-643e-4e43-b0a2-9bcb91416139",
       "SymbolName": "Lib.render._dx11.fxsetup.PickBlendMode",
       "Position": {
         "X": 3913.1292,
@@ -398,15 +398,15 @@
       }
     },
     {
-      "ChildId": "44d73607-feef-4782-a85b-e4447a21d0a3"/*FirstValidTexture*/,
+      "ChildId": "44d73607-feef-4782-a85b-e4447a21d0a3",
       "SymbolName": "Lib.image.use.FirstValidTexture",
       "Position": {
-        "X": 2720.2548,
+        "X": 2720.255,
         "Y": 2775.343
       }
     },
     {
-      "ChildId": "4da1efa1-8c74-4503-9794-13a2d51c1db4"/*SamplerState*/,
+      "ChildId": "4da1efa1-8c74-4503-9794-13a2d51c1db4",
       "SymbolName": "Types.Gfx.SamplerState",
       "Position": {
         "X": 3913.1294,
@@ -414,7 +414,7 @@
       }
     },
     {
-      "ChildId": "591864f6-d912-4cdd-afa2-581cd852ffe1"/*RasterizerState*/,
+      "ChildId": "591864f6-d912-4cdd-afa2-581cd852ffe1",
       "SymbolName": "Types.Gfx.RasterizerState",
       "Position": {
         "X": 3913.1292,
@@ -422,7 +422,7 @@
       }
     },
     {
-      "ChildId": "5c44a8fb-fb3a-416e-b8c7-940bcf30f4d6"/*BoolToInt*/,
+      "ChildId": "5c44a8fb-fb3a-416e-b8c7-940bcf30f4d6",
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "Position": {
         "X": 3413.2158,
@@ -430,15 +430,15 @@
       }
     },
     {
-      "ChildId": "5e432e1f-1cd0-47a0-b930-16fa27264d4d"/*SrvFromTexture2d*/,
+      "ChildId": "5e432e1f-1cd0-47a0-b930-16fa27264d4d",
       "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
       "Position": {
-        "X": 2942.2171,
+        "X": 2942.217,
         "Y": 2795.5728
       }
     },
     {
-      "ChildId": "63512978-6dfb-4a64-90eb-40468f3618b3"/*OutputMergerStage*/,
+      "ChildId": "63512978-6dfb-4a64-90eb-40468f3618b3",
       "SymbolName": "Lib.render._dx11.api.OutputMergerStage",
       "Position": {
         "X": 4053.1294,
@@ -446,7 +446,7 @@
       }
     },
     {
-      "ChildId": "64007a41-9860-418d-9cf0-e538e96b5bcf"/*GetPbrParameters*/,
+      "ChildId": "64007a41-9860-418d-9cf0-e538e96b5bcf",
       "SymbolName": "Lib.render.shading._.GetPbrParameters",
       "Position": {
         "X": 3913.129,
@@ -454,15 +454,15 @@
       }
     },
     {
-      "ChildId": "683a7288-b36b-4460-89a8-878b381ce67e"/*LoadImage*/,
+      "ChildId": "683a7288-b36b-4460-89a8-878b381ce67e",
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "Position": {
-        "X": 2580.2548,
+        "X": 2580.255,
         "Y": 2810.343
       }
     },
     {
-      "ChildId": "6e241c1f-38c5-4e6d-8d98-13cba75287c6"/*GetShadowMap*/,
+      "ChildId": "6e241c1f-38c5-4e6d-8d98-13cba75287c6",
       "SymbolName": "Lib.render.shading._.GetTextureFromContext",
       "Position": {
         "X": 3773.129,
@@ -470,7 +470,7 @@
       }
     },
     {
-      "ChildId": "6f61f212-5626-4e31-b119-ed3709ebe49c"/*GetMatrixVar*/,
+      "ChildId": "6f61f212-5626-4e31-b119-ed3709ebe49c",
       "SymbolName": "Lib.flow.context.GetMatrixVar",
       "Position": {
         "X": 3413.2158,
@@ -478,7 +478,7 @@
       }
     },
     {
-      "ChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02"/*ChunkDefsSrv*/,
+      "ChildId": "73f86374-f6ab-4410-90e9-fc017d15bb02",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3633.13,
@@ -486,7 +486,7 @@
       }
     },
     {
-      "ChildId": "75aaa313-2fec-4b2a-9590-440a2ba0ca85"/*PrevPoints*/,
+      "ChildId": "75aaa313-2fec-4b2a-9590-440a2ba0ca85",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3913.129,
@@ -494,7 +494,7 @@
       }
     },
     {
-      "ChildId": "778fb4e5-ea36-4bf4-b8f2-076bc9692b6f"/*_DrawChunksIndirect*/,
+      "ChildId": "778fb4e5-ea36-4bf4-b8f2-076bc9692b6f",
       "SymbolName": "Lib.mesh.draw._._DrawChunksIndirect",
       "Position": {
         "X": 4053.1294,
@@ -502,7 +502,7 @@
       }
     },
     {
-      "ChildId": "8df40a62-ed3d-49d9-8837-fa49b4e5ef33"/*Rasterizer*/,
+      "ChildId": "8df40a62-ed3d-49d9-8837-fa49b4e5ef33",
       "SymbolName": "Lib.render._dx11.api.Rasterizer",
       "Position": {
         "X": 4053.1294,
@@ -510,7 +510,7 @@
       }
     },
     {
-      "ChildId": "8e2b00b0-83b8-484d-a83d-2e87008c77da"/*FloatsToBuffer*/,
+      "ChildId": "8e2b00b0-83b8-484d-a83d-2e87008c77da",
       "SymbolName": "Lib.render._dx11.api.FloatsToBuffer",
       "Position": {
         "X": 3553.2158,
@@ -518,7 +518,7 @@
       }
     },
     {
-      "ChildId": "8ffbff99-ee54-40e2-9249-009e91b7f414"/*_MeshChunkPivotPoints*/,
+      "ChildId": "8ffbff99-ee54-40e2-9249-009e91b7f414",
       "SymbolName": "Lib.mesh.draw._._MeshChunkPivotPoints",
       "Position": {
         "X": 2080.0,
@@ -526,7 +526,7 @@
       }
     },
     {
-      "ChildId": "9891f8a1-1153-4577-b5a6-ac28bc7ab876"/*VertexShader*/,
+      "ChildId": "9891f8a1-1153-4577-b5a6-ac28bc7ab876",
       "SymbolName": "Types.Gfx.VertexShader",
       "Position": {
         "X": 3913.1294,
@@ -534,7 +534,7 @@
       }
     },
     {
-      "ChildId": "aaec86dc-d5ac-49c3-9448-057c1bcd40a2"/*_MeshBufferComponents*/,
+      "ChildId": "aaec86dc-d5ac-49c3-9448-057c1bcd40a2",
       "SymbolName": "Lib.mesh._._MeshBufferComponents",
       "Position": {
         "X": 3773.129,
@@ -542,7 +542,7 @@
       }
     },
     {
-      "ChildId": "b28087ad-5fc0-4c56-8d38-87f0b1d98555"/*SearchAndReplace*/,
+      "ChildId": "b28087ad-5fc0-4c56-8d38-87f0b1d98555",
       "SymbolName": "Lib.string.search.SearchAndReplace",
       "Position": {
         "X": 3173.1257,
@@ -550,7 +550,7 @@
       }
     },
     {
-      "ChildId": "b3beff4b-fbd6-4159-a976-78db43c30a24"/*draw*/,
+      "ChildId": "b3beff4b-fbd6-4159-a976-78db43c30a24",
       "SymbolName": "Lib.flow.Execute",
       "Style": "Resizable",
       "Size": {
@@ -563,7 +563,7 @@
       }
     },
     {
-      "ChildId": "c1a33c8b-8f1e-41ed-b32d-ec6635ba3f8e"/*FloatsToBuffer*/,
+      "ChildId": "c1a33c8b-8f1e-41ed-b32d-ec6635ba3f8e",
       "SymbolName": "Lib.render._dx11.api.FloatsToBuffer",
       "Position": {
         "X": 3173.1257,
@@ -571,7 +571,7 @@
       }
     },
     {
-      "ChildId": "c466c759-1e69-4dd8-9dd5-f162ab483ebf"/*GetForegroundColor*/,
+      "ChildId": "c466c759-1e69-4dd8-9dd5-f162ab483ebf",
       "SymbolName": "Lib.flow.context.GetForegroundColor",
       "Position": {
         "X": 3273.2158,
@@ -579,7 +579,7 @@
       }
     },
     {
-      "ChildId": "c5424308-bf42-4033-8653-a8c7e61a057c"/*PixelShaderFromSource*/,
+      "ChildId": "c5424308-bf42-4033-8653-a8c7e61a057c",
       "SymbolName": "Types.Gfx.PixelShaderFromSource",
       "Position": {
         "X": 3313.1262,
@@ -587,7 +587,7 @@
       }
     },
     {
-      "ChildId": "c684310a-e646-437c-af1a-04cdea946cf1"/*InputAssemblerStage*/,
+      "ChildId": "c684310a-e646-437c-af1a-04cdea946cf1",
       "SymbolName": "Lib.render._dx11.api.InputAssemblerStage",
       "Position": {
         "X": 4053.1294,
@@ -595,7 +595,7 @@
       }
     },
     {
-      "ChildId": "c7d79230-8185-4253-b772-5ec745c96a0e"/*SetPixelAndVertexShaderStage*/,
+      "ChildId": "c7d79230-8185-4253-b772-5ec745c96a0e",
       "SymbolName": "Lib.render._dx11.fxsetup.SetPixelAndVertexShaderStage",
       "Position": {
         "X": 4053.1292,
@@ -603,7 +603,7 @@
       }
     },
     {
-      "ChildId": "cafcf1d4-7970-42e3-ac46-0eb24f044633"/*SrvFromTexture2d*/,
+      "ChildId": "cafcf1d4-7970-42e3-ac46-0eb24f044633",
       "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
       "Position": {
         "X": 3913.129,
@@ -611,7 +611,7 @@
       }
     },
     {
-      "ChildId": "cf579fd6-378c-439f-a9c9-54cae1ac2d18"/*SrvFromTexture2d*/,
+      "ChildId": "cf579fd6-378c-439f-a9c9-54cae1ac2d18",
       "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
       "Position": {
         "X": 3913.1292,
@@ -619,7 +619,7 @@
       }
     },
     {
-      "ChildId": "cfc82d12-5cac-4fe8-ad98-852e7874e7a4"/*BlendColors*/,
+      "ChildId": "cfc82d12-5cac-4fe8-ad98-852e7874e7a4",
       "SymbolName": "Lib.numbers.color.BlendColors",
       "Position": {
         "X": 3273.2158,
@@ -627,15 +627,15 @@
       }
     },
     {
-      "ChildId": "dbeeb20c-4743-42fe-92fb-a38f12bbba16"/*padding*/,
+      "ChildId": "dbeeb20c-4743-42fe-92fb-a38f12bbba16",
       "SymbolName": "Types.Values.Value",
       "Position": {
-        "X": 3033.1258,
+        "X": 3033.1257,
         "Y": 3739.106
       }
     },
     {
-      "ChildId": "e0ca5422-e688-48a0-b75e-d25aeb716e18"/*Vector4Components*/,
+      "ChildId": "e0ca5422-e688-48a0-b75e-d25aeb716e18",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Style": "Resizable",
       "Size": {
@@ -648,7 +648,7 @@
       }
     },
     {
-      "ChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf"/*PointsOrChunkPivots*/,
+      "ChildId": "e2bf44e7-d81d-4e73-abb0-dd6972ee9dbf",
       "SymbolName": "Lib.render._dx11.buffer.FirstValidBuffer",
       "Position": {
         "X": 2080.0,
@@ -656,7 +656,7 @@
       }
     },
     {
-      "ChildId": "e733b234-d625-4b3d-b777-a181cc116e7d"/*Vector4Components*/,
+      "ChildId": "e733b234-d625-4b3d-b777-a181cc116e7d",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Style": "Resizable",
       "Size": {
@@ -669,7 +669,7 @@
       }
     },
     {
-      "ChildId": "e8371030-93ad-41f9-a1d8-2895ea6d1971"/*KeepPreviousPointBuffer*/,
+      "ChildId": "e8371030-93ad-41f9-a1d8-2895ea6d1971",
       "SymbolName": "Lib.point.usse.KeepPreviousPointBuffer",
       "Position": {
         "X": 3277.9082,
@@ -677,7 +677,7 @@
       }
     },
     {
-      "ChildId": "e927fe6d-81ef-4dd4-ae3c-bd801d74e276"/*GetTextureFromContext*/,
+      "ChildId": "e927fe6d-81ef-4dd4-ae3c-bd801d74e276",
       "SymbolName": "Lib.render.shading._.GetTextureFromContext",
       "Position": {
         "X": 3773.1292,
@@ -685,7 +685,7 @@
       }
     },
     {
-      "ChildId": "ed5b2a09-615e-4440-b7e2-1810b39f1e5a"/*BoolToInt*/,
+      "ChildId": "ed5b2a09-615e-4440-b7e2-1810b39f1e5a",
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "Position": {
         "X": 3413.2158,
@@ -693,7 +693,7 @@
       }
     },
     {
-      "ChildId": "efd90ca3-16c4-4460-863f-41c61cc500d9"/*GenerateShaderGraphCode*/,
+      "ChildId": "efd90ca3-16c4-4460-863f-41c61cc500d9",
       "SymbolName": "Lib.field.render._.GenerateShaderGraphCode",
       "Position": {
         "X": 3173.1257,
@@ -701,7 +701,7 @@
       }
     },
     {
-      "ChildId": "f659da0e-5638-4c7b-a8db-a5ef1e1906d2"/*DepthStencilState*/,
+      "ChildId": "f659da0e-5638-4c7b-a8db-a5ef1e1906d2",
       "SymbolName": "Types.Gfx.DepthStencilState",
       "Position": {
         "X": 3913.1292,
@@ -709,7 +709,7 @@
       }
     },
     {
-      "ChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7"/*ChunkAttributesSrv*/,
+      "ChildId": "fa45b3f2-b8b0-43a1-a8b5-609771391aa7",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
         "X": 3633.13,
@@ -719,14 +719,14 @@
   ],
   "OutputUis": [
     {
-      "OutputId": "b9c33a97-1b54-46eb-8774-19f388be3da2",
+      "OutputId": "b9c33a97-1b54-46eb-8774-19f388be3da2"/*Output*/,
       "Position": {
         "X": 4511.3286,
         "Y": 5385.674
       }
     },
     {
-      "OutputId": "4fcf25f8-c5d2-41d4-b019-039038151850",
+      "OutputId": "4fcf25f8-c5d2-41d4-b019-039038151850"/*OutShaderCode*/,
       "Position": {
         "X": 4511.3286,
         "Y": 5455.674

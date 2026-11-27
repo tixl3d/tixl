@@ -57,7 +57,7 @@
         {
           "Id": "05acba8d-1dd1-4d6c-beff-e11e466f7253"/*FilePath*/,
           "Type": "System.String",
-          "Value": "Examples:user/pixtur/research/SvgFonts/MononoHard_font.svg"
+          "Value": "Examples.Community:pixtur/research/SvgFonts/MononoHard_font.svg"
         },
         {
           "Id": "8ee43c95-869e-4390-a567-cb0bb9c31bdd"/*Text*/,

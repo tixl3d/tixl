@@ -133,7 +133,7 @@
         {
           "Id": "76cc3811-4ae0-48b2-a119-890db5a4eeb2"/*Path*/,
           "Type": "System.String",
-          "Value": "Examples:user/1x/LookTest/Metal046A_1K-JPG_Roughness.jpg"
+          "Value": "Examples.Community:1x/LookTest/Metal046A_1K-JPG_Roughness.jpg"
         }
       ],
       "Outputs": []
@@ -926,7 +926,7 @@
         {
           "Id": "76cc3811-4ae0-48b2-a119-890db5a4eeb2"/*Path*/,
           "Type": "System.String",
-          "Value": "Examples:user/1x/LookTest/PaintedBricks004_1K-JPG_NormalDX.jpg"
+          "Value": "Examples.Community:1x/LookTest/PaintedBricks004_1K-JPG_NormalDX.jpg"
         }
       ],
       "Outputs": []
@@ -1417,7 +1417,7 @@
         {
           "Id": "76cc3811-4ae0-48b2-a119-890db5a4eeb2"/*Path*/,
           "Type": "System.String",
-          "Value": "Examples:user/1x/LookTest/Metal046A_1K-JPG_NormalDX.jpg"
+          "Value": "Examples.Community:1x/LookTest/Metal046A_1K-JPG_NormalDX.jpg"
         }
       ],
       "Outputs": []

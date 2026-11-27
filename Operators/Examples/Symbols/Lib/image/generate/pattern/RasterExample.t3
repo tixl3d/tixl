@@ -273,7 +273,7 @@
         {
           "Id": "625951af-5f99-4171-b5b0-c97413121f56"/*Path*/,
           "Type": "System.String",
-          "Value": "Examples:user/wake/proj-synchotron/soundtrack/synthjam.mp3"
+          "Value": "pixtur.DemosByStill:proj-synchotron/soundtrack/synthjam.mp3"
         },
         {
           "Id": "8f2e6b10-4c5d-4e8f-9a1b-2c3d4e5f6a70"/*Display*/,
