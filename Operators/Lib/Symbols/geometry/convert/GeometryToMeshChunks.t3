@@ -3,8 +3,16 @@
   "Id": "c7e3a9f1-5d28-4b64-8a0f-2e9c6b1d7f35"/*GeometryToMeshChunks*/,
   "Inputs": [
     {
+      "Id": "19c643ba-910d-41a9-beb6-50d58d57e993"/*SetF2To*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "49f97c2e-bcde-4fcc-97e1-edfe9af443de"/*WriteSizeToScale*/,
       "DefaultValue": true
+    },
+    {
+      "Id": "5ea95b16-cd95-49f2-a92f-d0fe901daaf7"/*SetF1To*/,
+      "DefaultValue": ""
     },
     {
       "Id": "7f2c9e4b-d631-4a85-b9e7-0c5d8a3f1b62"/*Geometry*/,

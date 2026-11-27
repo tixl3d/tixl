@@ -15,7 +15,8 @@ struct MeshChunkAttributes
     float4 Color;
     float BoundingRadius;
     int SeedIndex;
-    float2 __padding;
+    float F1;
+    float F2;
 };
 
 /** The chunk a point places: ChunkIndices repeated over the points, or point n places chunk n without them. */
@@ -38,5 +39,7 @@ MeshChunkAttributes GetChunkAttributesOrDefault(StructuredBuffer<MeshChunkAttrib
     neutral.MaterialIndex = -1;
     neutral.Color = 1;
     neutral.SeedIndex = chunkIndex;
+    neutral.F1 = 1;
+    neutral.F2 = chunkIndex;
     return neutral;
 }

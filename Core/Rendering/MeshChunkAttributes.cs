@@ -30,7 +30,15 @@ public struct MeshChunkAttributes
     [FieldOffset(36)]
     public int SeedIndex;
 
+    /// <summary>Free values for the points that place the chunk, like the F1 and F2 of a point.</summary>
+    [FieldOffset(40)]
+    public float F1;
+
+    /// <inheritdoc cref="F1"/>
+    [FieldOffset(44)]
+    public float F2;
+
     public const int Stride = 48;
 
-    public static MeshChunkAttributes Default => new() { MaterialIndex = -1, Color = Vector4.One };
+    public static MeshChunkAttributes Default => new() { MaterialIndex = -1, Color = Vector4.One, F1 = 1 };
 }

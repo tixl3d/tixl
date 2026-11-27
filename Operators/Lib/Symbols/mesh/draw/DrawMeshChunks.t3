@@ -33,7 +33,7 @@
     },
     {
       "Id": "5ff607e0-a3db-4ece-93dc-3713669def9e"/*UseF1ForSize*/,
-      "DefaultValue": true
+      "DefaultValue": false
     },
     {
       "Id": "7d609639-d9f3-4c7c-9fde-91c71a29aedc"/*UseStretch*/,

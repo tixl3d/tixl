@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "9c56088a-cef4-49d1-8f7d-b11d72fe641d"/*CustomDrawMeshChunks*/,
-  "Description": "Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.\n\nWorks like [DrawMeshChunks]: the mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene], and ChunkIndices selects the chunk for each point. ShaderCode replaces the pixel shading. The default code reproduces [DrawMeshChunks]. Points[pin.pointIndex] is the point a fragment belongs to, pin.chunkIndex the chunk it shows, and Chunk holds that chunk's attributes (Color, MaterialIndex, Pivot, BoundingRadius, SeedIndex) when the mesh carries them, e.g. from [GeometryToMeshChunks] or [LoadGltfScene]. A connected FragmentField is sampled with GetField().\n\nSee also: [CustomDrawMesh], [DrawMeshChunks]",
+  "Description": "Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.\n\nWorks like [DrawMeshChunks]: the mesh needs chunk definitions, e.g. from [GeometryToMeshChunks] or [LoadGltfScene], and ChunkIndices selects the chunk for each point. ShaderCode replaces the pixel shading. The default code reproduces [DrawMeshChunks]. Points[pin.pointIndex] is the point a fragment belongs to, pin.chunkIndex the chunk it shows, and Chunk holds that chunk's attributes (Color, MaterialIndex, Pivot, BoundingRadius, SeedIndex, F1, F2) when the mesh carries them, e.g. from [GeometryToMeshChunks] or [LoadGltfScene]. A connected FragmentField is sampled with GetField().\n\nSee also: [CustomDrawMesh], [DrawMeshChunks]",
   "SymbolTags": "192",
   "InputUis": [
     {

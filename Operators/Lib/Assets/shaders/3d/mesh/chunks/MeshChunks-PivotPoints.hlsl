@@ -1,5 +1,5 @@
 // One point per chunk at the chunk's pivot, so a mesh's chunks can be drawn where they came from without a
-// separate point list. Matches the points [GeometryToMeshChunks] outputs: F1 = 1, F2 = seed index.
+// separate point list. F1 and F2 come from the chunk attributes, as on the points [GeometryToMeshChunks] outputs.
 
 #include "shared/point.hlsl"
 #include "shared/mesh-chunks.hlsl"
@@ -24,10 +24,10 @@ void main(uint3 threadId : SV_DispatchThreadID)
 
     Point p;
     p.Position = attributes.Pivot;
-    p.FX1 = 1;
+    p.FX1 = attributes.F1;
     p.Rotation = float4(0, 0, 0, 1);
     p.Color = 1;
     p.Scale = 1;
-    p.FX2 = attributes.SeedIndex;
+    p.FX2 = attributes.F2;
     Points[chunkIndex] = p;
 }

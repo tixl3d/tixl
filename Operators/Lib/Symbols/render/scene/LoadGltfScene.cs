@@ -460,6 +460,7 @@ public class LoadGltfScene : Instance<LoadGltfScene>
                                                              Color = materialDef?.PbrParameters.BaseColor ?? Vector4.One,
                                                              BoundingRadius = BoundingRadius(vertexBufferData),
                                                              SeedIndex = currentChunkIndex,
+                                                             F2 = currentChunkIndex,
                                                          });
                         _chunkDefIndicesForPrimitives[meshPrimitive] = currentChunkIndex;
                         counters.VertexCount += vertexBufferData.Length;

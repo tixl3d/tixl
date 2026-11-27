@@ -65,3 +65,15 @@ Create [StringToCurves] with the text `TIXL` → [ExtrudeCurves] → [GeometryTo
 
 **Expected:**
 - Each letter has a different color, taken from its character index (`Chunk.SeedIndex`).
+
+## Step: Setting F1 and F2 of the chunks
+
+**Action:**
+In the `TIXL` setup from the previous step, set **SetF1To** of [GeometryToMeshChunks] to `<NormalizedIndex>`, enable
+**UseF1ForSize** on a [DrawMeshChunks] drawing its GPoints, then disconnect GPoints. Open the **SetF1To** dropdown.
+
+**Expected:**
+- The letters grow from nothing (T) to full size (L), both with GPoints connected and without it.
+- The dropdown lists `<Default>`, `<Index>`, `<NormalizedIndex>`, `<SeedIndex>`, `<Size>` and the float and int
+  attributes of the input geometry.
+- Typing a name that isn't an attribute shows a warning on [GeometryToMeshChunks] and keeps F1 at 1.
