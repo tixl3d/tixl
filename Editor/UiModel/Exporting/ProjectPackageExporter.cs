@@ -460,7 +460,29 @@ internal static class ProjectPackageExporter
             }
         }
 
+        // Helper code outside Symbols/ (Utils/ by convention) compiles into the package too
+        var includedSubdirectories = new HashSet<string>(IncludedSubdirectories, StringComparer.OrdinalIgnoreCase);
+        foreach (var directory in Directory.EnumerateDirectories(projectFolder))
+        {
+            var directoryName = Path.GetFileName(directory);
+            if (includedSubdirectories.Contains(directoryName) || IsExcludedFromCompile(directoryName))
+                continue;
+
+            foreach (var path in Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
+            {
+                var fullPath = Path.GetFullPath(path);
+                if (!excludedFiles.Contains(fullPath))
+                    files.Add((fullPath, Path.GetRelativePath(projectFolder, fullPath)));
+            }
+        }
+
         return files;
+    }
+
+    /** Top-level folders a TiXL project file excludes from compiling: build output and machine-local folders. */
+    private static bool IsExcludedFromCompile(string directoryName)
+    {
+        return directoryName.StartsWith('.') || _foldersExcludedFromCompile.Contains(directoryName);
     }
 
     /// <summary>
@@ -608,4 +630,9 @@ internal static class ProjectPackageExporter
                    ? $"{bytes / (1024.0 * 1024.0):0.0} MB"
                    : $"{bytes / 1024.0:0.0} KB";
     }
+
+    private static readonly HashSet<string> _foldersExcludedFromCompile = new(StringComparer.OrdinalIgnoreCase)
+                                                                              {
+                                                                                  "bin", "obj", "Export", "Render", "Screenshots",
+                                                                              };
 }

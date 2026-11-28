@@ -9,13 +9,17 @@ using T3.Core.Settings;
 namespace T3.Editor.ExtensionPackages;
 
 /// <summary>
-/// Optional operator packages installed into the settings folder (one per TiXL version, so an extension never meets
-/// an editor it wasn't built for). Installing and removing only stage changes; they are applied at the next start,
+/// Optional operator packages installed into the settings folder (one per TiXL version). A precompiled extension
+/// loads only into the major.minor version it was built for; a source extension is compiled by the editor
+/// (<see cref="SourceExtensions"/>). Installing and removing only stage changes; they are applied at the next start,
 /// before any package is loaded, so nothing in use is ever replaced.
 /// </summary>
 internal static class InstalledExtensions
 {
     internal sealed record InstalledExtension(string Id, string Title, string Version, string Sha256);
+
+    /** An extension ready to load: its package folder, the folder with its assembly, and how to read it. */
+    internal readonly record struct LoadableExtension(string Folder, string AssemblyDirectory, bool IsSource);
 
     internal sealed record PendingChanges(Dictionary<string, InstalledExtension> Install, List<string> Remove)
     {
@@ -119,11 +123,11 @@ internal static class InstalledExtensions
     }
 
     /// <summary>
-    /// The package folders of installed extensions that this editor can load. Skips extensions built for another
-    /// TiXL version and those whose package id is already loaded (in a source build the package compiles from the
-    /// repository instead).
+    /// The installed extensions that this editor can load, compiling source extensions that have no current build.
+    /// Skips precompiled extensions built for another TiXL version, source extensions that don't compile, and those
+    /// whose package id is already loaded (in a source build the package compiles from the repository instead).
     /// </summary>
-    public static IEnumerable<string> LoadablePackageDirectories(Func<Guid, bool> isPackageLoaded, Version editorVersion)
+    public static IEnumerable<LoadableExtension> LoadableExtensions(Func<Guid, bool> isPackageLoaded, Version editorVersion)
     {
         if (!System.IO.Directory.Exists(Directory))
             yield break;
@@ -134,10 +138,31 @@ internal static class InstalledExtensions
             if (name.StartsWith('.'))
                 continue;
 
-            if (!AssemblyInformation.TryLoadReleaseInfo(directory, out var releaseInfo))
+            bool isSource;
+            string? assemblyDirectory;
+            try
+            {
+                isSource = SourceExtensions.IsSourceExtension(directory);
+                if (!isSource)
+                {
+                    assemblyDirectory = directory;
+                }
+                else if (!SourceExtensions.TryGetBuildDirectory(directory, out assemblyDirectory))
+                {
+                    continue;
+                }
+            }
+            catch (Exception e)
+            {
+                // A broken extension must never keep the editor from loading the bundled packages and projects
+                Log.Error($"Skipping extension {name}: {e.Message}");
+                continue;
+            }
+
+            if (!AssemblyInformation.TryLoadReleaseInfo(assemblyDirectory, out var releaseInfo))
                 continue;
 
-            if (releaseInfo.EditorVersion.Major != editorVersion.Major || releaseInfo.EditorVersion.Minor != editorVersion.Minor)
+            if (!isSource && (releaseInfo.EditorVersion.Major != editorVersion.Major || releaseInfo.EditorVersion.Minor != editorVersion.Minor))
             {
                 Log.Warning($"Skipping extension {name}: built for TiXL {releaseInfo.EditorVersion}, this is {editorVersion}. "
                             + "Install it again from Settings → Extensions.");
@@ -150,7 +175,7 @@ internal static class InstalledExtensions
                 continue;
             }
 
-            yield return directory;
+            yield return new LoadableExtension(directory, assemblyDirectory, isSource);
         }
     }
 

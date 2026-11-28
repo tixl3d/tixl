@@ -259,10 +259,13 @@ internal static partial class ProjectSetup
         foreach (var package in _activePackages)
             loadedIds.Add(package.Id);
 
-        foreach (var directory in InstalledExtensions.LoadablePackageDirectories(loadedIds.Contains, Program.Version))
+        foreach (var extension in InstalledExtensions.LoadableExtensions(loadedIds.Contains, Program.Version))
         {
-            AddToLoadedPackages(new EditorSymbolPackage(new AssemblyInformation(directory), null));
-            Log.Info($"Loaded extension {Path.GetFileName(directory)}");
+            var assembly = new AssemblyInformation(extension.AssemblyDirectory);
+            AddToLoadedPackages(extension.IsSource
+                                    ? new SourceExtensionPackage(assembly, extension.Folder)
+                                    : new EditorSymbolPackage(assembly, null));
+            Log.Info($"Loaded extension {Path.GetFileName(extension.Folder)}");
         }
     }
 

@@ -194,6 +194,9 @@ internal static class Compiler
         return true;
     }
 
+    /** The reference assemblies and source generators the built-in compiler needs, shared by all its compiles. */
+    internal static CompilerSupport InProcessCompilerSupport => _compilerSupport.Value;
+
     /// <summary>
     /// Builds the project with the compiler built into the editor. Returns false if the project needs the .NET SDK or
     /// the in-process build itself failed, so the caller falls back to `dotnet build`.

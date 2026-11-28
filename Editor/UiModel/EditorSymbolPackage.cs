@@ -412,6 +412,21 @@ internal class EditorSymbolPackage : SymbolPackage
         }
     }
 
+    /// <summary>
+    /// Files of a project-layout package: operators live with their .t3 and .t3ui in the Symbols folder. Everything
+    /// else in the project directory (helper code, assets, docs) is deliberately ignored by symbol discovery;
+    /// <see cref="Migrations.Steps.To2_SymbolsFolder"/> moves format-V1 root-level layouts there on load.
+    /// </summary>
+    protected IEnumerable<string> FindFilesOfType(string fileExtension)
+    {
+        var symbolsDirectory = new DirectoryInfo(Path.Combine(Folder, FileLocations.SymbolsSubfolder));
+        if (!symbolsDirectory.Exists)
+            return [];
+
+        return symbolsDirectory.EnumerateFiles($"*{fileExtension}", SearchOption.AllDirectories)
+                               .Select(x => x.FullName);
+    }
+
     protected virtual IEnumerable<string> SourceCodeSearchFiles
     {
         get

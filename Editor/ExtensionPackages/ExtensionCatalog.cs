@@ -243,8 +243,9 @@ internal static class ExtensionCatalog
     }
 
     /// <summary>
-    /// Unpacks the package folder of a .nupkg into the staging folder of the extension and checks that it is a TiXL
-    /// operator package for this version.
+    /// Unpacks a .nupkg into the staging folder of the extension and checks that it is a TiXL package: a build for
+    /// this version (packed by pack-extensions.py), or a project exported with Share Project, which the editor
+    /// compiles itself.
     /// </summary>
     private static void StageArchive(string archivePath, string name)
     {
@@ -254,20 +255,36 @@ internal static class ExtensionCatalog
         Directory.CreateDirectory(staging);
 
         var stagingRoot = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
+        bool isProjectPackage;
         using (var archive = ZipFile.OpenRead(archivePath))
         {
+            isProjectPackage = ReadPackageType(archive, archivePath) == ProjectPackageType;
+            var packageFolder = isProjectPackage ? string.Empty : PackageFolderInArchive;
             foreach (var entry in archive.Entries)
             {
-                if (!entry.FullName.StartsWith(PackageFolderInArchive, StringComparison.Ordinal) || entry.FullName.EndsWith('/'))
+                if (!entry.FullName.StartsWith(packageFolder, StringComparison.Ordinal) || entry.FullName.EndsWith('/'))
                     continue;
 
-                var target = Path.GetFullPath(Path.Combine(staging, entry.FullName[PackageFolderInArchive.Length..]));
+                if (isProjectPackage && IsNuGetMetadata(entry.FullName))
+                    continue;
+
+                var target = Path.GetFullPath(Path.Combine(staging, entry.FullName[packageFolder.Length..]));
                 if (!target.StartsWith(stagingRoot, StringComparison.Ordinal))
                     throw new InvalidDataException($"{Path.GetFileName(archivePath)} contains a file outside its package folder.");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 entry.ExtractToFile(target, overwrite: true);
             }
+        }
+
+        // A source extension is compiled for whatever editor installs it; the version checks belong to the listing
+        if (isProjectPackage)
+        {
+            if (SourceExtensions.IsSourceExtension(staging))
+                return;
+
+            Directory.Delete(staging, recursive: true);
+            throw new InvalidDataException($"{Path.GetFileName(archivePath)} contains no project file.");
         }
 
         if (!AssemblyInformation.TryLoadReleaseInfo(staging, out var releaseInfo))
@@ -284,27 +301,54 @@ internal static class ExtensionCatalog
         }
     }
 
-    /** Platforms come from the nuspec tags that pack-extensions.py writes ("tixl win-x64 linux-x64"). */
+    /** Platforms come from the nuspec tags that pack-extensions.py writes ("tixl win-x64 linux-x64"); none means all. */
     private static (string Id, string Title, string Version, string[] Platforms) ReadPackageIdentity(string archivePath)
     {
         using var archive = ZipFile.OpenRead(archivePath);
-        var nuspecEntry = archive.Entries.FirstOrDefault(e => !e.FullName.Contains('/') && e.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase))
-                          ?? throw new InvalidDataException($"{Path.GetFileName(archivePath)} is not a NuGet package.");
-
-        using var stream = nuspecEntry.Open();
-        var metadata = XDocument.Load(stream).Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "metadata")
-                       ?? throw new InvalidDataException($"{Path.GetFileName(archivePath)} has no package metadata.");
+        ReadPackageType(archive, archivePath);
+        var metadata = ReadMetadata(archive, archivePath);
 
         string? Value(string name) => metadata.Elements().FirstOrDefault(e => e.Name.LocalName == name)?.Value;
-        var isTixlPackage = metadata.Descendants().Any(e => e.Name.LocalName == "packageType" && (string?)e.Attribute("name") == PackageType);
-        if (!isTixlPackage)
-            throw new InvalidDataException($"{Path.GetFileName(archivePath)} is not a TiXL extension.");
-
         var id = Value("id") ?? throw new InvalidDataException("The package has no id.");
         var platforms = (Value("tags") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
                                              .Where(tag => tag.Contains('-'))
                                              .ToArray();
         return (id, Value("title") ?? id, Value("version") ?? "", platforms);
+    }
+
+    /** The TiXL package type the nuspec declares; throws for any other package. */
+    private static string ReadPackageType(ZipArchive archive, string archivePath)
+    {
+        foreach (var element in ReadMetadata(archive, archivePath).Descendants())
+        {
+            if (element.Name.LocalName != "packageType")
+                continue;
+
+            var packageType = (string?)element.Attribute("name");
+            if (packageType is OperatorPackageType or ProjectPackageType)
+                return packageType;
+        }
+
+        throw new InvalidDataException($"{Path.GetFileName(archivePath)} is not a TiXL extension.");
+    }
+
+    private static XElement ReadMetadata(ZipArchive archive, string archivePath)
+    {
+        var nuspecEntry = archive.Entries.FirstOrDefault(e => !e.FullName.Contains('/') && e.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase))
+                          ?? throw new InvalidDataException($"{Path.GetFileName(archivePath)} is not a NuGet package.");
+
+        using var stream = nuspecEntry.Open();
+        return XDocument.Load(stream).Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "metadata")
+               ?? throw new InvalidDataException($"{Path.GetFileName(archivePath)} has no package metadata.");
+    }
+
+    /** Files NuGet adds next to the content of a package, which a project package keeps at its root. */
+    private static bool IsNuGetMetadata(string entryName)
+    {
+        if (!entryName.Contains('/'))
+            return entryName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase) || entryName == "[Content_Types].xml";
+
+        return entryName.StartsWith("_rels/", StringComparison.Ordinal) || entryName.StartsWith("package/", StringComparison.Ordinal);
     }
 
     private static Uri ToUri(string location)
@@ -334,7 +378,11 @@ internal static class ExtensionCatalog
     /** Written by Installer/pack-extensions.py; the package folder sits under this prefix next to the NuGet metadata. */
     private const string PackageFolderInArchive = "tixl/";
 
-    private const string PackageType = "TixlOperatorPackage";
+    /** A build packed by Installer/pack-extensions.py. */
+    private const string OperatorPackageType = "TixlOperatorPackage";
+
+    /** A project exported with Share Project (ProjectPackageExporter), its files at the archive root. */
+    private const string ProjectPackageType = "TixlProject";
     private const string OfficialIdPrefix = "TiXL.";
 
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(10) };

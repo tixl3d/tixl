@@ -151,21 +151,6 @@ internal sealed partial class EditableSymbolProject : EditorSymbolPackage
 
     protected override IEnumerable<string> SourceCodeSearchFiles => FindFilesOfType(SourceCodeExtension);
 
-    /// <summary>
-    /// Operator files are discovered only inside the project's Symbols folder. Everything else in the
-    /// project directory (helper code, assets, docs) is deliberately ignored by symbol discovery;
-    /// <see cref="Migrations.Steps.To2_SymbolsFolder"/> moves format-V1 root-level layouts here on load.
-    /// </summary>
-    private IEnumerable<string> FindFilesOfType(string fileExtension)
-    {
-        var symbolsDirectory = new DirectoryInfo(Path.Combine(Folder, FileLocations.SymbolsSubfolder));
-        if (!symbolsDirectory.Exists)
-            return [];
-
-        return symbolsDirectory.EnumerateFiles($"*{fileExtension}", SearchOption.AllDirectories)
-                               .Select(x => x.FullName);
-    }
-
     protected override void InitializeAssets()
     {
         base.InitializeAssets();

@@ -216,6 +216,8 @@ internal static class ExtensionsSettingsPanel
             status = "Will be installed on restart";
         else if (isInstalled && needsUpdate)
             status = "Installed · update available";
+        else if (isInstalled && SourceExtensions.CompileFailures.ContainsKey(name))
+            status = "Installed · doesn't work with this TiXL version, needs an update";
         else if (isInstalled)
             status = "Installed";
 

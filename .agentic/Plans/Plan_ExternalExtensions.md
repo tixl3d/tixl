@@ -1,6 +1,6 @@
 # External extensions: published from other repositories, on their own schedule
 
-Status: **design** (2026-11-27, `main` 8e6bf051c). Nothing built. Concrete mid-term form of Phase 4 in
+Status: Phase 1 spike done; Phase 2 step 1 (source install and load) built, uncommitted (2026-11-28, `main` 4a99f4fd6). Registry, updates and publishing not built. Concrete mid-term form of Phase 4 in
 [Plan_OptionalPackages](Plan_OptionalPackages.md).
 
 ## Goals
@@ -110,7 +110,7 @@ references reported). A source extension is that file plus `extension.json`. Nee
 one package (the cross-project check then allows references between them), and a headless entry point (editor
 command line or debug-bridge command) so CI and scripts can run it.
 
-Everything a publisher needs is `tixl-publish-extension` (a script, no forge dependency): check against a TiXL
+Everything a publisher needs is `tixl-publish-extension` (an editor command line entry, no script language or forge dependency): check against a TiXL
 release (download the Linux tarball), run the export, update `extension.json` (D7). Uploading is the publisher's choice of host. Release-asset storage on forges and object storage
 have different per-file and quota limits; a ~500 MB package can exceed what a forge accepts, so object storage
 (S3-compatible buckets, a plain web server) is the safe fallback. The TiXL tarball used for the check is the
@@ -305,9 +305,49 @@ Developers keep opening these repos as user projects in a source build; nothing 
 1. **Spike** (½ day): unpack a showcase project into a fresh settings folder and load it as a read-only project
    through the in-process compiler in a Release editor. Confirms the generated csproj compiles without the SDK and
    measures first-load compile time.
+   **Result (2026-11-28, `CommunityExamples` from `tixl3d/tixl-examples-by-users`, 43 MB, 57 `.cs`, Linux):**
+   - `InProcessCompiler.Compile` builds it from a **read-only** copy with no SDK: 0 errors, 27 warnings. Output can
+     go to any folder; nothing is written into the project folder. Cold 1.4–1.5 s (loading the reference pack, once
+     per process), warm 0.07–0.15 s, Debug or Release.
+   - The **Release output already is the precompiled extension layout** (`OperatorPackage.json`, DLL, `Symbols/`,
+     `SymbolUis/`, `SourceCode/`, `Assets/`; 42 MB). Copied to `<settings>/Extensions/CommunityExamples/` of an
+     isolated Release editor (empty `ProjectDirectories`), the existing `LoadInstalledExtensions` loaded it unchanged:
+     no errors, `CelShadingExample` (asset from the extension) and `ImageMosaicExample` (the extension's own C# ops)
+     render. An input edit stayed in memory; nothing was written to the package folder on exit.
+   - Consequence for D2: installing a source extension can be "compile in Release into
+     `<settings>/Extensions/<name>/`, keep the sources beside it, recompile when the editor version changes", and
+     the existing loader, read-only handling and major.minor gate stay as they are. No separate `.temp/` cache needed.
+   - Its `OperatorPackage.json` lists no `OperatorPackages` (the csproj declares none, though graphs use Lib). Loading
+     doesn't need it; the publish check should still fill or verify it.
+   - Pitfall: a stale `Editor/bin/Release` (Lib DLL and symbols from different days) produced ~22k child-instance
+     errors and a `DrawMesh.Update` crash in a *bundled* example. Rebuild packages, then the Editor, before judging
+     an extension in a Release build.
 2. **Editor** (~3–4 days): source-extension install and load path (D2), registry fetch with cache and mirrors,
    `track` resolution, version selection, update check, Update / Update All / Roll Back, "needs an update" state
    (D7).
+   **Step 1 built (2026-11-28):** a package whose folder has one `.csproj` at its root is a source extension.
+   - `Editor/ExtensionPackages/SourceExtensions.cs`: compiles it with the built-in compiler in the editor build mode
+     (Debug, like user projects) into `<extension>/.temp/build`, so assets aren't copied (84 KB build for the 43 MB
+     CommunityExamples). The build carries `editor-fingerprint.txt`: TiXL version plus the module version ids of
+     the editor assemblies the build references; a mismatch compiles again. Installed sources aren't watched: an
+     update replaces the whole folder. A failed compile skips that extension only and is listed in
+     `CompileFailures`, which Settings → Extensions shows as "doesn't work with this TiXL version, needs an update".
+   - `SourceExtensionPackage`: read-only `EditorSymbolPackage` that reads `.t3`/`.t3ui`/`.cs` from `Symbols/` in
+     place (`FindFilesOfType` moved up from `EditableSymbolProject`).
+   - `InstalledExtensions.LoadableExtensions` replaces `LoadablePackageDirectories`; no major.minor gate for source
+     extensions; any exception while preparing one extension skips only that extension. Staging accepts source
+     packages without the version check (that belongs to the listing, step 2).
+   - Packing is Share Project, no script: Install from File accepts its `TixlProject` packages (files at the
+     archive root, NuGet metadata skipped; the id is the root namespace) next to the `TixlOperatorPackage` builds
+     from `pack-extensions.py`. Share Project now also ships `.cs` files outside the content folders (`Utils/`),
+     which the compiler builds; before, such a package didn't compile.
+   - Verified in an isolated Release editor: staging through the editor's own `StageFromFileAsync` with a package in
+     the Share Project layout, first-start compile 1.2–1.6 s, CelShading/ImageMosaic/LoadHFCS examples render,
+     second start loads without compiling, a broken `.cs` is skipped with errors and the page status. Manual test
+     set: `.tests-manual/source-extensions.md`.
+   - Found, not fixed: AutoBackup uses the same content-folder list, so helper code in `Utils/` isn't backed up.
+   - Not yet: csproj format migrations for old source extensions (`CsProjectFile` migrations save into the folder;
+     an old format currently fails to compile and shows "needs an update").
 3. **Publishing** (~2 days): multi-project + headless Share Project export, `tixl-publish-extension` (compile
    check, missing-operator scan, symbol-interface diff, `extension.json` update), CI wrappers, template repo.
 4. **Author helpers 1 + 2** (~2 days): dependency check, project-list badges (D8).
@@ -321,9 +361,8 @@ Developers keep opening these repos as user projects in a source build; nothing 
 1. **Host-neutral from the start (decided 2026-11-27):** some users don't want GitHub/Microsoft in the loop.
    Pinned entries are host-neutral already (HTTPS + SHA-256). Open: whether the official registry also gets a
    non-GitHub mirror (Codeberg) from day one.
-2. **Where the registry lives:** this repo (reviewed like code) or `tixl3d/extensions` (community PRs never touch
-   the main repo, and listing changes don't show up in the editor's history). Recommend `tixl3d/extensions`,
-   since listings no longer move with releases.
-3. **Who gets `track`:** only tixl3d-owned repos, or also named community maintainers.
+2. **Where the registry lives (decided 2026-11-28):** `tixl3d/extensions`, so community PRs never touch the main
+   repo and listing changes don't show up in the editor's history.
+3. **Who gets `track` (decided 2026-11-28):** only tixl3d-owned repositories. Everyone else uses `pin` entries.
 4. **Precompiled community packages** (NuGet, natives): out of scope here; they need a build per minor and fit
    the nuget.org route of Plan_OptionalPackages D4.
