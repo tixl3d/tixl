@@ -1,6 +1,6 @@
 # External extensions: published from other repositories, on their own schedule
 
-Status: Phase 1 spike done; Phase 2 step 1 (source install and load) built, uncommitted (2026-11-28, `main` 4a99f4fd6). Registry, updates and publishing not built. Concrete mid-term form of Phase 4 in
+Status: Phase 1 spike done; Phase 2 step 1 (source install and load) committed as 9f0fbe6cd; step 2 (registry) built, uncommitted (2026-11-28). Updates/roll back, the `tixl3d/extensions` repository and publishing not built. Concrete mid-term form of Phase 4 in
 [Plan_OptionalPackages](Plan_OptionalPackages.md).
 
 ## Goals
@@ -348,6 +348,27 @@ Developers keep opening these repos as user projects in a source build; nothing 
    - Found, not fixed: AutoBackup uses the same content-folder list, so helper code in `Utils/` isn't backed up.
    - Not yet: csproj format migrations for old source extensions (`CsProjectFile` migrations save into the folder;
      an old format currently fails to compile and shows "needs an update").
+   **Step 2 built (2026-11-28):** `Editor/ExtensionPackages/ExtensionRegistry.cs`.
+   - Reads `registry.json` from `https://raw.githubusercontent.com/tixl3d/extensions/main/registry.json` (mirrors go
+     into `DefaultLocations`, tried in order) or from `TIXL_EXTENSIONS_REGISTRY` (`;`-separated URLs or paths, for
+     tests and mirrors; only then are `file:` package addresses allowed, otherwise https only). Responses are cached
+     in `Extensions/.cache/`; offline, the page shows the cached list with its date.
+   - Entry fields: `id` (`<owner>.<Name>`, `TiXL.` refused), `title`, `description`, `author`, `licence`, `kind`
+     (only `source`), `tier` (`official`, else shown as community), `source`, `platforms` (empty = all),
+     `maxTixlVersion` (compares only the parts it names: `4.4` includes 4.4.x.y), and either `track` (URL of an
+     `extension.json` with the same `id` and a `versions` list) or `versions` inline. Version fields: `version`,
+     `minTixlVersion`, `url` (relative to the file it is in), `size`, `sha256`, `published`, `notes`, `yanked`.
+   - Picks the newest version that isn't yanked and fits the editor; entries without one are hidden.
+   - `ExtensionCatalog` loads the release index and the registry in parallel and merges them (a released extension
+     wins on a name clash); a missing release index or registry is a note above the list, not an error, unless
+     both fail. Community rows show version · licence · size and "By <author>, not maintained by the TiXL team."
+   - Updates reuse the existing SHA-256 comparison ("Installed · update available"); version arrows, Update All
+     and Roll Back are step 3. The `track` restriction to tixl3d repositories is a review rule, not enforced by the
+     editor (keeps the registry host-neutral). Not yet: ETag requests, startup check, offline snapshot in the
+     installer.
+   - Verified with a local registry (pinned, tracked with yanked/too-new versions, maxTixlVersion, reserved id,
+     http package), offline from cache, total failure, the real default URL (404 until the repository exists, shown
+     as a note), and an install from the registry through `StageChangesAsync` that compiled and loaded on restart.
 3. **Publishing** (~2 days): multi-project + headless Share Project export, `tixl-publish-extension` (compile
    check, missing-operator scan, symbol-interface diff, `extension.json` update), CI wrappers, template repo.
 4. **Author helpers 1 + 2** (~2 days): dependency check, project-list badges (D8).

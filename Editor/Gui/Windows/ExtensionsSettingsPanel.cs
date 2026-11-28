@@ -57,6 +57,10 @@ internal static class ExtensionsSettingsPanel
             if (ImGui.Button("Retry"))
                 ExtensionCatalog.Reload();
         }
+        else if (catalog.Note != null)
+        {
+            CustomComponents.StylizedText(catalog.Note, Fonts.FontSmall, UiColors.TextMuted);
+        }
 
         for (var index = 0; index < _rows.Count; index++)
             DrawRow(_rows[index]);
@@ -184,8 +188,13 @@ internal static class ExtensionsSettingsPanel
         foreach (var extension in catalog.Extensions)
         {
             installed.TryGetValue(extension.Name, out var installedExtension);
-            _rows.Add(CreateRow(extension.Name, extension.Title, extension.Description,
-                                $"{DisplayLicence(extension.Licence)} · {FormatSize(extension.Size)}",
+            var details = extension.IsCommunity
+                              ? $"{extension.Version} · {DisplayLicence(extension.Licence)} · {FormatSize(extension.Size)}"
+                              : $"{DisplayLicence(extension.Licence)} · {FormatSize(extension.Size)}";
+            var description = extension.IsCommunity
+                                  ? $"{extension.Description}\nBy {extension.Author ?? "an unknown author"}, not maintained by the TiXL team."
+                                  : extension.Description;
+            _rows.Add(CreateRow(extension.Name, extension.Title, description, details,
                                 extension.IsAvailableHere, installedExtension != null, pending,
                                 needsUpdate: installedExtension != null && installedExtension.Sha256 != extension.Sha256));
         }

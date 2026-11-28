@@ -67,3 +67,24 @@ Close TiXL. In `<settings>/Extensions/Examples.Community/`, add the line `this i
 - The log warns "Skipping extension Examples.Community: it doesn't compile with this version of TiXL." with the first compiler errors.
 - The row reads "Installed · doesn't work with this TiXL version, needs an update".
 - Unchecking the row and restarting removes the extension.
+
+## Step: Listing extensions from a registry
+
+**Action:**
+Close TiXL and uninstall Examples.Community (untick it in Settings → Extensions and restart first). Put the package from the Share Project step into a folder next to a `registry.json` like this, with the package's size and SHA-256 filled in:
+`{ "formatVersion": 1, "extensions": [ { "id": "Examples.Community", "title": "Community Examples", "author": "tixl3d", "licence": "MIT", "versions": [ { "version": "1.0.0", "minTixlVersion": "4.4", "url": "Examples.Community.1.0.0.nupkg", "size": <bytes>, "sha256": "<sha256>" } ] } ] }`
+Start TiXL with the environment variable `TIXL_EXTENSIONS_REGISTRY` set to that folder and open Settings → Extensions.
+
+**Expected:**
+- Community Examples is listed with `1.0.0 · MIT · <size>` and "By tixl3d, not maintained by the TiXL team."
+- Ticking it and clicking Install & Restart installs it; the log shows the compile and "Loaded extension Examples.Community".
+
+## Step: A registry that can't be reached
+
+**Action:**
+Close TiXL, rename the registry folder, and start TiXL again with the same environment variable. Open Settings → Extensions.
+
+**Expected:**
+- The list still shows Community Examples, with the note "Offline: showing the community extensions from <date>."
+- Nothing else warns or fails.
+

@@ -12,9 +12,10 @@ using T3.Core.Compilation;
 namespace T3.Editor.ExtensionPackages;
 
 /// <summary>
-/// The extensions published for this TiXL version: the extensions.json index attached to its GitHub release, which
-/// CI writes with Installer/pack-extensions.py. Downloads and staging run on background tasks; the UI reads the
-/// immutable <see cref="State"/> and <see cref="Operation"/> snapshots.
+/// The extensions available for this TiXL version: the extensions.json index attached to its GitHub release, which
+/// CI writes with Installer/pack-extensions.py, plus the community extensions of the <see cref="ExtensionRegistry"/>.
+/// Downloads and staging run on background tasks; the UI reads the immutable <see cref="State"/> and
+/// <see cref="Operation"/> snapshots.
 /// </summary>
 internal static class ExtensionCatalog
 {
@@ -36,12 +37,16 @@ internal static class ExtensionCatalog
         long Size,
         string Sha256,
         string Version,
-        Uri PackageUri)
+        Uri PackageUri,
+        string? Author = null,
+        bool IsCommunity = false)
     {
-        public bool IsAvailableHere => Platforms.Contains(InstalledExtensions.CurrentPlatform);
+        /** No platforms listed means all of them, as for source extensions. */
+        public bool IsAvailableHere => Platforms.Length == 0 || Platforms.Contains(InstalledExtensions.CurrentPlatform);
     }
 
-    internal sealed record CatalogState(LoadStatus Status, IReadOnlyList<Extension> Extensions, string? Error);
+    /** Error is set when nothing could be loaded; Note when some of it could, e.g. an offline registry shown from cache. */
+    internal sealed record CatalogState(LoadStatus Status, IReadOnlyList<Extension> Extensions, string? Error, string? Note = null);
 
     internal sealed record OperationState(bool IsRunning, string? Message, bool Failed);
 
@@ -181,6 +186,34 @@ internal static class ExtensionCatalog
 
     private static async Task LoadIndexAsync()
     {
+        var officialTask = LoadReleaseIndexAsync();
+        var registryTask = ExtensionRegistry.LoadAsync();
+        var (official, officialError) = await officialTask;
+        var registry = await registryTask;
+
+        var extensions = new List<Extension>(official);
+        foreach (var extension in registry.Extensions)
+        {
+            // An extension released with TiXL wins over a registry entry of the same name
+            if (!extensions.Exists(e => e.Name == extension.Name))
+                extensions.Add(extension);
+        }
+
+        extensions.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
+        if (extensions.Count == 0 && officialError != null && registry.Note != null)
+        {
+            State = new CatalogState(LoadStatus.Failed, [], $"{officialError}\n{registry.Note}");
+            return;
+        }
+
+        string?[] notes = [officialError, registry.Note];
+        var note = string.Join('\n', notes.Where(n => n != null));
+        State = new CatalogState(LoadStatus.Loaded, extensions, null, note.Length > 0 ? note : null);
+    }
+
+    /** The extensions released with this TiXL version, or an error message. */
+    private static async Task<(List<Extension> Extensions, string? Error)> LoadReleaseIndexAsync()
+    {
         try
         {
             var indexUri = ToUri(IndexLocation);
@@ -197,16 +230,15 @@ internal static class ExtensionCatalog
                                              entry.Sha256.ToLowerInvariant(), index.TixlVersion, new Uri(indexUri, entry.File)));
             }
 
-            extensions.Sort((a, b) => string.Compare(a.Title, b.Title, StringComparison.OrdinalIgnoreCase));
-            State = new CatalogState(LoadStatus.Loaded, extensions, null);
+            return (extensions, null);
         }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            State = new CatalogState(LoadStatus.Failed, [], $"No extensions are published for TiXL {Program.Version}.");
+            return ([], $"No extensions are released with TiXL {Program.Version}.");
         }
         catch (Exception e)
         {
-            State = new CatalogState(LoadStatus.Failed, [], $"Could not load the list of extensions: {e.Message}");
+            return ([], $"Could not load the extensions released with TiXL: {e.Message}");
         }
     }
 
