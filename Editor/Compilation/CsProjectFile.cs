@@ -46,6 +46,15 @@ internal sealed class CsProjectFile
     /// </summary>
     public string VersionString => _projectRootElement.GetOrAddProperty(PropertyType.VersionPrefix, "1.0.0");
 
+    /// <summary>
+    /// The id the project is published under as an extension: <c>&lt;owner&gt;.&lt;Name&gt;</c> from TixlExtensionId, so it
+    /// can differ from the root namespace users see in the symbol library. Falls back to the root namespace.
+    /// </summary>
+    public string ExtensionId => _projectRootElement.GetPropertyOrNull(PropertyType.TixlExtensionId) ?? RootNamespace;
+
+    /** A package property such as Title or PackageLicenseExpression, or null if the project doesn't set it. */
+    public string? GetPackageProperty(PropertyType propertyType) => _projectRootElement.GetPropertyOrNull(propertyType);
+
     public Guid PackageId
     {
         get

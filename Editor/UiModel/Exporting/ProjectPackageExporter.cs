@@ -8,6 +8,7 @@ using T3.Core.Operator.Slots;
 using T3.Core.Resource.Assets;
 using T3.Core.Settings;
 using T3.Core.Video;
+using T3.Editor.Compilation;
 using T3.Editor.Gui.InputUi.SimpleInputUis;
 using ShaderCompiler = T3.Core.Resource.ShaderCompiling.ShaderCompiler;
 
@@ -70,7 +71,7 @@ internal static class ProjectPackageExporter
         analysis = new Analysis
                        {
                            Project = project,
-                           PackageId = project.CsProjectFile.RootNamespace,
+                           PackageId = project.CsProjectFile.ExtensionId,
                            VersionString = project.CsProjectFile.VersionString,
                            CrossProjectReferences = crossProjectReferences,
                            TotalSymbolCount = project.Symbols.Count,
@@ -503,11 +504,17 @@ internal static class ProjectPackageExporter
         sb.AppendLine("""<?xml version="1.0" encoding="utf-8"?>""");
         sb.AppendLine("""<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">""");
         sb.AppendLine("  <metadata>");
+        var projectFile = analysis.Project.CsProjectFile;
+        var description = projectFile.GetPackageProperty(PropertyType.Description)
+                          ?? $"TiXL project package \"{analysis.PackageId}\". Source-only: the TiXL editor compiles it at startup like any local project.";
         sb.AppendLine($"    <id>{XmlEscape(analysis.PackageId)}</id>");
         sb.AppendLine($"    <version>{XmlEscape(analysis.VersionString)}</version>");
+        if (projectFile.GetPackageProperty(PropertyType.Title) is { } title)
+            sb.AppendLine($"    <title>{XmlEscape(title)}</title>");
         sb.AppendLine($"    <authors>{XmlEscape(author)}</authors>");
-        sb.AppendLine($"    <description>TiXL project package \"{XmlEscape(analysis.PackageId)}\". "
-                      + "Source-only: the TiXL editor compiles it at startup like any local project.</description>");
+        sb.AppendLine($"    <description>{XmlEscape(description)}</description>");
+        if (projectFile.GetPackageProperty(PropertyType.PackageLicenseExpression) is { } licence)
+            sb.AppendLine($"    <license type=\"expression\">{XmlEscape(licence)}</license>");
         sb.AppendLine("    <tags>tixl project</tags>");
         sb.AppendLine("    <packageTypes>");
         sb.AppendLine("""      <packageType name="TixlProject" />""");

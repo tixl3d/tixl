@@ -138,7 +138,19 @@ GitHub template:
 A scheduled run of step 1 against each new TiXL release gives authors early warning of the rare breaking
 change ("your extension no longer compiles with 4.5.0.3"), without forcing a republish when nothing broke.
 
-IDs: the `TiXL.` prefix is reserved for official packages; external ones use `<owner>.<Name>`.
+**Naming (decided 2026-11-29):**
+- The extension id is separate from the root namespace, as for official packages (`TiXL.Ndi` installs the
+  namespace `t3.ndi`). The id is `TixlExtensionId` in the csproj, `<owner>.<Name>` with the publisher as owner, e.g.
+  `tixl3d.Examples.Community`; users never see it in the symbol library, which shows the root namespace
+  (`Examples.Community`). Without the property, Share Project falls back to the root namespace.
+- `TiXL.` is reserved in any letter case for packages released with TiXL.
+- Package file `<id>.<version>.nupkg` in the id's own case (as `nuget pack` and pack-extensions.py write it).
+- Share Project writes `Title`, `Description` and `PackageLicenseExpression` from the csproj into the nuspec;
+  the nuspec author is the id's owner segment.
+- Release tags `<ProjectName>-v<version>` (`CommunityExamples-v1.0.0`), so one repository can hold several
+  extensions. A tracked extension commits `<ProjectName>/extension.json` and the registry tracks its raw address on
+  the default branch, not a "latest release" link (which breaks with two extensions per repository).
+- JSON field names keep `licence`, as in the official `extensions.json`.
 
 ### D5. Trust
 

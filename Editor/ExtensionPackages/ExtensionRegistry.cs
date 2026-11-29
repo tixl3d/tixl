@@ -72,9 +72,9 @@ internal static class ExtensionRegistry
 
     private static async Task<ExtensionCatalog.Extension?> ResolveAsync(RegistryEntry entry, Uri registryUri, bool allowFiles)
     {
-        if (string.IsNullOrWhiteSpace(entry.Id) || !entry.Id.Contains('.') || entry.Id.StartsWith(OfficialIdPrefix, StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(entry.Id) || !entry.Id.Contains('.') || entry.Id.StartsWith(OfficialIdPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            Log.Warning($"Extensions: skipping registry entry '{entry.Id}': ids look like <owner>.<Name>, and {OfficialIdPrefix} is reserved.");
+            Log.Warning($"Extensions: skipping registry entry '{entry.Id}': ids look like <owner>.<Name>, and {OfficialIdPrefix} is reserved in any letter case.");
             return null;
         }
 

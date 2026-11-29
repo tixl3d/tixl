@@ -31,6 +31,19 @@ internal static partial class ProjectXml
         return rootElement;
     }
 
+    /** The property's value, or null if the project doesn't set it or sets it empty. Never changes the project. */
+    public static string? GetPropertyOrNull(this ProjectRootElement project, PropertyType propertyType)
+    {
+        var propertyName = propertyType.GetItemName();
+        foreach (var property in project.Properties)
+        {
+            if (property.Name == propertyName && !string.IsNullOrWhiteSpace(property.Value))
+                return property.Value.Trim();
+        }
+
+        return null;
+    }
+
     [return: NotNullIfNotNull(nameof(defaultValue))]
     public static string? GetOrAddProperty(this ProjectRootElement project, PropertyType propertyType, string? defaultValue = null)
     {
@@ -625,6 +638,10 @@ internal enum PropertyType
     OutputPath,
     IsArchived,
     ProjectFormatVersion,
+    TixlExtensionId,
+    Title,
+    Description,
+    PackageLicenseExpression,
 }
 
 internal enum ItemType
