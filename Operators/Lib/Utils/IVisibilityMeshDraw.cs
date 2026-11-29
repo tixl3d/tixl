@@ -16,6 +16,10 @@ internal interface IVisibilityMeshDraw
 
 internal readonly record struct IndexedMeshBatch(VertexShader Shader, Buffer Indices, int IndexOffset, Buffer Arguments, int Count, int SourceTriangles, int BaselineTriangles)
 {
+    // Stock draws can skip resolving their graph parent outside an indexed material draw.
+    [ThreadStatic]
+    internal static bool IsMaterialDrawActive;
+
     public void Submit(DeviceContext context)
     {
         context.PushState(StateGroups.InputAssembler | StateGroups.VertexShader);

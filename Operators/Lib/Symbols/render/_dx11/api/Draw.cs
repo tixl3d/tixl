@@ -49,7 +49,7 @@ internal sealed class Draw : Instance<Draw>, IRenderStatsProvider
 
         _complainedOnce = false;
 
-        if (Parent is IVisibilityMeshDraw { Batch: { } batch })
+        if (IndexedMeshBatch.IsMaterialDrawActive && Parent is IVisibilityMeshDraw { Batch: { } batch })
             batch.Submit(deviceContext);
         else
             deviceContext.Draw(vertexCount, startVertexLocation);

@@ -178,13 +178,16 @@ internal sealed class IndexedVisibilityPass : IDisposable
             if (renderer != null)
             {
                 var previous = renderer.Batch;
+                var wasActive = IndexedMeshBatch.IsMaterialDrawActive;
                 try
                 {
                     renderer.Batch = new IndexedMeshBatch(vs, indices, indexOffset, _commands.Buffer!, drawCount, sourceTriangles, baselineTriangles);
+                    IndexedMeshBatch.IsMaterialDrawActive = true;
                     renderer.DrawCommand.GetValue(context);
                 }
                 finally
                 {
+                    IndexedMeshBatch.IsMaterialDrawActive = wasActive;
                     renderer.Batch = previous;
                 }
                 return;
