@@ -22,6 +22,14 @@ internal static class ExtensionRegistry
     /** Set to URLs or local paths of registry files, separated by ';', to read the registry from elsewhere (testing, mirrors). */
     public const string LocationOverrideVariable = "TIXL_EXTENSIONS_REGISTRY";
 
+    /** Where people can read the registry and propose an extension: the repository, or the overriding location. */
+    public static readonly string ListingLocation = Environment.GetEnvironmentVariable(LocationOverrideVariable) is { Length: > 0 } location
+                                                        ? location
+                                                        : "https://github.com/tixl3d/extensions";
+
+    /** <see cref="ListingLocation"/> without the scheme, short enough for a narrow settings window. */
+    public static readonly string ListingDisplayName = ListingLocation.Replace("https://", "", StringComparison.Ordinal);
+
     /// <summary>
     /// Loads the registry from the first location that answers, or from the cache, and resolves every entry to the
     /// newest version this editor can use. Entries without such a version are left out. Never throws.

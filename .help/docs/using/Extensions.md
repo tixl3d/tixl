@@ -1,8 +1,10 @@
 # Extensions
 
-Some operators don't come with the default install of TiXL: Ableton Link, NDI and the MediaPipe tracking operators.
-They are extensions you install when you need them, from **Settings → Extensions**. This page explains why, how to
-install and remove them, and what happens to projects that use them.
+Some operators and examples don't come with the default install of TiXL: Ableton Link, NDI, the MediaPipe tracking
+operators and the Community Examples. Others are published by the community, such as example collections and the
+projects behind demoscene productions. All of them are extensions you install when you need them, from
+**Settings → Extensions**. This page explains why, how to install and remove them, and what happens to projects that
+use them.
 
 ## Why some operators are extensions
 
@@ -12,6 +14,8 @@ licences compatible with it. A few integrations can't:
 - **Ableton Link** is licensed under the GPL.
 - **NDI** depends on NDI's own proprietary runtime and SDK licence.
 - **MediaPipe** is large (about 100 MB, mostly trained models) and only works on Windows so far.
+- **Community Examples** are examples made by TiXL users. Not everybody needs them, and they would make every
+  installer larger.
 
 Keeping them out of the default install means TiXL can be packaged for Linux distributions and app stores, and
 everybody downloads only what they use.
@@ -28,8 +32,25 @@ library like any other operator.
 An extension that isn't available on your platform yet is shown greyed out, for example *Not available on Linux
 yet*.
 
-Extensions are built for one TiXL version. Each TiXL version keeps its own extensions, and after an update you install
-them again from the same page.
+Extensions released with TiXL are built for one TiXL version. Each TiXL version keeps its own extensions, and after an
+update you install them again from the same page.
+
+## Community extensions
+
+Below the extensions released with TiXL, the page lists extensions published by the community. They come from a
+reviewed registry at [github.com/tixl3d/extensions](https://github.com/tixl3d/extensions), which the page links to,
+and are marked as *not maintained by the TiXL team*.
+
+Community extensions are projects, not builds: TiXL compiles them when they are installed and again after a TiXL
+update, so they keep working with newer versions. Each row shows the version, the licence and the download size; when
+a newer version is listed, the row says *update available*, and ticking it again installs the update.
+
+TiXL looks for extensions only when you open **Settings → Extensions**. The list is cached, so without internet access
+the page shows the last list it loaded.
+
+To publish a project of your own, export it with **Share Project**, upload the file as a release of your repository and
+add an entry to the registry with a pull request. The registry's
+[README](https://github.com/tixl3d/extensions#readme) explains the details.
 
 ## Removing an extension
 
@@ -41,13 +62,19 @@ When you open a project that uses operators of an extension you haven't installe
 show up as missing operators in the graph, and their settings and connections stay in the project files when you
 save. As soon as you install the extension, they work again.
 
-The examples that ship with TiXL use some of these operators too, for example the VJ examples use
-[AbletonLinkSync]. Without the extension those parts of the examples stay empty.
+Some examples use these operators too, for example the VJ setups in *Examples by pixtur* use [AbletonLinkSync].
+Without the extension those parts of the examples stay empty.
 
 ## Installing from a file
 
 Without internet access, or to try an extension that was built locally, use **Install from File...** on the same
-page and pick a `.nupkg` file. The extension is installed at the next restart.
+page and pick a `.nupkg` file. This also works for a project exported with **Share Project**. The extension is
+installed at the next restart. Installed extensions are read-only: copy a project into your own projects to change it.
+
+## Extensions you already have as a project
+
+If a project in your project folders is the same package as a listed extension (for example because you work on it),
+its row can't be ticked and says *Loaded from your projects*. A second copy wouldn't be used.
 
 ## Where extensions are stored
 

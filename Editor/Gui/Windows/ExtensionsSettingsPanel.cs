@@ -1,10 +1,15 @@
 #nullable enable
+using System.IO;
 using ImGuiNET;
+using T3.Core.Model;
+using T3.Core.SystemUi;
 using T3.Editor.ExtensionPackages;
+using T3.Editor.Gui.Help;
 using T3.Editor.Gui.Input;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.SystemUi;
+using T3.Editor.UiModel;
 
 namespace T3.Editor.Gui.Windows;
 
@@ -44,6 +49,7 @@ internal static class ExtensionsSettingsPanel
 
         CustomComponents.HelpText("Operator packages that are not part of the default install, because of their licence, size or platform. "
                                   + "Changes apply after a restart.");
+        DrawRegistryLine();
         FormInputs.AddVerticalSpace();
 
         var catalog = ExtensionCatalog.State;
@@ -69,6 +75,42 @@ internal static class ExtensionsSettingsPanel
         DrawActions();
     }
 
+    /** Names where community extensions come from, so it's clear they are reviewed and how to add one. */
+    private static void DrawRegistryLine()
+    {
+        ImGui.PushFont(Fonts.FontSmall);
+        ImGui.PushStyleColor(ImGuiCol.Text, UiColors.TextMuted.Rgba);
+        // The link can't wrap, so it goes below the label when both don't fit on one line
+        var linkWidth = ImGui.CalcTextSize(ExtensionRegistry.ListingDisplayName).X;
+        var fitsOnOneLine = ImGui.CalcTextSize(RegistryLabel).X + ImGui.GetStyle().ItemSpacing.X + linkWidth <= ImGui.GetContentRegionAvail().X;
+        if (fitsOnOneLine)
+        {
+            ImGui.TextUnformatted(RegistryLabel);
+            ImGui.SameLine();
+        }
+        else
+        {
+            ImGui.TextWrapped(RegistryLabel);
+        }
+
+        ImGui.PopStyleColor();
+        if (ImGui.TextLink(ExtensionRegistry.ListingDisplayName))
+            CoreUi.Instance.OpenWithDefaultApplication(ExtensionRegistry.ListingLocation);
+        CustomComponents.TooltipForLastItem("Open the extension registry", "It lists the community extensions and explains how to add one.");
+        ImGui.PopFont();
+    }
+
+    /** The help button on the line of the section headline, like the sections of the render settings. */
+    public static void DrawHeaderHelp()
+    {
+        var size = new Vector2(ImGui.GetFrameHeight(), ImGui.GetFrameHeight());
+
+        // Flush to the content region's right edge; RightAlign() would count the window padding twice
+        ImGui.SameLine();
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - size.X);
+        DocumentationButton.Draw(HelpDocId, HelpUrl, size);
+    }
+
     private static void DrawRow(Row row)
     {
         ImGui.PushID(row.Name);
@@ -83,7 +125,20 @@ internal static class ExtensionsSettingsPanel
         ImGui.TextUnformatted(row.Title);
 
         ImGui.PushFont(Fonts.FontSmall);
-        CustomComponents.RightAlign(ImGui.CalcTextSize(row.Details).X);
+        var detailsWidth = ImGui.CalcTextSize(row.Details).X;
+        ImGui.SameLine();
+
+        // Long details (a compound licence, a version) go below the title instead of running into it
+        if (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().WindowPadding.X < detailsWidth + MinGapBetweenTitleAndDetails)
+        {
+            ImGui.NewLine();
+            ImGui.SetCursorPosX(textIndent);
+        }
+        else
+        {
+            CustomComponents.RightAlign(detailsWidth, sameLine: false);
+        }
+
         ImGui.PushStyleColor(ImGuiCol.Text, UiColors.TextMuted.Rgba);
         ImGui.TextUnformatted(row.Details);
 
@@ -93,7 +148,7 @@ internal static class ExtensionsSettingsPanel
         if (row.Status != null)
         {
             ImGui.SetCursorPosX(textIndent);
-            ImGui.TextUnformatted(row.Status);
+            ImGui.TextWrapped(row.Status);
         }
 
         ImGui.PopFont();
@@ -196,7 +251,8 @@ internal static class ExtensionsSettingsPanel
                                   : extension.Description;
             _rows.Add(CreateRow(extension.Name, extension.Title, description, details,
                                 extension.IsAvailableHere, installedExtension != null, pending,
-                                needsUpdate: installedExtension != null && installedExtension.Sha256 != extension.Sha256));
+                                needsUpdate: installedExtension != null && installedExtension.Sha256 != extension.Sha256,
+                                loadedFrom: FindLoadedSource(extension)));
         }
 
         // Installed from a file, or no longer published: still listed, so it can be removed
@@ -210,14 +266,20 @@ internal static class ExtensionsSettingsPanel
     }
 
     private static Row CreateRow(string name, string title, string description, string details, bool isAvailable, bool isInstalled,
-                                 InstalledExtensions.PendingChanges pending, bool needsUpdate)
+                                 InstalledExtensions.PendingChanges pending, bool needsUpdate, string? loadedFrom = null)
     {
         var willInstall = pending.Install.ContainsKey(name);
         var willRemove = pending.Remove.Contains(name);
         var installedAfterRestart = (isInstalled || willInstall) && !willRemove;
 
+        // A package that is already loaded wins over an installed copy, so installing it would only download it
+        if (loadedFrom != null && !installedAfterRestart)
+            isAvailable = false;
+
         string? status = null;
-        if (!isAvailable)
+        if (loadedFrom != null)
+            status = installedAfterRestart ? $"{loadedFrom} · the installed copy is not used" : loadedFrom;
+        else if (!isAvailable)
             status = $"Not available on {PlatformName} yet";
         else if (willRemove)
             status = "Will be removed on restart";
@@ -244,12 +306,43 @@ internal static class ExtensionsSettingsPanel
                    };
     }
 
+    /// <summary>
+    /// Where a package with this extension's id is already loaded from, or null: a project of the user (its declared
+    /// extension id) or, for an extension released with TiXL, the source package of a source build.
+    /// </summary>
+    private static string? FindLoadedSource(ExtensionCatalog.Extension extension)
+    {
+        foreach (var project in EditableSymbolProject.AllProjects)
+        {
+            if (string.Equals(project.CsProjectFile.ExtensionId, extension.Id, StringComparison.OrdinalIgnoreCase))
+                return $"Loaded from your projects ({Path.GetFileName(project.Folder.TrimEnd('/', '\\'))})";
+        }
+
+        if (extension.IsCommunity)
+            return null;
+
+        // Released extensions are packed from Operators/<Name>, which is where a source build loads them from
+        foreach (var package in SymbolPackage.AllPackages)
+        {
+            if (!InstalledExtensions.ContainsPackageFolder(package.Folder)
+                && string.Equals(Path.GetFileName(package.Folder.TrimEnd('/', '\\')), extension.Name, StringComparison.OrdinalIgnoreCase))
+                return "Built from source in this TiXL build";
+        }
+
+        return null;
+    }
+
     private static string DisplayLicence(string licence)
         => licence.StartsWith("LicenseRef-", StringComparison.Ordinal) ? licence["LicenseRef-".Length..].Replace('-', ' ') : licence;
 
     private static string FormatSize(long bytes) => bytes < 100_000 ? "0.1 MB" : $"{bytes / 1_000_000.0:0.#} MB";
 
     private static string PlatformName => OperatingSystem.IsWindows() ? "Windows" : OperatingSystem.IsMacOS() ? "macOS" : "Linux";
+
+    private const float MinGapBetweenTitleAndDetails = 20;
+    private const string HelpDocId = "Extensions";
+    private const string RegistryLabel = "Community extensions are listed in a reviewed registry:";
+    private const string HelpUrl = "https://help.tixl.app/using/Extensions/";
 
     private static readonly List<Row> _rows = [];
     private static ExtensionCatalog.CatalogState? _rowsBuiltFromCatalog;
