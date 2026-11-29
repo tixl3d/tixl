@@ -37,8 +37,9 @@ internal sealed partial class ProjectView
 
     private Instance GetRoot()
     {
+        // By id, not through the package: an opened operator may have moved to another project
         var package = OpenedProject.Package;
-        if (!package.Symbols.TryGetValue(package.HomeSymbolId, out var rootSymbol))
+        if (!SymbolRegistry.TryGetSymbol(package.HomeSymbolId, out var rootSymbol))
         {
             throw new Exception("Root symbol not found in project.");
         }

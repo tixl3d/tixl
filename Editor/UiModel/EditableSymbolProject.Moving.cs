@@ -2,7 +2,10 @@
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using T3.Core.Model;
 using T3.Core.Operator;
+using T3.Core.Operator.Slots;
+using T3.Core.Resource.Assets;
 using T3.Editor.Compilation;
 using T3.OperatorCompiler;
 using GraphUtils = T3.Editor.UiModel.Helpers.GraphUtils;
@@ -21,7 +24,8 @@ internal sealed partial class EditableSymbolProject
     /// Moves operators of this project to new namespaces in <paramref name="target"/> (which may be this project).
     /// Helper code that only the moved operators use, e.g. in Utils/, moves along. Refuses a move that would leave
     /// code behind the moved operators need, or take code that staying code needs. Both projects are compiled; if
-    /// either fails, everything is put back and <paramref name="reason"/> holds the first errors.
+    /// either fails, everything is put back and <paramref name="reason"/> holds the first errors. After a successful
+    /// move to another project, the assets only the moved operators use move along as well.
     /// </summary>
     internal bool TryMoveSymbols(IReadOnlyList<SymbolMove> moves, EditableSymbolProject target, out string reason)
     {
@@ -50,6 +54,9 @@ internal sealed partial class EditableSymbolProject
         if (TryCompileAfterMove(target, out var failureLog))
         {
             ProjectSetup.UpdateSymbolPackages(target == this ? [this] : [this, target]);
+            if (target != this)
+                MoveAssetsUsedOnlyBy(operators, target);
+
             reason = string.Empty;
             return true;
         }
@@ -259,6 +266,182 @@ internal sealed partial class EditableSymbolProject
 
         ProjectSetup.UpdateSymbolPackages(target == this ? [this] : [this, target]);
         NotifySymbolStructureChange();
+    }
+
+    /// <summary>
+    /// Moves the assets of this project that only the moved operators use (their defaults and their children's
+    /// inputs) to the same path below the target's Assets folder, rewriting every address. An asset that staying
+    /// operators use too, directly or through a folder, stays here and is reported, since the moved operators now
+    /// depend on this project for it.
+    /// </summary>
+    private void MoveAssetsUsedOnlyBy(List<MovedOperator> operators, EditableSymbolProject target)
+    {
+        var movedIds = new HashSet<Guid>();
+        foreach (var moved in operators)
+            movedIds.Add(moved.SymbolId);
+
+        var usedByMoved = new Dictionary<string, Asset>(StringComparer.OrdinalIgnoreCase);
+        var usedByOthers = new List<string>();
+        foreach (var package in SymbolPackage.AllPackages)
+        {
+            foreach (var symbol in package.Symbols.Values)
+            {
+                var isMoved = movedIds.Contains(symbol.Id);
+                foreach (var value in StringValuesOf(symbol))
+                {
+                    if (!TryGetOwnAsset(value, out var asset))
+                        continue;
+
+                    if (isMoved)
+                        usedByMoved[asset.Address] = asset;
+                    else
+                        usedByOthers.Add(asset.Address);
+                }
+            }
+        }
+
+        var toMove = new List<Asset>();
+        foreach (var asset in usedByMoved.Values)
+        {
+            if (IsUsedThrough(asset.Address, usedByOthers))
+            {
+                Log.Warning($"{asset.Address} stays in {DisplayName}: operators that stay there use it too. The moved operators keep using it from there.");
+                continue;
+            }
+
+            // A file inside a folder that moves goes with the folder
+            if (!usedByMoved.Keys.Any(other => other != asset.Address && other.EndsWith('/') && asset.Address.StartsWith(other, StringComparison.OrdinalIgnoreCase)))
+                toMove.Add(asset);
+        }
+
+        var movedCount = 0;
+        foreach (var asset in toMove)
+        {
+            if (TryMoveAssetTo(asset, target))
+                movedCount++;
+        }
+
+        if (movedCount == 0)
+            return;
+
+        SaveModifiedSymbols();
+        target.SaveModifiedSymbols();
+        Log.Info($"Moved {movedCount} asset(s) used only by the moved operators from {DisplayName} to {target.DisplayName}.");
+    }
+
+    private bool TryMoveAssetTo(Asset asset, EditableSymbolProject target)
+    {
+        var sourcePath = asset.FullPath.TrimEnd('/');
+        var relativePath = Path.GetRelativePath(AssetsFolder, sourcePath);
+        var targetPath = Path.GetFullPath(Path.Combine(target.AssetsFolder, relativePath));
+        try
+        {
+            if (asset.IsDirectory)
+            {
+                if (Directory.Exists(targetPath))
+                {
+                    Log.Warning($"{asset.Address} stays in {DisplayName}: {target.DisplayName} already has a folder {relativePath}.");
+                    return false;
+                }
+
+                CreateAssetFolders(Path.GetDirectoryName(targetPath)!, target);
+                Directory.Move(sourcePath, targetPath);
+            }
+            else if (File.Exists(targetPath))
+            {
+                if (!FilesAreEqual(sourcePath, targetPath))
+                {
+                    Log.Warning($"{asset.Address} stays in {DisplayName}: {target.DisplayName} already has a different file {relativePath}.");
+                    return false;
+                }
+
+                // The target already has the same file; use it and drop this copy
+                File.Delete(sourcePath);
+            }
+            else
+            {
+                CreateAssetFolders(Path.GetDirectoryName(targetPath)!, target);
+                File.Move(sourcePath, targetPath);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning($"Could not move {asset.Address} to {target.DisplayName}: {e.Message}");
+            return false;
+        }
+
+        AssetRegistry.UpdateMovedAsset(sourcePath, targetPath);
+        DeleteFolderIfEmpty(Path.GetDirectoryName(sourcePath)!, AssetsFolder);
+        return true;
+    }
+
+    /** Creates the folder and its missing parents below the target's Assets folder and registers each new one. */
+    private static void CreateAssetFolders(string folder, EditableSymbolProject target)
+    {
+        var root = Path.GetFullPath(target.AssetsFolder);
+        var missing = new Stack<string>();
+        for (var current = Path.GetFullPath(folder); current.Length > root.Length && !Directory.Exists(current); current = Path.GetDirectoryName(current)!)
+            missing.Push(current);
+
+        while (missing.TryPop(out var created))
+        {
+            Directory.CreateDirectory(created);
+            AssetRegistry.RegisterPackageEntry(new DirectoryInfo(created), target, isDirectory: true);
+        }
+    }
+
+    /** An asset of this project, not a linked folder, that the value addresses (folder addresses may omit the trailing slash). */
+    private bool TryGetOwnAsset(string value, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Asset? asset)
+    {
+        if ((!AssetRegistry.TryGetAsset(value, out asset) && !AssetRegistry.TryGetAsset(value + "/", out asset))
+            || !ReferenceEquals(asset.Package, this)
+            || asset.FolderLinkMountId != Guid.Empty
+            || asset.IsLinkMountRoot)
+        {
+            asset = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    /** True if another use is the same asset, a folder containing it, or (for a folder) something inside it. */
+    private static bool IsUsedThrough(string address, List<string> otherAddresses)
+    {
+        foreach (var other in otherAddresses)
+        {
+            if (string.Equals(other, address, StringComparison.OrdinalIgnoreCase)
+                || (other.EndsWith('/') && address.StartsWith(other, StringComparison.OrdinalIgnoreCase))
+                || (address.EndsWith('/') && other.StartsWith(address, StringComparison.OrdinalIgnoreCase)))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<string> StringValuesOf(Symbol symbol)
+    {
+        foreach (var inputDefinition in symbol.InputDefinitions)
+        {
+            if (inputDefinition.DefaultValue is InputValue<string> { Value: { Length: > 0 } defaultValue })
+                yield return defaultValue;
+        }
+
+        foreach (var child in symbol.Children.Values)
+        {
+            foreach (var input in child.Inputs.Values)
+            {
+                if (!input.IsDefault && input.Value is InputValue<string> { Value: { Length: > 0 } value })
+                    yield return value;
+            }
+        }
+    }
+
+    private static bool FilesAreEqual(string pathA, string pathB)
+    {
+        var infoA = new FileInfo(pathA);
+        var infoB = new FileInfo(pathB);
+        return infoA.Length == infoB.Length && File.ReadAllBytes(pathA).AsSpan().SequenceEqual(File.ReadAllBytes(pathB));
     }
 
     private void MoveFiles(List<MovedFile> files, EditableSymbolProject target, bool toTarget)

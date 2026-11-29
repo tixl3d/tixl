@@ -94,7 +94,10 @@ internal sealed class OpenedProject
             = new OpenedProject(project,
                                 () =>
                                 {
-                                    var homeSymbol = project.Symbols[implicitHomeOpId];
+                                    // By id, not through the package: the operator may have moved to another project
+                                    if (!SymbolRegistry.TryGetSymbol(implicitHomeOpId, out var homeSymbol))
+                                        return null!;
+
                                     if (homeSymbol.TryGetParentlessInstance(out var instance))
                                         return instance.SymbolChild;
 
