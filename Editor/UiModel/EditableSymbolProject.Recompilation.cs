@@ -234,25 +234,25 @@ internal partial class EditableSymbolProject
     internal static bool TryGetEditableProjectOfNamespace(string targetNamespace, 
                                                           [NotNullWhen(true)]  out EditableSymbolProject? targetProject)
     {
-        var namespaceInfos = AllProjects
-           .Select(package => new PackageNamespaceInfo(package, 
-                                                       package.CsProjectFile.RootNamespace
-                                                       ));
-
-        foreach (var (editableSymbolProject, projectNamespace) in namespaceInfos)
+        // The longest matching root namespace wins: "Examples.ByPixtur.x" belongs to Examples.ByPixtur, not to Examples
+        targetProject = null;
+        var matchedLength = -1;
+        foreach (var project in AllProjects)
         {
-            if (projectNamespace == null)
+            var projectNamespace = project.CsProjectFile.RootNamespace;
+            if (string.IsNullOrEmpty(projectNamespace) || projectNamespace.Length <= matchedLength)
                 continue;
 
-            if (targetNamespace.StartsWith(projectNamespace))
-            {
-                targetProject = editableSymbolProject;
-                return true;
-            }
+            var isMatch = targetNamespace.StartsWith(projectNamespace, StringComparison.Ordinal)
+                          && (targetNamespace.Length == projectNamespace.Length || targetNamespace[projectNamespace.Length] == '.');
+            if (!isMatch)
+                continue;
+
+            targetProject = project;
+            matchedLength = projectNamespace.Length;
         }
 
-        targetProject = null;
-        return false;
+        return targetProject != null;
     }
 
     public bool TryGetPendingSourceCode(Guid symbolId, out string? sourceCode)
@@ -260,7 +260,6 @@ internal partial class EditableSymbolProject
         return _pendingSource.TryGetValue(symbolId, out sourceCode);
     }
 
-    private readonly record struct PackageNamespaceInfo(EditableSymbolProject Project, string? RootNamespace);
 
     private readonly CodeFileWatcher _csFileWatcher;
 
