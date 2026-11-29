@@ -34,6 +34,9 @@ internal static class ExtensionsSettingsPanel
         public bool IsInstalledAfterRestart;
 
         public bool NeedsUpdate;
+
+        /** The listed version an update would install, shown in the update button's tooltip. */
+        public string? UpdateVersion;
     }
 
     public static void Draw()
@@ -116,15 +119,38 @@ internal static class ExtensionsSettingsPanel
         ImGui.PopFont();
     }
 
-    /** The help button on the line of the section headline, like the sections of the render settings. */
-    public static void DrawHeaderHelp()
+    /** Refresh and help buttons on the line of the section headline, like the sections of the render settings. */
+    public static void DrawHeaderTools()
     {
         var size = new Vector2(ImGui.GetFrameHeight(), ImGui.GetFrameHeight());
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
 
         // Flush to the content region's right edge; RightAlign() would count the window padding twice
         ImGui.SameLine();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - size.X);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - 2 * size.X - spacing);
+
+        var isLoading = ExtensionCatalog.State.Status == ExtensionCatalog.LoadStatus.Loading;
+        if (CustomComponents.IconButton(Icon.Refresh, size, isLoading ? CustomComponents.ButtonStates.Disabled : CustomComponents.ButtonStates.Default)
+            && !isLoading)
+            ExtensionCatalog.Reload(bypassCaches: true);
+        CustomComponents.TooltipForLastItem("Check for new extensions and versions",
+                                            "Loads the lists again, past the few minutes a host may keep an old copy.");
+
+        ImGui.SameLine(0, spacing);
         DocumentationButton.Draw(HelpDocId, HelpUrl, size);
+    }
+
+    /** Downloads the newer version of this one extension; it is applied after a restart like any other change. */
+    private static void DrawUpdateButton(Row row)
+    {
+        ImGui.SameLine();
+        var isBusy = ExtensionCatalog.Operation.IsRunning;
+        var size = new Vector2(ImGui.GetTextLineHeight());
+        if (CustomComponents.IconButton(Icon.ArrowDown, size, isBusy ? CustomComponents.ButtonStates.Disabled : CustomComponents.ButtonStates.Emphasized)
+            && !isBusy)
+            ExtensionCatalog.StageUpdateAsync(row.Name);
+        CustomComponents.TooltipForLastItem(row.UpdateVersion != null ? $"Update to {row.UpdateVersion}" : "Update",
+                                            "Downloads the new version now; it is applied when TiXL restarts.");
     }
 
     private static void DrawRow(Row row)
@@ -139,6 +165,8 @@ internal static class ExtensionsSettingsPanel
         ImGui.SameLine();
         var textIndent = ImGui.GetCursorPosX();
         ImGui.TextUnformatted(row.Title);
+        if (row.NeedsUpdate && row.IsInstalledAfterRestart)
+            DrawUpdateButton(row);
 
         ImGui.PushFont(Fonts.FontSmall);
         var detailsWidth = ImGui.CalcTextSize(row.Details).X;
@@ -268,7 +296,8 @@ internal static class ExtensionsSettingsPanel
             _rows.Add(CreateRow(extension.Name, extension.Title, description, details,
                                 extension.IsAvailableHere, installedExtension != null, pending,
                                 needsUpdate: installedExtension != null && installedExtension.Sha256 != extension.Sha256,
-                                loadedFrom: FindLoadedSource(extension)));
+                                loadedFrom: FindLoadedSource(extension),
+                                installedVersion: installedExtension?.Version, listedVersion: extension.Version));
         }
 
         // Installed from a file, or no longer published: still listed, so it can be removed
@@ -282,7 +311,8 @@ internal static class ExtensionsSettingsPanel
     }
 
     private static Row CreateRow(string name, string title, string description, string details, bool isAvailable, bool isInstalled,
-                                 InstalledExtensions.PendingChanges pending, bool needsUpdate, string? loadedFrom = null)
+                                 InstalledExtensions.PendingChanges pending, bool needsUpdate, string? loadedFrom = null,
+                                 string? installedVersion = null, string? listedVersion = null)
     {
         var willInstall = pending.Install.ContainsKey(name);
         var willRemove = pending.Remove.Contains(name);
@@ -299,10 +329,12 @@ internal static class ExtensionsSettingsPanel
             status = $"Not available on {PlatformName} yet";
         else if (willRemove)
             status = "Will be removed on restart";
+        else if (willInstall && isInstalled)
+            status = $"Will be updated to {pending.Install[name].Version} on restart";
         else if (willInstall)
             status = "Will be installed on restart";
         else if (isInstalled && needsUpdate)
-            status = "Installed · update available";
+            status = $"Installed {installedVersion} · {listedVersion} available";
         else if (isInstalled && SourceExtensions.CompileFailures.ContainsKey(name))
             status = "Installed · doesn't work with this TiXL version, needs an update";
         else if (isInstalled)
@@ -319,6 +351,7 @@ internal static class ExtensionsSettingsPanel
                        IsWanted = installedAfterRestart,
                        IsInstalledAfterRestart = installedAfterRestart,
                        NeedsUpdate = needsUpdate && !willInstall,
+                       UpdateVersion = needsUpdate && !willInstall ? listedVersion : null,
                    };
     }
 

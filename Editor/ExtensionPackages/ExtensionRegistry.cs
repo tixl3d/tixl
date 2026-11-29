@@ -15,7 +15,7 @@ namespace T3.Editor.ExtensionPackages;
 /// its publisher replaces for each release. Fetched lists are cached in the settings folder, so the list stays
 /// available offline.
 /// </summary>
-internal static class ExtensionRegistry
+internal static partial class ExtensionRegistry
 {
     internal sealed record LoadResult(IReadOnlyList<ExtensionCatalog.Extension> Extensions, string? Note);
 
@@ -34,7 +34,7 @@ internal static class ExtensionRegistry
     /// Loads the registry from the first location that answers, or from the cache, and resolves every entry to the
     /// newest version this editor can use. Entries without such a version are left out. Never throws.
     /// </summary>
-    public static async Task<LoadResult> LoadAsync()
+    public static async Task<LoadResult> LoadAsync(bool bypassCaches = false)
     {
         var isOverridden = Environment.GetEnvironmentVariable(LocationOverrideVariable) is { Length: > 0 };
         var locations = isOverridden
@@ -46,7 +46,7 @@ internal static class ExtensionRegistry
         foreach (var location in locations)
             uris.Add(ToUri(location));
 
-        var registry = await FetchWithCacheAsync(uris, RegistryCacheName);
+        var registry = await FetchWithCacheAsync(uris, RegistryCacheName, bypassCaches);
         if (registry.Json == null)
             return new LoadResult([], registry.Note);
 
@@ -65,7 +65,7 @@ internal static class ExtensionRegistry
         {
             try
             {
-                var extension = await ResolveAsync(entry, registry.Source!, allowFiles: isOverridden);
+                var extension = await ResolveAsync(entry, registry.Source!, allowFiles: isOverridden, bypassCaches);
                 if (extension != null)
                     extensions.Add(extension);
             }
@@ -78,7 +78,7 @@ internal static class ExtensionRegistry
         return new LoadResult(extensions, registry.Note);
     }
 
-    private static async Task<ExtensionCatalog.Extension?> ResolveAsync(RegistryEntry entry, Uri registryUri, bool allowFiles)
+    private static async Task<ExtensionCatalog.Extension?> ResolveAsync(RegistryEntry entry, Uri registryUri, bool allowFiles, bool bypassCaches)
     {
         if (string.IsNullOrWhiteSpace(entry.Id) || !entry.Id.Contains('.') || entry.Id.StartsWith(OfficialIdPrefix, StringComparison.OrdinalIgnoreCase))
         {
@@ -100,7 +100,7 @@ internal static class ExtensionRegistry
             if (!IsAllowed(trackUri, allowFiles))
                 throw new InvalidDataException($"its track address {trackUri} doesn't use https.");
 
-            var tracked = await FetchWithCacheAsync([trackUri], TrackCacheName(trackUri));
+            var tracked = await FetchWithCacheAsync([trackUri], TrackCacheName(trackUri), bypassCaches);
             if (tracked.Json == null)
                 throw new InvalidDataException(tracked.Note ?? "its version list could not be loaded.");
 
@@ -179,7 +179,8 @@ internal static class ExtensionRegistry
     /// Tries the locations in order and caches the first answer. If none answers, returns the cached copy with a
     /// note saying how old it is.
     /// </summary>
-    private static async Task<(string? Json, Uri? Source, string? Note)> FetchWithCacheAsync(IReadOnlyList<Uri> locations, string cacheName)
+    private static async Task<(string? Json, Uri? Source, string? Note)> FetchWithCacheAsync(IReadOnlyList<Uri> locations, string cacheName,
+                                                                                            bool bypassCaches)
     {
         string? lastError = null;
         foreach (var location in locations)
@@ -188,7 +189,7 @@ internal static class ExtensionRegistry
             {
                 var json = location.IsFile
                                ? await File.ReadAllTextAsync(location.LocalPath)
-                               : await _http.GetStringAsync(location);
+                               : await DownloadTextAsync(location, bypassCaches);
                 WriteCache(cacheName, location, json);
                 return (json, location, null);
             }
@@ -216,6 +217,44 @@ internal static class ExtensionRegistry
 
         return (null, null, $"Could not load the list of community extensions: {lastError}");
     }
+
+    /// <summary>
+    /// Downloads a list without accepting cached copies from proxies. raw.githubusercontent.com keeps files on its CDN
+    /// for five minutes regardless of the request, so a refresh the user asked for reads such files through the GitHub
+    /// API instead (at most a minute old, 60 requests per hour without sign-in) and falls back to the normal address.
+    /// </summary>
+    private static async Task<string> DownloadTextAsync(Uri location, bool bypassCaches)
+    {
+        if (bypassCaches && GitHubRawAddress().Match(location.AbsoluteUri) is { Success: true } raw)
+        {
+            var apiAddress = $"https://api.github.com/repos/{raw.Groups[1].Value}/{raw.Groups[2].Value}/contents/{raw.Groups[4].Value}?ref={raw.Groups[3].Value}";
+            try
+            {
+                return await GetTextAsync(new Uri(apiAddress), "application/vnd.github.raw");
+            }
+            catch (HttpRequestException e)
+            {
+                Log.Debug($"Extensions: GitHub API unavailable ({e.Message}), using {location}");
+            }
+        }
+
+        return await GetTextAsync(location, null);
+    }
+
+    private static async Task<string> GetTextAsync(Uri address, string? accept)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, address);
+        request.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
+        if (accept != null)
+            request.Headers.Accept.ParseAdd(accept);
+
+        using var response = await _http.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$")]
+    private static partial System.Text.RegularExpressions.Regex GitHubRawAddress();
 
     private static void WriteCache(string cacheName, Uri source, string json)
     {
@@ -286,7 +325,8 @@ internal static class ExtensionRegistry
     private const string OfficialTier = "official";
     private const string OfficialIdPrefix = "TiXL.";
 
-    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    /** The GitHub API rejects requests without a User-Agent; a generic one names no user. */
+    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(20), DefaultRequestHeaders = { { "User-Agent", "TiXL" } } };
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
                                                                      {

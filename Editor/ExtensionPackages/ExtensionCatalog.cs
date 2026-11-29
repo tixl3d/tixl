@@ -67,19 +67,50 @@ internal static class ExtensionCatalog
             Reload();
     }
 
-    public static void Reload()
+    /// <summary>
+    /// Loads the lists again. With <paramref name="bypassCaches"/> (a refresh the user asked for) the registry is
+    /// fetched past the CDN cache of its host, so a version pushed a minute ago shows up.
+    /// </summary>
+    public static void Reload(bool bypassCaches = false)
     {
         if (State.Status == LoadStatus.Loading)
             return;
 
         State = new CatalogState(LoadStatus.Loading, State.Extensions, null);
-        Task.Run(LoadIndexAsync);
+        Task.Run(() => LoadIndexAsync(bypassCaches));
     }
 
     /// <summary>
     /// Stages installs for the wanted extensions that are missing or outdated and removals for installed ones no
     /// longer wanted. Returns true when the changes are staged and the editor should restart.
     /// </summary>
+    /// <summary>
+    /// Downloads and stages the listed version of one installed extension, leaving every other choice as it is.
+    /// Returns true when the update is staged and the editor should restart.
+    /// </summary>
+    public static Task<bool> StageUpdateAsync(string name)
+    {
+        Extension? extension = null;
+        foreach (var candidate in State.Extensions)
+        {
+            if (candidate.Name == name)
+                extension = candidate;
+        }
+
+        if (extension == null)
+            return Task.FromResult(false);
+
+        return RunOperationAsync(async () =>
+                                 {
+                                     await DownloadAndStageAsync(extension);
+                                     var pending = InstalledExtensions.ReadPending();
+                                     pending.Install[name] = new InstalledExtensions.InstalledExtension(extension.Id, extension.Title, extension.Version,
+                                                                                                        extension.Sha256);
+                                     pending.Remove.Remove(name);
+                                     InstalledExtensions.WritePending(pending);
+                                 });
+    }
+
     public static Task<bool> StageChangesAsync(IReadOnlyCollection<string> wantedNames)
     {
         var extensions = State.Extensions;
@@ -99,18 +130,7 @@ internal static class ExtensionCatalog
                                          if (isCurrent || isStaged)
                                              continue;
 
-                                         Operation = new OperationState(true, $"Downloading {extension.Title}...", false);
-                                         var archive = await DownloadVerifiedAsync(extension);
-                                         try
-                                         {
-                                             Operation = new OperationState(true, $"Unpacking {extension.Title}...", false);
-                                             StageArchive(archive, extension.Name);
-                                         }
-                                         finally
-                                         {
-                                             File.Delete(archive);
-                                         }
-
+                                         await DownloadAndStageAsync(extension);
                                          stagedNow[extension.Name] = new InstalledExtensions.InstalledExtension(extension.Id, extension.Title, extension.Version,
                                                                                                                  extension.Sha256);
                                      }
@@ -184,10 +204,10 @@ internal static class ExtensionCatalog
         }
     }
 
-    private static async Task LoadIndexAsync()
+    private static async Task LoadIndexAsync(bool bypassCaches)
     {
         var officialTask = LoadReleaseIndexAsync();
-        var registryTask = ExtensionRegistry.LoadAsync();
+        var registryTask = ExtensionRegistry.LoadAsync(bypassCaches);
         var (official, officialError) = await officialTask;
         var registry = await registryTask;
 
@@ -239,6 +259,21 @@ internal static class ExtensionCatalog
         catch (Exception e)
         {
             return ([], $"Could not load the extensions released with TiXL: {e.Message}");
+        }
+    }
+
+    private static async Task DownloadAndStageAsync(Extension extension)
+    {
+        Operation = new OperationState(true, $"Downloading {extension.Title}...", false);
+        var archive = await DownloadVerifiedAsync(extension);
+        try
+        {
+            Operation = new OperationState(true, $"Unpacking {extension.Title}...", false);
+            StageArchive(archive, extension.Name);
+        }
+        finally
+        {
+            File.Delete(archive);
         }
     }
 

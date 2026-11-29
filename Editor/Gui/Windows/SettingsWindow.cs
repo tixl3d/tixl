@@ -112,7 +112,7 @@ internal sealed partial class SettingsWindow : Window
         NavigationSidebar.EndColumn();
 
         NavigationSidebar.BeginContentPanel(CategoryTitle(_activeCategory), this,
-                                            _activeCategory == Categories.Extensions ? _drawExtensionsHeaderHelp : null);
+                                            _activeCategory == Categories.Extensions ? _drawExtensionsHeaderTools : null);
         {
             if (_scrollContentToTop)
             {
@@ -905,7 +905,7 @@ internal sealed partial class SettingsWindow : Window
     }
 
     /** Created once, so passing it to the content panel every frame doesn't allocate. */
-    private static readonly Action _drawExtensionsHeaderHelp = ExtensionsSettingsPanel.DrawHeaderHelp;
+    private static readonly Action _drawExtensionsHeaderTools = ExtensionsSettingsPanel.DrawHeaderTools;
 
     private static string CategoryTitle(Categories category) => category switch
                                                                     {
