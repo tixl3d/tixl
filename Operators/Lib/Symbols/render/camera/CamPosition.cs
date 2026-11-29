@@ -37,6 +37,14 @@ internal sealed class CamPosition : Instance<CamPosition>
         }
 
         _lastUpdateFrame = Playback.FrameCount;
+
+        // Without a reference the outputs follow the context camera, which changes without dirtying any input.
+        var trigger = CamReference.HasInputConnections ? DirtyFlagTrigger.None : DirtyFlagTrigger.Animated;
+        Command.DirtyFlag.Trigger = trigger;
+        Position.DirtyFlag.Trigger = trigger;
+        Direction.DirtyFlag.Trigger = trigger;
+        AspectRatio.DirtyFlag.Trigger = trigger;
+
         var worldToCamera = context.WorldToCamera;
         var cameraToClipSpace = context.CameraToClipSpace;
 
