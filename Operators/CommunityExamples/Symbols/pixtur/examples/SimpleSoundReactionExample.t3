@@ -1,0 +1,840 @@
+{
+  "FormatVersion": 3,
+  "Id": "f02d4cf2-4fb0-4964-8990-2360d2db7979"/*SimpleSoundReactionExample*/,
+  "Inputs": [],
+  "Children": [
+    {
+      "Id": "0387fa6a-9615-49bd-bb3b-4277dfcf0293"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [
+        {
+          "Id": "02f71a92-d5c8-4dd7-af5f-da12330f60eb"/*Threshold*/,
+          "Type": "System.Single",
+          "Value": 0.83000004
+        },
+        {
+          "Id": "f3d7c7fd-4280-4fb4-9f9a-c39b28d1a72b"/*WindowCenter*/,
+          "Type": "System.Single",
+          "Value": 0.855
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "0665a502-9322-47a0-a714-3ad5cacdb37c"/*BoolToInt*/,
+      "SymbolId": "cd43942a-887e-4e34-bc54-0c2e5e8bc2af",
+      "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "22b451bf-69b2-478f-a885-93312b9effd1"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "28b8be24-d414-4c1f-846b-7be5bc01d64b"/*Counter*/,
+      "SymbolId": "11882635-4757-4cac-a024-70bb4e8b504c",
+      "SymbolName": "Lib.numbers.anim._obsolete.Counter",
+      "InputValues": [
+        {
+          "Id": "b04d475b-a898-421b-bf26-ae5cf982a351"/*Blending*/,
+          "Type": "System.Single",
+          "Value": 0.21
+        },
+        {
+          "Id": "bca3f7b2-a093-4cb3-89a5-0e2681760607"/*Increment*/,
+          "Type": "System.Single",
+          "Value": 15.0
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "2c37b47b-1b0a-4419-b6ef-1956e19491a6"/*IsGreater*/,
+      "SymbolId": "52c92cd8-241e-4d79-aebc-b60b092f7941",
+      "SymbolName": "Lib.numbers.float.logic.IsGreater",
+      "InputValues": [
+        {
+          "Id": "0fed5b94-0284-419d-a53a-0600b3b9b62d"/*Threshold*/,
+          "Type": "System.Single",
+          "Value": 0.99
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "320baa2f-a36a-4d4c-aa34-17737ea9a1c7"/*Counter*/,
+      "SymbolId": "11882635-4757-4cac-a024-70bb4e8b504c",
+      "SymbolName": "Lib.numbers.anim._obsolete.Counter",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "36e8475b-c6f5-4776-8207-ed3283188abe"/*_BlobOld*/,
+      "SymbolId": "c8590f8f-cca1-434a-a880-67bb91920e1a",
+      "SymbolName": "Lib.image.generate._obsolete._BlobOld",
+      "InputValues": [
+        {
+          "Id": "41f4065a-0b65-4dda-9cd3-ef7802ed170b"/*Round*/,
+          "Type": "System.Single",
+          "Value": 0.93
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "423b0b53-c250-425c-a3dd-f6fd16936e3c"/*Layer2d*/,
+      "SymbolId": "d8c5330f-59b5-4907-b845-a02def3042fa",
+      "SymbolName": "Lib.render.basic.Layer2d",
+      "InputValues": [
+        {
+          "Id": "c8d0e44e-acd1-4045-b565-e1ce0b722e70"/*BlendMode*/,
+          "Type": "System.Int32",
+          "Value": 0
+        },
+        {
+          "Id": "ed4f8c30-7b71-4649-97e6-710a718039b0"/*Color*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 1.0,
+            "Y": 1.0,
+            "Z": 1.0,
+            "W": 1.0
+          }
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "454fdfbc-d173-4a02-a7d4-4b253333dade"/*PickTexture*/,
+      "SymbolId": "e6070817-cf2e-4430-87e0-bf3dd15afdb5",
+      "SymbolName": "Lib.image.use.PickTexture",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "47cc0534-2b73-459c-914b-946ed6126965"/*Execute*/,
+      "SymbolId": "936e4324-bea2-463a-b196-6064a2d8a6b2",
+      "SymbolName": "Lib.flow.Execute",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "5520424e-d145-42e8-ab10-ef05843b3348"/*Text*/,
+      "SymbolId": "fd31d208-12fe-46bf-bfa3-101211f8f497",
+      "SymbolName": "Lib.render.basic.Text",
+      "InputValues": [
+        {
+          "Id": "0e5f05b4-5e8a-4f6d-8cac-03b04649eb67"/*Color*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 1.0,
+            "Y": 1.0,
+            "Z": 1.0,
+            "W": 1.0
+          }
+        },
+        {
+          "Id": "50c9ab21-39f4-4e92-b5a7-ad9e60ae6ec3"/*FontPath*/,
+          "Type": "System.String",
+          "Value": "Examples:fonts/Roboto-Regular.fnt"
+        },
+        {
+          "Id": "82cc31ff-3307-4b6d-be70-16e471c2ffc9"/*HorizontalAlign*/,
+          "Type": "System.Int32",
+          "Value": 0
+        },
+        {
+          "Id": "835d7f17-9de4-4612-a2f0-01c1346cdf1a"/*Spacing*/,
+          "Type": "System.Single",
+          "Value": -3.8
+        },
+        {
+          "Id": "989e6950-fd32-4d0b-97c2-d03264cb2db5"/*Shadow*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 1.0,
+            "Y": 1.0,
+            "Z": 1.0,
+            "W": 0.0
+          }
+        },
+        {
+          "Id": "ae7f7e83-fa18-44fd-b639-3bd0dbd3ac06"/*VerticalAlign*/,
+          "Type": "System.Int32",
+          "Value": 1
+        },
+        {
+          "Id": "d89c518c-a862-4f46-865b-0380350b7417"/*Size*/,
+          "Type": "System.Single",
+          "Value": 41.0
+        },
+        {
+          "Id": "eaf9dc37-e70f-4197-895c-b5607456b4a2"/*LineHeight*/,
+          "Type": "System.Single",
+          "Value": 0.96
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "595ddbc1-ee8f-49e1-b32e-2f86135d6d2a"/*SampleGradient*/,
+      "SymbolId": "8211249d-7a26-4ad0-8d84-56da72a5c536",
+      "SymbolName": "Lib.numbers.color.SampleGradient",
+      "InputValues": [
+        {
+          "Id": "eff10fad-cf95-4133-91db-efc41258cd1b"/*Gradient*/,
+          "Type": "T3.Core.DataTypes.Gradient",
+          "Value": {
+            "Gradient": {
+              "Interpolation": "Linear",
+              "Steps": [
+                {
+                  "Id": "a9f03dd4-2289-4eb8-892f-5a6064f5cae6",
+                  "NormalizedPosition": 0.0,
+                  "Color": {
+                    "R": 9.9999E-07,
+                    "G": 9.999968E-07,
+                    "B": 1E-06,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "4651a706-9684-437f-95ca-221c26d476e0",
+                  "NormalizedPosition": 1.0,
+                  "Color": {
+                    "R": 10.0,
+                    "G": 7.336244,
+                    "B": 0.0,
+                    "A": 1.0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "5f91ba1f-0e11-4635-b2bd-6fc23cf3bd14"/*Time*/,
+      "SymbolId": "b0d75f21-df33-460b-beab-d8c5e1f23e5e",
+      "SymbolName": "Lib.numbers.anim.time.Time",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "7fc0333f-a718-47fa-bb54-27a514d636ed"/*MockStrings*/,
+      "SymbolId": "3af25959-fd3f-4608-b521-5860d82554df",
+      "SymbolName": "Lib.string.random.MockStrings",
+      "InputValues": [
+        {
+          "Id": "054ade21-c08e-4633-9725-6168fd7806f9"/*Category*/,
+          "Type": "System.Int32",
+          "Value": 1
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27"/*Steps*/,
+      "SymbolId": "4cdc0f90-6ce9-4a03-9cd0-efeddee70567",
+      "SymbolName": "Lib.image.fx.stylize.Steps",
+      "InputValues": [
+        {
+          "Id": "16745545-84e5-4290-a6c1-7df513c6a828"/*Highlight*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 1.0,
+            "Y": 0.55218244,
+            "Z": 0.004366815,
+            "W": 1.0
+          }
+        },
+        {
+          "Id": "7d057162-4fbd-4a78-8869-4dc459253f53"/*HighlightIndex*/,
+          "Type": "System.Int32",
+          "Value": 1
+        },
+        {
+          "Id": "82c7d336-9a0b-40e0-938c-9e2007019b82"/*Edge*/,
+          "Type": "T3.Core.DataTypes.Gradient",
+          "Value": {
+            "Gradient": {
+              "Interpolation": "Linear",
+              "Steps": [
+                {
+                  "Id": "7e049184-4649-47f7-a99c-6de4e7f261d3",
+                  "NormalizedPosition": 0.17941177,
+                  "Color": {
+                    "R": 0.12546128,
+                    "G": 0.12546003,
+                    "B": 0.12546216,
+                    "A": 0.0
+                  }
+                },
+                {
+                  "Id": "d4372ee2-0b15-4869-b388-daebdaa05c2a",
+                  "NormalizedPosition": 1.0,
+                  "Color": {
+                    "R": 0.0,
+                    "G": 1.168251E-11,
+                    "B": 1E-06,
+                    "A": 0.16981131
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Id": "85d5e801-f9f2-41d6-9d7b-3fbfda781fca"/*Bias*/,
+          "Type": "System.Single",
+          "Value": 0.49
+        },
+        {
+          "Id": "c550629c-b200-4c66-954f-d1d50ef5c542"/*Ramp*/,
+          "Type": "T3.Core.DataTypes.Gradient",
+          "Value": {
+            "Gradient": {
+              "Interpolation": "Linear",
+              "Steps": [
+                {
+                  "Id": "132f7ed1-7f78-45e2-9cb4-f437dab7f31b",
+                  "NormalizedPosition": 0.0,
+                  "Color": {
+                    "R": 0.1386701,
+                    "G": 0.14870903,
+                    "B": 0.15720522,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "481ef071-3e2c-437d-8b04-ba9f753970e7",
+                  "NormalizedPosition": 1.0,
+                  "Color": {
+                    "R": 9.9999E-07,
+                    "G": 9.9999E-07,
+                    "B": 1E-06,
+                    "A": 1.0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Id": "dc99dcb5-481e-4b43-afdf-ad6d318ed24f"/*Count*/,
+          "Type": "System.Single",
+          "Value": 10.0
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "883924e2-3c17-4e91-aa4b-ae732ad67917"/*LinearGradient*/,
+      "SymbolId": "2c3d2c26-ac45-42e9-8f13-6ea338333568",
+      "SymbolName": "Lib.image.generate.basic.LinearGradient",
+      "InputValues": [
+        {
+          "Id": "e47e9e63-9c94-4c29-9555-2452fa498d57"/*Gradient*/,
+          "Type": "T3.Core.DataTypes.Gradient",
+          "Value": {
+            "Gradient": {
+              "Interpolation": "Linear",
+              "Steps": [
+                {
+                  "Id": "773c0103-f144-4d34-b06f-273a9cbb563c",
+                  "NormalizedPosition": 0.0,
+                  "Color": {
+                    "R": 1.0,
+                    "G": 0.99999,
+                    "B": 1.0,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "9f4a8a9a-5204-4d86-a270-c7ff0c2e0127",
+                  "NormalizedPosition": 1.0,
+                  "Color": {
+                    "R": 0.0,
+                    "G": 1.2159347E-11,
+                    "B": 1E-06,
+                    "A": 1.0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "904694c2-2146-4cfb-a97d-7ea824b221ca"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "934869da-e317-4b80-8868-7d5cd85160c2"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [
+        {
+          "Id": "02f71a92-d5c8-4dd7-af5f-da12330f60eb"/*Threshold*/,
+          "Type": "System.Single",
+          "Value": 0.8000001
+        },
+        {
+          "Id": "f3d7c7fd-4280-4fb4-9f9a-c39b28d1a72b"/*WindowCenter*/,
+          "Type": "System.Single",
+          "Value": 0.58500004
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "94f88ef5-c8bc-4042-9de1-771f3961debc"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "966d2ba3-1e4b-4ba5-8a00-3c83b2de394f"/*PickString*/,
+      "SymbolId": "a9784e5e-7696-49a0-bb77-2302587ede59",
+      "SymbolName": "Lib.string.logic.PickString",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "977f4f8c-c3d6-4a1c-ae34-6e6db650086e"/*RenderTarget*/,
+      "SymbolId": "f9fe78c5-43a6-48ae-8e8c-6cdbbc330dd1",
+      "SymbolName": "Lib.image.generate.basic.RenderTarget",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "9cab172c-8259-4769-b251-ee8fdcb40501"/*MirrorRepeat*/,
+      "SymbolId": "06621b4b-43be-4ef9-80d0-f1b36fa4dbd1",
+      "SymbolName": "Lib.image.transform.MirrorRepeat",
+      "InputValues": [
+        {
+          "Id": "e39e2fd3-6820-4353-b098-44127303bb51"/*Width*/,
+          "Type": "System.Single",
+          "Value": 1.1
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "b9527711-fc32-4d0c-8a77-d7032417eda8"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "bccbe27c-e7c9-4174-af7d-88a6c846f09c"/*PickStringPart*/,
+      "SymbolId": "7baaa83d-5c09-42a0-b7bc-35dbcfa5156d",
+      "SymbolName": "Lib.string.logic.PickStringPart",
+      "InputValues": [
+        {
+          "Id": "5d7184f6-cf46-4cb0-b29f-b3c52b34b634"/*SplitInto*/,
+          "Type": "System.Int32",
+          "Value": 1
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "bcee1fb2-52f2-45f6-a00b-d3862c6f28bd"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "bd7e83bd-24c7-46ec-9763-5690f4197355"/*_Jitter2d*/,
+      "SymbolId": "23794a1f-372d-484b-ac31-9470d0e77819",
+      "SymbolName": "Lib.numbers.anim._obsolete._Jitter2d",
+      "InputValues": [
+        {
+          "Id": "38086d8a-15e0-4f3e-b161-a46a79fc5cc3"/*Blending*/,
+          "Type": "System.Single",
+          "Value": 0.0
+        },
+        {
+          "Id": "f101af0c-de31-4afb-acb4-8166c62c2ec8"/*JumpDistance*/,
+          "Type": "System.Single",
+          "Value": 1.0
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "d1d54ac0-4ccc-4acc-86c6-b5413acb3de1"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "dcc00f69-f64f-4580-a159-cec3967348b7"/*Glow*/,
+      "SymbolId": "d392d4af-4c78-4f4a-bc3f-4c54c8c73538",
+      "SymbolName": "Lib.image.fx.stylize.Glow",
+      "InputValues": [
+        {
+          "Id": "57968725-0a45-44f9-a9a2-f74c10b728e8"/*Radius*/,
+          "Type": "System.Single",
+          "Value": 4.0
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "ea36f8d0-810c-4022-afd6-1ad37ea13dbd"/*String*/,
+      "SymbolId": "5880cbc3-a541-4484-a06a-0e6f77cdbe8e",
+      "SymbolName": "Types.Values.String",
+      "InputValues": [
+        {
+          "Id": "ceeae47b-d792-471d-a825-49e22749b7b9"/*InputString*/,
+          "Type": "System.String",
+          "Value": ">>>>>>>>>>>>>>"
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "f13d2168-4dde-4fd3-80e4-ac49f4356dd5"/*CountInt*/,
+      "SymbolId": "0e1d5f4b-3ba0-4e71-aa26-7308b6df214d",
+      "SymbolName": "Lib.numbers.int.logic.CountInt",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "f58f5596-490d-4a3f-ba54-97688f2c674f"/*AudioReaction*/,
+      "SymbolId": "03477b9a-860e-4887-81c3-5fe51621122c",
+      "SymbolName": "Lib.io.audio.AudioReaction",
+      "InputValues": [
+        {
+          "Id": "02f71a92-d5c8-4dd7-af5f-da12330f60eb"/*Threshold*/,
+          "Type": "System.Single",
+          "Value": 0.59000003
+        },
+        {
+          "Id": "f3d7c7fd-4280-4fb4-9f9a-c39b28d1a72b"/*WindowCenter*/,
+          "Type": "System.Single",
+          "Value": 0.095
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "f88c9f77-7f44-4f92-848f-5b776d694655"/*ChangeCase*/,
+      "SymbolId": "acdd78b1-4e66-4fd0-a36b-5318670fefd4",
+      "SymbolName": "Lib.string.transform.ChangeCase",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "fd0f3f1d-4806-4e82-9847-697917c80fcf"/*AdjustColors*/,
+      "SymbolId": "55411442-d538-48bf-ab78-b8c24c85aa46",
+      "SymbolName": "Lib.image.color.AdjustColors",
+      "InputValues": [
+        {
+          "Id": "090c56b2-bbed-447e-baa1-5993b4e12ddc"/*Vignette*/,
+          "Type": "System.Single",
+          "Value": 1.3
+        },
+        {
+          "Id": "4a10edf1-9bb4-4bd5-8455-357618f68ca9"/*OrangeTeal*/,
+          "Type": "System.Single",
+          "Value": 0.25
+        },
+        {
+          "Id": "8cb24377-04ad-4bf3-b191-00a0f7af9989"/*Colorize*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 0.070345715,
+            "Y": 0.4098036,
+            "Z": 0.9475983,
+            "W": 0.16157204
+          }
+        }
+      ],
+      "Outputs": []
+    },
+    {
+      "Id": "ff4c52ea-9908-428f-bb5f-61e0aeeb99be"/*BuildRandomString*/,
+      "SymbolId": "7b21f10b-3548-4a23-95df-360addaeb03d",
+      "SymbolName": "Lib.string.random.BuildRandomString",
+      "InputValues": [
+        {
+          "Id": "095202bf-118f-4c4c-802e-7916bc290a60"/*Insert*/,
+          "Type": "System.Boolean",
+          "Value": true
+        },
+        {
+          "Id": "1559c0e9-ba56-447f-8241-03d8d59ac205"/*OverwriteOffset*/,
+          "Type": "System.Int32",
+          "Value": 20
+        },
+        {
+          "Id": "38ce7f47-c117-47a2-aeea-609716c60555"/*MaxLength*/,
+          "Type": "System.Int32",
+          "Value": 1000
+        },
+        {
+          "Id": "77a5604a-034a-4352-bd46-be3cb57f90b7"/*Clear*/,
+          "Type": "System.Boolean",
+          "Value": false
+        },
+        {
+          "Id": "875cbfa9-ffa8-4204-810c-c04f5f421441"/*WrapLines*/,
+          "Type": "System.Int32",
+          "Value": 2
+        },
+        {
+          "Id": "8eee8067-1a4e-4372-93d0-2dbc368aa45a"/*Separator*/,
+          "Type": "System.String",
+          "Value": " "
+        },
+        {
+          "Id": "bd941c4b-18a8-4687-85a8-3fe53b4f6213"/*WrapLineColumn*/,
+          "Type": "System.Int32",
+          "Value": 40
+        },
+        {
+          "Id": "ce436e27-05a5-431d-9aa2-920dbff639a7"/*WriteMode*/,
+          "Type": "System.Int32",
+          "Value": 0
+        },
+        {
+          "Id": "f977faaf-1840-4a75-9bc5-43176f2e88e9"/*JumpToRandomPos*/,
+          "Type": "System.Boolean",
+          "Value": false
+        }
+      ],
+      "Outputs": []
+    }
+  ],
+  "Connections": [
+    {
+      "SourceParentOrChildId": "977f4f8c-c3d6-4a1c-ae34-6e6db650086e",
+      "SourceSlotId": "7a4c4feb-be2f-463e-96c6-cd9a6bad77a2",
+      "TargetParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "TargetSlotId": "ce1276d0-7588-4484-883f-0b20783983ae"
+    },
+    {
+      "SourceParentOrChildId": "2c37b47b-1b0a-4419-b6ef-1956e19491a6",
+      "SourceSlotId": "67e68f72-9bcb-4012-91f3-47d16a8efbaf",
+      "TargetParentOrChildId": "0665a502-9322-47a0-a714-3ad5cacdb37c",
+      "TargetSlotId": "c644165f-3901-4dbf-8091-05f958e668e5"
+    },
+    {
+      "SourceParentOrChildId": "f58f5596-490d-4a3f-ba54-97688f2c674f",
+      "SourceSlotId": "8ca411d4-10ce-4b90-aeba-3e405ebecba3",
+      "TargetParentOrChildId": "28b8be24-d414-4c1f-846b-7be5bc01d64b",
+      "TargetSlotId": "eefdb8ca-68e7-4e39-b302-22eb8930fb8c"
+    },
+    {
+      "SourceParentOrChildId": "904694c2-2146-4cfb-a97d-7ea824b221ca",
+      "SourceSlotId": "e1749c60-41f0-4e8f-9317-909ef31eeef1",
+      "TargetParentOrChildId": "2c37b47b-1b0a-4419-b6ef-1956e19491a6",
+      "TargetSlotId": "0cca00d1-ebad-4bef-9d87-b40be2568b61"
+    },
+    {
+      "SourceParentOrChildId": "d1d54ac0-4ccc-4acc-86c6-b5413acb3de1",
+      "SourceSlotId": "8ca411d4-10ce-4b90-aeba-3e405ebecba3",
+      "TargetParentOrChildId": "320baa2f-a36a-4d4c-aa34-17737ea9a1c7",
+      "TargetSlotId": "eefdb8ca-68e7-4e39-b302-22eb8930fb8c"
+    },
+    {
+      "SourceParentOrChildId": "bd7e83bd-24c7-46ec-9763-5690f4197355",
+      "SourceSlotId": "4f1fa28e-f010-48d5-bef1-51bceac17649",
+      "TargetParentOrChildId": "36e8475b-c6f5-4776-8207-ed3283188abe",
+      "TargetSlotId": "325461c8-2892-4e8d-8d3b-0eea1bcc03f9"
+    },
+    {
+      "SourceParentOrChildId": "fd0f3f1d-4806-4e82-9847-697917c80fcf",
+      "SourceSlotId": "c4dcede0-34be-48a8-961e-1f8b7d4ada0a",
+      "TargetParentOrChildId": "423b0b53-c250-425c-a3dd-f6fd16936e3c",
+      "TargetSlotId": "2a95ac54-5ef7-4d3c-a90b-ecd5b422bddc"
+    },
+    {
+      "SourceParentOrChildId": "934869da-e317-4b80-8868-7d5cd85160c2",
+      "SourceSlotId": "829fe194-4b8a-4d54-bde1-a0e023a9a198",
+      "TargetParentOrChildId": "454fdfbc-d173-4a02-a7d4-4b253333dade",
+      "TargetSlotId": "29e289be-e735-4dd4-8826-5e434cc995fa"
+    },
+    {
+      "SourceParentOrChildId": "36e8475b-c6f5-4776-8207-ed3283188abe",
+      "SourceSlotId": "1d2a7948-4c89-407a-a98f-9810f60ef75e",
+      "TargetParentOrChildId": "454fdfbc-d173-4a02-a7d4-4b253333dade",
+      "TargetSlotId": "6c935163-1729-4df0-a981-610b4aa7c6a3"
+    },
+    {
+      "SourceParentOrChildId": "883924e2-3c17-4e91-aa4b-ae732ad67917",
+      "SourceSlotId": "d140f068-d71e-4af5-a563-ab599dae5dbf",
+      "TargetParentOrChildId": "454fdfbc-d173-4a02-a7d4-4b253333dade",
+      "TargetSlotId": "6c935163-1729-4df0-a981-610b4aa7c6a3"
+    },
+    {
+      "SourceParentOrChildId": "423b0b53-c250-425c-a3dd-f6fd16936e3c",
+      "SourceSlotId": "e4a8d926-7abd-4d2a-82a1-b7d140cb457f",
+      "TargetParentOrChildId": "47cc0534-2b73-459c-914b-946ed6126965",
+      "TargetSlotId": "5d73ebe6-9aa0-471a-ae6b-3f5bfd5a0f9c"
+    },
+    {
+      "SourceParentOrChildId": "5520424e-d145-42e8-ab10-ef05843b3348",
+      "SourceSlotId": "3f8b20a7-c8b8-45ab-86a1-0efcd927358e",
+      "TargetParentOrChildId": "47cc0534-2b73-459c-914b-946ed6126965",
+      "TargetSlotId": "5d73ebe6-9aa0-471a-ae6b-3f5bfd5a0f9c"
+    },
+    {
+      "SourceParentOrChildId": "f88c9f77-7f44-4f92-848f-5b776d694655",
+      "SourceSlotId": "ecf66a1e-45e5-4e0c-ac9e-a784a9339153",
+      "TargetParentOrChildId": "5520424e-d145-42e8-ab10-ef05843b3348",
+      "TargetSlotId": "f1f1be0e-d5bc-4940-bbc1-88bfa958f0e1"
+    },
+    {
+      "SourceParentOrChildId": "bcee1fb2-52f2-45f6-a00b-d3862c6f28bd",
+      "SourceSlotId": "e1749c60-41f0-4e8f-9317-909ef31eeef1",
+      "TargetParentOrChildId": "595ddbc1-ee8f-49e1-b32e-2f86135d6d2a",
+      "TargetSlotId": "a4527e01-f19a-4200-85e5-00144f3ce061"
+    },
+    {
+      "SourceParentOrChildId": "595ddbc1-ee8f-49e1-b32e-2f86135d6d2a",
+      "SourceSlotId": "963611e7-f55e-4c94-96e6-34e195558a2b",
+      "TargetParentOrChildId": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27",
+      "TargetSlotId": "16745545-84e5-4290-a6c1-7df513c6a828"
+    },
+    {
+      "SourceParentOrChildId": "5f91ba1f-0e11-4635-b2bd-6fc23cf3bd14",
+      "SourceSlotId": "fd3049aa-4c22-405b-b9b4-0a2474d0e377",
+      "TargetParentOrChildId": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27",
+      "TargetSlotId": "4ceccd98-d61e-4870-9b57-1c9ca84f3e23"
+    },
+    {
+      "SourceParentOrChildId": "b9527711-fc32-4d0c-8a77-d7032417eda8",
+      "SourceSlotId": "829fe194-4b8a-4d54-bde1-a0e023a9a198",
+      "TargetParentOrChildId": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27",
+      "TargetSlotId": "7d057162-4fbd-4a78-8869-4dc459253f53"
+    },
+    {
+      "SourceParentOrChildId": "9cab172c-8259-4769-b251-ee8fdcb40501",
+      "SourceSlotId": "7dc02a27-bc05-447f-9053-a44a60123980",
+      "TargetParentOrChildId": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27",
+      "TargetSlotId": "c5c7888a-294d-4a51-a68d-446cc7f1444c"
+    },
+    {
+      "SourceParentOrChildId": "320baa2f-a36a-4d4c-aa34-17737ea9a1c7",
+      "SourceSlotId": "c53e3a03-3a6d-4547-abbf-7901b5045539",
+      "TargetParentOrChildId": "883924e2-3c17-4e91-aa4b-ae732ad67917",
+      "TargetSlotId": "8169be8f-cb35-4900-b462-f2139b412d59"
+    },
+    {
+      "SourceParentOrChildId": "bccbe27c-e7c9-4174-af7d-88a6c846f09c",
+      "SourceSlotId": "62368c06-7815-47bc-9b0d-3024a2907e01",
+      "TargetParentOrChildId": "966d2ba3-1e4b-4ba5-8a00-3c83b2de394f",
+      "TargetSlotId": "202ce6d5-ee5a-41c7-bd04-4c1490f3ea9c"
+    },
+    {
+      "SourceParentOrChildId": "ea36f8d0-810c-4022-afd6-1ad37ea13dbd",
+      "SourceSlotId": "dd9d8718-addc-49b1-bd33-aac22b366f94",
+      "TargetParentOrChildId": "966d2ba3-1e4b-4ba5-8a00-3c83b2de394f",
+      "TargetSlotId": "202ce6d5-ee5a-41c7-bd04-4c1490f3ea9c"
+    },
+    {
+      "SourceParentOrChildId": "0665a502-9322-47a0-a714-3ad5cacdb37c",
+      "SourceSlotId": "b0cfa6f9-3c3d-4499-b21a-5904d1cb3bd7",
+      "TargetParentOrChildId": "966d2ba3-1e4b-4ba5-8a00-3c83b2de394f",
+      "TargetSlotId": "20e76577-92ee-443d-9630-ebc41e38bb85"
+    },
+    {
+      "SourceParentOrChildId": "47cc0534-2b73-459c-914b-946ed6126965",
+      "SourceSlotId": "e81c99ce-fcee-4e7c-a1c7-0aa3b352b7e1",
+      "TargetParentOrChildId": "977f4f8c-c3d6-4a1c-ae34-6e6db650086e",
+      "TargetSlotId": "4da253b7-4953-439a-b03f-1d515a78bddf"
+    },
+    {
+      "SourceParentOrChildId": "454fdfbc-d173-4a02-a7d4-4b253333dade",
+      "SourceSlotId": "d2f29ac9-ec9e-43ab-8f3f-2c4cd7fc9444",
+      "TargetParentOrChildId": "9cab172c-8259-4769-b251-ee8fdcb40501",
+      "TargetSlotId": "25bdfb83-a61c-448c-a909-527f1bb73740"
+    },
+    {
+      "SourceParentOrChildId": "28b8be24-d414-4c1f-846b-7be5bc01d64b",
+      "SourceSlotId": "c53e3a03-3a6d-4547-abbf-7901b5045539",
+      "TargetParentOrChildId": "9cab172c-8259-4769-b251-ee8fdcb40501",
+      "TargetSlotId": "8caa4f2b-bfab-455e-a594-09b0cfb500fc"
+    },
+    {
+      "SourceParentOrChildId": "7fc0333f-a718-47fa-bb54-27a514d636ed",
+      "SourceSlotId": "461d8e3a-b4db-4a12-94c5-c791e347e51f",
+      "TargetParentOrChildId": "bccbe27c-e7c9-4174-af7d-88a6c846f09c",
+      "TargetSlotId": "05d7962b-a02e-4ab5-9927-865375348ccd"
+    },
+    {
+      "SourceParentOrChildId": "f13d2168-4dde-4fd3-80e4-ac49f4356dd5",
+      "SourceSlotId": "2e172f90-3995-4b16-af33-9957be07323b",
+      "TargetParentOrChildId": "bccbe27c-e7c9-4174-af7d-88a6c846f09c",
+      "TargetSlotId": "9cb908ad-0800-4b88-b256-c6cc2b84ab6c"
+    },
+    {
+      "SourceParentOrChildId": "94f88ef5-c8bc-4042-9de1-771f3961debc",
+      "SourceSlotId": "829fe194-4b8a-4d54-bde1-a0e023a9a198",
+      "TargetParentOrChildId": "bd7e83bd-24c7-46ec-9763-5690f4197355",
+      "TargetSlotId": "34ea227b-13db-42dd-ade5-1b07d2f6bad5"
+    },
+    {
+      "SourceParentOrChildId": "b9527711-fc32-4d0c-8a77-d7032417eda8",
+      "SourceSlotId": "e1749c60-41f0-4e8f-9317-909ef31eeef1",
+      "TargetParentOrChildId": "dcc00f69-f64f-4580-a159-cec3967348b7",
+      "TargetSlotId": "4927a3fc-87ff-44e7-88c0-499e3efcca55"
+    },
+    {
+      "SourceParentOrChildId": "7feb483d-ce7b-4b71-a3bc-c5af4bbdad27",
+      "SourceSlotId": "b2c389a0-6f8c-4e64-b3d5-09b549ae32c1",
+      "TargetParentOrChildId": "dcc00f69-f64f-4580-a159-cec3967348b7",
+      "TargetSlotId": "f6bdd487-c16e-4fb0-bfba-b3801f121314"
+    },
+    {
+      "SourceParentOrChildId": "ff4c52ea-9908-428f-bb5f-61e0aeeb99be",
+      "SourceSlotId": "aba9eb42-5af0-4165-a2bd-fdfcd4340484",
+      "TargetParentOrChildId": "f88c9f77-7f44-4f92-848f-5b776d694655",
+      "TargetSlotId": "041c98b6-4450-46d7-9dae-c9030c88b9e6"
+    },
+    {
+      "SourceParentOrChildId": "dcc00f69-f64f-4580-a159-cec3967348b7",
+      "SourceSlotId": "2ce1453b-432b-4d12-8fb7-d883e3d0c136",
+      "TargetParentOrChildId": "fd0f3f1d-4806-4e82-9847-697917c80fcf",
+      "TargetSlotId": "c325d01a-5232-4696-9b58-e24f72779597"
+    },
+    {
+      "SourceParentOrChildId": "22b451bf-69b2-478f-a885-93312b9effd1",
+      "SourceSlotId": "8ca411d4-10ce-4b90-aeba-3e405ebecba3",
+      "TargetParentOrChildId": "ff4c52ea-9908-428f-bb5f-61e0aeeb99be",
+      "TargetSlotId": "77a5604a-034a-4352-bd46-be3cb57f90b7"
+    },
+    {
+      "SourceParentOrChildId": "966d2ba3-1e4b-4ba5-8a00-3c83b2de394f",
+      "SourceSlotId": "74104eb6-dfc2-4ad2-9600-91c5a33855d4",
+      "TargetParentOrChildId": "ff4c52ea-9908-428f-bb5f-61e0aeeb99be",
+      "TargetSlotId": "960179bd-286f-4629-bbcb-cd31aa9c9ae2"
+    },
+    {
+      "SourceParentOrChildId": "0387fa6a-9615-49bd-bb3b-4277dfcf0293",
+      "SourceSlotId": "8ca411d4-10ce-4b90-aeba-3e405ebecba3",
+      "TargetParentOrChildId": "ff4c52ea-9908-428f-bb5f-61e0aeeb99be",
+      "TargetSlotId": "f977faaf-1840-4a75-9bc5-43176f2e88e9"
+    }
+  ]
+}

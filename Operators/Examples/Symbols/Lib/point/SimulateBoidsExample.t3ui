@@ -143,7 +143,7 @@
     },
     {
       "ChildId": "b89bc6a9-aeab-4eaa-85a7-5b5883eb1d9e",
-      "SymbolName": "Examples.Community.pixtur.research._06_boids._SimulateBoids2",
+      "SymbolName": "Lib.point.sim.experimental._SimulateBoids2",
       "Position": {
         "X": 685.8364,
         "Y": -179.46982
@@ -183,7 +183,7 @@
     },
     {
       "ChildId": "fc6691c5-085e-4e89-92ee-d9c721f53ceb",
-      "SymbolName": "Examples.Community.pixtur.research._06_boids._BoidDefinition",
+      "SymbolName": "Lib.point.sim.experimental._BoidDefinition",
       "Position": {
         "X": 545.8364,
         "Y": -144.46982

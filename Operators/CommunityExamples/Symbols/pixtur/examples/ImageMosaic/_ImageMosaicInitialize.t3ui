@@ -1,0 +1,494 @@
+{
+  "FormatVersion": 3,
+  "Id": "0c30ce21-0c02-4676-a636-63d744bfa788"/*_ImageMosaicInitialize*/,
+  "Description": "Builds all images from a folder and sets up a texture atlas and a lookup table.",
+  "InputUis": [
+    {
+      "InputId": "6d9eb435-595b-421f-9852-6e923a532aed"/*Folder*/,
+      "Position": {
+        "X": -242.05714,
+        "Y": 725.23517
+      },
+      "Usage": "Default"
+    },
+    {
+      "InputId": "914df0ba-a276-4839-868c-a903b744ec04"/*TriggerUpdate*/,
+      "Position": {
+        "X": -275.25372,
+        "Y": 56.141846
+      }
+    },
+    {
+      "InputId": "a16ccad1-00b7-4779-8346-52b03b81249f"/*Resolution*/,
+      "Position": {
+        "X": -242.05714,
+        "Y": 770.23517
+      }
+    }
+  ],
+  "SymbolChildUis": [
+    {
+      "ChildId": "00c39c1a-a631-43ef-9e42-c9bb686349d2",
+      "SymbolName": "Lib.numbers.int.basic.IntToFloat",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 546.4812,
+        "Y": 1273.1316
+      }
+    },
+    {
+      "ChildId": "0773e75d-3eda-4e1b-a43d-789598db5fbf",
+      "SymbolName": "Lib.image.generate.basic.RenderTarget",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1439.007,
+        "Y": 1133.8542
+      }
+    },
+    {
+      "ChildId": "0c2c63b7-fb16-4d87-b54c-f3c217e4716e",
+      "SymbolName": "Lib.numbers.int.basic.IntToFloat",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1329.904,
+        "Y": 524.405
+      }
+    },
+    {
+      "ChildId": "1b5e80d1-22a5-4981-b3ed-e4b5b839925f",
+      "SymbolName": "Lib.render.basic.Layer2d",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 964.5758,
+        "Y": 1117.5566
+      }
+    },
+    {
+      "ChildId": "1fa22b48-d5d1-4034-856f-2b40990c68a3",
+      "SymbolName": "Types.Gfx.Texture2d",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1026.6556,
+        "Y": 638.7123
+      }
+    },
+    {
+      "ChildId": "29abf63f-6e33-453a-849d-7b67a5f76231",
+      "SymbolName": "Lib.image.generate.load.LoadImage",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 643.1192,
+        "Y": 729.75134
+      }
+    },
+    {
+      "ChildId": "358be473-a2c1-4638-a081-d487ecff9dd9",
+      "SymbolName": "Lib.render.basic.Layer2d",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1629.904,
+        "Y": 630.405
+      }
+    },
+    {
+      "ChildId": "37e6218b-d5d7-4c8f-bb11-2b272001210c",
+      "SymbolName": "Lib.numbers.int.process.ClampInt",
+      "SectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Position": {
+        "X": 213.61185,
+        "Y": 901.40485
+      }
+    },
+    {
+      "ChildId": "4134d245-9839-434d-978d-016352ff33bb",
+      "SymbolName": "Types.Gfx.ComputeShaderStage",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1942.6559,
+        "Y": 1467.8502
+      }
+    },
+    {
+      "ChildId": "50f8d121-f16e-408e-a40c-fa89fbfa522a",
+      "SymbolName": "Lib.flow.context.GetFloatVar",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 715.77997,
+        "Y": 1188.3147
+      }
+    },
+    {
+      "ChildId": "6299743a-cf40-42a0-9573-de0173021e96",
+      "SymbolName": "Lib.flow.Execute",
+      "SectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Position": {
+        "X": 1779.9042,
+        "Y": 468.40503
+      }
+    },
+    {
+      "ChildId": "66d9c4bf-37af-43c6-bffe-f38433995674",
+      "SymbolName": "Lib.numbers.int2.process.Int2Components",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1179.904,
+        "Y": 468.40503
+      }
+    },
+    {
+      "ChildId": "68cebb04-279f-420a-8607-fbe35f39f1c1",
+      "SymbolName": "Lib.io.file.FilesInFolder",
+      "SectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Position": {
+        "X": 76.45517,
+        "Y": 746.62384
+      }
+    },
+    {
+      "ChildId": "6cf25630-6d89-46db-88b8-306843703cce",
+      "SymbolName": "Lib.render._dx11.api.Viewport",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1479.904,
+        "Y": 468.40503
+      }
+    },
+    {
+      "ChildId": "7605b8ff-a0cd-409b-89f6-994c1b718e28",
+      "SymbolName": "Lib.numbers.bool.combine.Any",
+      "Position": {
+        "X": 89.8291,
+        "Y": 44.33185
+      }
+    },
+    {
+      "ChildId": "782a479a-1ae6-4f28-970f-11fa23782817",
+      "SymbolName": "Lib.render._dx11.buffer.Texture3dComponents",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1792.6559,
+        "Y": 1596.8497
+      }
+    },
+    {
+      "ChildId": "81d8ef05-f31a-4bfc-a48b-9a4699e7ee3a",
+      "SymbolName": "Lib.render.basic.Layer2d",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1264.5758,
+        "Y": 1117.5566
+      }
+    },
+    {
+      "ChildId": "81f41af6-d3f6-4fcc-b6f3-c63a7ce88fe9",
+      "SymbolName": "Lib.render._dx11.api.SrvFromTexture2d",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1792.6559,
+        "Y": 1510.8502
+      }
+    },
+    {
+      "ChildId": "90ce73c2-d4d3-4754-a3b2-fb497367c5ef",
+      "SymbolName": "Types.Values.Int2",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1264.5758,
+        "Y": 1173.5566
+      }
+    },
+    {
+      "ChildId": "93195ff3-6106-4fdf-bde2-820fd8d094b1",
+      "SymbolName": "Types.Gfx.ComputeShader",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1792.6559,
+        "Y": 1467.8502
+      }
+    },
+    {
+      "ChildId": "96ca0788-ab89-4434-b77a-fa251b5985ae",
+      "SymbolName": "Lib.flow.Execute",
+      "SectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Position": {
+        "X": 1968.8622,
+        "Y": 467.25916
+      }
+    },
+    {
+      "ChildId": "a519904d-7561-48b0-879a-bb283d6eccfb",
+      "SymbolName": "Lib.numbers.float.adjust.InvertFloat",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 715.77997,
+        "Y": 1231.3147
+      }
+    },
+    {
+      "ChildId": "aceee464-dbe4-4420-87f6-204d0edef825",
+      "SymbolName": "Lib.numbers.int.basic.IntToFloat",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1329.904,
+        "Y": 468.40503
+      }
+    },
+    {
+      "ChildId": "afa488d4-1337-4d4f-91b8-47fc54bd0dd4",
+      "SymbolName": "Lib.numbers.float.adjust.Remap",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 865.77997,
+        "Y": 1188.3147
+      }
+    },
+    {
+      "ChildId": "b0a014f1-e9b0-440a-be23-08d6b58be6d7",
+      "SymbolName": "Lib.flow.context.GetIntVar",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 353.9353,
+        "Y": 780.0753
+      }
+    },
+    {
+      "ChildId": "b73eeb0b-1ed8-4909-9aac-185d50da5bfe",
+      "SymbolName": "Lib.string.list.PickStringFromList",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 493.1192,
+        "Y": 729.75134
+      }
+    },
+    {
+      "ChildId": "b8a2da53-ab27-4651-bd43-82535fbd178a",
+      "SymbolName": "Lib.flow.Once",
+      "Position": {
+        "X": -60.1709,
+        "Y": 87.33185
+      }
+    },
+    {
+      "ChildId": "bfd7d99a-721e-4c16-bb7b-c3f752257a87",
+      "SymbolName": "Lib.flow.context.GetIntVar",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1112.9847,
+        "Y": 1276.5037
+      }
+    },
+    {
+      "ChildId": "c1116ba2-adf1-4b08-8f82-8d3a0c49f569",
+      "SymbolName": "Types.Gfx.Texture3d",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1642.6558,
+        "Y": 1596.8497
+      }
+    },
+    {
+      "ChildId": "c413a444-a40a-46e1-a9b5-3f491dabe678",
+      "SymbolName": "Types.Values.Vector2",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1001.67615,
+        "Y": 1190.7942
+      }
+    },
+    {
+      "ChildId": "c9e677d1-fb72-4ec8-a9f8-c355447273bf",
+      "SymbolName": "Lib.image.generate.basic.RenderTarget",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1114.5758,
+        "Y": 1117.5566
+      }
+    },
+    {
+      "ChildId": "cd046405-840e-4e1f-a762-ada818431a54",
+      "SymbolName": "Lib.render._dx11.api.Rasterizer",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1629.904,
+        "Y": 468.40503
+      }
+    },
+    {
+      "ChildId": "d0b4a250-78e1-42a0-89af-fe0c43a55793",
+      "SymbolName": "Types.Gfx.SamplerState",
+      "SectionId": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Position": {
+        "X": 1792.6559,
+        "Y": 1553.8497
+      }
+    },
+    {
+      "ChildId": "d20a3707-d676-4468-8be4-4bedd0073a15",
+      "SymbolName": "Lib.render._dx11.api.RtvFromTexture2d",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1479.904,
+        "Y": 537.405
+      }
+    },
+    {
+      "ChildId": "d9e8e21d-21dd-4ab1-91d1-d95288c226fd",
+      "SymbolName": "Lib.render._dx11.api.OutputMergerStage",
+      "SectionId": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Position": {
+        "X": 1629.904,
+        "Y": 561.405
+      }
+    },
+    {
+      "ChildId": "e7940e5f-843d-4a2d-94e9-8f1c2dd768a3",
+      "SymbolName": "Lib.numbers.int.logic.CompareInt",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1262.9844,
+        "Y": 1276.5037
+      }
+    },
+    {
+      "ChildId": "f2eb7554-0a27-4ad9-9447-7643b249caeb",
+      "SymbolName": "Lib.numbers.bool.logic.Trigger",
+      "Position": {
+        "X": -60.1709,
+        "Y": 130.33185
+      }
+    },
+    {
+      "ChildId": "f61db377-b07f-4ed6-8a5d-0520fbd3fca4",
+      "SymbolName": "Lib.render.basic.Layer2d",
+      "SectionId": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Position": {
+        "X": 1586.6906,
+        "Y": 1072.8802
+      }
+    },
+    {
+      "ChildId": "faa426c1-dd22-475e-986a-4561ec907e7b",
+      "SymbolName": "Lib.render.camera.Camera",
+      "Position": {
+        "X": 2268.862,
+        "Y": 467.25916
+      }
+    },
+    {
+      "ChildId": "fca0946f-2e03-4618-bb66-a810c4244f0f",
+      "SymbolName": "Lib.flow.Execute",
+      "Position": {
+        "X": 2514.4434,
+        "Y": 93.49228
+      }
+    },
+    {
+      "ChildId": "fdb8a902-5a38-4b5e-adc4-2314b9532fee",
+      "SymbolName": "Lib.flow.Loop",
+      "SectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Position": {
+        "X": 2118.862,
+        "Y": 467.25916
+      }
+    }
+  ],
+  "OutputUis": [
+    {
+      "OutputId": "2edb3376-7daf-4ab7-9633-2890253bd2ee"/*ShaderResourceView*/,
+      "Position": {
+        "X": 2659.1074,
+        "Y": 1825.0721
+      }
+    },
+    {
+      "OutputId": "70aa6b0a-3096-4bee-a2ab-9fe63a31e3fa"/*Output2*/,
+      "Position": {
+        "X": 2664.4434,
+        "Y": 93.49228
+      }
+    },
+    {
+      "OutputId": "c0f96ebc-9cf7-4eef-9442-ebd7a47dce5c"/*TextureArray*/,
+      "Position": {
+        "X": 2690.6006,
+        "Y": 587.1416
+      }
+    }
+  ],
+  "Sections": [
+    {
+      "Id": "47780fe3-50e3-4bff-82f2-356a51539bd1",
+      "Title": "Render all images into a TextureArray",
+      "ParentSectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": 347.71738,
+        "Y": 210.05927
+      },
+      "Size": {
+        "X": 1447.8427,
+        "Y": 765.05853
+      }
+    },
+    {
+      "Id": "5487ba2f-d344-4b5a-afa4-1e76ea5ded6d",
+      "Title": "Render 1x1px scale-down versions into a 1000x1px texture.",
+      "ParentSectionId": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": 495.83276,
+        "Y": 988.1582
+      },
+      "Size": {
+        "X": 1443.4072,
+        "Y": 363.42444
+      }
+    },
+    {
+      "Id": "669f36ca-fc68-4f58-8560-6a218190d3ca",
+      "Title": "Loop over all images",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": 58.091583,
+        "Y": 192.03168
+      },
+      "Size": {
+        "X": 2308.5535,
+        "Y": 1219.4705
+      }
+    },
+    {
+      "Id": "c0703f30-6c52-4b87-8f92-1e9707243de4",
+      "Title": "Generate Lookup Table",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": 1619.769,
+        "Y": 1446.1299
+      },
+      "Size": {
+        "X": 501.40503,
+        "Y": 216.97897
+      }
+    }
+  ]
+}

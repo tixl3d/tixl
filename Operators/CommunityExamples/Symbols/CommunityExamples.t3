@@ -1,0 +1,120 @@
+{
+  "FormatVersion": 3,
+  "Id": "b64b894d-ad02-43f3-8e90-516995bb5711"/*CommunityExamples*/,
+  "Inputs": [],
+  "Children": [
+    {
+      "Id": "3f0df7c2-5387-4d75-83b4-b1d6b637a8ae"/*ChangesScannerFx*/,
+      "SymbolId": "dbd8e542-730a-4417-badf-acc721a3eca8",
+      "SymbolName": "Examples.Community.changes.ChangesScannerFx",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "43a2b14b-7abe-4ed7-a846-58e61445ea61"/*LookTest05*/,
+      "SymbolId": "6a137bd1-ad44-4552-a653-d5a42bf9b4f3",
+      "SymbolName": "Examples.Community._1x.LookTest05",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "4b1864fa-e415-4f8f-8ad5-730f47658191"/*LookTest04*/,
+      "SymbolId": "d46236a7-b549-41b7-8b55-1b809310d191",
+      "SymbolName": "Examples.Community._1x.LookTest04",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "4fe2d4ae-7eb2-49d1-907c-9a9fe8e906e1"/*LookTest02*/,
+      "SymbolId": "701f78b9-5b1a-4332-ab5e-89bcb1f520ce",
+      "SymbolName": "Examples.Community._1x.LookTest02",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "631e550f-a8a1-46f2-bb4a-624cba3095dc"/*LookTest07*/,
+      "SymbolId": "24bd37aa-e348-40c6-9df4-95c870b2890d",
+      "SymbolName": "Examples.Community._1x.LookTest07",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "7214019d-1730-4ddf-b95d-cbe1aab90df7"/*LookTest10*/,
+      "SymbolId": "f1950578-44d1-4c02-b289-804853b6cc56",
+      "SymbolName": "Examples.Community._1x.LookTest10",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "728daba8-1408-4957-908f-85e4c3dcef35"/*SphereFlower*/,
+      "SymbolId": "40a73341-0210-4d77-b893-b57dfd3d9d90",
+      "SymbolName": "Examples.Community.newemka980.visuals.SphereFlower",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "8e8589c3-83f4-40ab-af67-7498bd9e733b"/*LookTest03*/,
+      "SymbolId": "4bc2ca61-54c3-4a6b-a8ae-619a79395870",
+      "SymbolName": "Examples.Community._1x.LookTest03",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "ac233679-5927-4be0-aca2-79e6577984e8"/*LookTest08*/,
+      "SymbolId": "5b81c4e6-1320-4d08-987f-a1d83ff62f4d",
+      "SymbolName": "Examples.Community._1x.LookTest08",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "d2a920e9-fb0c-484e-bbfe-2e634f77f6bd"/*LookTest12*/,
+      "SymbolId": "69273e39-c475-47da-8882-e60fd4ea74f2",
+      "SymbolName": "Examples.Community._1x.LookTest12",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "d4f6963f-d4fc-4182-bfab-12347b8bf31e"/*InkingFx*/,
+      "SymbolId": "9484cda8-a5ab-414d-a5bd-9a413796c7ab",
+      "SymbolName": "Examples.Community.changes.InkingFx",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "d65ac11d-53bf-4162-a86b-80e94532c05e"/*LookTest11*/,
+      "SymbolId": "87f959cc-4642-4075-a374-d566e1a48d11",
+      "SymbolName": "Examples.Community._1x.LookTest11",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "e10aaf21-c70e-4133-b43e-48cca0648247"/*LookTest09*/,
+      "SymbolId": "61449e42-9321-4039-8cbb-6cdd78ebf1e2",
+      "SymbolName": "Examples.Community._1x.LookTest09",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "e9039597-23b0-43f9-91c5-92f6c280575f"/*LookTest01*/,
+      "SymbolId": "5d3ef365-dbeb-4d0a-b4b3-954e945d119f",
+      "SymbolName": "Examples.Community._1x.LookTest01",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "f51bd50f-b10c-45da-babb-8e7df9b08c9e"/*LookTest06*/,
+      "SymbolId": "c1a736b5-8dec-417e-b6cb-94a6a7d5ad82",
+      "SymbolName": "Examples.Community._1x.LookTest06",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
+      "Id": "ff28021b-ab3d-4a9e-a468-dccc255c2182"/*HandsOn002BrickOcean*/,
+      "SymbolId": "e21c202f-9b93-456d-aeba-7232d9600572",
+      "SymbolName": "Examples.Community._1x.tutorial.HandsOn002BrickOcean",
+      "InputValues": [],
+      "Outputs": []
+    }
+  ],
+  "Connections": []
+}

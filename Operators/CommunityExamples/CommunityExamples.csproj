@@ -1,0 +1,261 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(SolutionDir)/Tixl.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <ProjectFormatVersion>2</ProjectFormatVersion>
+    <RootNamespace>Examples.Community</RootNamespace>
+    <AssemblyName>$(RootNamespace)</AssemblyName>
+    <Configurations>Debug;Release</Configurations>
+    <Platforms>AnyCPU</Platforms>
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <HomeGuid>b64b894d-ad02-43f3-8e90-516995bb5711</HomeGuid>
+    <EditorVersion>$(TixlVersion)</EditorVersion>
+    <IsEditorOnly>false</IsEditorOnly>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <Deterministic>true</Deterministic>
+    <NoWarn>$(NoWarn);NU1900;NU1902;NU1903</NoWarn>
+    <PackageId>7c781615-703c-4c99-95a5-f384f8d18e8f</PackageId>
+    <IsArchived>false</IsArchived>
+    <!-- Bundled: in release builds. Optional: installed on demand. DevOnly: never shipped. -->
+    <TixlDistribution>Optional</TixlDistribution>
+    <TixlPlatforms>win-x64;linux-x64;osx-arm64</TixlPlatforms>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Title>Community Examples</Title>
+    <Description>Example projects and operators made by TiXL users.</Description>
+    <!-- Analyzers roughly double operator compile time and run on every hot-reload compile; keep them for Release builds. -->
+    <RunAnalyzers Condition="'$(Configuration)' == 'Debug'">false</RunAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Linq.Enumerable">
+      <Static>True</Static>
+    </Using>
+    <Using Include="System.Linq.Expressions" />
+    <Using Include="System.Net" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.Numerics" />
+    <Using Include="System.Numerics.Matrix4x4">
+      <Alias>Matrix4x4</Alias>
+    </Using>
+    <Using Include="System.Numerics.Quaternion">
+      <Alias>Quaternion</Alias>
+    </Using>
+    <Using Include="System.Numerics.Vector2">
+      <Alias>Vector2</Alias>
+    </Using>
+    <Using Include="System.Numerics.Vector3">
+      <Alias>Vector3</Alias>
+    </Using>
+    <Using Include="System.Numerics.Vector4">
+      <Alias>Vector4</Alias>
+    </Using>
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Text" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="T3.Core.DataTypes" />
+    <Using Include="T3.Core.DataTypes.ComputeShader">
+      <Alias>ComputeShader</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.GeometryShader">
+      <Alias>GeometryShader</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.PixelShader">
+      <Alias>PixelShader</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Point">
+      <Alias>Point</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Texture2D">
+      <Alias>Texture2D</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Texture3D">
+      <Alias>Texture3D</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Vector.Int2">
+      <Alias>Int2</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Vector.Int3">
+      <Alias>Int3</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.Vector.Int4">
+      <Alias>Int4</Alias>
+    </Using>
+    <Using Include="T3.Core.DataTypes.VertexShader">
+      <Alias>VertexShader</Alias>
+    </Using>
+    <Using Include="T3.Core.Logging" />
+    <Using Include="T3.Core.Operator" />
+    <Using Include="T3.Core.Operator.Attributes" />
+    <Using Include="T3.Core.Operator.Interfaces" />
+    <Using Include="T3.Core.Operator.Slots" />
+    <Using Include="T3.Core.Resource" />
+    <Using Include="T3.Core.Resource.ResourceManager">
+      <Alias>ResourceManager</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.BindFlags">
+      <Alias>BindFlags</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.BlendOperation">
+      <Alias>BlendOperation</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.BlendOption">
+      <Alias>BlendOption</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.BlendState">
+      <Alias>BlendState</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.Buffer">
+      <Alias>Buffer</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.ColorWriteMaskFlags">
+      <Alias>ColorWriteMaskFlags</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.Comparison">
+      <Alias>Comparison</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.CpuAccessFlags">
+      <Alias>CpuAccessFlags</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.CullMode">
+      <Alias>CullMode</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.DepthStencilState">
+      <Alias>DepthStencilState</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.DepthStencilView">
+      <Alias>DepthStencilView</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.FillMode">
+      <Alias>FillMode</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.Filter">
+      <Alias>Filter</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.InputLayout">
+      <Alias>InputLayout</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.PrimitiveTopology">
+      <Alias>PrimitiveTopology</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.RasterizerState">
+      <Alias>RasterizerState</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.RenderTargetBlendDescription">
+      <Alias>RenderTargetBlendDescription</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.RenderTargetView">
+      <Alias>RenderTargetView</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.ResourceOptionFlags">
+      <Alias>ResourceOptionFlags</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.ResourceUsage">
+      <Alias>ResourceUsage</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.SamplerState">
+      <Alias>SamplerState</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.ShaderResourceView">
+      <Alias>ShaderResourceView</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.StateGroups">
+      <Alias>StateGroups</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.Texture2DDescription">
+      <Alias>Texture2DDescription</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.Texture3DDescription">
+      <Alias>Texture3DDescription</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.TextureAddressMode">
+      <Alias>TextureAddressMode</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.UnorderedAccessView">
+      <Alias>UnorderedAccessView</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Compat.UnorderedAccessViewBufferFlags">
+      <Alias>UnorderedAccessViewBufferFlags</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Format">
+      <Alias>Format</Alias>
+    </Using>
+    <Using Include="T3.Graphics.ScissorRect">
+      <Alias>ScissorRect</Alias>
+    </Using>
+    <Using Include="T3.Graphics.Viewport">
+      <Alias>Viewport</Alias>
+    </Using>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Core.csproj" Private="false" PrivateAssets="all" />
+    <ProjectReference Include="../../Graphics\Graphics.csproj" Private="false" PrivateAssets="all" />
+    <ProjectReference Include="../../Graphics.Compat\Graphics.Compat.csproj" Private="false" PrivateAssets="all" />
+    <ProjectReference Include="../../Logging/Logging.csproj" Private="false" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Files the operators load at runtime -->
+  <ItemGroup>
+    <Content Include="./dependencies/**/*" CopyToOutputDirectory="PreserveNewest">
+      <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+  <!-- Copy package content into this project's own output only (not transitively to other projects).
+       Uses a custom Target instead of <Content CopyToOutputDirectory> to prevent MSBuild from
+       propagating these files into every project that builds as part of the same solution. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <PackageAssets Include="Assets/**/*" />
+    <PackageSymbols Include="Symbols/**/*.t3" />
+    <PackageSymbolUis Include="Symbols/**/*.t3ui" />
+    <PackageSourceCode Include="Symbols/**/*.cs" />
+    <PackageMeta Include=".meta/**/*" />
+  </ItemGroup>
+  <Target Name="CopyPackageContent" AfterTargets="AfterBuild" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="@(PackageAssets)" DestinationFiles="@(PackageAssets->'$(OutputPath)/Assets/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PackageSymbols)" DestinationFiles="@(PackageSymbols->'$(OutputPath)/Symbols/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PackageSymbolUis)" DestinationFiles="@(PackageSymbolUis->'$(OutputPath)/SymbolUis/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PackageSourceCode)" DestinationFiles="@(PackageSourceCode->'$(OutputPath)/SourceCode/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PackageMeta)" DestinationFiles="@(PackageMeta->'$(OutputPath)/.meta/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup Label="OperatorPackages">
+    <Operators Include="lib" Version="1.0.0" ResourcesOnly="False" />
+    <Operators Include="Types" Version="1.0.0" ResourcesOnly="False" />
+    <Operators Include="Examples" Version="1.0.0" ResourcesOnly="False" />
+    <Operators Include="Io" Version="1.0.0" ResourcesOnly="False" />
+    <Operators Include="Video" Version="1.0.0" ResourcesOnly="False" />
+  </ItemGroup>
+  <Target Name="ClearBuildOutput" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release'">
+    <!-- Clear previous files in the export folder -->
+    <RemoveDir Directories="$(BaseOutputPath)$(Configuration)" />
+  </Target>
+  <Target Name="CreatePackageInfo" AfterTargets="AfterBuild">
+    <ItemGroup Label="Define json structure of referenced operator packages">
+      <OpPacks Include="@(Operators)">
+        <OpPackageInfoJson>{
+    "Identity": "%(Identity)",
+    "Version": "%(Version)", 
+    "ResourcesOnly": "%(ResourcesOnly)"
+}</OpPackageInfoJson>
+      </OpPacks>
+    </ItemGroup>
+    <PropertyGroup>
+      <OperatorReferenceArray>@(OpPacks -> '%(OpPackageInfoJson)', ',')</OperatorReferenceArray>
+      <OperatorPackageInfoJson>{
+    "HomeGuid": "$(HomeGuid)", 
+    "PackageId": "$(PackageId)",
+    "RootNamespace": "$(RootNamespace)",
+    "AssemblyFileName": "$(RootNamespace)",
+    "Version": "$(VersionPrefix)",
+    "EditorVersion": "$(EditorVersion)",
+    "IsEditorOnly": "$(IsEditorOnly)",
+    "OperatorPackages": [$(OperatorReferenceArray)
+    ]
+}</OperatorPackageInfoJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(OutputPath)/OperatorPackage.json" Lines="$(OperatorPackageInfoJson)" Overwrite="True" Encoding="UTF-8" />
+  </Target>
+</Project>

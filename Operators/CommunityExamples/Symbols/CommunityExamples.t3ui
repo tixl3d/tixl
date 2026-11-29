@@ -1,0 +1,255 @@
+{
+  "FormatVersion": 3,
+  "Id": "b64b894d-ad02-43f3-8e90-516995bb5711"/*CommunityExamples*/,
+  "Description": "pixtur's workspace for UserExamples.",
+  "InputUis": [],
+  "SymbolChildUis": [
+    {
+      "ChildId": "3f0df7c2-5387-4d75-83b4-b1d6b637a8ae",
+      "SymbolName": "Examples.Community.changes.ChangesScannerFx",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": 23.311829,
+        "Y": -119.50226
+      }
+    },
+    {
+      "ChildId": "43a2b14b-7abe-4ed7-a846-58e61445ea61",
+      "SymbolName": "Examples.Community._1x.LookTest05",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -731.0654,
+        "Y": -104.79382
+      }
+    },
+    {
+      "ChildId": "4b1864fa-e415-4f8f-8ad5-730f47658191",
+      "SymbolName": "Examples.Community._1x.LookTest04",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -281.06543,
+        "Y": -211.13306
+      }
+    },
+    {
+      "ChildId": "4fe2d4ae-7eb2-49d1-907c-9a9fe8e906e1",
+      "SymbolName": "Examples.Community._1x.LookTest02",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -581.0654,
+        "Y": -211.13306
+      }
+    },
+    {
+      "ChildId": "631e550f-a8a1-46f2-bb4a-624cba3095dc",
+      "SymbolName": "Examples.Community._1x.LookTest07",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -431.06543,
+        "Y": -104.79382
+      }
+    },
+    {
+      "ChildId": "7214019d-1730-4ddf-b95d-cbe1aab90df7",
+      "SymbolName": "Examples.Community._1x.LookTest10",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -583.76074,
+        "Y": 24.455444
+      }
+    },
+    {
+      "ChildId": "728daba8-1408-4957-908f-85e4c3dcef35",
+      "SymbolName": "Examples.Community.newemka980.visuals.SphereFlower",
+      "SectionId": "ee323b58-4bf5-4861-b760-f8be01265452",
+      "Position": {
+        "X": 36.75354,
+        "Y": 21.646301
+      }
+    },
+    {
+      "ChildId": "8e8589c3-83f4-40ab-af67-7498bd9e733b",
+      "SymbolName": "Examples.Community._1x.LookTest03",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -431.06543,
+        "Y": -211.13306
+      }
+    },
+    {
+      "ChildId": "ac233679-5927-4be0-aca2-79e6577984e8",
+      "SymbolName": "Examples.Community._1x.LookTest08",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -281.06543,
+        "Y": -104.79382
+      }
+    },
+    {
+      "ChildId": "d2a920e9-fb0c-484e-bbfe-2e634f77f6bd",
+      "SymbolName": "Examples.Community._1x.LookTest12",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -283.76074,
+        "Y": 24.455444
+      }
+    },
+    {
+      "ChildId": "d4f6963f-d4fc-4182-bfab-12347b8bf31e",
+      "SymbolName": "Examples.Community.changes.InkingFx",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": 18.93457,
+        "Y": -211.13306
+      }
+    },
+    {
+      "ChildId": "d65ac11d-53bf-4162-a86b-80e94532c05e",
+      "SymbolName": "Examples.Community._1x.LookTest11",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -433.76074,
+        "Y": 24.455444
+      }
+    },
+    {
+      "ChildId": "e10aaf21-c70e-4133-b43e-48cca0648247",
+      "SymbolName": "Examples.Community._1x.LookTest09",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -733.76074,
+        "Y": 24.455444
+      }
+    },
+    {
+      "ChildId": "e9039597-23b0-43f9-91c5-92f6c280575f",
+      "SymbolName": "Examples.Community._1x.LookTest01",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -731.0654,
+        "Y": -211.13306
+      }
+    },
+    {
+      "ChildId": "f51bd50f-b10c-45da-babb-8e7df9b08c9e",
+      "SymbolName": "Examples.Community._1x.LookTest06",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -581.0654,
+        "Y": -104.79382
+      }
+    },
+    {
+      "ChildId": "ff28021b-ab3d-4a9e-a468-dccc255c2182",
+      "SymbolName": "Examples.Community._1x.tutorial.HandsOn002BrickOcean",
+      "SectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Position": {
+        "X": -131.06543,
+        "Y": -211.13306
+      }
+    }
+  ],
+  "OutputUis": [],
+  "Sections": [
+    {
+      "Id": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Label": "Community Showcases",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": -756.25464,
+        "Y": -333.11206
+      },
+      "Size": {
+        "X": 1018.5444,
+        "Y": 437.52646
+      }
+    },
+    {
+      "Id": "ee323b58-4bf5-4861-b760-f8be01265452",
+      "Title": "Make sure to click the play button",
+      "ParentSectionId": "1a5902bc-818e-4ff7-9f9d-1821a1822976",
+      "Color": {
+        "X": 0.6,
+        "Y": 0.6,
+        "Z": 0.6,
+        "W": 1.0
+      },
+      "Position": {
+        "X": -126.04089,
+        "Y": -79.46747
+      },
+      "Size": {
+        "X": 315.5832,
+        "Y": 149.34929
+      }
+    }
+  ],
+  "Settings": {
+    "OutputWindows": [
+      {
+  "ShowGizmos": "On",
+  "TransformGizmoMode": "Move",
+  "PreviewOverlays": "Wireframe, Points, Selection, Hover",
+  "BackgroundColor": [
+    0.1,
+    0.1,
+    0.1,
+    1.0
+  ],
+  "CameraControlMode": "AutoUseFirstCam",
+  "PickedCameraId": "00000000-0000-0000-0000-000000000000",
+  "CameraPosition": [
+    0.0,
+    0.0,
+    2.4142134
+  ],
+  "CameraTarget": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "CameraRoll": 0.0,
+  "CameraSpeed": 1.0,
+  "ResolutionTitle": "Fill",
+  "ResolutionWidth": 0,
+  "ResolutionHeight": 0,
+  "ResolutionUseAsAspectRatio": true,
+  "IsPinned": false,
+  "PinnedInstancePath": [],
+  "PinnedOutputId": "00000000-0000-0000-0000-000000000000",
+  "PinnedEntityKind": "None",
+  "PinnedEntityId": "00000000-0000-0000-0000-000000000000",
+  "OutlinerHeight": 220.0
+}
+    ],
+    "WindowLayout": "[Window][Graph View##1]\nPos=727,32\nSize=869,1768\nCollapsed=0\nDockId=0x00000003,0\n\n[Window][Variations]\nPos=2377,849\nSize=503,951\nCollapsed=0\nDockId=0x0000000A,0\n\n[Window][Output View##0]\nPos=1598,32\nSize=1282,815\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][Symbol Library]\nPos=0,32\nSize=725,1103\nCollapsed=0\nDockId=0x0000000D,0\n\n[Window][Parameters##1]\nPos=1598,849\nSize=777,951\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Assets]\nPos=0,1137\nSize=725,663\nCollapsed=0\nDockId=0x0000000E,0\n\n[Window][Help]\nPos=2377,849\nSize=503,951\nCollapsed=0\nDockId=0x0000000A,1\n\n[Table][0xB8A46330,3]\nRefScale=19\nColumn 0  Weight=1.0000\nColumn 1  Width=140\nColumn 2  Width=60\n\n[Table][0x339D62ED,5]\nRefScale=19\nColumn 0  Width=40\nColumn 1  Width=70\nColumn 2  Width=50\nColumn 3  Width=60\nColumn 4  Weight=1.0000\n\n[Docking][Data]\nDockSpace         ID=0x08BD597D Window=0x1BBC0F80 Pos=0,32 Size=2880,1768 Split=X Selected=0x8995E68A\n  DockNode        ID=0x0000000B Parent=0x08BD597D SizeRef=725,1768 Split=Y Selected=0x42C24103\n    DockNode      ID=0x0000000D Parent=0x0000000B SizeRef=725,1103 HiddenTabBar=1 Selected=0xD41FC2E2\n    DockNode      ID=0x0000000E Parent=0x0000000B SizeRef=725,663 HiddenTabBar=1 Selected=0x42C24103\n  DockNode        ID=0x0000000C Parent=0x08BD597D SizeRef=2153,1768 Split=X\n    DockNode      ID=0x00000003 Parent=0x0000000C SizeRef=869,1768 CentralNode=1 HiddenTabBar=1 Selected=0x8995E68A\n    DockNode      ID=0x00000004 Parent=0x0000000C SizeRef=1282,1768 Split=Y Selected=0xC9567BC1\n      DockNode    ID=0x00000007 Parent=0x00000004 SizeRef=1282,815 HiddenTabBar=1 Selected=0xC9567BC1\n      DockNode    ID=0x00000008 Parent=0x00000004 SizeRef=1282,951 Split=X Selected=0x35577784\n        DockNode  ID=0x00000009 Parent=0x00000008 SizeRef=777,951 HiddenTabBar=1 Selected=0x35577784\n        DockNode  ID=0x0000000A Parent=0x00000008 SizeRef=503,951 Selected=0x742F3B5B\n\n",
+    "WindowLayoutImGuiVersion": "1.91.6",
+    "WindowVisibility": {
+      "Variations": true,
+      "Output View##0": true,
+      "Graph View##0": false,
+      "Graph View##1": true,
+      "Timeline": false,
+      "Parameters##1": true,
+      "Symbol Library": true,
+      "Assets": true,
+      "Variation Explorer": false,
+      "Render To File": false,
+      "IO Events": false,
+      "Performance": false,
+      "Benchmark": false,
+      "Help": true,
+      "Console": false,
+      "Utilities": false,
+      "Guided Feature Tests": false,
+      "Settings": false,
+      "Composition Settings": false,
+      "Welcome to the TiXL Alpha": false
+    }
+  }
+}

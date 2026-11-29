@@ -297,6 +297,15 @@ asset relinking, undo across projects), then 5.
 
 ## Migration of the examples
 
+**Community Examples moved back into the tixl repo (decided 2026-11-29):** `Operators/CommunityExamples` with
+`TixlDistribution=Optional` (all three platforms, MIT, root namespace `Examples.Community`, package GUIDs kept),
+installed as `TiXL.CommunityExamples` from the per-release index. Reason: Lib changes that break example graphs
+get fixed in the same commit; an independent release cadence doesn't matter for graphs. It ships precompiled
+for now (reinstall after a minor update). Packing source-only optional packages as source packages needs the
+packer to write a user-style csproj (`$(T3_ASSEMBLY_PATH)` references instead of `ProjectReference` and
+`Tixl.props`); not built. `tixl3d/tixl-examples-by-users` gets archived; the registry starts empty and is for
+third-party extensions and maintainers' own repositories (`tixl-examples-pixtur`).
+
 1. **Stays bundled:** `Examples/Symbols/Lib` (133 `*Example` operator help graphs, found by name through
    `ExampleSymbolLinking`), `templates`, `howto`, `tutorial` and their assets.
 2. **First external extension:** the showcase graphs `Examples/Symbols/user` + `Assets/user` (~220 MB, 122 MB

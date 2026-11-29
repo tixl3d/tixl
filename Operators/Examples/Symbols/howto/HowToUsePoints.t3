@@ -556,7 +556,7 @@
     {
       "Id": "674b6885-3433-41e4-a45f-7d09969ba278"/*SamplePointColorAttributesExample*/,
       "SymbolId": "f4528476-298d-42b7-8138-3916bea2da6e",
-      "SymbolName": "Examples.Community.newemka980.Examples.SamplePointColorAttributesExample",
+      "SymbolName": "Examples.Lib.point.modify.SamplePointColorAttributesExample",
       "InputValues": [],
       "Outputs": []
     },
