@@ -1,3 +1,4 @@
+using Lib.Utils;
 namespace Lib.render._dx11.api;
 
 [Guid("9b28e6b9-1d1f-42d8-8a9e-33497b1df820")]
@@ -48,7 +49,10 @@ internal sealed class Draw : Instance<Draw>, IRenderStatsProvider
 
         _complainedOnce = false;
 
-        deviceContext.Draw(vertexCount, startVertexLocation);
+        if (Parent is IVisibilityMeshDraw { Batch: { } batch })
+            batch.Submit(deviceContext);
+        else
+            deviceContext.Draw(vertexCount, startVertexLocation);
     }
 
     protected override void Dispose(bool disposing)

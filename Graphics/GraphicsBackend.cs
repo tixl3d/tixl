@@ -121,6 +121,9 @@ public interface IGraphicsBackend : IDisposable
     /// </summary>
     MappedMemory MapForRead(GpuResource resource, int subresource);
 
+    /// <summary>Maps a staging buffer only when its preceding GPU copy has completed.</summary>
+    MappedMemory TryMapReadbackBuffer(GpuBuffer buffer);
+
     void Unmap(GpuResource resource, int subresource);
 
     /// <summary>

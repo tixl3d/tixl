@@ -1076,6 +1076,10 @@
       "url": "/operators/lib/io/websocket/WebSocketServer/",
       "summary": "Creates a WebSocket server to enable real-time, two-way communication with web clients."
     },
+    "Lib.mesh.draw.DepthGroup": {
+      "url": "/operators/lib/mesh/draw/DepthGroup/",
+      "summary": "Applies distance-based LOD and frustum and depth culling to grouped mesh draws."
+    },
     "Lib.mesh.draw.DrawMesh": {
       "url": "/operators/lib/mesh/draw/DrawMesh/",
       "summary": "Uses PBR rendering to draw incoming geometry and meshnodes according to the desired settings."
@@ -1095,6 +1099,10 @@
     "Lib.mesh.draw.DrawMeshHatched": {
       "url": "/operators/lib/mesh/draw/DrawMeshHatched/",
       "summary": "Draws incoming geometry and meshnodes in an abstract shading style."
+    },
+    "Lib.mesh.draw.DrawMeshLod": {
+      "url": "/operators/lib/mesh/draw/DrawMeshLod/",
+      "summary": "Selects mesh detail by camera distance."
     },
     "Lib.mesh.draw.DrawMeshUnlit": {
       "url": "/operators/lib/mesh/draw/DrawMeshUnlit/",
@@ -3485,6 +3493,9 @@
     "DepthBufferAsGrayScale": [
       "Lib.image.use.DepthBufferAsGrayScale"
     ],
+    "DepthGroup": [
+      "Lib.mesh.draw.DepthGroup"
+    ],
     "DepthOfField": [
       "Lib.render.postfx.DepthOfField"
     ],
@@ -3589,6 +3600,9 @@
     ],
     "DrawMeshHatched": [
       "Lib.mesh.draw.DrawMeshHatched"
+    ],
+    "DrawMeshLod": [
+      "Lib.mesh.draw.DrawMeshLod"
     ],
     "DrawMeshUnlit": [
       "Lib.mesh.draw.DrawMeshUnlit"

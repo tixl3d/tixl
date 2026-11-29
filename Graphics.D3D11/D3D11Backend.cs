@@ -430,6 +430,15 @@ public sealed class D3D11Backend : IGraphicsBackend, IDisposable
     {
     }
 
+    public unsafe MappedMemory TryMapReadbackBuffer(GpuBuffer buffer)
+    {
+        if (buffer is not D3D11Buffer staging || staging.Description.Memory != MemoryKind.Readback)
+            return default;
+
+        var box = Device.ImmediateContext.MapSubresource(staging.Buffer, 0, MapMode.Read, SharpDX.Direct3D11.MapFlags.DoNotWait);
+        return new MappedMemory((void*)box.DataPointer, box.RowPitch, box.SlicePitch, staging.Description.SizeInBytes);
+    }
+
     public unsafe MappedMemory MapForRead(GpuResource resource, int subresource)
     {
         var target = resource switch

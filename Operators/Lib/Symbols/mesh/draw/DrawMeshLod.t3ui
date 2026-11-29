@@ -1,0 +1,97 @@
+{
+  "FormatVersion": 3,
+  "Id": "50076194-6ff3-5d98-bb24-646931f6fbcd",
+  "Description": "Selects mesh detail by camera distance.\n\nEach tier accepts a [DrawMesh] or [DrawMeshUnlit] command, or a mesh rendered with vertex colors. MediumDistance and LowDistance set the switch points. A standalone draw uses LOD. A [DepthGroup] supplies the mode for grouped draws.\n\nAKA: LOD, level of detail",
+  "InputUis": [
+    {
+      "InputId": "723586cc-6286-53b3-a791-0767da31e857",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Full-detail mesh for None, Culling and nearby LOD views."
+    },
+    {
+      "InputId": "f22a3d56-b58a-517f-9667-14590301bf34",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Optional mesh used from MediumDistance onward."
+    },
+    {
+      "InputId": "23bd519d-3618-5ba2-9461-6fecce9a2683",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Optional mesh used from LowDistance onward."
+    },
+    {
+      "InputId": "eab4fcc6-cfc5-5825-b774-5795b4dbd9dd",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "World-space distance at which MediumMesh begins."
+    },
+    {
+      "InputId": "afa5d23e-93a2-5d73-8936-b20a3b0bc687",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "World-space distance at which LowMesh begins. Values below MediumDistance use MediumDistance."
+    },
+    {
+      "InputId": "79304ef7-873e-5c8f-a7c3-bd3ec0674602",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Local-space point measured from the active camera. Defaults to the object origin."
+    },
+    {
+      "InputId": "2f329cb4-42ce-4ef0-9603-d6112c145312",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Leave at 0 for automatic detection. A mesh supplied directly by [RepeatMeshAtPoints] uses one copy per point. For other meshes, enter the number of copies per tier, or use 1 to choose one level of detail for the whole mesh. Per-copy LOD needs the same copies in the same order across tiers, with equal-sized triangle ranges within each tier."
+    },
+    {
+      "InputId": "d67b5840-73ca-47e4-991f-95fcc8e0f8ab",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "A direct [DrawMesh] or [DrawMeshUnlit] command supplies this tier's geometry and material. Takes priority over HighMesh."
+    },
+    {
+      "InputId": "43fec6e8-5b77-46b9-80d0-41650f0a5f02",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "A direct [DrawMesh] or [DrawMeshUnlit] command supplies this tier's geometry and material. Takes priority over MediumMesh."
+    },
+    {
+      "InputId": "6ab311ed-3b07-41ad-88b9-dd3c04446064",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "A direct [DrawMesh] or [DrawMeshUnlit] command supplies this tier's geometry and material. Takes priority over LowMesh."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "ec2c393c-1be4-552d-bd69-1714271dc6c0",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      }
+    }
+  ]
+}

@@ -148,8 +148,28 @@ internal static class T3Metrics
         ImGui.Spacing();
 
         ImGui.PushFont(Fonts.FontSmall);
+        var counts = Program.Device?.ImmediateContext.RequestTriangleCounts();
+        void DrawTriangleRows()
+        {
+            ImGui.TextUnformatted(counts.HasValue ? $"{counts.Value.Total:N0} Total triangles" : "Sampling total triangles...");
+            CustomComponents.TooltipForLastItem("Full-detail baseline using the finest available mesh for each LOD draw.");
+            ImGui.TextUnformatted(counts.HasValue ? $"{counts.Value.Candidates:N0} Candidates" : "Sampling candidates...");
+            CustomComponents.TooltipForLastItem("Candidate triangles across scene draws, including culled ranges in each evaluated LOD tier.");
+            ImGui.TextUnformatted(counts.HasValue ? $"{counts.Value.Rendered:N0} Rendered triangles" : "Sampling rendered triangles...");
+            CustomComponents.TooltipForLastItem("Triangle primitives submitted after LOD and draw culling, across render passes. "
+                                                + "Sampled before rasterization and per-pixel depth testing.");
+        }
+
+        if (!RenderStatsCollector.ResultsForLastFrame.ContainsKey("Triangles"))
+            DrawTriangleRows();
         foreach (var (key, number) in RenderStatsCollector.ResultsForLastFrame)
         {
+            if (key == "Triangles")
+            {
+                DrawTriangleRows();
+                continue;
+            }
+
             var formattedNumber = number switch
                                       {
                                           > 1000000 => $"{number / 1000000.0:0.0}M",

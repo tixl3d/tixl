@@ -1,0 +1,16 @@
+{
+  "FormatVersion": 3,
+  "Id": "a0ff92b3-247a-4a30-a330-f5599dbcf3f6",
+  "Inputs": [
+    {
+      "Id": "48d48e4c-76e6-4b30-9439-39754418f086",
+      "DefaultValue": 2
+    },
+    {
+      "Id": "71d31327-3664-4388-af17-8d06f0039e3b",
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

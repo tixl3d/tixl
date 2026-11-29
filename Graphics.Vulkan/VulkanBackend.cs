@@ -1322,6 +1322,16 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
     #endregion
 
     #region mapping and readback
+    public MappedMemory TryMapReadbackBuffer(GpuBuffer buffer)
+    {
+        if (buffer is not VulkanBuffer staging || staging.Description.Memory != MemoryKind.Readback
+            || staging.Mapped == null || staging.LastCopyFrameSerial == 0 || staging.LastCopyFrameSerial > _completedFrameSerial)
+            return default;
+
+        var size = staging.Description.SizeInBytes;
+        return new MappedMemory(staging.Mapped, size, size, size);
+    }
+
     public MappedMemory MapForRead(GpuResource resource, int subresource)
     {
         // D3D11's Map(Read) waits for the GPU, and the operators that use it are written around that stall.

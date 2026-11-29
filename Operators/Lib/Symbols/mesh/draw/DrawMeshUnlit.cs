@@ -1,10 +1,23 @@
+using Lib.Utils;
 using T3.Core.Utils;
 
 namespace Lib.mesh.draw;
 
 [Guid("4499dcb1-c936-49ed-861b-2ad8ae58cb28")]
-internal sealed class DrawMeshUnlit : Instance<DrawMeshUnlit>
+internal sealed class DrawMeshUnlit : Instance<DrawMeshUnlit>, IVisibilityMeshDraw
 {
+    private Resource<VertexShader> _indexedShader;
+    InputSlot<MeshBuffers> IVisibilityMeshDraw.Geometry => Mesh;
+    Slot<Command> IVisibilityMeshDraw.DrawCommand => Output;
+    InputSlot<bool> IVisibilityMeshDraw.DepthTest => EnableZTest;
+    IndexedMeshBatch? IVisibilityMeshDraw.Batch { get; set; }
+
+    VertexShader IVisibilityMeshDraw.GetIndexedShader(EvaluationContext context)
+    {
+        _indexedShader ??= ResourceManager.CreateShaderResource<VertexShader>("Lib:shaders/3d/mesh/mesh-DrawUnlit.hlsl", this, () => "vsIndexed");
+        return _indexedShader.GetValue(context);
+    }
+
     [Output(Guid = "0e5c4ba6-278c-4c3c-96d8-00b706c5605b")]
     public readonly Slot<Command> Output = new();
 

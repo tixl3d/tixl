@@ -404,7 +404,7 @@ internal sealed class WindowsUiContentDrawer : IUiContentDrawer<Device>
                     _deviceContext.PixelShader.SetShaderResource(0, _customImageView);
                     _deviceContext.DrawIndexed((int)cmd.ElemCount,
                                                idxOffset + (int)cmd.IdxOffset,
-                                               vtxOffset + (int)cmd.VtxOffset);
+                                               vtxOffset + (int)cmd.VtxOffset, includeInSceneStats: false);
 
                     //Set to IntPtr.Zero since that would create issue when disposing (on application Exit)
                     //Internally it only resets the pointer and deref the device if it was queried (which in this case, did not)

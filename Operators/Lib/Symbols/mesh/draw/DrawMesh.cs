@@ -1,11 +1,24 @@
+using Lib.Utils;
 using T3.Core.Rendering.Material;
 using T3.Core.Utils;
 
 namespace Lib.mesh.draw;
 
 [Guid("a3c5471e-079b-4d4b-886a-ec02d6428ff6")]
-internal sealed class DrawMesh : Instance<DrawMesh>, ICustomDropdownHolder, ICompoundWithUpdate
+internal sealed class DrawMesh : Instance<DrawMesh>, ICustomDropdownHolder, ICompoundWithUpdate, IVisibilityMeshDraw
 {
+    private Resource<VertexShader> _indexedShader;
+    InputSlot<MeshBuffers> IVisibilityMeshDraw.Geometry => Mesh;
+    Slot<Command> IVisibilityMeshDraw.DrawCommand => Output;
+    InputSlot<bool> IVisibilityMeshDraw.DepthTest => EnableZTest;
+    IndexedMeshBatch? IVisibilityMeshDraw.Batch { get; set; }
+
+    VertexShader IVisibilityMeshDraw.GetIndexedShader(EvaluationContext context)
+    {
+        _indexedShader ??= ResourceManager.CreateShaderResource<VertexShader>("Lib:shaders/3d/mesh/mesh-Draw.hlsl", this, () => "vsIndexed");
+        return _indexedShader.GetValue(context);
+    }
+
     [Output(Guid = "53b3fdca-9d5e-4808-a02f-4aa743cd8456")]
     public readonly Slot<Command> Output = new();
         
