@@ -128,7 +128,7 @@ internal static class SymbolAnalysis
     }
 
 
-    private static readonly string[] _libPackages = [FileLocations.LibPackageName, FileLocations.TypesPackageName, "Mediapipe", "t3.ndi", "t3.spout", "t3.unsplash"];
+    private static readonly string[] _libPackages = [FileLocations.LibPackageName, FileLocations.TypesPackageName, "Mediapipe", "t3.ndi", "t3.spout"];
 
     private static readonly Dictionary<string, string[]> _packageDependencies
         = new()

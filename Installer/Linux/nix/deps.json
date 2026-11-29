@@ -915,11 +915,6 @@
     "hash": "sha256-+BIUZO+IwVvBxCHaTjnEApoRbYmU04pgD7uejZidE74="
   },
   {
-    "pname": "unsplasharp.api",
-    "version": "0.7.0",
-    "hash": "sha256-vVwzO7dNZz8vlvQGd093EQsj88j6pwr1ePncz/xht1M="
-  },
-  {
     "pname": "Vortice.Vulkan",
     "version": "3.2.3",
     "hash": "sha256-10dEuVVgH9Td65mrarc4FpjIpTo6zxzKlFMEfGe8Boc="

@@ -20,7 +20,7 @@ Operator ecosystem:
 - `Operators/Lib/` - primary built-in operators
 - `Operators/TypeOperators/` - base/type operators
 - `Operators/Examples/` - reference usage patterns
-- other packages (`Mediapipe`, `Spout`, `Ndi`, `unsplash`, `skills`) - specialized integrations
+- other packages (`Mediapipe`, `Spout`, `Ndi`, `skills`) - specialized integrations
 
 Shared support services:
 

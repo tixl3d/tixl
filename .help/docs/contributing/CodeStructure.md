@@ -91,7 +91,7 @@ Each folder under `Operators/` is a package, laid out the same way as a user pro
 | `Operators/TypeOperators/` | Basic operators for TiXL's own data types |
 | `Operators/Examples/` | Examples for library operators (`Symbols/Lib/`), HowTos, templates and tutorials |
 | `Operators/Skills/` | Skill Quest levels |
-| `Operators/Io/`, `Operators/Video/`, `Operators/Ndi/`, `Operators/Spout/`, `Operators/Mediapipe/`, `Operators/Unsplash/` | Integrations with external devices, protocols and services |
+| `Operators/Io/`, `Operators/Video/`, `Operators/Ndi/`, `Operators/Spout/`, `Operators/Mediapipe/` | Integrations with external devices, protocols and services |
 
 ## Where to look for…
 
