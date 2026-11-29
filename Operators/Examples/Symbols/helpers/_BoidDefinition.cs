@@ -1,4 +1,4 @@
-namespace Examples.Community.pixtur.research._06_boids;
+namespace Examples.helpers;
 
 [Guid("6b8db50a-383c-486c-8065-3aefe8c85576")]
 public class _BoidDefinition : Instance<_BoidDefinition>

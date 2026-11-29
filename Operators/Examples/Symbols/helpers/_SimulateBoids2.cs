@@ -1,4 +1,4 @@
-namespace Lib.point.sim.experimental;
+namespace Examples.helpers;
 
 [Guid("9c3f142f-76d2-4395-9796-3857413084e2")]
 public class _SimulateBoids2 : Instance<_SimulateBoids2>
