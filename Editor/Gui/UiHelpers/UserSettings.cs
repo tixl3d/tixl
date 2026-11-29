@@ -222,6 +222,9 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
         /// <summary>Checkout of the skillquest content repository. Empty = auto-discover a "skillquest" folder next to the TiXL checkout.</summary>
         public string SkillQuestRepositoryPath = string.Empty;
 
+        /// <summary>Local clone of the extension registry; Share Project adds new versions of community extensions to its registry.json.</summary>
+        public string ExtensionRegistryFolder = string.Empty;
+
         // Asset Lib
         public bool SyncWithOperatorSelection = true;
         public bool ScrollAssetLibToActive = true;

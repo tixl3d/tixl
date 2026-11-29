@@ -50,6 +50,13 @@ internal sealed class CsProjectFile
     /// The id the project is published under as an extension: <c>&lt;owner&gt;.&lt;Name&gt;</c> from TixlExtensionId, so it
     /// can differ from the root namespace users see in the symbol library. Falls back to the root namespace.
     /// </summary>
+    /** Writes the version the project is released as (VersionPrefix) and saves the project file. */
+    public void SetVersion(string version)
+    {
+        _projectRootElement.SetOrAddProperty(PropertyType.VersionPrefix, version);
+        UpdateLastModifiedDate();
+    }
+
     public string ExtensionId => _projectRootElement.GetPropertyOrNull(PropertyType.TixlExtensionId) ?? RootNamespace;
 
     /** A package property such as Title or PackageLicenseExpression, or null if the project doesn't set it. */

@@ -52,6 +52,10 @@ To publish a project of your own, export it with **Share Project**, upload the f
 add an entry to the registry with a pull request. The registry's
 [README](https://github.com/tixl3d/extensions#readme) explains the details.
 
+Share Project helps with each release: raise the version with **Patch**, **Minor** or **Major** before exporting. After
+the export it lists the command that creates the GitHub release, and, once **Settings → Extensions → Publishing** points
+to your clone of the registry, adds the new version with its size, SHA-256 and download address to `registry.json`.
+
 ## Removing an extension
 
 Untick it and click **Install & Restart**. Projects that use its operators keep them (see below).

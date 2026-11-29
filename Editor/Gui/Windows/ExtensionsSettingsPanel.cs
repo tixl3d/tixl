@@ -73,6 +73,22 @@ internal static class ExtensionsSettingsPanel
 
         FormInputs.AddVerticalSpace();
         DrawActions();
+        DrawPublishingSettings();
+    }
+
+    /** Where Share Project adds new versions of your own community extensions. */
+    private static void DrawPublishingSettings()
+    {
+        FormInputs.AddVerticalSpace();
+        FormInputs.AddSectionSubHeader("Publishing");
+        string? folder = UserSettings.Config.ExtensionRegistryFolder;
+        if (FormInputs.AddFilePicker("Registry folder", ref folder, "Clone of github.com/tixl3d/extensions",
+                                     tooltip: "Share Project adds new versions of your community extensions to the registry.json in this folder.",
+                                     showFilePicker: FileOperations.FilePickerTypes.Folder))
+        {
+            UserSettings.Config.ExtensionRegistryFolder = folder ?? string.Empty;
+            UserSettings.Save();
+        }
     }
 
     /** Names where community extensions come from, so it's clear they are reviewed and how to add one. */
