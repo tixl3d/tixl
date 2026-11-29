@@ -95,7 +95,7 @@ public static class InProcessCompiler
     /** Written by the CreatePackageInfo target of TiXL project files; read by the editor's package loader. */
     public const string PackageInfoFileName = "OperatorPackage.json";
 
-    private static Compilation CreateCompilation(EvaluatedProject project, CompilerSupport support, out CSharpParseOptions parseOptions,
+    internal static Compilation CreateCompilation(EvaluatedProject project, CompilerSupport support, out CSharpParseOptions parseOptions,
                                                  out List<string> missingReferences)
     {
         if (!LanguageVersionFacts.TryParse(project.Get("LangVersion", "latest"), out var languageVersion))

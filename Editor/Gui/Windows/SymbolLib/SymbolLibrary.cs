@@ -8,6 +8,7 @@ using T3.Core.Model;
 using T3.Core.Operator;
 using T3.Core.Resource.Assets;
 using T3.Core.SystemUi;
+using T3.Editor.UiModel.Commands.Graph;
 using T3.Core.Utils;
 using T3.Editor.Gui.Dialogs;
 using T3.Editor.Gui.Help;
@@ -602,20 +603,10 @@ internal sealed class SymbolLibrary : Window
             return;
         }
 
-        if (!EditableSymbolProject.TryGetEditableProjectOfNamespace(targetNamespace, out _))
+        if (!EditableSymbolProject.TryGetEditableProjectOfNamespace(targetNamespace, out var targetProject))
         {
             Log.Warning($"Can't find editable project for {targetNamespace}");
             return;
-        }
-
-        List<Symbol> draggedSymbols = [];
-
-        foreach (var symbol in sourceProject.Symbols.Values)
-        {
-            if (!IsSameOrSubNamespace(symbol.Namespace, _draggedNamespace))
-                continue;
-
-            draggedSymbols.Add(symbol);
         }
 
         var lastNamespacePartIndex = _draggedNamespace.LastIndexOf('.');
@@ -627,17 +618,15 @@ internal sealed class SymbolLibrary : Window
         // dragging "a.b" onto "x" moves "a.b.c.d" to "x.b.c.d".
         var movedNamespaceRoot = targetNamespace + "." + lastNamespacePart;
 
-        for (var index = 0; index < draggedSymbols.Count; index++)
+        List<MoveSymbolsCommand.Move> moves = [];
+        foreach (var symbol in sourceProject.Symbols.Values)
         {
-            var symbol = draggedSymbols[index];
-            var target = movedNamespaceRoot + symbol.Namespace[_draggedNamespace.Length..];
-
-            var skipProjectReload = index < draggedSymbols.Count - 1;
-            if (!MoveSymbolToNamespace(symbol.Id, target, out var reason, skipProjectReload))
-            {
-                Log.Warning($"Failed to move {symbol} to {target}: {reason}");
-            }
+            if (IsSameOrSubNamespace(symbol.Namespace, _draggedNamespace))
+                moves.Add(new MoveSymbolsCommand.Move(symbol.Id, symbol.Namespace, movedNamespaceRoot + symbol.Namespace[_draggedNamespace.Length..]));
         }
+
+        if (moves.Count > 0 && !MoveSymbolsCommand.TryMoveAndRecord(sourceProject, targetProject, moves, out var reason))
+            BlockingWindow.Instance.ShowMessageBox(reason, "Could not move operators");
 
         EditorSymbolPackage.NotifySymbolStructureChange();
     }
@@ -651,7 +640,7 @@ internal sealed class SymbolLibrary : Window
     /// <summary>
     /// Moves a symbol to a new namespace, respecting read-only package restrictions.
     /// </summary>
-    private static bool MoveSymbolToNamespace(Guid symbolId, string nameSpace, out string reason, bool skipProjectReload = false)
+    private static bool MoveSymbolToNamespace(Guid symbolId, string nameSpace, out string reason)
     {
         if (!SymbolUiRegistry.TryGetSymbolUi(symbolId, out var symbolUi))
         {
@@ -671,7 +660,15 @@ internal sealed class SymbolLibrary : Window
             return false;
         }
 
-        return EditableSymbolProject.ChangeSymbolNamespace(symbolUi.Symbol, nameSpace, out reason, skipProjectReload);
+        if (symbolUi.Symbol.SymbolPackage is not EditableSymbolProject sourceProject
+            || !EditableSymbolProject.TryGetEditableProjectOfNamespace(nameSpace, out var targetProject))
+        {
+            reason = $"Could not find an editable project for {nameSpace}";
+            return false;
+        }
+
+        return MoveSymbolsCommand.TryMoveAndRecord(sourceProject, targetProject,
+                                                   [new MoveSymbolsCommand.Move(symbolId, symbolUi.Symbol.Namespace, nameSpace)], out reason);
     }
 
     /// <summary>

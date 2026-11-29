@@ -62,7 +62,7 @@ Control surface: `openProject` (`name`), `newProject`, `select` (`childId`), `se
 (`childId`, `inputName`, `value`), `addOp`, `connect`, `deleteOp`, `pin`, `pumpFrames`
 (`count`), `layoutSelection` (runs the G layout action on the current selection; returns `changed` and
 the grown `selectedIds`), `deleteSelection` (runs the Del action on the current selection, `disconnect: true`
-for Ctrl+Del; returns `deleted` and the `selectedIds` picked afterwards), `resetView`, `reload`, `undo`, `redo`, `setTime`, `setPlayback`, `shutdown`,
+for Ctrl+Del; returns `deleted` and the `selectedIds` picked afterwards), `resetView`, `reload`, `moveOperators` (`symbolIds` of one project, target `namespace`; the editor's operator move with helper code and rollback, one undo step; `MOVE_REFUSED` carries the editor's message), `undo`, `redo`, `setTime`, `setPlayback`, `shutdown`,
 `outputSetup` (`entity`: a setup entity's display name to select, e.g. `"Surface 1"`; `mode`: the
 strip's toolbar tab — `Board`, `Straight`, `Output`; either optional), `openWindow` (`name`: a window's
 type name such as `SettingsWindow`, `ParameterWindow`; optional `section` picks a settings category, e.g.

@@ -1,7 +1,6 @@
 ﻿#nullable enable
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Text.RegularExpressions;
 using T3.Core.Compilation;
 using T3.Core.Operator;
 using T3.Core.SystemUi;
@@ -148,37 +147,35 @@ internal partial class EditableSymbolProject
         return editableSymbolPackage.TryRecompileWithNewSource(symbol, newSource, out reason);
     }
 
+    /// <summary>
+    /// Renames a namespace and its sub-namespaces, moving their operators to <paramref name="targetPackage"/>: one
+    /// undo step that either completes or changes nothing.
+    /// </summary>
     public static bool RenameNameSpaces(NamespaceTreeNode node, EditableSymbolProject sourcePackage, EditableSymbolProject targetPackage, string newNamespace, out string reason)
     {
         var sourceNamespace = node.GetAsString();
-
-        sourcePackage.RenameNamespace(sourceNamespace, newNamespace, targetPackage);
-        reason = string.Empty;
-        return true;
-    }
-    
-    private void RenameNamespace(string sourceNamespace, string newNamespace, EditableSymbolProject newDestinationProject)
-    {
-        // copy since we are modifying the collection while iterating
-        var mySymbols = SymbolDict.Values.ToArray();
-        foreach (var symbol in mySymbols)
+        List<MoveSymbolsCommand.Move> moves = [];
+        foreach (var symbol in sourcePackage.SymbolDict.Values)
         {
-            if (!symbol.Namespace.StartsWith(sourceNamespace))
-                continue;
-
-            var substitutedNamespace = Regex.Replace(symbol.Namespace, sourceNamespace, newNamespace);
-
-            
-            if (!ChangeNamespaceOf(symbol, substitutedNamespace, newDestinationProject, sourceNamespace, out var reason))
-            {
-                Log.Error(reason);
-            }
+            var isInNamespace = symbol.Namespace == sourceNamespace
+                                || symbol.Namespace.StartsWith(sourceNamespace + ".", StringComparison.Ordinal);
+            if (isInNamespace)
+                moves.Add(new MoveSymbolsCommand.Move(symbol.Id, symbol.Namespace, newNamespace + symbol.Namespace[sourceNamespace.Length..]));
         }
+
+        if (moves.Count == 0)
+        {
+            reason = string.Empty;
+            return true;
+        }
+
+        return MoveSymbolsCommand.TryMoveAndRecord(sourcePackage, targetPackage, moves, out reason);
     }
 
-    public static bool ChangeSymbolNamespace(Symbol symbol, string newNamespace, out string reason, bool skipProjectReload=false)
+    /** Moves the operator to another namespace, in its project or another one, as one undo step. */
+    public static bool ChangeSymbolNamespace(Symbol symbol, string newNamespace, out string reason)
     {
-        if (symbol.SymbolPackage is not EditableSymbolProject)
+        if (symbol.SymbolPackage is not EditableSymbolProject sourceProject)
         {
             reason = $"Source project {symbol.SymbolPackage} is not editable";
             return false;
@@ -189,30 +186,15 @@ internal partial class EditableSymbolProject
             reason = $"Could not find project for namespace {newNamespace}";
             return false;
         }
-            
-        var command = new ChangeSymbolNamespaceCommand(symbol, targetProject, newNamespace, ChangeNamespace, skipProjectReload);
-        UndoRedoStack.AddAndExecute(command);
-        reason = string.Empty;
-        NotifySymbolStructureChange();
-        
-        return true;
 
-        static string ChangeNamespace(Guid symbolId, string nameSpace, EditableSymbolProject sourceProject, EditableSymbolProject targetProject, bool skipProjectReload)
+        if (symbol.Namespace == newNamespace)
         {
-            if (!SymbolUiRegistry.TryGetSymbolUi(symbolId, out var symbolUi))
-            {
-                return $"Could not find symbol with id {symbolId} in registry";
-            }
-                
-            var symbol = symbolUi.Symbol;
-            var currentNamespace = symbol.Namespace;
-            var reason = string.Empty;
-            if (currentNamespace == nameSpace)
-                return reason;
-
-            sourceProject.ChangeNamespaceOf(symbol, nameSpace, targetProject, null, out reason, skipProjectReload);
-            return reason ?? "";
+            reason = string.Empty;
+            return true;
         }
+
+        return MoveSymbolsCommand.TryMoveAndRecord(sourceProject, targetProject,
+                                                   [new MoveSymbolsCommand.Move(symbol.Id, symbol.Namespace, newNamespace)], out reason);
     }
 
     // Internal so the debug protocol's reload request can recompile synchronously and
@@ -271,118 +253,6 @@ internal partial class EditableSymbolProject
 
         targetProject = null;
         return false;
-    }
-
-    private bool ChangeNamespaceOf(Symbol symbol,
-                                   string newNamespace,
-                                   EditableSymbolProject newDestinationProject,
-                                   string? sourceNamespace,
-                                   [NotNullWhen(false)] out string? failureLog,
-                                   bool skipProjectUpdate = false)
-    {
-        var id = symbol.Id;
-        if (HasHome && ReleaseInfo.HomeGuid == id)
-        {
-            failureLog = $"Cannot change namespace of home symbol {symbol}";
-            return false;
-        }
-            
-        sourceNamespace ??= symbol.Namespace;
-            
-        string newSourceCode, originalCode;
-        if (FilePathHandlers.TryGetValue(id, out var filePathHandler) && filePathHandler.SourceCodePath != null)
-        {
-            if (!GraphUtils.TryConvertToValidCodeNamespace(sourceNamespace, out var sourceCodeNamespace))
-            {
-                failureLog = $"Source namespace {sourceNamespace} is not a valid namespace. This is a bug.";
-                return false;
-            }
-
-            if (!GraphUtils.TryConvertToValidCodeNamespace(newNamespace, out var newCodeNamespace))
-            {
-                failureLog = $"{newNamespace} is not a valid namespace.";
-                return false;
-            }
-
-            originalCode = File.ReadAllText(filePathHandler.SourceCodePath);
-            var result = Regex.Match(originalCode, @"namespace +[\w\d.]*@[\w\d.@]*;", RegexOptions.Singleline);
-            if(result.Success)
-            {
-                failureLog = "Can't move ops with @ in namespace";
-                return false;
-            }
-            
-            newSourceCode = Regex.Replace(originalCode, sourceCodeNamespace, newCodeNamespace);
-        }
-        else
-        {
-            failureLog = $"Could not find source code for {symbol.Name} in {CsProjectFile.Name} ({id})";
-            return false;
-        }
-
-            
-        newDestinationProject._pendingSource[id] = newSourceCode;
-
-        var symbolUi = SymbolUiDict[id];
-        symbolUi.FlagAsModified();
-        NotifySymbolStructureChange();
-
-        if (newDestinationProject != this)
-        {
-            GiveSymbolToPackage(id, newDestinationProject);
-        }
-
-        if (skipProjectUpdate)
-        {
-            failureLog = string.Empty;
-            return true;
-        }
-
-        bool success = true;
-        if (newDestinationProject != this)
-        {
-            newDestinationProject.MarkAsSaving(); // prevent unnecessary alerts while moving symbol files during save
-            if (!TryRecompile(false, out failureLog))
-            {
-                newDestinationProject.UnmarkAsSaving();
-                Revert();
-            }
-            else
-            {
-                newDestinationProject.UnmarkAsSaving();
-                if (!newDestinationProject.TryRecompile(false, out failureLog))
-                {
-                    Revert();
-                }
-            }
-            
-            ProjectSetup.UpdateSymbolPackages(this, newDestinationProject);
-
-            void Revert()
-            {
-                // revert 
-                success = false;
-                newDestinationProject.GiveSymbolToPackage(id, this);
-                newDestinationProject.SaveModifiedSymbols();
-                _pendingSource[id] = originalCode;
-                SaveModifiedSymbols();
-            }
-        }
-        else
-        {
-            if (!TryRecompile(false, out failureLog))
-            {
-                success = false;
-
-                // revert changes
-                _pendingSource[id] = originalCode;
-                SaveModifiedSymbols();
-            }
-            
-            ProjectSetup.UpdateSymbolPackages(this);
-        }
-        
-        return success;
     }
 
     public bool TryGetPendingSourceCode(Guid symbolId, out string? sourceCode)

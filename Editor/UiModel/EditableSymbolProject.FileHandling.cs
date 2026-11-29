@@ -139,7 +139,16 @@ internal sealed partial class EditableSymbolProject
             throw new Exception("Symbol mismatch when updating symbol files");
         }
 
-        filePathHandler.UpdateFromSymbol();
+        // Moving the files to the folder of a changed namespace is the editor's own doing, not an external rename
+        MarkAsSaving();
+        try
+        {
+            filePathHandler.UpdateFromSymbol();
+        }
+        finally
+        {
+            UnmarkAsSaving();
+        }
     }
 
     /// <summary>
