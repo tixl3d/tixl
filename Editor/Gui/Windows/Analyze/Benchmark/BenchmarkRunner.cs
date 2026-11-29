@@ -20,6 +20,9 @@ internal static class BenchmarkRunner
     /** The end of realtime (20 fps): the sweep stops at the first step above it. */
     public const double StopAboveMs = 50;
 
+    /** A test plotting CPU time doesn't see its GPU work grow; this keeps its steps clear of the driver's GPU timeout, which loses the device. */
+    private const double StopAboveStepMs = 200;
+
     /** Three samples per step show how much the machine varies; alternating directions balance out heat build-up. */
     private const int PassCount = 3;
 
@@ -193,6 +196,10 @@ internal static class BenchmarkRunner
             if (plotted > StopAboveMs)
             {
                 stopReason = $"Above {StopAboveMs:0} ms";
+            }
+            else if (step.StepMs > StopAboveStepMs)
+            {
+                stopReason = $"Step with GPU wait above {StopAboveStepMs:0} ms";
             }
             else if (IsGpuMemoryLow())
             {

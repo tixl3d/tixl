@@ -119,7 +119,12 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
         SDL_SetWindowPosition(window, centered, centered);
         SDL_RaiseWindow(window);
 
-        var renderer = SDL_CreateRenderer(window, (string?)null);
+        // Drawn on the CPU: dialogs also report a lost graphics device, and on macOS a process whose GPU work timed
+        // out gets every later submission dropped, which leaves a GPU-drawn dialog black.
+        var renderer = SDL_CreateRenderer(window, SDL_SOFTWARE_RENDERER);
+        if (renderer == null)
+            renderer = SDL_CreateRenderer(window, (string?)null);
+
         if (renderer == null)
         {
             Log.Warning($"Could not draw dialog '{title}': {SDL_GetError()}");
@@ -128,7 +133,7 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
             return;
         }
 
-        SDL_SetRenderVSync(renderer, 1);
+        var hasVSync = SDL_SetRenderVSync(renderer, 1);
 
         var sharesAtlas = _sharedFonts != null;
         var previousContext = ImGui.GetCurrentContext();
@@ -142,7 +147,7 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
             var sharedAtlasTexture = sharesAtlas ? (IntPtr)ImGui.GetIO().Fonts.TexID : IntPtr.Zero;
             fontTexture = SdlImguiRenderer.CreateFontTexture(renderer, assignToAtlas: !sharesAtlas);
             drawer.Init();
-            RunLoop(window, renderer, drawer, title, fonts, pixelDensity, sharedAtlasTexture, fontTexture);
+            RunLoop(window, renderer, drawer, title, fonts, pixelDensity, sharedAtlasTexture, fontTexture, hasVSync);
             drawer.OnClose();
         }
         finally
@@ -213,7 +218,7 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
     }
 
     private void RunLoop(SDL_Window* window, SDL_Renderer* renderer, IImguiDrawer drawer, string title, ImFonts fonts,
-                         float pixelDensity, IntPtr sharedAtlasTexture, SDL_Texture* fontTexture)
+                         float pixelDensity, IntPtr sharedAtlasTexture, SDL_Texture* fontTexture, bool hasVSync)
     {
         var windowId = SDL_GetWindowID(window);
         var io = ImGui.GetIO();
@@ -274,6 +279,10 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
             SDL_RenderClear(renderer);
             SdlImguiRenderer.Render(renderer, ImGui.GetDrawData(), sharedAtlasTexture, fontTexture);
             SDL_RenderPresent(renderer);
+
+            // Window surfaces mostly can't wait for vsync; without the pause the dialog would spin a core.
+            if (!hasVSync)
+                SDL_Delay(FrameIntervalWithoutVSyncMs);
 
             drawer.OnWindowUpdate(deltaSeconds, out var shouldClose);
             if (shouldClose)
@@ -384,6 +393,7 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
     private const int MinimumWidth = 320;
     private const int MinimumHeight = 240;
     private const int MaxKeptForeignEvents = 1024;
+    private const uint FrameIntervalWithoutVSyncMs = 16;
 
     private FontPack? _fontPack;
     private ImFontAtlasPtr _sharedFontAtlas;

@@ -85,7 +85,7 @@ internal static class BenchmarkSuite
     public static readonly BenchmarkTest[] Tests =
         [
             new("GraphEvaluation", "CPU", new Guid("a4055ada-4668-5205-b5e1-e45b032e754d"),
-                "layers", "Updating and drawing N [Layer2d] layers", 1, 100_000, 500,
+                "layers", "Updating and drawing N [Layer2d] layers", 1, 10_000, 500,
                 "500 layers: 500 draw calls and the operators that set them up, a busy composition", PlotsCpuTime: true,
                 GradeBestMs: 1.2, GradeWorstMs: 30),
             new("PointProcessing", "Compute", new Guid("22a202a0-7fde-5c9d-a6fb-813d8264c82a"),
