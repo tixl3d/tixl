@@ -54,11 +54,9 @@ internal sealed class LoadObjAsPoints : Instance<LoadObjAsPoints>
 
     private void Update(EvaluationContext context)
     {
+        // The resource already reported why loading failed.
         if (!_meshResource.TryGetValue(context, out var mesh))
-        {
-            Log.Debug("No mesh found", this);
             return;
-        }
 
         // Prepare sorting
         var sortedVertexIndices = Range(0, mesh.Positions.Count).ToList();

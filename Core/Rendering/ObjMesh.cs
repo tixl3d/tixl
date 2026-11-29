@@ -122,7 +122,8 @@ public sealed class ObjMesh
             Log.Warning("Optional OBJ color information not defined for all vertices");
         }
 
-        return mesh.DistinctDistinctVertices.Count != 0;
+        // Line drawings and point clouds have no faces, so positions alone make a usable mesh.
+        return mesh.Positions.Count != 0;
     }
 
     private static void SplitFaceIndices(string v0, out int positionIndex, out int textureIndex, out int normalIndex)
@@ -390,7 +391,7 @@ public sealed class ObjMesh
     /// </summary>
     public void UpdateVertexSorting(SortDirections sortDirection)
     {
-        if (_distinctVertices == null || _distinctVertices.Count == 0)
+        if (DistinctDistinctVertices.Count == 0)
         {
             SortedVertexIndices = [];
             return;

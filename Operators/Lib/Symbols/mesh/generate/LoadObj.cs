@@ -41,6 +41,15 @@ internal sealed class LoadObj : Instance<LoadObj>, IDescriptiveFilename, IStatus
             return false;
         }
 
+        if (mesh.Faces.Count == 0)
+        {
+            failureReason = $"File contains no faces {absolutePath}";
+            Log.Warning(failureReason, this);
+            _warningMessage = failureReason;
+            newValue = null;
+            return false;
+        }
+
         mesh.UpdateVertexSorting(_vertexSorting);
 
         newValue = new MeshDataSet(mesh, _scaleFactor);
