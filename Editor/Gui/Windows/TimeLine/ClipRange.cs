@@ -81,7 +81,10 @@ internal sealed class ClipRange : IValueSnapAttractor
         EmitEdge("##clipWindowStart", canvas, composition, timeClip, parentMapping, isStart: true, top, bottom, scale, drawList);
         EmitEdge("##clipWindowEnd", canvas, composition, timeClip, parentMapping, isStart: false, top, bottom, scale, drawList);
 
-        ImGui.SetCursorScreenPos(cursorBefore);
+        // Restoring the cursor below rows that overflow the window needs an item, or ImGui aborts in EndChild.
+        // The empty Dummy one spacing higher advances the cursor back to exactly cursorBefore.
+        ImGui.SetCursorScreenPos(cursorBefore - new Vector2(0, ImGui.GetStyle().ItemSpacing.Y));
+        ImGui.Dummy(Vector2.Zero);
     }
 
     private void EmitEdge(string id, TimeLineCanvas canvas, Instance composition, TimeClip timeClip,
