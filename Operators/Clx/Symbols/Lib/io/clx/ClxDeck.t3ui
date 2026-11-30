@@ -53,7 +53,7 @@
         "X": 133.0,
         "Y": 238.0
       },
-      "Description": "Position on the beat grid: beat number plus the fraction of the current beat."
+      "Description": "Position on the beat grid in beats: Bars times 4."
     },
     {
       "OutputId": "846b5fc4-4b34-43bd-ba97-cb2b2edfae52"/*Bars*/,
@@ -61,7 +61,7 @@
         "X": 133.0,
         "Y": 338.0
       },
-      "Description": "Beats divided by 4: one unit per bar, the unit TiXL's timeline uses."
+      "Description": "Position on the beat grid in bars, as CLX sends it: one unit per bar, the unit TiXL's timeline uses."
     },
     {
       "OutputId": "a28d5b55-a8e0-4d42-93e3-d961252c7e9c"/*BeatPhase*/,

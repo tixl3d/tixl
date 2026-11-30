@@ -72,11 +72,12 @@ internal sealed class ClxDeck : Instance<ClxDeck>, IStatusProvider
         if (!hasData)
             return;
 
-        var beats = _packet.Position2;
+        var bars = _packet.Position2;
+        var beats = bars * 4.0;
         Position.Value = (float)_packet.Position;
         NormalizedPosition.Value = (float)_packet.NormalizedPosition;
         Beats.Value = (float)beats;
-        Bars.Value = (float)(beats / 4.0);
+        Bars.Value = (float)bars;
         BeatPhase.Value = (float)(beats - Math.Floor(beats));
         BeatInBar.Value = _packet.Beat is >= 1 and <= 4 ? _packet.Beat : 0;
         Bpm.Value = (float)_packet.BPM;
