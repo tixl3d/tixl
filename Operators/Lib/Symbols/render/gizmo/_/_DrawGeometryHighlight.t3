@@ -63,12 +63,7 @@
           "Value": false
         }
       ],
-      "Outputs": [
-        {
-          "Id": "73ebf863-ba71-421c-bee7-312f13c5eff0"/*DrawLines*/,
-          "IsDisabled": true
-        }
-      ]
+      "Outputs": []
     },
     {
       "Id": "2d5e1e9f-358f-44bb-8608-6a5f09794eb8"/*CurvesToCPoints*/,
@@ -146,12 +141,7 @@
           "Value": false
         }
       ],
-      "Outputs": [
-        {
-          "Id": "73ebf863-ba71-421c-bee7-312f13c5eff0"/*DrawLines*/,
-          "IsDisabled": true
-        }
-      ]
+      "Outputs": []
     },
     {
       "Id": "cda85f59-5fcc-436a-aacd-d7020d0e3a1c"/*DrawPoints*/,
