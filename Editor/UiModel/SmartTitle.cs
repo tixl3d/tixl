@@ -1,10 +1,13 @@
 #nullable enable
 using System.Globalization;
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using T3.Core.DataTypes.Vector;
 using T3.Core.Operator;
 using T3.Core.Operator.Slots;
+using T3.Editor.UiModel.Modification;
 
 namespace T3.Editor.UiModel;
 
@@ -172,8 +175,11 @@ internal sealed class SmartTitle
             }
 
             var inputDefinition = FindInputDefinition(symbol, segment.InputId);
-            if (inputDefinition != null)
-                AppendValue(sb, inputDefinition.DefaultValue, segment.Format, inputDefinition.Name);
+            if (inputDefinition == null)
+                continue;
+
+            InputsAndOutputs.TryGetMappedEnumType(symbol, segment.InputId, out var mappedEnumType);
+            AppendValue(sb, inputDefinition.DefaultValue, segment.Format, inputDefinition.Name, mappedEnumType);
         }
 
         return sb.ToString();
@@ -218,7 +224,7 @@ internal sealed class SmartTitle
                 return null;
 
             if (changed)
-                _text = title.Format(child);
+                _text = title.Format(child, instance);
 
             return _text;
         }
@@ -228,7 +234,7 @@ internal sealed class SmartTitle
         private string? _text;
     }
 
-    private string? Format(Symbol.Child child)
+    private string? Format(Symbol.Child child, Instance? instance)
     {
         var sb = new StringBuilder();
         foreach (var segment in _segments)
@@ -240,7 +246,7 @@ internal sealed class SmartTitle
             }
 
             if (child.Inputs.TryGetValue(segment.InputId, out var input))
-                AppendValue(sb, GetEffectiveValue(input), segment.Format, input.Name);
+                AppendValue(sb, GetEffectiveValue(input), segment.Format, input.Name, instance?.GetInput(segment.InputId)?.MappedType);
         }
 
         var text = sb.ToString().Trim();
@@ -275,14 +281,39 @@ internal sealed class SmartTitle
                        InputValue<Int2> v    => new ValueKey(new Vector4(v.Value.X, v.Value.Y, 0, 0), null, true),
                        InputValue<Int3> v    => new ValueKey(new Vector4(v.Value.X, v.Value.Y, v.Value.Z, 0), null, true),
                        InputValue<string> s  => new ValueKey(default, s.Value, true),
+                       { ValueType.IsEnum: true } e => new ValueKey(new Vector4(ReadEnumValue(e), 0, 0, 0), null, true),
                        _                     => new ValueKey(default, null, true),
                    };
     }
 
-    private static void AppendValue(StringBuilder sb, InputValue value, string? format, string inputName)
+    /// <param name="mappedEnumType">The enum an int input maps its values to, shown by name like its dropdown.</param>
+    private static void AppendValue(StringBuilder sb, InputValue value, string? format, string inputName, Type? mappedEnumType = null)
     {
         try
         {
+            if (format != ValueFormat)
+            {
+                if (value is InputValue<int> mapped && mappedEnumType is { IsEnum: true })
+                {
+                    AppendEnumName(sb, mappedEnumType, mapped.Value);
+                    return;
+                }
+
+                if (value.ValueType.IsEnum)
+                {
+                    AppendEnumName(sb, value.ValueType, ReadEnumValue(value));
+                    return;
+                }
+            }
+            else if (value.ValueType.IsEnum)
+            {
+                sb.Append(ReadEnumValue(value));
+                return;
+            }
+
+            if (format == ValueFormat)
+                format = null;
+
             switch (value)
             {
                 case InputValue<float> f:
@@ -320,9 +351,44 @@ internal sealed class SmartTitle
         {
             // An invalid format string from the template: show the value with the default format instead.
             if (format != null)
-                AppendValue(sb, value, null, inputName);
+                AppendValue(sb, value, null, inputName, mappedEnumType);
         }
     }
+
+    /// <summary>Flag enums list their set flags (<c>A, B</c>); values without a name show as numbers.</summary>
+    private static void AppendEnumName(StringBuilder sb, Type enumType, long value)
+    {
+        sb.Append(Enum.ToObject(enumType, value));
+    }
+
+    /// <summary>
+    /// The numeric value of an enum-typed input, read without boxing so the title cache can compare it every frame.
+    /// </summary>
+    private static long ReadEnumValue(InputValue value)
+    {
+        if (!_enumReaders.TryGetValue(value.ValueType, out var reader))
+        {
+            reader = _readEnumMethod.MakeGenericMethod(value.ValueType).CreateDelegate<Func<InputValue, long>>();
+            _enumReaders[value.ValueType] = reader;
+        }
+
+        return reader(value);
+    }
+
+    private static long ReadEnum<T>(InputValue value) where T : struct, Enum
+    {
+        var enumValue = ((InputValue<T>)value).Value;
+        return Unsafe.SizeOf<T>() switch
+                   {
+                       1 => Unsafe.As<T, byte>(ref enumValue),
+                       2 => Unsafe.As<T, short>(ref enumValue),
+                       4 => Unsafe.As<T, int>(ref enumValue),
+                       _ => Unsafe.As<T, long>(ref enumValue),
+                   };
+    }
+
+    private static readonly Dictionary<Type, Func<InputValue, long>> _enumReaders = new();
+    private static readonly MethodInfo _readEnumMethod = typeof(SmartTitle).GetMethod(nameof(ReadEnum), BindingFlags.NonPublic | BindingFlags.Static)!;
 
     private static void AppendComponents(StringBuilder sb, string? format, params float[] components)
     {
@@ -402,6 +468,9 @@ internal sealed class SmartTitle
 
     /// <summary>Format for string inputs holding a path: shows only the file name.</summary>
     internal const string FileFormat = "file";
+
+    /// <summary>Format for enum and mapped int inputs: shows the number instead of the name.</summary>
+    internal const string ValueFormat = "value";
 
     private const string DefaultFloatFormat = "0.###";
     private const string DefaultVectorFormat = "0.##";

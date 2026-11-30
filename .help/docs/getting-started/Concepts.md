@@ -83,6 +83,7 @@ An Operator-Symbol can define a smart title: a short template the graph shows in
 - For more text, open **Edit description** and write a template in the **Smart Title** field. Put parameter names in braces, like `Size {Size}`. **Insert parameter** adds one for you, and a preview shows the result with default values.
 - Add a number format after a colon, like `{Size:0.00}`. `{Path:file}` shows only the file name of a path.
 - A checkbox parameter shows its name when it is on and nothing when it is off.
+- A dropdown parameter shows the name of its option, like `Additive`. Use `{Mode:value}` to show the number instead.
 - If a parameter used in the title is connected or animated, the operator shows only its name.
 - An operator you renamed shows only its name.
 - Operators that load a file, like [AudioClip], [LoadImage] or [LoadObj], show the file name as their smart title unless they define another one.

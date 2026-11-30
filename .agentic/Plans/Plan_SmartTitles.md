@@ -1,7 +1,7 @@
 # Smart Titles
 
 **Status (2026-11-27):** phases 1, 2 and 4 built (uncommitted, on `main`); phase 3 partly: templates for [Multiply],
-[Div], [Add], [Sub], [Text], [Blur]. Open: enum names, search matching, live visual check of the graph label.
+[Div], [Add], [Sub], [Text], [Blur]. Enum names done (mapped ints and enum-typed inputs, which are compared without boxing). Open: search matching, live visual check of the graph label.
 Open questions answered with the proposals below.
 **Layout changed after review (2026-11-27):** a smart title no longer replaces the label. The operator name stays the
 main label and the smart title is a smaller second line below it (`DrawSmartTitle` in `MagGraphCanvas.DrawNode.cs`),
@@ -93,7 +93,7 @@ Default formats by type (shorter than `ValueUtils.GetValueString`, which pads `0
 | Type | Default | Notes |
 |---|---|---|
 | float | `0.###` | `0.3`, `12.5` |
-| int | `G` | int inputs with a mapped enum show the enum name (phase 3) |
+| int | `G` | int inputs with a mapped enum show the enum name, flag enums `A, B`; `{X:value}` shows the number |
 | bool | the input's name when true, empty when false | so `{Invert}` reads naturally |
 | Vector2/3/4 | `0.##` per component, comma separated | |
 | string | line breaks become spaces, cut at ~28 chars with `…` | the label's existing downscaling handles the rest |
