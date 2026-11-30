@@ -52,6 +52,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
             return;
         }
 
+        OrientPartsCounterClockwise(source.Parts.Length);
         var windingRule = mode switch
                               {
                                   Modes.Xor       => WindingRule.EvenOdd,
@@ -115,6 +116,31 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
         _z = zCount > 0 ? (float)(zSum / zCount) : 0;
         return _sourceLoops.Count > 0;
+    }
+
+    /// <summary>
+    /// Generators disagree on winding (font outlines run clockwise, NGonCurves counter-clockwise), and opposite windings
+    /// cancel under the NonZero rule, which would cut overlaps out instead of uniting them. Reversing every part with a
+    /// negative total area makes all outlines counter-clockwise while each part keeps its holes and overlapping strokes.
+    /// </summary>
+    private void OrientPartsCounterClockwise(int sourcePartCount)
+    {
+        _partAreas.Clear();
+        for (var part = 0; part <= sourcePartCount; part++)
+            _partAreas.Add(0);
+
+        // Index 0 collects the loops outside any part
+        for (var loop = 0; loop < _sourceLoops.Count; loop++)
+            _partAreas[_sourceLoopParts[loop] + 1] += SignedArea(_sourceLoops[loop]);
+
+        for (var loop = 0; loop < _sourceLoops.Count; loop++)
+        {
+            if (_partAreas[_sourceLoopParts[loop] + 1] >= 0)
+                continue;
+
+            _sourceLoops[loop].Reverse();
+            _sourceLoopSamples[loop].Reverse();
+        }
     }
 
     /** The tessellator's callback for points where edges cross: a new sample blending the samples of the crossing edges. */
@@ -513,6 +539,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     private readonly List<List<Vector2>> _sourceLoops = [];
     private readonly List<List<int>> _sourceLoopSamples = [];
     private readonly List<int> _sourceLoopParts = [];
+    private readonly List<float> _partAreas = [];
     private readonly List<List<Vector2>> _loops = [];
     private readonly List<List<int>> _loopSamples = [];
 
