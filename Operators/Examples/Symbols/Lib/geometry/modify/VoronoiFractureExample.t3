@@ -25,6 +25,19 @@
       "Outputs": []
     },
     {
+      "Id": "2e02be94-6cb7-4dca-b0bd-55f7690bdc60"/*DelayBoolean*/,
+      "SymbolId": "f997d943-7a71-4fdf-b182-7a521a73ba27",
+      "SymbolName": "Lib.numbers.bool.process.DelayBoolean",
+      "InputValues": [
+        {
+          "Id": "75dda16e-7f61-43d6-a41e-aee8c56ca13e"/*FrameCount*/,
+          "Type": "System.Int32",
+          "Value": 1
+        }
+      ],
+      "Outputs": []
+    },
+    {
       "Id": "3388689c-20ff-4902-a820-735447243829"/*MotionBlur*/,
       "SymbolId": "196e14c7-3a71-4afd-a53b-e51d0fe8f414",
       "SymbolName": "Lib.render.postfx.MotionBlur",
@@ -81,7 +94,7 @@
         {
           "Id": "5c3e885d-ba4c-4a8d-aaa0-f0d942e1457a"/*Strength*/,
           "Type": "System.Single",
-          "Value": 0.011
+          "Value": 0.078
         },
         {
           "Id": "6be3ff09-439f-4506-86d9-27e70422bb41"/*VolumeCenter*/,
@@ -103,7 +116,12 @@
           "Value": 14.5
         }
       ],
-      "Outputs": []
+      "Outputs": [
+        {
+          "Id": "4b7931a8-aace-41e8-ba38-db68d03d5cc2"/*ReconstructiveForce*/,
+          "IsDisabled": true
+        }
+      ]
     },
     {
       "Id": "5806388a-5324-41d0-afc0-8ff28386a155"/*AnimValue*/,

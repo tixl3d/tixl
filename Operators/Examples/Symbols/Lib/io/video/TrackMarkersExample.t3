@@ -30,6 +30,19 @@
       "Outputs": []
     },
     {
+      "Id": "3976ebf5-844a-4cc4-87b6-3de72fd3fa14"/*DrawLines*/,
+      "SymbolId": "836f211f-b387-417c-8316-658e0dc6e117",
+      "SymbolName": "Lib.point.draw.DrawLines",
+      "InputValues": [
+        {
+          "Id": "df158fcf-3042-48cf-8383-7bf4c1bcb8a6"/*LineWidth*/,
+          "Type": "System.Single",
+          "Value": 0.24
+        }
+      ],
+      "Outputs": []
+    },
+    {
       "Id": "4f9cf7a3-8b81-4901-ad2c-4f4c45a08d33"/*Group*/,
       "SymbolId": "a3f64d34-1fab-4230-86b3-1c3deba3f90b",
       "SymbolName": "Lib.render.transform.Group",
@@ -47,7 +60,18 @@
       "Id": "7036b81f-c173-4dc6-ab78-8fa8fcb9e46e"/*DrawLines*/,
       "SymbolId": "836f211f-b387-417c-8316-658e0dc6e117",
       "SymbolName": "Lib.point.draw.DrawLines",
-      "InputValues": [],
+      "InputValues": [
+        {
+          "Id": "75419a73-8a3e-4538-9a1d-e3b0ce7f8561"/*Color*/,
+          "Type": "System.Numerics.Vector4",
+          "Value": {
+            "X": 1.0,
+            "Y": 0.93218184,
+            "Z": 0.84982,
+            "W": 1.0
+          }
+        }
+      ],
       "Outputs": []
     },
     {
@@ -123,7 +147,7 @@
         {
           "Id": "012bd45d-ecb4-49f5-970d-0d64d162bb6a"/*ShownInfo*/,
           "Type": "System.Int32",
-          "Value": 2
+          "Value": 0
         },
         {
           "Id": "75585b6b-67b9-43b1-bb6d-14e069ab29df"/*Offset*/,
@@ -142,6 +166,11 @@
       "SymbolId": "39658ad0-96cf-49c3-9b38-b8c1c32f2a6b",
       "SymbolName": "Lib.point.track.TrackMarkers",
       "InputValues": [
+        {
+          "Id": "91f1ac00-8f97-458e-9e18-affd80d201c7"/*PoolSize*/,
+          "Type": "System.Int32",
+          "Value": 64
+        },
         {
           "Id": "ba9ff29c-5a39-44cb-9948-43c72c45b753"/*SeedMode*/,
           "Type": "System.Int32",

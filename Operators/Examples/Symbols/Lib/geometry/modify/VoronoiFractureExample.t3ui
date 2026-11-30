@@ -29,6 +29,14 @@
       }
     },
     {
+      "ChildId": "2e02be94-6cb7-4dca-b0bd-55f7690bdc60",
+      "SymbolName": "Lib.numbers.bool.process.DelayBoolean",
+      "Position": {
+        "X": 48.48551,
+        "Y": 329.7326
+      }
+    },
+    {
       "ChildId": "3388689c-20ff-4902-a820-735447243829",
       "SymbolName": "Lib.render.postfx.MotionBlur",
       "Position": {
@@ -48,7 +56,7 @@
       "ChildId": "3a995747-7c88-43c6-8d39-e60df25cd837",
       "SymbolName": "Lib.particle.force.FieldVolumeForce",
       "Position": {
-        "X": 305.40234,
+        "X": 227.33685,
         "Y": 492.30078
       }
     },
@@ -56,7 +64,7 @@
       "ChildId": "441892f0-2a2e-4a85-a70e-21ffb3d7adb1",
       "SymbolName": "Lib.particle.force.ReconstructiveForce",
       "Position": {
-        "X": 305.40234,
+        "X": 227.33685,
         "Y": 457.30078
       }
     },
@@ -64,7 +72,7 @@
       "ChildId": "5806388a-5324-41d0-afc0-8ff28386a155",
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "Position": {
-        "X": 25.402344,
+        "X": -52.663147,
         "Y": 527.3008
       }
     },
@@ -80,7 +88,7 @@
       "ChildId": "5fdbdb18-c07a-4ffa-8b71-ce5fcb629717",
       "SymbolName": "Lib.particle.ParticleSystem",
       "Position": {
-        "X": 445.40234,
+        "X": 367.33685,
         "Y": 352.30078
       }
     },
@@ -96,7 +104,7 @@
       "ChildId": "7737cc5e-d141-45fd-a242-ec095160f8a5",
       "SymbolName": "Lib.flow.Once",
       "Position": {
-        "X": 165.40234,
+        "X": 87.33685,
         "Y": 387.30078
       }
     },
@@ -104,7 +112,7 @@
       "ChildId": "985a2b87-13a7-4930-a356-6ec1459f93f4",
       "SymbolName": "Lib.numbers.bool.combine.Any",
       "Position": {
-        "X": 305.40234,
+        "X": 227.33685,
         "Y": 387.30078
       }
     },
@@ -120,7 +128,7 @@
       "ChildId": "ac7439c7-4d98-443c-9a73-0a2e1fbe0ed2",
       "SymbolName": "Lib.field.generate.sdf.SphereSDF",
       "Position": {
-        "X": 165.40234,
+        "X": 87.33685,
         "Y": 492.30078
       }
     },
@@ -128,7 +136,7 @@
       "ChildId": "b63f77ac-722a-4618-be5f-b87f22232c30",
       "SymbolName": "Lib.numbers.bool.logic.Trigger",
       "Position": {
-        "X": 165.40234,
+        "X": 87.33685,
         "Y": 422.30078
       }
     },
@@ -168,7 +176,7 @@
       "ChildId": "e6b45f9b-265d-4860-a7c2-99c776cc9887",
       "SymbolName": "Lib.numbers.anim.animators.AnimVec3",
       "Position": {
-        "X": 25.402344,
+        "X": -52.663147,
         "Y": 492.30078
       }
     },

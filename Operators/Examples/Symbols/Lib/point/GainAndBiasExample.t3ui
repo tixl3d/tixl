@@ -45,8 +45,8 @@
       "SymbolName": "Lib.numbers.bool.process.DelayTriggerChange",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -366.90808,
-        "Y": 195.04114
+        "X": -346.90808,
+        "Y": 179.04114
       }
     },
     {
@@ -162,8 +162,8 @@
       "SymbolName": "Lib.numbers.vec2.AddVec2",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -450.0296,
-        "Y": 281.18933
+        "X": -346.90808,
+        "Y": 144.04114
       }
     },
     {
@@ -180,8 +180,8 @@
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -216.90808,
-        "Y": 195.04114
+        "X": -206.90808,
+        "Y": 179.04114
       }
     },
     {
@@ -314,8 +314,8 @@
       "SymbolName": "Lib.numbers.vec2.HasVec2Changed",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -516.9081,
-        "Y": 195.04114
+        "X": -486.90808,
+        "Y": 179.04114
       }
     },
     {
@@ -394,8 +394,8 @@
       "SymbolName": "Lib.io.input.MouseInput",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -701.77234,
-        "Y": 289.83337
+        "X": -696.9081,
+        "Y": 144.04114
       }
     },
     {
@@ -439,8 +439,8 @@
       "SymbolName": "Lib.numbers.vec2.RemapVec2",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -216.90808,
-        "Y": 139.04114
+        "X": -206.90808,
+        "Y": 144.04114
       }
     },
     {
@@ -672,7 +672,7 @@
       "SymbolName": "Lib.numbers.vec2.PerlinNoise2",
       "SectionId": "d6a18a18-5a2d-48d5-aa86-fb09c277749e",
       "Position": {
-        "X": -216.90808,
+        "X": -206.90808,
         "Y": 109.04114
       }
     },

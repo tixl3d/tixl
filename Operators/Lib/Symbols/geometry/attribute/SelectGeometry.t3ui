@@ -2,6 +2,9 @@
   "FormatVersion": 3,
   "Id": "55b64ede-9730-457c-8d3c-981a9fe6120e"/*SelectGeometry*/,
   "Description": "Selects elements of a geometry by index pattern or a C# snippet and writes the result as a float attribute.\n\nThe selection is a named attribute (default `Selection`) with a weight from 0 to 1 on the chosen domain: points, vertices, primitives or parts. It flows with the geometry, so downstream ops such as [TransformGeometry] act on it by name. An existing selection of the same name can be extended, reduced or intersected.\n\nTips\n- After [SubdivideCurves], points are numbered along each curve, so Every 2 selects every second point of an outline.\n- In Custom mode a snippet can return a bool, e.g. `return p.Y > A;`, or a float weight for soft selections.",
+  "SmartTitle": {
+    "Template": "Set @{6355884b-d2a9-4892-9698-944c8ab3a0de} / Domain {427919c7-6b02-4009-a9cc-938986ad1053}"
+  },
   "InputUis": [
     {
       "InputId": "10342312-f3b9-4a53-9413-ab358860eed4"/*Geometry*/,

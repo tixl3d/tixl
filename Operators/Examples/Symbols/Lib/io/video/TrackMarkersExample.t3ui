@@ -9,16 +9,24 @@
       "ChildId": "296ac801-ed35-42c2-bf7c-4002f520a691",
       "SymbolName": "Lib.point.generate.CommonPointSets",
       "Position": {
-        "X": 133.24518,
-        "Y": 130.03015
+        "X": -60.914276,
+        "Y": 122.14917
       }
     },
     {
       "ChildId": "35a946ff-1310-4804-ae2e-dc325d7d8c35",
       "SymbolName": "Lib.point.modify.SetPointAttributes",
       "Position": {
-        "X": 273.24518,
-        "Y": 60.03015
+        "X": 79.085724,
+        "Y": 52.14917
+      }
+    },
+    {
+      "ChildId": "3976ebf5-844a-4cc4-87b6-3de72fd3fa14",
+      "SymbolName": "Lib.point.draw.DrawLines",
+      "Position": {
+        "X": 331.9769,
+        "Y": -4.7375793
       }
     },
     {
@@ -49,8 +57,8 @@
       "ChildId": "7e1c50f3-7dfe-422f-b5e3-8368fb8c9955",
       "SymbolName": "Lib.point.generate.RepeatAtPoints",
       "Position": {
-        "X": 273.24518,
-        "Y": 95.03021
+        "X": 79.085724,
+        "Y": 87.14923
       }
     },
     {
@@ -81,8 +89,8 @@
       "ChildId": "a8cbbc5b-546f-448b-ab09-e480e542fa1f",
       "SymbolName": "Lib.io.video.PlayVideo",
       "Position": {
-        "X": 106.80763,
-        "Y": -89.28247
+        "X": -87.35182,
+        "Y": -97.16345
       }
     },
     {
@@ -105,8 +113,8 @@
       "ChildId": "f9f089cd-953d-4a59-b9ea-0ddac285ca4f",
       "SymbolName": "Lib.point.track.TrackMarkers",
       "Position": {
-        "X": 273.24518,
-        "Y": -9.969849
+        "X": 79.085724,
+        "Y": -17.85083
       }
     }
   ],

@@ -49,7 +49,8 @@
       "Position": {
         "X": -200.0,
         "Y": 0.0
-      }
+      },
+      "DisplayAs": "SegmentedSwitch"
     },
     {
       "InputId": "f3e7341c-0c81-42af-ba48-b43d345188c1"/*Fill*/,
