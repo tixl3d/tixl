@@ -43,6 +43,14 @@ internal static partial class Program
                     OnKeyUp((Key)virtualKey, (sdlEvent.key.mod & SDL_Keymod.SDL_KMOD_ALT) != 0);
                     break;
 
+                case SDL_EventType.SDL_EVENT_WINDOW_MOUSE_ENTER when sdlEvent.window.windowID == _mainWindow?.Id:
+                    MouseInput.SetHoveredOutputIndex(0);
+                    break;
+
+                case SDL_EventType.SDL_EVENT_WINDOW_MOUSE_LEAVE when sdlEvent.window.windowID == _mainWindow?.Id:
+                    MouseInput.SetHoveredOutputIndex(-1);
+                    break;
+
                 case SDL_EventType.SDL_EVENT_MOUSE_MOTION when sdlEvent.motion.windowID == _mainWindow?.Id:
                     _isLeftMouseButtonDown = (sdlEvent.motion.state & SDL_MouseButtonFlags.SDL_BUTTON_LMASK) != 0;
                     MouseInput.Set(_mainWindow.ToRelativePosition(sdlEvent.motion.x, sdlEvent.motion.y), _isLeftMouseButtonDown);

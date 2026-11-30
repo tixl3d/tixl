@@ -72,6 +72,17 @@ internal sealed class ImageOutputCanvas : ScalableCanvas
 
     public T3.Core.DataTypes.Texture2D? LastTexture;
 
+    /// <summary>The number of the output view this canvas draws, reported to operators while its image is hovered.
+    /// -1 for canvases that aren't output views, like tooltips and the graph background.</summary>
+    public int OutputIndex = -1;
+
+    /// <summary>Publishes the output view whose image was hovered this frame, or -1 if none was.</summary>
+    public static void CompleteFrame()
+    {
+        MouseInput.SetHoveredOutputIndex(_hoveredOutputIndexThisFrame);
+        _hoveredOutputIndexThisFrame = -1;
+    }
+
     /// <summary>Set by the window when the shown op was already evaluated this frame but had to render again for
     /// this window's resolution preset; the caption then carries a warning.</summary>
     public bool IsRenderedTwice;
@@ -143,6 +154,9 @@ internal sealed class ImageOutputCanvas : ScalableCanvas
         }
 
         _wasPopupOpenLastFrame = ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopup);
+
+        if (isImageHovered && OutputIndex >= 0)
+            _hoveredOutputIndexThisFrame = OutputIndex;
 
         if (!isImageHovered && !_isLeftPressOnImage)
             return;
@@ -253,6 +267,8 @@ internal sealed class ImageOutputCanvas : ScalableCanvas
 
     /** Clicking outside a popup closes it before this frame's windows are drawn, so the state has to come from the frame before. */
     private bool _wasPopupOpenLastFrame;
+
+    private static int _hoveredOutputIndexThisFrame = -1;
 
     public enum Modes
     {

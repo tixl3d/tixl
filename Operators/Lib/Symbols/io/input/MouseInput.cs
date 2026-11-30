@@ -15,11 +15,15 @@ internal sealed class MouseInput : Instance<MouseInput>
     [Output(Guid = "BE90EED3-26BF-4DC3-9771-073C04D359BC", DirtyFlagTrigger = DirtyFlagTrigger.Animated)]
     public readonly Slot<Vector3> Position3d = new();
 
+    [Output(Guid = "D6E9A6C1-BB47-43E6-A2DB-509A1D7B19E1", DirtyFlagTrigger = DirtyFlagTrigger.Animated)]
+    public readonly Slot<int> HoveredOutputIndex = new();
+
     public MouseInput()
     {
         Position.UpdateAction += Update;
         Position3d.UpdateAction += Update;
         IsLeftButtonDown.UpdateAction += Update;
+        HoveredOutputIndex.UpdateAction += Update;
     }
 
     private void Update(EvaluationContext context)
@@ -67,9 +71,11 @@ internal sealed class MouseInput : Instance<MouseInput>
         }
 
         IsLeftButtonDown.Value = T3.SystemUi.MouseInput.IsLeftButtonDown;
+        HoveredOutputIndex.Value = T3.SystemUi.MouseInput.HoveredOutputIndex;
         Position3d.DirtyFlag.Clear();
         Position.DirtyFlag.Clear();
         IsLeftButtonDown.DirtyFlag.Clear();
+        HoveredOutputIndex.DirtyFlag.Clear();
     }
 
     [Input(Guid = "49775CC2-35B7-4C9F-A502-59FE8FBBE2A7")]

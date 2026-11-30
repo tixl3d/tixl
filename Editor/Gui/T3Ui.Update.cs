@@ -114,6 +114,7 @@ public static partial class T3Ui
 
         // Complete frame
         SingleValueEdit.StartNextFrame();
+        ImageOutputCanvas.CompleteFrame();
 
         SkillTraining.PostUpdate();
 

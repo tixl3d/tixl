@@ -148,6 +148,7 @@ internal sealed partial class OutputWindow : Window
 
             // Draw output
             _imageCanvas.SetAsCurrent();
+            _imageCanvas.OutputIndex = GetOutputNumber();
 
             // Move down to avoid overlapping with the toolbar — none while the outliner strip hosts it.
             ImGui.SetCursorPos(ImGui.GetCursorStartPos() + new Vector2(0, _setupMode.IsHeaderHostedByStrip ? 0 : 40));
@@ -296,6 +297,17 @@ internal sealed partial class OutputWindow : Window
 
         _showInGraphRequested = false;
         Pinning.ShowInGraph();
+    }
+
+    /** The number in the window title ("Output View##1"), which stays the same when other output windows close. */
+    private int GetOutputNumber()
+    {
+        var title = Config.Title;
+        var separatorIndex = title.LastIndexOf("##", StringComparison.Ordinal);
+        if (separatorIndex < 0 || !int.TryParse(title.AsSpan(separatorIndex + 2), out var number))
+            return -1;
+
+        return number;
     }
 
     private static bool _showInGraphRequested;
