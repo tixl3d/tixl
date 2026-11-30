@@ -108,7 +108,7 @@ internal sealed partial class OutputWindow
         CustomComponents.PushToolbarIconBackground();
 
         _setupMode.DrawPinIndicator();
-        Pinning.DrawPinning(_drawOutputMenuExtras);
+        Pinning.DrawPinning(IsPrimary, _drawOutputMenuExtras);
         ImGui.SameLine();
 
         if (CustomComponents.StateButton("1:1",

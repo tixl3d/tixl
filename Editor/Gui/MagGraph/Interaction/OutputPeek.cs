@@ -16,7 +16,8 @@ namespace T3.Editor.Gui.MagGraph.Interaction;
 /// <summary>
 /// P shows the selected operator in the output window (in focus mode: as the graph background). A tap keeps it
 /// pinned; holding P only peeks at it and brings the previous output back on release. Pressing P again on the
-/// pinned operator keeps it pinned instead of unpinning it. A tip tells about peeking until it was used.
+/// pinned operator keeps it pinned instead of unpinning it. With several output windows, P targets the primary one.
+/// A tip tells about peeking until it was used.
 /// </summary>
 internal static class OutputPeek
 {
@@ -82,7 +83,7 @@ internal static class OutputPeek
             return;
         }
 
-        var outputWindow = GetVisibleOutputWindow();
+        OutputWindow.TryGetPrimaryOutputWindow(out var outputWindow);
         var shownInstance = context.Selector.GetFirstSelectedInstance() ?? context.CompositionInstance;
         if (outputWindow != null && outputWindow.Pinning.IsPinnedTo(shownInstance))
         {
@@ -122,17 +123,6 @@ internal static class OutputPeek
         _peekingWindow?.Pinning.EndPeek();
         if (_peekLeftSetupMode)
             _peekingWindow?.EnterSetupMode();
-    }
-
-    private static OutputWindow? GetVisibleOutputWindow()
-    {
-        foreach (var window in OutputWindow.OutputWindowInstances)
-        {
-            if (window.Config.Visible && window is OutputWindow outputWindow)
-                return outputWindow;
-        }
-
-        return null;
     }
 
     /** Checks the key alone, so pressing a modifier while holding P doesn't end the peek */

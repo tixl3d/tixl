@@ -23,7 +23,8 @@ internal sealed class ViewSelectionPinning
     /** The pin before a peek, restored when the peek ends */
     private readonly record struct PeekState(bool IsPinned, IReadOnlyList<Guid> InstancePath, ProjectView? ProjectView, Guid SelectedOutputId);
 
-    public void DrawPinning(Action? drawExtraMenuItems = null)
+    /// <param name="isPrimaryWindow">Only the primary output window responds to the pin key, so only it lists the shortcut.</param>
+    public void DrawPinning(bool isPrimaryWindow, Action? drawExtraMenuItems = null)
     {
         if (!TryGetPinnedOrSelectedInstance(out var pinnedOrSelectedInstance, out var canvas))
         {
@@ -37,6 +38,7 @@ internal sealed class ViewSelectionPinning
         var oneSelected = nodeSelection.Selection.Count == 1;
         var selectedOp = nodeSelection.GetFirstSelectedInstance();
         var isPinnedToSelected = pinnedOrSelectedInstance == selectedOp;
+        var pinShortcut = isPrimaryWindow ? UserActions.PinToOutputWindow.ListShortcuts() : null;
 
         if (_isPinned)
             nodeSelection.MarkPinned(pinnedOrSelectedInstance.SymbolChildId);
@@ -57,18 +59,17 @@ internal sealed class ViewSelectionPinning
             }
         }
 
-        CustomComponents.TooltipForLastItem("Pin output to active operator.",
-                                            UserActions.PinToOutputWindow.ListShortcuts());
+        CustomComponents.TooltipForLastItem("Pin output to active operator.", pinShortcut);
 
         if (_isPinned)
         {
             ImGui.SameLine();
+            var canPinSelection = oneSelected && !isPinnedToSelected;
             if (CustomComponents.IconButton(Icon.PlayOutput,
                                             iconSize,
-                                            isPinnedToSelected ? CustomComponents.ButtonStates.Disabled : CustomComponents.ButtonStates.Emphasized
+                                            canPinSelection ? CustomComponents.ButtonStates.Emphasized : CustomComponents.ButtonStates.Disabled
                                            )
-                && !isPinnedToSelected
-                && oneSelected)
+                && canPinSelection)
             {
                 PinSelectionToView(canvas);
             }
@@ -77,8 +78,8 @@ internal sealed class ViewSelectionPinning
             {
                 CustomComponents.TooltipForLastItem(selectedOp != null
                                                         ? $"Pin output to selected {selectedOp.Symbol.Name}."
-                                                        : $"Select an operator and click to update pinning.",
-                                                    UserActions.PinToOutputWindow.ListShortcuts());
+                                                        : "Select an operator and click to update pinning.",
+                                                    pinShortcut);
             }
         }
 
@@ -113,7 +114,7 @@ internal sealed class ViewSelectionPinning
                     if (instanceSelectedInGraph != pinnedOrSelectedInstance)
                     {
                         if (CustomComponents.DrawMenuItem(_pinSelectionToViewId, "Pin Selection to View",
-                                                          UserActions.PinToOutputWindow.ListShortcuts(), reserveIconColumn: false))
+                                                          pinShortcut, reserveIconColumn: false))
                         {
                             PinSelectionToView(canvas);
                         }
@@ -123,7 +124,7 @@ internal sealed class ViewSelectionPinning
             else
             {
                 if (CustomComponents.DrawMenuItem(_pinSelectionToViewId, "Pin Selection to View",
-                                                  UserActions.PinToOutputWindow.ListShortcuts(), reserveIconColumn: false))
+                                                  pinShortcut, reserveIconColumn: false))
                 {
                     PinSelectionToView(canvas);
                 }

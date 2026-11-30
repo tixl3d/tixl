@@ -10,13 +10,14 @@ using T3.Core.SystemUi;
 using T3.Editor.App;
 using T3.Editor.Gui.Graph.Dialogs;
 using T3.Editor.Gui.Input;
+using T3.Editor.Gui.Interaction;
+using T3.Editor.Gui.Interaction.Keyboard;
 using T3.Editor.Gui.Interaction.Variations;
 using T3.Editor.Gui.Interaction.Variations.Model;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Skills.Training;
 using T3.Editor.Gui.Windows.Layouts;
 using T3.Editor.Gui.Windows.Output;
-using T3.Editor.Gui.Windows.RenderExport;
 using T3.Editor.UiModel;
 using T3.Editor.UiModel.Commands;
 using T3.Editor.UiModel.Commands.Graph;
@@ -817,47 +818,107 @@ internal sealed class ParameterWindow : Window
             // skipping it would leave the preceding SameLine dangling and pull the parameter
             // area up onto this line.
             ImGui.SameLine();
-            var projectView = ProjectView.Focused;
-            var outputWindow = RenderProcess.OutputWindow;
-            var compositionInstance = projectView?.CompositionInstance;
-            if (projectView == null || outputWindow == null || compositionInstance == null)
-            {
-                CustomComponents.IconButton(Icon.PlayOutput, Vector2.Zero, CustomComponents.ButtonStates.Disabled);
-                CustomComponents.TooltipForLastItem("Pin to output — needs an output window");
-            }
-            else
-            {
-                var pinning = outputWindow.Pinning;
-                var isPinned = pinning.IsPinned
-                               && pinning.TryGetPinnedOrSelectedInstance(out var pinnedInstance, out _)
-                               && pinnedInstance == op;
-
-                if (CustomComponents.ToggleIconButton(ref isPinned, Icon.PlayOutput, Vector2.Zero))
-                {
-                    if (LayoutHandling.FocusMode)
-                    {
-                        var selectedImage = projectView.NodeSelection.GetFirstSelectedInstance();
-                        if (selectedImage != null)
-                        {
-                            projectView.SetBackgroundOutput(selectedImage);
-                        }
-                    }
-                    else
-                    {
-                        NodeActions.PinSelectedToOutputWindow(projectView,
-                            projectView.NodeSelection,
-                            compositionInstance,
-                            true);
-                    }
-                }
-
-                CustomComponents.TooltipForLastItem(isPinned
-                                                        ? "Shown as graph background — click to clear"
-                                                        : "Show output as graph background");
-            }
+            DrawPinToOutputButton(op);
         }
 
         ImGui.Unindent(5);
+    }
+
+    /// <summary>
+    /// Pins the operator to the output. With several output windows open, a menu asks which one, so the target
+    /// isn't left to window order.
+    /// </summary>
+    private static void DrawPinToOutputButton(Instance op)
+    {
+        var projectView = ProjectView.Focused;
+        var compositionInstance = projectView?.CompositionInstance;
+        CollectVisibleOutputWindows();
+        if (projectView == null || compositionInstance == null || _visibleOutputWindows.Count == 0)
+        {
+            CustomComponents.IconButton(Icon.PlayOutput, Vector2.Zero, CustomComponents.ButtonStates.Disabled);
+            CustomComponents.TooltipForLastItem("Pin to output — needs an output window");
+            return;
+        }
+
+        if (LayoutHandling.FocusMode)
+        {
+            var isBackground = projectView.GraphImageBackground.OutputInstance == op;
+            if (CustomComponents.ToggleIconButton(ref isBackground, Icon.PlayOutput, Vector2.Zero))
+            {
+                var selectedImage = projectView.NodeSelection.GetFirstSelectedInstance();
+                if (selectedImage != null)
+                    projectView.SetBackgroundOutput(selectedImage);
+            }
+
+            CustomComponents.TooltipForLastItem("Show output as graph background");
+            return;
+        }
+
+        var isPinned = false;
+        foreach (var window in _visibleOutputWindows)
+        {
+            isPinned |= window.Pinning.IsPinnedTo(op);
+        }
+
+        var hasSeveralWindows = _visibleOutputWindows.Count > 1;
+        if (CustomComponents.ToggleIconButton(ref isPinned, Icon.PlayOutput, Vector2.Zero) && !hasSeveralWindows)
+        {
+            NodeActions.PinSelectedToOutputWindow(projectView, projectView.NodeSelection, compositionInstance, true, _visibleOutputWindows[0]);
+        }
+
+        if (!hasSeveralWindows)
+        {
+            CustomComponents.TooltipForLastItem(isPinned ? "Pinned to output — click to unpin" : "Pin to output",
+                                                UserActions.PinToOutputWindow.ListShortcuts());
+            return;
+        }
+
+        CustomComponents.TooltipForLastItem("Pin to output...");
+        _pinMenuInstance = op;
+        _pinMenuProjectView = projectView;
+        CustomComponents.ContextMenuForItem(DrawPinToOutputMenu, "Pin to Output", "##pinToOutput", ImGuiPopupFlags.MouseButtonLeft);
+    }
+
+    private static void DrawPinToOutputMenu()
+    {
+        var op = _pinMenuInstance;
+        var projectView = _pinMenuProjectView;
+        var compositionInstance = projectView?.CompositionInstance;
+        if (op == null || projectView == null || compositionInstance == null)
+            return;
+
+        for (var index = 0; index < _visibleOutputWindows.Count; index++)
+        {
+            var window = _visibleOutputWindows[index];
+            var number = window.GetOutputNumber();
+            if (!_outputWindowLabels.TryGetValue(number, out var label))
+            {
+                label = "Output View " + (number + 1);
+                _outputWindowLabels[number] = label;
+            }
+
+            // Sorted by number, so the first one is the primary window that P pins to.
+            var shortcut = index == 0 ? UserActions.PinToOutputWindow.ListShortcuts() : null;
+            if (CustomComponents.DrawMenuItem(_pinToOutputItemBaseId + number, label, shortcut, isChecked: window.Pinning.IsPinnedTo(op)))
+            {
+                NodeActions.PinSelectedToOutputWindow(projectView, projectView.NodeSelection, compositionInstance, true, window);
+            }
+
+            if (ImGui.IsItemHovered())
+                window.DrawHighlightOutline();
+        }
+    }
+
+    private static void CollectVisibleOutputWindows()
+    {
+        _visibleOutputWindows.Clear();
+        foreach (var window in OutputWindow.OutputWindowInstances)
+        {
+            if (window.Config.Visible && window is OutputWindow outputWindow)
+                _visibleOutputWindows.Add(outputWindow);
+        }
+
+        _visibleOutputWindows.Sort(_compareOutputNumbers);
     }
 
     private void StartRenamingPreset(Variation preset)
@@ -1152,6 +1213,12 @@ internal sealed class ParameterWindow : Window
     }
 
     private static readonly List<Window> _parameterWindowInstances = new();
+    private static readonly List<OutputWindow> _visibleOutputWindows = [];
+    private static readonly Comparison<OutputWindow> _compareOutputNumbers = (a, b) => a.GetOutputNumber().CompareTo(b.GetOutputNumber());
+    private static readonly Dictionary<int, string> _outputWindowLabels = new();
+    private static readonly int _pinToOutputItemBaseId = nameof(_pinToOutputItemBaseId).GetHashCode();
+    private static Instance? _pinMenuInstance;
+    private static ProjectView? _pinMenuProjectView;
     private ChangeSymbolChildNameCommand? _symbolChildNameCommand;
     private static ChangeInputValueCommand? _inputValueCommandInFlight;
     private static IInputSlot? _inputSlotForActiveCommand;

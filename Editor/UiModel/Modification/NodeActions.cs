@@ -180,14 +180,12 @@ internal static class NodeActions
         return section;
     }
 
-    public static void PinSelectedToOutputWindow(ProjectView components, NodeSelection nodeSelection, Instance compositionOp, bool unpinIfAlreadySelected =false)
+    /// <param name="outputWindow">The window to pin to; the primary output window if null.</param>
+    public static void PinSelectedToOutputWindow(ProjectView components, NodeSelection nodeSelection, Instance compositionOp, bool unpinIfAlreadySelected = false,
+                                                 OutputWindow? outputWindow = null)
     {
-        var outputWindow = OutputWindow.OutputWindowInstances.FirstOrDefault(ow => ow.Config.Visible) as OutputWindow;
-        if (outputWindow == null)
-        {
-            //Log.Warning("Can't pin selection without visible output window");
+        if (outputWindow == null && !OutputWindow.TryGetPrimaryOutputWindow(out outputWindow))
             return;
-        }
 
         var selection = nodeSelection.GetSelectedChildUis().ToList();
         if (selection.Count > 1)

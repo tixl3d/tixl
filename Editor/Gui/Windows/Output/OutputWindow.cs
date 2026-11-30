@@ -67,23 +67,43 @@ internal sealed partial class OutputWindow : Window
         window._setupMode.EnterSetupMode();
     }
 
+    /// <summary>
+    /// The window that P, the parameter window and render export use: the visible one with the lowest number.
+    /// Picking by number rather than list order keeps it stable when other output windows open, close or a
+    /// layout re-creates them.
+    /// </summary>
     public static bool TryGetPrimaryOutputWindow([NotNullWhen(true)] out OutputWindow? outputWindow)
     {
+        outputWindow = null;
+        var lowestNumber = int.MaxValue;
         foreach (var window in OutputWindowInstances)
         {
-            if (!window.Config.Visible)
+            if (!window.Config.Visible || window is not OutputWindow candidate)
                 continue;
 
-            if (window is not OutputWindow outputWindow2)
-                 continue;
+            var number = candidate.GetOutputNumber();
+            if (outputWindow != null && number >= lowestNumber)
+                continue;
 
-            outputWindow = outputWindow2;
-            return true;
-
+            outputWindow = candidate;
+            lowestNumber = number;
         }
 
-        outputWindow = null;
-        return false;
+        return outputWindow != null;
+    }
+
+    internal bool IsPrimary => TryGetPrimaryOutputWindow(out var primary) && primary == this;
+
+    /// <summary>Outlines the window in selection blue, e.g. while a menu row that targets it is hovered.</summary>
+    internal void DrawHighlightOutline()
+    {
+        var min = _lastScreenRectMin;
+        var max = _lastScreenRectMax;
+        if (max.X <= min.X || max.Y <= min.Y)
+            return;
+
+        SetupStrokes.SnapRect(ref min, ref max);
+        SetupStrokes.DrawInlineRect(ImGui.GetForegroundDrawList(), min, max, UiColors.StatusActivated, isSelected: true);
     }
 
     public Texture2D? GetCurrentTexture()
@@ -117,6 +137,9 @@ internal sealed partial class OutputWindow : Window
     {
         SyncStateWithProject();
         ConsumeRequestedShowInGraph();
+
+        _lastScreenRectMin = ImGui.GetWindowPos();
+        _lastScreenRectMax = _lastScreenRectMin + ImGui.GetWindowSize();
 
         if (ImGui.IsWindowHovered(ImGuiHoveredFlags.ChildWindows) || ImGui.IsWindowFocused(ImGuiFocusedFlags.ChildWindows))
             T3.SystemUi.OperatorKeyboardCapture.MarkOutputWindowActive();
@@ -167,7 +190,7 @@ internal sealed partial class OutputWindow : Window
                     ImGui.SetCursorPos(ImGui.GetCursorStartPos());
                     CustomComponents.PushToolbarIconBackground();
                     _setupMode.DrawPinIndicator();
-                    Pinning.DrawPinning(_drawOutputMenuExtras);
+                    Pinning.DrawPinning(IsPrimary, _drawOutputMenuExtras);
                     ImGui.SameLine(0, 16 * T3Ui.UiScaleFactor);
                     _setupMode.DrawSetupButton();
                     CustomComponents.PopToolbarIconBackground();
@@ -300,7 +323,7 @@ internal sealed partial class OutputWindow : Window
     }
 
     /** The number in the window title ("Output View##1"), which stays the same when other output windows close. */
-    private int GetOutputNumber()
+    internal int GetOutputNumber()
     {
         var title = Config.Title;
         var separatorIndex = title.LastIndexOf("##", StringComparison.Ordinal);
@@ -311,6 +334,8 @@ internal sealed partial class OutputWindow : Window
     }
 
     private static bool _showInGraphRequested;
+    private Vector2 _lastScreenRectMin;
+    private Vector2 _lastScreenRectMax;
     private readonly OutputSetupModeView _setupMode = new();
 
     private System.Numerics.Vector4 _backgroundColor = new(0.1f, 0.1f, 0.1f, 1.0f);
