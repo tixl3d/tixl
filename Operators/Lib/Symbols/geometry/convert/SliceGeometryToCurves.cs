@@ -1,4 +1,6 @@
 #nullable enable
+using Lib.Utils;
+
 namespace Lib.geometry.convert;
 
 /// <summary>
@@ -6,12 +8,16 @@ namespace Lib.geometry.convert;
 /// curves, one part per slice. Polygons are fan-triangulated like the mesh compiler does; crossings at the same position are
 /// shared, so split vertices and vertices lying exactly on a plane still join into one curve. Each segment runs along
 /// cross(plane normal, face normal), which makes the outlines of an outward-facing surface counter-clockwise and its holes
-/// clockwise when seen from the normal side. Each part carries its slice number as an int SliceIndex attribute. Curves of
-/// the input are ignored.
+/// clockwise when seen from the normal side. Each part carries its slice number as an int SliceIndex attribute. Point and
+/// vertex attributes are interpolated onto the crossings, and each curve takes the primitive attributes of the polygon it
+/// starts on. Curves of the input are ignored.
 /// </summary>
 [Guid("1e9be31f-406a-4f2d-97e9-7c647f8e9e16")]
 internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, IStatusProvider
 {
+    /** Where a crossing lies on a source edge, for interpolating attributes: from the vertex below the plane at T. */
+    private readonly record struct CrossingSource(int VertexBelow, int VertexAbove, float T);
+
     [Output(Guid = "511351b4-55cc-4201-9565-078ccde9af28")]
     public readonly Slot<Geometry?> Result = new();
 
@@ -34,7 +40,7 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
 
         if (source == null)
         {
-            WriteOutput(0, center, normal, spacing);
+            WriteOutput(null, 0, center, normal, spacing);
             return;
         }
 
@@ -42,7 +48,7 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
         {
             _statusLevel = IStatusProvider.StatusLevel.Warning;
             _statusMessage = "The plane normal is zero.";
-            WriteOutput(0, center, normal, spacing);
+            WriteOutput(null, 0, center, normal, spacing);
             return;
         }
 
@@ -58,7 +64,7 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
             _slicePrimitiveEnds.Add(_outputVertexOffsets.Count);
         }
 
-        WriteOutput(sliceCount, center, normal, spacing);
+        WriteOutput(source, sliceCount, center, normal, spacing);
 
         var curveCount = _outputVertexOffsets.Count;
         if (curveCount == 0)
@@ -83,8 +89,10 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
 
         _nodeIndexByPosition.Clear();
         _nodePositions.Clear();
+        _nodeSources.Clear();
         _segmentStartNodes.Clear();
         _segmentEndNodes.Clear();
+        _segmentPrimitives.Clear();
 
         foreach (var polygon in source.Polygons)
         {
@@ -92,14 +100,20 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
             if (vertexCount < 3)
                 continue;
 
-            var firstPoint = polygon.GetPointIndex(0);
+            var firstVertex = polygon.VertexStart;
             for (var corner = 1; corner < vertexCount - 1; corner++)
-                AddTriangleSegment(positions, firstPoint, polygon.GetPointIndex(corner), polygon.GetPointIndex(corner + 1), normal);
+                AddTriangleSegment(source, firstVertex, firstVertex + corner, firstVertex + corner + 1, normal, polygon.PrimitiveIndex);
         }
     }
 
-    private void AddTriangleSegment(Vector3[] positions, int pointA, int pointB, int pointC, Vector3 normal)
+    private void AddTriangleSegment(Geometry source, int vertexA, int vertexB, int vertexC, Vector3 normal, int primitive)
     {
+        var positions = source.Positions;
+        var vertexPoints = source.VertexPoints;
+        var pointA = vertexPoints[vertexA];
+        var pointB = vertexPoints[vertexB];
+        var pointC = vertexPoints[vertexC];
+
         // A distance of exactly 0 counts as above, so every crossing edge has one endpoint strictly below the plane.
         var aboveA = _pointDistances[pointA] >= 0;
         var aboveB = _pointDistances[pointB] >= 0;
@@ -107,24 +121,24 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
         if (aboveA == aboveB && aboveB == aboveC)
             return;
 
-        int lonePoint, otherPoint1, otherPoint2;
+        int loneVertex, otherVertex1, otherVertex2;
         if (aboveA != aboveB && aboveA != aboveC)
         {
-            (lonePoint, otherPoint1, otherPoint2) = (pointA, pointB, pointC);
+            (loneVertex, otherVertex1, otherVertex2) = (vertexA, vertexB, vertexC);
         }
         else if (aboveB != aboveA)
         {
-            (lonePoint, otherPoint1, otherPoint2) = (pointB, pointA, pointC);
+            (loneVertex, otherVertex1, otherVertex2) = (vertexB, vertexA, vertexC);
         }
         else
         {
-            (lonePoint, otherPoint1, otherPoint2) = (pointC, pointA, pointB);
+            (loneVertex, otherVertex1, otherVertex2) = (vertexC, vertexA, vertexB);
         }
 
-        var crossing1 = GetCrossing(positions, lonePoint, otherPoint1);
-        var crossing2 = GetCrossing(positions, lonePoint, otherPoint2);
-        var startNode = GetOrAddNode(crossing1);
-        var endNode = GetOrAddNode(crossing2);
+        var crossing1 = GetCrossing(source, loneVertex, otherVertex1, out var crossingSource1);
+        var crossing2 = GetCrossing(source, loneVertex, otherVertex2, out var crossingSource2);
+        var startNode = GetOrAddNode(crossing1, crossingSource1);
+        var endNode = GetOrAddNode(crossing2, crossingSource2);
         if (startNode == endNode)
             return;
 
@@ -134,34 +148,45 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
 
         _segmentStartNodes.Add(startNode);
         _segmentEndNodes.Add(endNode);
+        _segmentPrimitives.Add(primitive);
     }
 
     /// <summary>
     /// Interpolates from the endpoint below the plane, so duplicated points produce bit-identical crossings and share a node.
     /// </summary>
-    private Vector3 GetCrossing(Vector3[] positions, int pointIndex1, int pointIndex2)
+    private Vector3 GetCrossing(Geometry source, int vertex1, int vertex2, out CrossingSource crossing)
     {
-        var below = pointIndex1;
-        var above = pointIndex2;
-        if (_pointDistances[below] >= 0)
-            (below, above) = (above, below);
+        var positions = source.Positions;
+        var vertexPoints = source.VertexPoints;
+        var belowVertex = vertex1;
+        var aboveVertex = vertex2;
+        if (_pointDistances[vertexPoints[belowVertex]] >= 0)
+            (belowVertex, aboveVertex) = (aboveVertex, belowVertex);
 
+        var below = vertexPoints[belowVertex];
+        var above = vertexPoints[aboveVertex];
         var belowDistance = _pointDistances[below];
         var aboveDistance = _pointDistances[above];
         if (aboveDistance == 0)
+        {
+            crossing = new CrossingSource(aboveVertex, aboveVertex, 0);
             return positions[above];
+        }
 
         var t = -belowDistance / (aboveDistance - belowDistance);
+        crossing = new CrossingSource(belowVertex, aboveVertex, t);
         return positions[below] + (positions[above] - positions[below]) * t;
     }
 
-    private int GetOrAddNode(Vector3 position)
+    /** A node shared by several faces takes its attributes from the edge that created it. */
+    private int GetOrAddNode(Vector3 position, CrossingSource crossing)
     {
         if (_nodeIndexByPosition.TryGetValue(position, out var node))
             return node;
 
         node = _nodePositions.Count;
         _nodePositions.Add(position);
+        _nodeSources.Add(crossing);
         _nodeIndexByPosition.Add(position, node);
         return node;
     }
@@ -252,6 +277,8 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
     {
         var chainStart = _outputPositions.Count;
         _outputPositions.Add(_nodePositions[startNode]);
+        _outputSources.Add(_nodeSources[startNode]);
+        _outputPrimitives.Add(_segmentPrimitives[firstSegment]);
 
         var currentNode = startNode;
         var segment = firstSegment;
@@ -269,6 +296,7 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
             }
 
             _outputPositions.Add(_nodePositions[currentNode]);
+            _outputSources.Add(_nodeSources[currentNode]);
             if (!TryTakeUnusedSegment(currentNode, out segment))
                 break;
         }
@@ -281,7 +309,10 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
         }
 
         if (forwardScore < 0)
+        {
             _outputPositions.Reverse(chainStart, chainLength);
+            _outputSources.Reverse(chainStart, chainLength);
+        }
 
         _outputVertexOffsets.Add(chainStart);
         _outputClosed.Add(isClosed);
@@ -291,12 +322,14 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
     private void ClearOutputLists()
     {
         _outputPositions.Clear();
+        _outputSources.Clear();
+        _outputPrimitives.Clear();
         _outputVertexOffsets.Clear();
         _outputClosed.Clear();
         _slicePrimitiveEnds.Clear();
     }
 
-    private void WriteOutput(int sliceCount, Vector3 center, Vector3 normal, float spacing)
+    private void WriteOutput(Geometry? source, int sliceCount, Vector3 center, Vector3 normal, float spacing)
     {
         var pointCount = _outputPositions.Count;
         var primitiveCount = _outputVertexOffsets.Count;
@@ -319,6 +352,9 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
             _output.Parts = new PrimitivePart[sliceCount];
 
         _output.Attributes.Clear();
+        if (source != null)
+            WriteSourceAttributes(source);
+
         var sliceIndices = _output.Attributes.GetOrCreate<int>(SliceIndexAttributeName, AttributeDomain.Part, sliceCount).Values;
 
         var primitiveStart = 0;
@@ -335,6 +371,26 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
         Result.Value = _output;
     }
 
+    private void WriteSourceAttributes(Geometry source)
+    {
+        _pointBlend.Clear();
+        _vertexBlend.Clear();
+        _primitiveBlend.Clear();
+        var vertexPoints = source.VertexPoints;
+        foreach (var crossing in _outputSources)
+        {
+            _pointBlend.Add(vertexPoints[crossing.VertexBelow], vertexPoints[crossing.VertexAbove], crossing.T);
+            _vertexBlend.Add(crossing.VertexBelow, crossing.VertexAbove, crossing.T);
+        }
+
+        foreach (var primitive in _outputPrimitives)
+            _primitiveBlend.AddCopy(primitive);
+
+        _pointBlend.Apply(source.Attributes, _output.Attributes, AttributeDomain.Point, HandleNames);
+        _vertexBlend.Apply(source.Attributes, _output.Attributes, AttributeDomain.Vertex);
+        _primitiveBlend.Apply(source.Attributes, _output.Attributes, AttributeDomain.Primitive);
+    }
+
     private static void EnsureLength<T>(ref T[] array, int length)
     {
         if (array.Length < length)
@@ -347,6 +403,7 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
 
     private const int MaxSliceCount = 10000;
     private const string SliceIndexAttributeName = "SliceIndex";
+    private static readonly string[] HandleNames = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut];
 
     private string _statusMessage = string.Empty;
     private IStatusProvider.StatusLevel _statusLevel = IStatusProvider.StatusLevel.Success;
@@ -368,16 +425,26 @@ internal sealed class SliceGeometryToCurves : Instance<SliceGeometryToCurves>, I
 
     private readonly Dictionary<Vector3, int> _nodeIndexByPosition = [];
     private readonly List<Vector3> _nodePositions = [];
+    private readonly List<CrossingSource> _nodeSources = [];
     private readonly List<int> _segmentStartNodes = [];
     private readonly List<int> _segmentEndNodes = [];
+    private readonly List<int> _segmentPrimitives = [];
 
     private readonly List<Vector3> _outputPositions = [];
+    private readonly List<CrossingSource> _outputSources = [];
+
+    /** Per output curve: the source polygon of its first segment. */
+    private readonly List<int> _outputPrimitives = [];
+
     private readonly List<int> _outputVertexOffsets = [];
     private readonly List<bool> _outputClosed = [];
 
     /** Per slice: the output primitive count after it, which bounds its part. */
     private readonly List<int> _slicePrimitiveEnds = [];
 
+    private readonly GeometryAttributeBlend _pointBlend = new();
+    private readonly GeometryAttributeBlend _vertexBlend = new();
+    private readonly GeometryAttributeBlend _primitiveBlend = new();
     private readonly Geometry _output = new();
 
     [Input(Guid = "2ac84842-b7db-410e-b5b8-a2b2412f6a3e")]

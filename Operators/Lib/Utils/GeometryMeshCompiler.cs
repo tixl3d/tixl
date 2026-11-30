@@ -24,12 +24,20 @@ internal sealed class GeometryMeshCompiler
     /// <summary>One chunk per part in part order; a single whole-mesh chunk for part-less geometry.</summary>
     public MeshChunkDef[] Chunks { get; private set; } = [];
 
+    /// <summary>True if the last compile found the float attribute named as selection, on any domain.</summary>
+    public bool HasSelection { get; private set; }
+
     /// <summary>
     /// Compiles the polygon primitives of <paramref name="geometry"/>. With <paramref name="relativeToPartPivots"/>
     /// the vertex positions of every part are expressed relative to its pivot, so a chunk draw can place the part
     /// with a point transform.
     /// </summary>
-    public void Compile(Geometry geometry, bool relativeToPartPivots)
+    /// <param name="selectionName">
+    /// Float attribute written to the vertices' Selection, promoted from point, primitive or part like the color.
+    /// Null writes <paramref name="missingSelection"/> everywhere.
+    /// </param>
+    /// <param name="missingSelection">The Selection of every vertex when the attribute doesn't exist.</param>
+    public void Compile(Geometry geometry, bool relativeToPartPivots, string? selectionName = null, float missingSelection = 1)
     {
         var parts = geometry.Parts;
         SetPartCount(parts.Length);
@@ -38,7 +46,7 @@ internal sealed class GeometryMeshCompiler
 
         Compile(new Source(geometry.Positions, geometry.PrimitiveVertexOffsets, geometry.VertexPoints, geometry.PrimitiveKind,
                            geometry.Attributes, AttributeDomain.Vertex, AttributeDomain.Primitive),
-                relativeToPartPivots);
+                relativeToPartPivots, selectionName, missingSelection);
     }
 
     private readonly record struct Source(Vector3[] Positions, int[] Offsets, int[] VertexPoints, PrimitiveKinds[] Kinds,
@@ -53,7 +61,7 @@ internal sealed class GeometryMeshCompiler
         }
     }
 
-    private void Compile(in Source source, bool relativeToPartPivots)
+    private void Compile(in Source source, bool relativeToPartPivots, string? selectionName, float missingSelection)
     {
         var primitiveCount = source.PrimitiveCount;
         if (_primitiveVertexStart.Length != primitiveCount + 1)
@@ -103,7 +111,18 @@ internal sealed class GeometryMeshCompiler
             && !attributes.TryGet(GeometryAttributeNames.Color, source.PrimitiveDomain, out primitiveColors))
             attributes.TryGet(GeometryAttributeNames.Color, AttributeDomain.Part, out partColors);
 
-        if (partColors != null)
+        // The selection is promoted the same way: vertex, else point, else primitive, else part
+        GeometryAttribute<float>? vertexSelection = null;
+        GeometryAttribute<float>? pointSelection = null;
+        GeometryAttribute<float>? primitiveSelection = null;
+        GeometryAttribute<float>? partSelection = null;
+        HasSelection = selectionName != null
+                       && (attributes.TryGet(selectionName, source.VertexDomain, out vertexSelection)
+                           || attributes.TryGet(selectionName, AttributeDomain.Point, out pointSelection)
+                           || attributes.TryGet(selectionName, source.PrimitiveDomain, out primitiveSelection)
+                           || attributes.TryGet(selectionName, AttributeDomain.Part, out partSelection));
+
+        if (partColors != null || partSelection != null)
             BuildPrimitiveToPartMap(primitiveCount);
 
         var positions = source.Positions;
@@ -131,6 +150,12 @@ internal sealed class GeometryMeshCompiler
             else if (partColors != null)
                 faceColor = _primitiveToPart[primitive] >= 0 ? partColors.Values[_primitiveToPart[primitive]] : Vector4.One;
 
+            var faceSelection = missingSelection;
+            if (primitiveSelection != null)
+                faceSelection = primitiveSelection.Values[primitive];
+            else if (partSelection != null && _primitiveToPart[primitive] >= 0)
+                faceSelection = partSelection.Values[_primitiveToPart[primitive]];
+
             for (var c = start; c < end; c++)
             {
                 var normal = vertexNormals != null ? vertexNormals.Values[c] : faceNormal;
@@ -139,6 +164,9 @@ internal sealed class GeometryMeshCompiler
                 var color = vertexColors != null ? vertexColors.Values[c]
                             : pointColors != null ? pointColors.Values[vertexPoints[c]]
                             : faceColor;
+                var selection = vertexSelection != null ? vertexSelection.Values[c]
+                                : pointSelection != null ? pointSelection.Values[vertexPoints[c]]
+                                : faceSelection;
 
                 vertices[outStart + c - start] = new PbrVertex
                                                      {
@@ -146,7 +174,7 @@ internal sealed class GeometryMeshCompiler
                                                          Normal = normal,
                                                          Texcoord = uv,
                                                          Texcoord2 = uv2,
-                                                         Selection = 1,
+                                                         Selection = selection,
                                                          ColorRgb = new Vector3(color.X, color.Y, color.Z),
                                                      };
             }

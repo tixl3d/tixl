@@ -10,6 +10,10 @@ namespace Lib.geometry.modify;
 /// Edge bevel for Geometry: every face is inset, every edge becomes a profile strip between its two
 /// inset faces, and every vertex becomes a patch closing the corner. Faces meeting at less than the
 /// flat angle are merged first, so flat edges get no strip.
+///
+/// Every new point takes the point attributes of the source point it bevels. Inset faces keep the primitive
+/// attributes of their source face, edge strips take those of one of their two faces and corner patches those of a
+/// face at the corner. Vertex and part attributes are dropped, since the corners and parts are rebuilt.
 /// </summary>
 [Guid("dbaeebea-8d46-416f-9624-867af10d9c07")]
 internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
@@ -70,7 +74,17 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
     private void Build(Geometry target, Geometry source, Settings settings, CancellationToken token)
     {
+        _meshFaceSources.Clear();
         var mesh = settings.FlatAngle > 0 ? MergeFlatFaces(source, settings.FlatAngle) : source;
+        if (ReferenceEquals(mesh, source))
+        {
+            _meshFaceSources.Clear();
+
+            // Without merging, mesh faces are the input faces
+            for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
+                _meshFaceSources.Add(faceIndex);
+        }
+
         var offsets = mesh.PrimitiveVertexOffsets;
         var edges = mesh.Edges;
         var segments = settings.Segments;
@@ -79,6 +93,10 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         _outNormals.Clear();
         _outFaceOffsets.Clear();
         _outCorners.Clear();
+        _outPointSources.Clear();
+        _outFaceSources.Clear();
+        _currentSourcePoint = -1;
+        _currentSourceFace = -1;
         _outFaceOffsets.Add(0);
 
         ComputeFaceNormals(mesh, ref _faceNormals);
@@ -107,6 +125,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                 _polygon.Add(_insetPointIds[c]);
             }
 
+            _currentSourceFace = faceIndex;
             AddPolygon(_polygon);
         }
 
@@ -132,6 +151,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
             // to Face0's inset edge to face outward.
             var startRing = TraversesInOrder(mesh, edge.Face0, edge.PointA, edge.PointB) ? ringA : ringB;
             var endRing = startRing == ringA ? ringB : ringA;
+            _currentSourceFace = edge.Face0;
 
             for (var s = 0; s < segments; s++)
             {
@@ -146,6 +166,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         // --- D: corner fans --------------------------------------------------
         token.ThrowIfCancellationRequested();
         _asyncComputation.ReportProgress(0.7f);
+        CollectPointFirstFaces(mesh);
         BuildCornerFans(mesh, edgeRings, segments, settings.Roundness, settings.RoundCorners);
 
         // --- E: publish ------------------------------------------------------
@@ -155,6 +176,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         target.VertexPoints = _outCorners.ToArray();
         target.Parts = [];
         target.Attributes.Clear();
+        CarrySourceAttributes(source, target);
         if (!settings.FlatShading)
         {
             // Without the attribute, the compile step falls back to per-face normals - the hard/faceted look.
@@ -235,6 +257,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                 {
                     mergedCorners.AddRange(loop);
                     mergedOffsets.Add(mergedCorners.Count);
+                    _meshFaceSources.Add(faceIndex);
                     changed = true;
                 }
             }
@@ -248,6 +271,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
             }
 
             mergedOffsets.Add(mergedCorners.Count);
+            _meshFaceSources.Add(faceIndex);
         }
 
         var merged = new Geometry
@@ -432,6 +456,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
             for (var c = offsets[faceIndex]; c < offsets[faceIndex + 1]; c++)
             {
                 var pointId = cornerPoints[c];
+                _currentSourcePoint = pointId;
                 _insetPointIds[c] = AddPoint(positions[pointId] + _cornerVelocities[c] * _pointWidths[pointId], _faceNormals[faceIndex]);
             }
         }
@@ -507,6 +532,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                     continue;
                 }
 
+                _currentSourcePoint = cornerPoints[start + slot];
                 _slotPointIds[slot] = AddPoint(position, faceNormal);
             }
 
@@ -525,6 +551,8 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         var key = (edgeIndex, endPointId);
         if (edgeRings.TryGetValue(key, out var existing))
             return existing;
+
+        _currentSourcePoint = endPointId;
 
         var q0Id = _insetPointIds[FindCornerInFace(source, edge.Face0, endPointId)];
         var q1Id = _insetPointIds[FindCornerInFace(source, edge.Face1, endPointId)];
@@ -615,7 +643,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                 Union(clusterParent, edge.PointA, edge.PointB);
         }
 
-        var clusters = new Dictionary<int, List<(int[] Loop, Vector3 Vertex)>>();
+        var clusters = new Dictionary<int, List<(int[] Loop, Vector3 Vertex, int PointId)>>();
         var loop = new List<int>();
         foreach (var (pointId, adjacentEdges) in pointEdges)
         {
@@ -624,7 +652,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
             OrientOutward(loop, positions[pointId]);
             var root = Find(clusterParent, pointId);
-            (clusters.TryGetValue(root, out var members) ? members : clusters[root] = []).Add((loop.ToArray(), positions[pointId]));
+            (clusters.TryGetValue(root, out var members) ? members : clusters[root] = []).Add((loop.ToArray(), positions[pointId], pointId));
         }
 
         var directedEdges = new HashSet<(int, int)>();
@@ -641,6 +669,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
                 vertex /= members.Count;
                 OrientOutward(loop, vertex);
+                SetCornerSource(members[0].PointId);
                 CloseCorner(loop, vertex, segments, roundness, roundCorners);
                 continue;
             }
@@ -649,8 +678,29 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
             {
                 loop.Clear();
                 loop.AddRange(member.Loop);
+                SetCornerSource(member.PointId);
                 CloseCorner(loop, member.Vertex, segments, roundness, roundCorners);
             }
+        }
+    }
+
+    /** Corner patches belong to their source point and take the primitive attributes of the first face using it. */
+    private void SetCornerSource(int pointId)
+    {
+        _currentSourcePoint = pointId;
+        _currentSourceFace = _pointFirstFaces[pointId];
+    }
+
+    private void CollectPointFirstFaces(Geometry mesh)
+    {
+        if (_pointFirstFaces.Length < mesh.PointCount)
+            _pointFirstFaces = new int[mesh.PointCount];
+
+        Array.Fill(_pointFirstFaces, -1, 0, mesh.PointCount);
+        for (var faceIndex = mesh.PrimitiveCount - 1; faceIndex >= 0; faceIndex--)
+        {
+            for (var c = mesh.PrimitiveVertexOffsets[faceIndex]; c < mesh.PrimitiveVertexOffsets[faceIndex + 1]; c++)
+                _pointFirstFaces[mesh.VertexPoints[c]] = faceIndex;
         }
     }
 
@@ -697,11 +747,11 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     /// Joins the loops of a corner cluster along the rings they share: neighbouring outward loops run
     /// a shared ring in opposite directions, so those edges cancel and the rest is the merged outline.
     /// </summary>
-    private static bool TryMergeLoops(List<(int[] Loop, Vector3 Vertex)> members, HashSet<(int, int)> directedEdges, Dictionary<int, int> nextInLoop,
+    private static bool TryMergeLoops(List<(int[] Loop, Vector3 Vertex, int PointId)> members, HashSet<(int, int)> directedEdges, Dictionary<int, int> nextInLoop,
                                       List<int> result)
     {
         directedEdges.Clear();
-        foreach (var (memberLoop, _) in members)
+        foreach (var (memberLoop, _, _) in members)
         {
             for (var i = 0; i < memberLoop.Length; i++)
             {
@@ -1021,6 +1071,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     {
         _outPositions.Add(position);
         _outNormals.Add(normal);
+        _outPointSources.Add(_currentSourcePoint);
         return _outPositions.Count - 1;
     }
 
@@ -1047,6 +1098,33 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         }
 
         _outFaceOffsets.Add(_outCorners.Count);
+        _outFaceSources.Add(_currentSourceFace);
+    }
+
+    /// <summary>
+    /// Points copy the attributes of their source point; faces those of their source face, mapped through
+    /// the flat-face merge back to the input.
+    /// </summary>
+    private void CarrySourceAttributes(Geometry source, Geometry target)
+    {
+        _pointStencil.Clear();
+        foreach (var point in _outPointSources)
+        {
+            _pointStencil.Begin();
+            if (point >= 0)
+                _pointStencil.Push(point, 1);
+        }
+
+        _faceStencil.Clear();
+        foreach (var meshFace in _outFaceSources)
+        {
+            _faceStencil.Begin();
+            if (meshFace >= 0 && meshFace < _meshFaceSources.Count)
+                _faceStencil.Push(_meshFaceSources[meshFace], 1);
+        }
+
+        _pointStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Point, WrittenAttributes);
+        _faceStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive);
     }
 
     private void AddTriangle(int a, int b, int c)
@@ -1069,6 +1147,22 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     private readonly AsyncComputation<Geometry> _asyncComputation = new();
     private readonly List<Vector3> _outPositions = [];
     private readonly List<Vector3> _outNormals = [];
+
+    /** Per output point: the input point it bevels, -1 if none. */
+    private readonly List<int> _outPointSources = [];
+
+    /** Per output face: the face of the merged mesh it belongs to, -1 if none. */
+    private readonly List<int> _outFaceSources = [];
+
+    /** Per face of the merged mesh: the input face it starts with. */
+    private readonly List<int> _meshFaceSources = [];
+
+    private int[] _pointFirstFaces = [];
+    private int _currentSourcePoint = -1;
+    private int _currentSourceFace = -1;
+    private readonly GeometryAttributeStencil _pointStencil = new();
+    private readonly GeometryAttributeStencil _faceStencil = new();
+    private static readonly string[] WrittenAttributes = [GeometryAttributeNames.Normal];
     private readonly List<int> _outFaceOffsets = [];
     private readonly List<int> _outCorners = [];
     private readonly List<int> _polygon = [];

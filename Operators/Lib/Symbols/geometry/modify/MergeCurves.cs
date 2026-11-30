@@ -9,6 +9,10 @@ namespace Lib.geometry.modify;
 /// overlaps into holes, Intersect keeps only the overlaps. Works in the XY plane on the flattened curves, so the
 /// result consists of straight segments. Source parts whose shapes merge into one island become one part, so touching
 /// letters join while an untouched letter keeps all its pieces. Open curves and polygons pass through.
+///
+/// Point and vertex attributes are interpolated along the source curves, and points where curves cross blend the
+/// crossing curves. Each outline takes the primitive attributes of the curve its first point came from, and part
+/// attributes follow the parts. Curve handles are dropped, since the result is straight.
 /// </summary>
 [Guid("edfa6c74-9efb-4209-b099-2c8d20cb3e37")]
 [ExportDependencies("LibTessDotNet.Double.dll")]
@@ -65,7 +69,9 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     private bool CollectLoops(Geometry source, float tolerance)
     {
         _sourceLoops.Clear();
+        _sourceLoopSamples.Clear();
         _sourceLoopParts.Clear();
+        _samples.Clear();
         var curves = source.Curves;
         var zSum = 0.0;
         var zCount = 0;
@@ -75,30 +81,63 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
                 continue;
 
             _scratch.Clear();
-            curves[primitive].Flatten(tolerance, _scratch);
+            _scratchSamples.Clear();
+            _samples.Flatten(curves[primitive], tolerance, _scratch, _scratchSamples);
             var loop = new List<Vector2>(_scratch.Count);
-            foreach (var p in _scratch)
+            var samples = new List<int>(_scratch.Count);
+            for (var index = 0; index < _scratch.Count; index++)
             {
+                var p = _scratch[index];
                 var point = new Vector2(p.X, p.Y);
                 if (loop.Count == 0 || Vector2.DistanceSquared(loop[^1], point) > 1e-12f)
+                {
                     loop.Add(point);
+                    samples.Add(_scratchSamples[index]);
+                }
 
                 zSum += p.Z;
                 zCount++;
             }
 
             if (loop.Count > 2 && Vector2.DistanceSquared(loop[0], loop[^1]) < 1e-12f)
+            {
                 loop.RemoveAt(loop.Count - 1);
+                samples.RemoveAt(samples.Count - 1);
+            }
 
             if (loop.Count < 3)
                 continue;
 
             _sourceLoops.Add(loop);
+            _sourceLoopSamples.Add(samples);
             _sourceLoopParts.Add(FindPart(source, primitive));
         }
 
         _z = zCount > 0 ? (float)(zSum / zCount) : 0;
         return _sourceLoops.Count > 0;
+    }
+
+    /** The tessellator's callback for points where edges cross: a new sample blending the samples of the crossing edges. */
+    private object? CombineSamples(Vec3 position, object?[] data, double[] weights)
+    {
+        var sample = _samples.BeginBlend();
+        for (var index = 0; index < data.Length; index++)
+        {
+            if (data[index] is int source)
+                _samples.AddToBlend(source, (float)weights[index]);
+        }
+
+        _samples.EndBlend();
+        return GetBoxedSample(sample);
+    }
+
+    /** Sample indices are passed through the tessellator as objects; reusing the boxes avoids an allocation per point. */
+    private object GetBoxedSample(int sample)
+    {
+        while (_boxedSamples.Count <= sample)
+            _boxedSamples.Add(_boxedSamples.Count);
+
+        return _boxedSamples[sample];
     }
 
     private static int FindPart(Geometry source, int primitive)
@@ -120,35 +159,49 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     private void Merge(WindingRule windingRule)
     {
         var tess = new Tess();
-        foreach (var loop in _sourceLoops)
+        for (var loopIndex = 0; loopIndex < _sourceLoops.Count; loopIndex++)
         {
+            var loop = _sourceLoops[loopIndex];
+            var samples = _sourceLoopSamples[loopIndex];
             var contour = new ContourVertex[loop.Count];
             for (var i = 0; i < loop.Count; i++)
-                contour[i] = new ContourVertex(new Vec3(loop[i].X, loop[i].Y, 0));
+                contour[i] = new ContourVertex(new Vec3(loop[i].X, loop[i].Y, 0), GetBoxedSample(samples[i]));
 
             tess.AddContour(contour, ContourOrientation.Original);
         }
 
-        tess.Tessellate(windingRule, ElementType.BoundaryContours, 0, null, new Vec3(0, 0, 1));
+        _combineSamples ??= CombineSamples;
+        tess.Tessellate(windingRule, ElementType.BoundaryContours, 0, _combineSamples, new Vec3(0, 0, 1));
         _loops.Clear();
+        _loopSamples.Clear();
         for (var element = 0; element < tess.ElementCount; element++)
         {
             var start = tess.Elements[element * 2];
             var count = tess.Elements[element * 2 + 1];
             var loop = new List<Vector2>(count);
+            var samples = new List<int>(count);
             for (var i = 0; i < count; i++)
             {
-                var v = tess.Vertices[start + i].Position;
-                var point = new Vector2((float)v.X, (float)v.Y);
+                var vertex = tess.Vertices[start + i];
+                var point = new Vector2((float)vertex.Position.X, (float)vertex.Position.Y);
                 if (loop.Count == 0 || Vector2.DistanceSquared(loop[^1], point) > 1e-12f)
+                {
                     loop.Add(point);
+                    samples.Add(vertex.Data is int sample ? sample : -1);
+                }
             }
 
             if (loop.Count > 2 && Vector2.DistanceSquared(loop[0], loop[^1]) < 1e-12f)
+            {
                 loop.RemoveAt(loop.Count - 1);
+                samples.RemoveAt(samples.Count - 1);
+            }
 
             if (loop.Count >= 3)
+            {
                 _loops.Add(loop);
+                _loopSamples.Add(samples);
+            }
         }
     }
 
@@ -174,7 +227,10 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
             _isOuter.Add(isOuter);
             var area = SignedArea(_loops[i]);
             if (isOuter != area > 0)
+            {
                 _loops[i].Reverse();
+                _loopSamples[i].Reverse();
+            }
 
             _islandOf.Add(-1);
         }
@@ -208,6 +264,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     private void WriteOutput(Geometry source)
     {
         _positions.Clear();
+        _pointSamples.Clear();
         _offsets.Clear();
         _parts.Clear();
         _partStencil.Clear();
@@ -284,6 +341,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
         _output.Parts = _parts.ToArray();
         _output.Attributes.Clear();
+        WriteCurveAttributes(source);
         if (sourcePartCount > 0)
             _partStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Part);
 
@@ -292,12 +350,40 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
     private void AddIsland(int outer)
     {
-        AddLoop(_loops[outer]);
+        AddLoop(outer);
         for (var hole = 0; hole < _loops.Count; hole++)
         {
             if (_islandOf[hole] == outer)
-                AddLoop(_loops[hole]);
+                AddLoop(hole);
         }
+    }
+
+    /// <summary>
+    /// Fills the point and vertex attributes from the samples of the output points, and the primitive attributes of
+    /// each outline from the source curve that contributes most to its first point.
+    /// </summary>
+    private void WriteCurveAttributes(Geometry source)
+    {
+        _pointStencil.Clear();
+        _vertexStencil.Clear();
+        _primitiveStencil.Clear();
+        foreach (var sample in _pointSamples)
+        {
+            _samples.AddToStencil(sample, _pointStencil, source, AttributeDomain.Point);
+            _samples.AddToStencil(sample, _vertexStencil, source, AttributeDomain.Vertex);
+        }
+
+        foreach (var offset in _offsets)
+        {
+            _primitiveStencil.Begin();
+            var primitive = _samples.GetStrongestPrimitive(_pointSamples[offset], source);
+            if (primitive >= 0)
+                _primitiveStencil.Push(primitive, 1);
+        }
+
+        _pointStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Point, HandleNames);
+        _vertexStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Vertex);
+        _primitiveStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Primitive);
     }
 
     private void AddPart(Geometry source, int sourcePart, int partStart, Vector3 pivot)
@@ -363,11 +449,13 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
             _groups[groupA] = groupB;
     }
 
-    private void AddLoop(List<Vector2> loop)
+    private void AddLoop(int loopIndex)
     {
         _offsets.Add(_positions.Count);
-        foreach (var point in loop)
+        foreach (var point in _loops[loopIndex])
             _positions.Add(new Vector3(point.X, point.Y, _z));
+
+        _pointSamples.AddRange(_loopSamples[loopIndex]);
     }
 
     private static Vector3 GetCentroid(List<Vector2> loop)
@@ -414,12 +502,25 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
     public string GetStatusMessage() => _statusMessage;
 
+    private static readonly string[] HandleNames = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut];
+
     private readonly Geometry _output = new();
     private readonly GeometryCurvePassThrough _passThrough = new();
     private readonly GeometryAttributeStencil _partStencil = new();
+    private readonly GeometryAttributeStencil _pointStencil = new();
+    private readonly GeometryAttributeStencil _vertexStencil = new();
+    private readonly GeometryAttributeStencil _primitiveStencil = new();
     private readonly List<List<Vector2>> _sourceLoops = [];
+    private readonly List<List<int>> _sourceLoopSamples = [];
     private readonly List<int> _sourceLoopParts = [];
     private readonly List<List<Vector2>> _loops = [];
+    private readonly List<List<int>> _loopSamples = [];
+
+    private readonly GeometryCurveSamples _samples = new();
+    private readonly List<int> _scratchSamples = [];
+    private readonly List<int> _pointSamples = [];
+    private readonly List<object> _boxedSamples = [];
+    private CombineCallback? _combineSamples;
     private readonly List<bool> _isOuter = [];
     private readonly List<int> _islandOf = [];
     private readonly List<Vector3> _scratch = [];

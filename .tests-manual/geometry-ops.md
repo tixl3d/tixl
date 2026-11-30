@@ -637,3 +637,22 @@ Connect [CubeGeometry] -> [SelectGeometry] -> [FilterGeometry] and look at the S
 - [SelectGeometry] Domain Points, Count 2: 2 points and no primitives remain (loose points).
 - Domain Primitives, Offset 4, Count 1: the top face with its 4 points remains; Invert keeps the other 5 faces.
 - A misspelled Attribute warns and passes the geometry through.
+
+## Step: Attributes survive rebuilding ops
+
+**Action:**
+Connect [NGonCurves] -> [SelectGeometry] (Set, Attribute `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
+the geometry table view of [MergeCurves]. Then put [SelectGeometry] in front of [Extrude], [SliceGeometryToCurves],
+[BevelGeometry] and [VoronoiFracture] (on a [CubeGeometry] for the polygon ops) and compare their tables.
+
+**Expected:**
+- [MergeCurves] keeps `MyValue` on the points: 1 on the selected corners, 0 on the others. Where two overlapping
+  shapes cross, the new point blends both curves' values.
+- [Extrude] has `MyValue` on the front and back ring points; every cap and wall face keeps the curve's primitive
+  attributes.
+- [SliceGeometryToCurves] interpolates point and vertex attributes onto the cut points, and each curve keeps the
+  primitive attributes of the face it starts on.
+- [BevelGeometry]: all points around a beveled corner carry that corner's value; inset faces keep their face's
+  primitive attributes.
+- [VoronoiFracture]: surface points interpolate the source values, surface faces keep their primitive attributes, and
+  cut faces and points inside the solid are 0.

@@ -11,6 +11,9 @@ namespace Lib.geometry.generate;
 /// a zero-width slit, and the two bridge edges carry the IsBridge attribute and get no wall. Contours are oriented by
 /// nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved. Only closed curves
 /// form the outline; open curves and polygons are ignored.
+///
+/// Point and vertex attributes of the curves are interpolated onto the cap and wall points, each face takes the
+/// primitive attributes of the curve its first corner comes from, and part attributes follow the parts.
 /// </summary>
 [Guid("29b77355-3eb3-4d56-a75d-6d129c2e684e")]
 internal sealed class Extrude : Instance<Extrude>, IStatusProvider
@@ -82,6 +85,8 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _parts.Clear();
         _partAttributes.Clear();
         _bridgeEdgePointPairs.Clear();
+        _samples.Clear();
+        _pointSamples.Clear();
 
         var hasWalls = sides && depth > WallDepthEpsilon;
         var curveViews = source.Curves;
@@ -125,15 +130,21 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
     private bool CollectLoops(Geometry source, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance)
     {
         _loops.Clear();
+        _sampleByPosition.Clear();
         for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
         {
             if (source.PrimitiveKind[primitive] != PrimitiveKinds.Curve || !source.PrimitiveClosed[primitive])
                 continue;
 
             _scratch.Clear();
-            curveViews[primitive].Flatten(tolerance, _scratch);
+            _scratchSamples.Clear();
+            _samples.Flatten(curveViews[primitive], tolerance, _scratch, _scratchSamples);
             if (_scratch.Count < 3)
                 continue;
+
+            // Positions are copied unchanged through orienting and splicing, so the cap points find their sample by position
+            for (var index = 0; index < _scratch.Count; index++)
+                _sampleByPosition.TryAdd(_scratch[index], _scratchSamples[index]);
 
             while (_loopPool.Count <= _loops.Count)
                 _loopPool.Add([]);
@@ -306,6 +317,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
                 {
                     point = _positions.Count;
                     _positions.Add(position);
+                    _pointSamples.Add(_sampleByPosition.GetValueOrDefault(position, -1));
                     _frontLookup[position] = point;
                 }
 
@@ -325,6 +337,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
                 {
                     point = _positions.Count;
                     _positions.Add(shifted);
+                    _pointSamples.Add(_sampleByPosition.GetValueOrDefault(position, -1));
                     _backLookup[shifted] = point;
                 }
 
@@ -411,6 +424,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _output.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
         _output.Parts = _parts.ToArray();
         _output.Attributes.Clear();
+        CarryCurveAttributes(source);
 
         if (vertexCount > 0)
         {
@@ -430,6 +444,30 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _output.InvalidateTopologyCaches();
         if (_bridgeEdgePointPairs.Count > 0)
             WriteBridgeEdges();
+    }
+
+    private void CarryCurveAttributes(Geometry source)
+    {
+        _pointStencil.Clear();
+        _vertexStencil.Clear();
+        _primitiveStencil.Clear();
+        foreach (var sample in _pointSamples)
+            _samples.AddToStencil(sample, _pointStencil, source, AttributeDomain.Point);
+
+        foreach (var point in _corners)
+            _samples.AddToStencil(_pointSamples[point], _vertexStencil, source, AttributeDomain.Vertex);
+
+        for (var face = 0; face < _faceOffsets.Count - 1; face++)
+        {
+            _primitiveStencil.Begin();
+            var primitive = _samples.GetStrongestPrimitive(_pointSamples[_corners[_faceOffsets[face]]], source);
+            if (primitive >= 0)
+                _primitiveStencil.Push(primitive, 1);
+        }
+
+        _pointStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Point, WrittenPointAttributes);
+        _vertexStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Vertex, WrittenPointAttributes);
+        _primitiveStencil.Apply(source.Attributes, _output.Attributes, AttributeDomain.Primitive, WrittenPrimitiveAttributes);
     }
 
     /// <summary>Marks the artificial bridge edges, so downstream ops can tell them from the contour.</summary>
@@ -485,6 +523,21 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
     private readonly List<(int A, int B)> _bridgeEdgePointPairs = [];
     private int[] _parents = [];
     private readonly GeometryAttributeStencil _partAttributes = new();
+    private readonly GeometryAttributeStencil _pointStencil = new();
+    private readonly GeometryAttributeStencil _vertexStencil = new();
+    private readonly GeometryAttributeStencil _primitiveStencil = new();
+    private readonly GeometryCurveSamples _samples = new();
+    private readonly List<int> _scratchSamples = [];
+
+    /** Per output point: the sample of the curve point it was built from, -1 if none. */
+    private readonly List<int> _pointSamples = [];
+
+    private readonly Dictionary<Vector3, int> _sampleByPosition = [];
+
+    /** Curve handles don't apply to polygons, and the op writes its own normals and side flags. */
+    private static readonly string[] WrittenPointAttributes = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut, GeometryAttributeNames.Normal];
+
+    private static readonly string[] WrittenPrimitiveAttributes = [GeometryAttributeNames.IsSide];
     private readonly Geometry _output = new();
     private string _statusMessage = string.Empty;
 

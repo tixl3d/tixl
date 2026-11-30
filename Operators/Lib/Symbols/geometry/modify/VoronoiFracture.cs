@@ -14,6 +14,8 @@ namespace Lib.geometry.modify;
 /// cell, built by clipping the mesh against the bisector planes between seeds and
 /// capping the cuts. Surface corners keep their interpolated normals; cap faces
 /// are flat and marked with IsCut = 1 (mirrored into Selection) for downstream styling.
+/// Surface faces keep the primitive attributes of the face they were cut from, and their points and corners
+/// interpolate its point and vertex attributes; cap faces and points only on caps get zeros.
 /// Cells are computed in parallel; per cell only the planes that can actually reach
 /// the cell are applied (nearest seeds first, stop once the bisector lies beyond the
 /// cell's bounding radius).
@@ -193,6 +195,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         target.VertexPoints = cornerIndices;
         target.Parts = parts.ToArray();
         target.Attributes.Clear();
+        CarrySourceAttributes(source, target, cells);
 
         if (sourceHasNormals)
         {
@@ -209,8 +212,136 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         target.InvalidateTopologyCaches();
     }
 
+    /// <summary>
+    /// Surface points lie on the face they were cut from, so their values are the face corners' values weighted by
+    /// mean value coordinates, which reduce to linear interpolation along edges and in triangles.
+    /// </summary>
+    private static void CarrySourceAttributes(Geometry source, Geometry target, CellResult[] cells)
+    {
+        var faceCount = target.PrimitiveCount;
+        var faceSources = new int[faceCount];
+        var faceBase = 0;
+        foreach (var cell in cells)
+        {
+            Array.Copy(cell.FaceSources, 0, faceSources, faceBase, cell.FaceSources.Length);
+            faceBase += cell.FaceSources.Length;
+        }
+
+        var pointFaces = new int[target.PointCount];
+        Array.Fill(pointFaces, -1);
+        var pointStencil = new GeometryAttributeStencil();
+        var vertexStencil = new GeometryAttributeStencil();
+        var primitiveStencil = new GeometryAttributeStencil();
+        var weights = new List<float>();
+        var offsets = target.PrimitiveVertexOffsets;
+        for (var face = 0; face < faceCount; face++)
+        {
+            var sourceFace = faceSources[face];
+            primitiveStencil.Begin();
+            if (sourceFace >= 0)
+                primitiveStencil.Push(sourceFace, 1);
+
+            for (var corner = offsets[face]; corner < offsets[face + 1]; corner++)
+            {
+                var point = target.VertexPoints[corner];
+                vertexStencil.Begin();
+                if (sourceFace < 0)
+                    continue;
+
+                if (pointFaces[point] < 0)
+                    pointFaces[point] = sourceFace;
+
+                PushFaceWeights(source, sourceFace, target.Positions[point], weights, vertexStencil, toPoints: false);
+            }
+        }
+
+        for (var point = 0; point < target.PointCount; point++)
+        {
+            pointStencil.Begin();
+            if (pointFaces[point] >= 0)
+                PushFaceWeights(source, pointFaces[point], target.Positions[point], weights, pointStencil, toPoints: true);
+        }
+
+        pointStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Point);
+        vertexStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Vertex, WrittenVertexAttributes);
+        primitiveStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive, WrittenPrimitiveAttributes);
+    }
+
+    /** Pushes the mean value coordinates of a position over a source face's corners, as source vertices or their points. */
+    private static void PushFaceWeights(Geometry source, int face, Vector3 position, List<float> weights, GeometryAttributeStencil stencil, bool toPoints)
+    {
+        var start = source.PrimitiveVertexOffsets[face];
+        var count = source.PrimitiveVertexOffsets[face + 1] - start;
+        GetMeanValueWeights(source, start, count, position, weights);
+        for (var index = 0; index < count; index++)
+        {
+            if (weights[index] != 0)
+                stencil.Push(toPoints ? source.VertexPoints[start + index] : start + index, weights[index]);
+        }
+    }
+
+    private static void GetMeanValueWeights(Geometry source, int vertexStart, int count, Vector3 position, List<float> weights)
+    {
+        weights.Clear();
+        for (var index = 0; index < count; index++)
+            weights.Add(0);
+
+        Vector3 Offset(int index) => source.Positions[source.VertexPoints[vertexStart + index]] - position;
+
+        // On a corner or an edge the weights are linear there; elsewhere tan(half angle) at the position
+        for (var index = 0; index < count; index++)
+        {
+            var a = Offset(index);
+            var b = Offset((index + 1) % count);
+            var lengthA = a.Length();
+            var lengthB = b.Length();
+            if (lengthA < 1e-9f)
+            {
+                weights[index] = 1;
+                return;
+            }
+
+            var cross = Vector3.Cross(a, b).Length();
+            if (cross <= 1e-6f * lengthA * lengthB && Vector3.Dot(a, b) < 0)
+            {
+                weights[index] = lengthB / (lengthA + lengthB);
+                weights[(index + 1) % count] = lengthA / (lengthA + lengthB);
+                return;
+            }
+        }
+
+        var sum = 0f;
+        for (var index = 0; index < count; index++)
+        {
+            var previous = Offset((index + count - 1) % count);
+            var current = Offset(index);
+            var next = Offset((index + 1) % count);
+            var weight = (TanHalfAngle(previous, current) + TanHalfAngle(current, next)) / current.Length();
+            weights[index] = weight;
+            sum += weight;
+        }
+
+        if (MathF.Abs(sum) < 1e-12f)
+            return;
+
+        for (var index = 0; index < count; index++)
+            weights[index] /= sum;
+    }
+
+    private static float TanHalfAngle(Vector3 a, Vector3 b)
+    {
+        var denominator = a.Length() * b.Length() + Vector3.Dot(a, b);
+        return denominator > 1e-12f ? Vector3.Cross(a, b).Length() / denominator : 0;
+    }
+
+    /** Normals are rebuilt from the clipped corners, and the cut flags are the op's own. */
+    private static readonly string[] WrittenVertexAttributes = [GeometryAttributeNames.Normal];
+
+    private static readonly string[] WrittenPrimitiveAttributes = [GeometryAttributeNames.IsCut, GeometryAttributeNames.Selection];
+
     /// <summary>Output of one cell, in cell-local indices.</summary>
-    private readonly record struct CellResult(Vector3[] Positions, int[] Corners, Vector3[] Normals, int[] FaceOffsets, bool[] IsCap);
+    /// <param name="FaceSources">Per face: the source face it was cut from, -1 for caps and hull faces.</param>
+    private readonly record struct CellResult(Vector3[] Positions, int[] Corners, Vector3[] Normals, int[] FaceOffsets, bool[] IsCap, int[] FaceSources);
 
     /// <summary>
     /// Per-thread clipping state. Everything a cell needs lives here, so cells can be
@@ -368,13 +499,14 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             _normals.Clear();
             _faceOffsets.Clear();
             _isCap.Clear();
+            _faceSources.Clear();
             _faceOffsets.Add(0);
             EmitPolygons(_kept, withNormals);
             EmitPolygons(_polygons, withNormals);
             RemoveDuplicateFaces();
             FillCapHoles(withNormals, sourceIsClosed);
 
-            return new CellResult(_positions.ToArray(), _corners.ToArray(), _normals.ToArray(), _faceOffsets.ToArray(), _isCap.ToArray());
+            return new CellResult(_positions.ToArray(), _corners.ToArray(), _normals.ToArray(), _faceOffsets.ToArray(), _isCap.ToArray(), _faceSources.ToArray());
         }
 
         /// <summary>
@@ -503,6 +635,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
                 _faceOffsets.Add(_corners.Count);
                 _isCap.Add(polygon.IsCap);
+                _faceSources.Add(polygon.IsCap ? -1 : polygon.SourceFace);
             }
         }
 
@@ -557,6 +690,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 }
 
                 _isCap[writeFace] = _isCap[f];
+                _faceSources[writeFace] = _faceSources[f];
                 _faceOffsets[writeFace + 1] = writeCorner;
                 writeFace++;
             }
@@ -565,6 +699,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             _normals.RemoveRange(writeCorner, _normals.Count - writeCorner);
             _faceOffsets.RemoveRange(writeFace + 1, _faceOffsets.Count - writeFace - 1);
             _isCap.RemoveRange(writeFace, _isCap.Count - writeFace);
+            _faceSources.RemoveRange(writeFace, _faceSources.Count - writeFace);
         }
 
         /// <summary>
@@ -684,6 +819,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
                 _faceOffsets.Add(_corners.Count);
                 _isCap.Add(true);
+                _faceSources.Add(-1);
             }
         }
 
@@ -1554,6 +1690,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private readonly List<Vector3> _normals = [];
         private readonly List<int> _faceOffsets = [];
         private readonly List<bool> _isCap = [];
+        private readonly List<int> _faceSources = [];
     }
 
     /// <summary>
@@ -1575,7 +1712,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
             for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
             {
-                var polygon = new Polygon { IsCap = false };
+                var polygon = new Polygon { IsCap = false, SourceFace = faceIndex };
                 var min = new Vector3(float.MaxValue);
                 var max = new Vector3(float.MinValue);
                 for (var c = offsets[faceIndex]; c < offsets[faceIndex + 1]; c++)
@@ -1789,6 +1926,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             polygon.Vertices.Clear();
             polygon.IsCap = false;
             polygon.PlaneIndex = -1;
+            polygon.SourceFace = -1;
             return polygon;
         }
 
@@ -1797,6 +1935,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             var polygon = Rent();
             polygon.IsCap = template.IsCap;
             polygon.PlaneIndex = template.PlaneIndex;
+            polygon.SourceFace = template.SourceFace;
             polygon.Vertices.AddRange(template.Vertices);
             return polygon;
         }
@@ -1828,6 +1967,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         public readonly List<Vertex> Vertices = [];
         public bool IsCap;
         public int PlaneIndex = -1; // for caps: which cell plane created them; -1 for surface and box faces
+        public int SourceFace = -1;
     }
 
     private const int CapPolygonSize = 3; // triangles: merging across a constraint edge would undo the cut

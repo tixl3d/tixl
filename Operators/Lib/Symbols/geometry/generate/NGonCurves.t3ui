@@ -2,6 +2,9 @@
   "FormatVersion": 3,
   "Id": "6dbc0a61-951c-4df1-b145-04df58aebca2"/*NGonCurves*/,
   "Description": "Generates a regular polygon (triangle, square, hexagon, ...) as one closed curve in the XY plane.\n\nThe first corner points along +X before rotation, so 3 sides give a triangle pointing right. Stretch scales the shape after the rotation: 4 sides rotated by 45° and stretched become a rectangle. The curve consists of straight segments.\n\nAKA: polygon, regular polygon, triangle, rectangle, hexagon, shape\n\nTips\n- Build a flat arrow from a triangle (Sides 3) and a stretched square (Sides 4, Rotation 45): combine them with [CombineGeometry], merge the outlines with [MergeCurves] and fill them with [FillCurves], or extrude them with [ExtrudeCurves].",
+  "SmartTitle": {
+    "Template": "{2596fff1-f31a-45ad-9798-fcbcb097a493} Sides"
+  },
   "InputUis": [
     {
       "InputId": "13e778b9-95b6-424a-8bdf-e794caf8f7b7"/*Rotation*/,

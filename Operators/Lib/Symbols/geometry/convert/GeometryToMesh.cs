@@ -1,3 +1,4 @@
+#nullable enable
 using Lib.Utils;
 using LibTessDotNet;
 using T3.Core.Rendering;
@@ -8,14 +9,15 @@ namespace Lib.geometry.convert;
 /// Compiles the polygons of a Geometry into GPU mesh buffers. With FillCurves, closed curve primitives are filled flat
 /// (like [FillCurves]) and drawn too, so text and shapes render without an extrusion. Parts that already have polygons
 /// (extruded text that kept its curves) aren't filled again; open curves are ignored. Optionally drops the duplicate
-/// vertices that one-vertex-per-corner compilation produces.
+/// vertices that one-vertex-per-corner compilation produces. A float attribute, by default the flowing Selection, is
+/// written to the vertices' Selection for the mesh ops.
 /// </summary>
 [Guid("4fea8c0e-cb7f-41fe-a410-df1d3886bf98")]
 [ExportDependencies("LibTessDotNet.dll", "CDT.Core.dll")]
-internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
+internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider, ICustomDropdownHolder
 {
     [Output(Guid = "4bf00eb5-a39c-4567-a81e-46c2276d1418")]
-    public readonly Slot<MeshBuffers> Buffers = new();
+    public readonly Slot<MeshBuffers?> Buffers = new();
 
     public GeometryToMesh()
     {
@@ -26,25 +28,40 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
     private void Update(EvaluationContext context)
     {
         var geometry = Geometry.GetValue(context);
+        var selectionValue = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
         _statusMessage = string.Empty;
+        _lastSource = geometry;
         if (geometry == null)
         {
             Buffers.Value = null;
             return;
         }
 
-        _compiler.Compile(geometry, relativeToPartPivots: false);
+        // Auto writes the flowing Selection where there is one and selects everything elsewhere; a named attribute that
+        // is missing selects nothing, as in the geometry ops.
+        var isNamed = !string.IsNullOrWhiteSpace(selectionValue) && !GeometryAttributeChoices.IsAll(selectionValue);
+        var selectionName = GeometryAttributeChoices.IsAll(selectionValue) ? null
+                            : isNamed ? selectionValue
+                            : GeometryAttributeNames.Selection;
+        var missingSelection = isNamed ? 0f : 1f;
+
+        _compiler.Compile(geometry, relativeToPartPivots: false, selectionName, missingSelection);
         var vertices = _compiler.Vertices;
         var triangles = _compiler.Triangles;
+        var hasSelection = _compiler.HasSelection;
 
         if (FillCurves.GetValue(context) && HasClosedCurves(geometry))
         {
             _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, keepCurves: false, _filled, skipPartsWithPolygons: true);
-            _fillCompiler.Compile(_filled, relativeToPartPivots: false);
+            _fillCompiler.Compile(_filled, relativeToPartPivots: false, selectionName, missingSelection);
+            hasSelection |= _fillCompiler.HasSelection;
             Append(_compiler, _fillCompiler);
             vertices = _mergedVertices;
             triangles = _mergedTriangles;
         }
+
+        if (isNamed && !hasSelection)
+            _statusMessage = $"No float attribute '{selectionValue}'; the Selection of all vertices is 0.";
 
         if (MergeDuplicateVertices.GetValue(context) && WeldDuplicateVertices(vertices, triangles))
         {
@@ -63,8 +80,8 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
 
         ResourceManager.SetupBufferWithViews(vertices, ref _vertexBufferWithViews);
         ResourceManager.SetupBufferWithViews(triangles, ref _indexBufferWithViews);
-        _data.VertexBuffer = _vertexBufferWithViews;
-        _data.IndicesBuffer = _indexBufferWithViews;
+        _data.VertexBuffer = _vertexBufferWithViews!;
+        _data.IndicesBuffer = _indexBufferWithViews!;
         Buffers.Value = _data;
     }
 
@@ -197,6 +214,19 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
 
     public string GetStatusMessage() => _statusMessage;
 
+    #region ICustomDropdownHolder - selection choices from the last input
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+
+    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
+
+    void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
+    {
+        if (selected != null && inputId == Selection.Input.InputDefinition.Id)
+            Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
+    }
+    #endregion
+
+    private Geometry? _lastSource;
     private string _statusMessage = string.Empty;
     private readonly GeometryMeshCompiler _compiler = new();
 
@@ -208,8 +238,8 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
     private readonly Geometry _filled = new();
     private PbrVertex[] _mergedVertices = [];
     private Int3[] _mergedTriangles = [];
-    private BufferWithViews _vertexBufferWithViews;
-    private BufferWithViews _indexBufferWithViews;
+    private BufferWithViews? _vertexBufferWithViews;
+    private BufferWithViews? _indexBufferWithViews;
     private readonly MeshBuffers _data = new();
 
     /** Duplicates resolve through the values of the vertices being welded. */
@@ -228,4 +258,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
 
     [Input(Guid = "afa480eb-6d84-44e1-ae1c-28ac32d856f3")]
     public readonly InputSlot<bool> MergeDuplicateVertices = new();
+
+    [Input(Guid = "5b3e8f12-7c4a-4d9e-a1f6-2e9c7b0d4a38")]
+    public readonly InputSlot<string> Selection = new();
 }
