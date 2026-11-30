@@ -8,7 +8,7 @@
       "InputId": "3520d63f-9bc7-4879-83b9-88ae3a889061"/*Invert*/,
       "Position": {
         "X": 231.94122,
-        "Y": 247.54773
+        "Y": 387.54773
       }
     },
     {
@@ -18,6 +18,17 @@
         "X": 371.94128,
         "Y": -102.45227
       }
+    },
+    {
+      "InputId": "507d6804-b070-4f0c-b2bd-809daeb484bb"/*ColorWeights*/,
+      "Position": {
+        "X": 231.94124,
+        "Y": 72.54773
+      },
+      "AddPadding": "True",
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true
     },
     {
       "InputId": "6d10c73c-37b8-443b-94d9-854b04027a3c"/*Color*/,
@@ -32,7 +43,7 @@
       "InputId": "7f66aa8d-fbdd-47d6-ba38-07e257e19401"/*SampleRadius*/,
       "Position": {
         "X": 371.94125,
-        "Y": 72.54773
+        "Y": 212.54773
       },
       "GroupTitle": "Edge Detection",
       "Description": "Distance of the neighbor samples in pixels."
@@ -41,7 +52,7 @@
       "InputId": "921b8a04-d3b5-408e-ad3e-311a4c9890b1"/*OutputAsTransparent*/,
       "Position": {
         "X": 231.94124,
-        "Y": 212.54773
+        "Y": 352.54773
       },
       "Description": "Outputs Color with the edge strength as alpha instead of grayscale edges.",
       "AddPadding": "True"
@@ -50,7 +61,7 @@
       "InputId": "9dae724d-7be8-4f82-8907-28550ddbf6e6"/*Contrast*/,
       "Position": {
         "X": 371.94125,
-        "Y": 142.54773
+        "Y": 282.54773
       },
       "Description": "Added to the edge value. Negative values hide weak edges."
     },
@@ -58,7 +69,7 @@
       "InputId": "c0a17636-f75b-45c0-ab63-cb0f9130a7ac"/*MixOriginal*/,
       "Position": {
         "X": 371.94125,
-        "Y": 177.54773
+        "Y": 317.54773
       },
       "Description": "Blends from the edges (0) to the original image (1)."
     },
@@ -66,12 +77,20 @@
       "InputId": "d3197979-b418-4182-b1c9-f3126b175f8d"/*Strength*/,
       "Position": {
         "X": 371.94125,
-        "Y": 107.54773
+        "Y": 247.54773
       },
       "Description": "Multiplies the detected color difference."
     }
   ],
   "SymbolChildUis": [
+    {
+      "ChildId": "098904dc-9555-4992-9b1b-27ee380c9303",
+      "SymbolName": "Lib.numbers.vec4.Vector4Components",
+      "Position": {
+        "X": 371.94125,
+        "Y": 72.54773
+      }
+    },
     {
       "ChildId": "7c0ee695-1992-4bc9-8eef-4684d0a839a6",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
@@ -85,7 +104,7 @@
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "Position": {
         "X": 371.94125,
-        "Y": 247.54773
+        "Y": 387.54773
       }
     },
     {
@@ -106,7 +125,7 @@
       "SymbolName": "Lib.numbers.bool.convert.BoolToFloat",
       "Position": {
         "X": 371.94125,
-        "Y": 212.54773
+        "Y": 352.54773
       }
     }
   ],

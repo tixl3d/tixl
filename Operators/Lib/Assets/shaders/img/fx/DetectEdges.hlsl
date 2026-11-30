@@ -1,6 +1,8 @@
 cbuffer ParamConstants : register(b0)
 {
     float4 Color;
+    float4 ColorWeights;
+
     float SampleRadius;
     float Strength;
     float Contrast;
@@ -40,17 +42,18 @@ float4 psMain(vsOutput input) : SV_TARGET
     float x = input.texCoord.x;
     float y = input.texCoord.y;
 
-    float4 y1 = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y + sy));
-    float4 y2 = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y - sy));
+    float4 y1 = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y + sy))*ColorWeights;
+    float4 y2 = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y - sy))*ColorWeights;
 
-    float4 x1 = Image.Sample(texSampler, float2(input.texCoord.x + sx, input.texCoord.y));
-    float4 x2 = Image.Sample(texSampler, float2(input.texCoord.x - sx, input.texCoord.y));
-    float4 m = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y));
+    float4 x1 = Image.Sample(texSampler, float2(input.texCoord.x + sx, input.texCoord.y))*ColorWeights;
+    float4 x2 = Image.Sample(texSampler, float2(input.texCoord.x - sx, input.texCoord.y))*ColorWeights;
+    float4 m = Image.Sample(texSampler, float2(input.texCoord.x, input.texCoord.y))*ColorWeights;
     // return ((m-y1) + (m-y2) + (m-x1) + (m-x2)) * Strength;
 
     float average = (abs(x1.r - m.r) + abs(x2.r - m.r) + abs(y1.r - m.r) + abs(y2.r - m.r) +
                      abs(x1.g - m.g) + abs(x2.g - m.g) + abs(y1.g - m.g) + abs(y2.g - m.g) +
-                     abs(x1.b - m.b) + abs(x2.b - m.b) + abs(y1.b - m.b) + abs(y2.b - m.b)) *
+                     abs(x1.b - m.b) + abs(x2.b - m.b) + abs(y1.b - m.b) + abs(y2.b - m.b)+ 
+                     abs(x1.a - m.a) + abs(x2.a - m.a) + abs(y1.a - m.a) + abs(y2.a - m.a)) *
                         Strength +
                     Contrast;
 
