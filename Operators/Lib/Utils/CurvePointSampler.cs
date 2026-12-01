@@ -230,6 +230,8 @@ internal sealed class CurvePointSampler
         if (checksAngle)
             ComputeFaceNormals(geometry);
 
+        _pointOrientations.Compute(geometry);
+
         var partOfPrimitive = partColors != null || _f1.NeedsParts || _f2.NeedsParts ? GetPartOfPrimitive(geometry) : null;
         EnsureCapacity(_pointCount + edges.Length * 3);
         foreach (var edge in edges)
@@ -247,7 +249,10 @@ internal sealed class CurvePointSampler
         }
     }
 
-    /// <summary>Every point of the geometry once, in point order, with its point Color (white without); no separators.</summary>
+    /// <summary>
+    /// Every point of the geometry once, in point order, with its point Color (white without) and the rotation of
+    /// <see cref="GeometryPointOrientations"/>, so mesh points face along their normal; no separators.
+    /// </summary>
     private void WriteAllPoints(Geometry geometry)
     {
         geometry.Attributes.TryGet<Vector4>(GeometryAttributeNames.Color, AttributeDomain.Point, out var pointColors);
@@ -256,6 +261,8 @@ internal sealed class CurvePointSampler
             BuildFirstPrimitiveOfPoint(geometry);
 
         var partOfPrimitive = _f1.NeedsParts || _f2.NeedsParts ? GetPartOfPrimitive(geometry) : null;
+        _pointOrientations.Compute(geometry);
+        var rotations = _pointOrientations.Rotations;
         var pointCount = geometry.PointCount;
         _pointCount = 0;
         EnsureCapacity(Math.Max(pointCount, 1));
@@ -268,7 +275,7 @@ internal sealed class CurvePointSampler
                                                               Position = geometry.Positions[point],
                                                               F1 = GetPointValue(_f1, 1, point, pointCount, point, primitive, part),
                                                               F2 = GetPointValue(_f2, point, point, pointCount, point, primitive, part),
-                                                              Orientation = Quaternion.Identity,
+                                                              Orientation = rotations[point],
                                                               Scale = Vector3.One,
                                                               Color = pointColors != null ? pointColors.Values[point] : Vector4.One,
                                                           };
@@ -286,7 +293,7 @@ internal sealed class CurvePointSampler
                                                           Position = geometry.Positions[point],
                                                           F1 = GetPointValue(_f1, 1, end, 2, point, face, part),
                                                           F2 = GetPointValue(_f2, face, end, 2, point, face, part),
-                                                          Orientation = Quaternion.Identity,
+                                                          Orientation = _pointOrientations.Rotations[point],
                                                           Scale = Vector3.One,
                                                           Color = color,
                                                       };
@@ -616,6 +623,7 @@ internal sealed class CurvePointSampler
     private int[] _firstPrimitiveOfPoint = [];
 
     private readonly StructuredList<Point> _pointList = new(1);
+    private readonly GeometryPointOrientations _pointOrientations = new();
     private readonly List<Vector3> _positions = [];
     private readonly List<float> _contourSides = [];
     private Vector3[] _faceNormals = [];
