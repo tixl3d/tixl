@@ -50,6 +50,13 @@
       "Outputs": []
     },
     {
+      "Id": "06714cf9-7ecc-4155-9339-78a2dda8b585"/*Time*/,
+      "SymbolId": "b0d75f21-df33-460b-beab-d8c5e1f23e5e",
+      "SymbolName": "Lib.numbers.anim.time.Time",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "07b1d60b-e59e-42ea-b87a-21a9fe6c3884"/*AnimValue*/,
       "SymbolId": "ea7b8491-2f8e-4add-b0b1-fd068ccfed0d",
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
@@ -207,7 +214,13 @@
       "Id": "322cc3c7-2281-4d84-8da2-bfef532155d2"/*HasTimeChanged*/,
       "SymbolId": "2443b2fd-c397-4ea6-9588-b595f918cf01",
       "SymbolName": "Lib.numbers.anim.time.HasTimeChanged",
-      "InputValues": [],
+      "InputValues": [
+        {
+          "Id": "bc112889-77a8-4967-a9b7-683b7c7017fe"/*Mode*/,
+          "Type": "System.Int32",
+          "Value": 0
+        }
+      ],
       "Outputs": []
     },
     {
@@ -215,19 +228,6 @@
       "SymbolId": "1446e61e-7f68-4655-99c8-5be390f64851",
       "SymbolName": "Lib.numbers.bool.combine.Any",
       "InputValues": [],
-      "Outputs": []
-    },
-    {
-      "Id": "39270c01-073e-4b39-b40a-51b0d1c05772"/*_Time_old*/,
-      "SymbolId": "9cb4d49e-135b-400b-a035-2b02c5ea6a72",
-      "SymbolName": "Lib.numbers.anim._obsolete._Time_old",
-      "InputValues": [
-        {
-          "Id": "2d9c040d-5244-40ac-8090-d8d57323487b"/*SpeedFactor*/,
-          "Type": "System.Single",
-          "Value": 0.5
-        }
-      ],
       "Outputs": []
     },
     {
@@ -1003,34 +1003,6 @@
       "Outputs": []
     },
     {
-      "Id": "9062b0b7-0014-4efc-b3d3-b78ea17234d4"/*HSLToColor*/,
-      "SymbolId": "1677fd74-6e54-479a-b478-c2ac77288f9c",
-      "SymbolName": "Lib.numbers.color.HSLToColor",
-      "InputValues": [
-        {
-          "Id": "115e3d92-2e91-447d-ba81-18a508d3d36a"/*Lightness*/,
-          "Type": "System.Single",
-          "Value": 18.3
-        },
-        {
-          "Id": "2c1adb2b-36bd-4ca0-8fbb-e7571163a98d"/*Hue*/,
-          "Type": "System.Single",
-          "Value": 0.24
-        },
-        {
-          "Id": "9ee22450-f03f-40dd-8090-ce24d9bd04ed"/*Saturation*/,
-          "Type": "System.Single",
-          "Value": 0.18
-        },
-        {
-          "Id": "fb8c2263-804d-4204-80aa-ba21bbefdd8e"/*Alpha*/,
-          "Type": "System.Single",
-          "Value": 0.01
-        }
-      ],
-      "Outputs": []
-    },
-    {
       "Id": "918d3255-acf7-4e5c-8003-02f5c678f751"/*Ease*/,
       "SymbolId": "6e29bd11-7927-4f74-a35e-a6b129464a55",
       "SymbolName": "Lib.numbers.float.process.Ease",
@@ -1551,8 +1523,8 @@
       "TargetSlotId": "2238e8c8-6bf8-4d3f-be5e-3291b6dc1441"
     },
     {
-      "SourceParentOrChildId": "39270c01-073e-4b39-b40a-51b0d1c05772",
-      "SourceSlotId": "b20573fe-7a7e-48e1-9370-744288ca6e32",
+      "SourceParentOrChildId": "06714cf9-7ecc-4155-9339-78a2dda8b585",
+      "SourceSlotId": "fd3049aa-4c22-405b-b9b4-0a2474d0e377",
       "TargetParentOrChildId": "138449b9-477f-4710-a2b5-40a8b1261230",
       "TargetSlotId": "12d39fbe-cea2-44af-acf7-901df793e0c4"
     },
@@ -1843,12 +1815,6 @@
       "SourceSlotId": "7a4c4feb-be2f-463e-96c6-cd9a6bad77a2",
       "TargetParentOrChildId": "8d0b22c1-a716-4a35-988f-bf8d2a79a2e7",
       "TargetSlotId": "2a95ac54-5ef7-4d3c-a90b-ecd5b422bddc"
-    },
-    {
-      "SourceParentOrChildId": "76d7cc39-a45e-4f20-9509-43ef6a062e16",
-      "SourceSlotId": "ae4addf0-08cf-4b25-9515-4fef9359d183",
-      "TargetParentOrChildId": "9062b0b7-0014-4efc-b3d3-b78ea17234d4",
-      "TargetSlotId": "2c1adb2b-36bd-4ca0-8fbb-e7571163a98d"
     },
     {
       "SourceParentOrChildId": "9d27bc71-9c88-4fe6-9eae-572c26164438",

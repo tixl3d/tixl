@@ -31,12 +31,21 @@
       }
     },
     {
+      "ChildId": "06714cf9-7ecc-4155-9339-78a2dda8b585",
+      "SymbolName": "Lib.numbers.anim.time.Time",
+      "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
+      "Position": {
+        "X": -1524.9146,
+        "Y": -423.9146
+      }
+    },
+    {
       "ChildId": "07b1d60b-e59e-42ea-b87a-21a9fe6c3884",
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
-      "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
+      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1318.1449,
-        "Y": 569.91833
+        "X": -1315.2283,
+        "Y": 583.2634
       }
     },
     {
@@ -53,8 +62,8 @@
       "SymbolName": "Lib.image.generate.noise.ShardNoise",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -1452.6702,
-        "Y": -301.72137
+        "X": -1384.9146,
+        "Y": -458.9146
       }
     },
     {
@@ -69,10 +78,10 @@
     {
       "ChildId": "1ddbf6d7-9eca-4f04-a9b7-7318e79a3078",
       "SymbolName": "Lib.numbers.bool.logic.Trigger",
-      "SectionId": "7cbed3db-c654-4cc4-946e-e01badd6e0df",
+      "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -919.89514,
-        "Y": -229.46466
+        "X": -1048.7245,
+        "Y": -263.95868
       }
     },
     {
@@ -80,8 +89,8 @@
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -769.64325,
-        "Y": -456.15884
+        "X": -908.72455,
+        "Y": -228.95868
       }
     },
     {
@@ -89,8 +98,8 @@
       "SymbolName": "Lib.render.basic.Text",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -1601.1404,
-        "Y": -124.88678
+        "X": -765.84436,
+        "Y": -508.83978
       }
     },
     {
@@ -103,8 +112,8 @@
         "Y": 62.0
       },
       "Position": {
-        "X": -1111.1373,
-        "Y": 391.06995
+        "X": -1110.1812,
+        "Y": 369.7788
       }
     },
     {
@@ -119,10 +128,10 @@
     {
       "ChildId": "2b17b647-c998-4271-8a17-499d2e019892",
       "SymbolName": "Lib.flow.Once",
-      "SectionId": "7cbed3db-c654-4cc4-946e-e01badd6e0df",
+      "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -919.89514,
-        "Y": -284.83734
+        "X": -1048.7245,
+        "Y": -298.95868
       }
     },
     {
@@ -130,8 +139,8 @@
       "SymbolName": "Lib.numbers.anim.time.HasTimeChanged",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -964.4795,
-        "Y": -442.36093
+        "X": -1048.7245,
+        "Y": -333.95868
       }
     },
     {
@@ -144,21 +153,12 @@
       }
     },
     {
-      "ChildId": "39270c01-073e-4b39-b40a-51b0d1c05772",
-      "SymbolName": "Lib.numbers.anim._obsolete._Time_old",
-      "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
-      "Position": {
-        "X": -1601.1404,
-        "Y": -167.88678
-      }
-    },
-    {
       "ChildId": "3aa54602-f6a0-4a93-967b-79b2b01d9436",
       "SymbolName": "Lib.numbers.color.SampleGradient",
       "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1348.4574,
-        "Y": 704.454
+        "X": -1289.8384,
+        "Y": 736.22174
       }
     },
     {
@@ -184,8 +184,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "6d741236-5f5c-4a2f-a48e-f6b55111c488",
       "Position": {
-        "X": -1564.8782,
-        "Y": 1687.1682
+        "X": -1560.833,
+        "Y": 1756.4398
       }
     },
     {
@@ -202,8 +202,8 @@
       "SymbolName": "Lib.numbers.color.HSLToColor",
       "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1921.052,
-        "Y": 843.8131
+        "X": -1910.9227,
+        "Y": 861.47705
       }
     },
     {
@@ -221,7 +221,7 @@
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
         "X": -475.84436,
-        "Y": -612.8398
+        "Y": -117.99725
       }
     },
     {
@@ -236,10 +236,10 @@
     {
       "ChildId": "510466b1-ff33-4fdf-8c73-c1a9158131f7",
       "SymbolName": "Lib.numbers.bool.combine.Any",
-      "SectionId": "7cbed3db-c654-4cc4-946e-e01badd6e0df",
+      "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -734.51715,
-        "Y": -269.18854
+        "X": -908.72455,
+        "Y": -333.95868
       }
     },
     {
@@ -247,8 +247,8 @@
       "SymbolName": "Lib.render.basic.DrawScreenQuad",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -833.5519,
-        "Y": -542.4306
+        "X": -765.84436,
+        "Y": -543.8398
       }
     },
     {
@@ -256,8 +256,8 @@
       "SymbolName": "Lib.image.use.Blend",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -1269.0175,
-        "Y": -294.07318
+        "X": -1201.2618,
+        "Y": -451.26642
       }
     },
     {
@@ -317,10 +317,10 @@
     {
       "ChildId": "663de7f2-5803-4f56-9a30-52204044d683",
       "SymbolName": "Lib.image.generate.noise.ShardNoise",
-      "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
+      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1314.9678,
-        "Y": 494.57254
+        "X": -1306.5616,
+        "Y": 485.1752
       }
     },
     {
@@ -337,18 +337,18 @@
       "SymbolName": "Lib.image.fx.blur.Blur",
       "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
       "Position": {
-        "X": -1111.1373,
-        "Y": 356.06995
+        "X": -1110.1812,
+        "Y": 334.7788
       }
     },
     {
       "ChildId": "697597b7-0e16-43f7-a568-b397ca5e56b2",
       "SymbolName": "Lib.image.fx._._AdjustFeedbackImage",
-      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
+      "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
       "Comment": "This operator deserves more visibility",
       "Position": {
-        "X": -1108.6879,
-        "Y": 243.00455
+        "X": -1110.1812,
+        "Y": 299.7788
       }
     },
     {
@@ -410,8 +410,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1538.9916,
-        "Y": 741.67676
+        "X": -1289.8384,
+        "Y": 701.22174
       }
     },
     {
@@ -446,8 +446,8 @@
       "SymbolName": "Lib.image.use.UseTextureReference",
       "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1282.3715,
-        "Y": 187.38196
+        "X": -1308.742,
+        "Y": 161.50304
       }
     },
     {
@@ -474,21 +474,12 @@
       }
     },
     {
-      "ChildId": "9062b0b7-0014-4efc-b3d3-b78ea17234d4",
-      "SymbolName": "Lib.numbers.color.HSLToColor",
-      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
-      "Position": {
-        "X": -1318.5526,
-        "Y": 763.59644
-      }
-    },
-    {
       "ChildId": "918d3255-acf7-4e5c-8003-02f5c678f751",
       "SymbolName": "Lib.numbers.float.process.Ease",
       "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
       "Position": {
-        "X": -1309.6982,
-        "Y": 424.84796
+        "X": -1308.742,
+        "Y": 403.55682
       }
     },
     {
@@ -503,10 +494,10 @@
     {
       "ChildId": "99832cb5-9eaf-4dc8-8e2b-7463890932fe",
       "SymbolName": "Lib.image.fx.distort.Displace",
-      "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
+      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1111.1373,
-        "Y": 461.06995
+        "X": -1108.2207,
+        "Y": 474.41467
       }
     },
     {
@@ -532,17 +523,17 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
       "Position": {
-        "X": -1309.6982,
-        "Y": 389.84796
+        "X": -1308.742,
+        "Y": 368.55682
       }
     },
     {
       "ChildId": "a02d8391-fbf1-4d80-8ae0-779724f26031",
       "SymbolName": "Lib.numbers.anim.time.Time",
-      "SectionId": "924ececd-addc-4274-888c-a35ca9b498a4",
+      "SectionId": "d23b3e4e-7f96-493b-ab5e-ac657666fa02",
       "Position": {
-        "X": -1454.9679,
-        "Y": 529.5725
+        "X": -1446.5619,
+        "Y": 520.1752
       }
     },
     {
@@ -550,8 +541,8 @@
       "SymbolName": "Lib.image.generate.basic.Blob",
       "SectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
       "Position": {
-        "X": -1451.1404,
-        "Y": -176.88678
+        "X": -1383.3848,
+        "Y": -334.08002
       }
     },
     {
@@ -591,8 +582,8 @@
       "SymbolName": "Lib.image.use.Blend",
       "SectionId": "6d741236-5f5c-4a2f-a48e-f6b55111c488",
       "Position": {
-        "X": -1387.5103,
-        "Y": 1571.5284
+        "X": -1365.291,
+        "Y": 1617.9275
       }
     },
     {
@@ -645,8 +636,8 @@
       "SymbolName": "Lib.numbers.color.HSBToColor",
       "SectionId": "6d741236-5f5c-4a2f-a48e-f6b55111c488",
       "Position": {
-        "X": -1560.8329,
-        "Y": 1752.6992
+        "X": -1560.833,
+        "Y": 1706.3002
       }
     },
     {
@@ -743,26 +734,7 @@
       },
       "Size": {
         "X": 1675.2076,
-        "Y": 1099.2837
-      }
-    },
-    {
-      "Id": "7cbed3db-c654-4cc4-946e-e01badd6e0df",
-      "Title": "This was added to the original example\nto make it more accessible.",
-      "ParentSectionId": "d53dbd26-8900-42a1-9c87-53eb9043c7f0",
-      "Color": {
-        "X": 0.0,
-        "Y": 0.5992908,
-        "Z": 0.29327,
-        "W": 1.0
-      },
-      "Position": {
-        "X": -959.4314,
-        "Y": -345.8534
-      },
-      "Size": {
-        "X": 406.86853,
-        "Y": 203.43433
+        "Y": 852.00684
       }
     },
     {
@@ -776,12 +748,12 @@
         "W": 1.0
       },
       "Position": {
-        "X": -1479.2195,
-        "Y": 304.99402
+        "X": -1478.2632,
+        "Y": 262.5292
       },
       "Size": {
-        "X": 534.2195,
-        "Y": 309.3506
+        "X": 533.2632,
+        "Y": 192.4708
       }
     },
     {
@@ -821,5 +793,27 @@
         "Y": 752.953
       }
     }
-  ]
+  ],
+  "ConnectionRoutes": {
+    "Points": [
+      {
+        "Id": "ddb3c60c-c073-48a9-b5ab-24bd7d8b729c",
+        "Position": {
+          "X": -1759.5144,
+          "Y": -65.49725
+        }
+      }
+    ],
+    "Routes": [
+      {
+        "SourceParentOrChildId": "e4003e13-5ea5-4b94-ad68-2628bf4b1fa8",
+        "SourceSlotId": "cb9850b3-119a-4839-b79f-a882112503c6",
+        "TargetParentOrChildId": "4f92d61f-1b3f-4dad-bb38-f3d1a0fe23ef",
+        "TargetSlotId": "07ad28ad-ff5f-4ca9-b7bb-f7f8b16a6434",
+        "PointIds": [
+          "ddb3c60c-c073-48a9-b5ab-24bd7d8b729c"
+        ]
+      }
+    ]
+  }
 }
