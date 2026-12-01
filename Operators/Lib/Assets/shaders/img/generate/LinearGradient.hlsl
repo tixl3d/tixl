@@ -93,5 +93,5 @@ float4 psMain(vsOutput psInput) : SV_TARGET
         return gradient;
 
     float4 orgColor = ImageA.Sample(texSampler, psInput.texCoord);
-    return (IsTextureValid < 0.5) ? gradient : BlendColors(orgColor, gradient, (int)BlendMode);
+    return (IsTextureValid < 0.5) ? gradient : float4 (BlendColors(orgColor, gradient, (int)BlendMode).rgb, orgColor.w);
 }

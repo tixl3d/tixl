@@ -5,6 +5,10 @@
     {
       "Id": "424f42c4-18f0-412a-a725-230700d5f1a6"/*Geometry*/,
       "DefaultValue": null
+    },
+    {
+      "Id": "aaa472be-a2a9-4694-a0f2-fc7d33501205"/*Mode*/,
+      "DefaultValue": 0
     }
   ],
   "Children": [],

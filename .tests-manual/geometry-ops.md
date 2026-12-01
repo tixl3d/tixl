@@ -319,6 +319,23 @@ Insert a `[TriangulateGeometry]` directly after `[CubeGeometry]`.
 **Expected:**
 - The rendered result is visually unchanged — triangulating before beveling adds
   no visible seams (flat edges between coplanar triangles produce no bevels).
+- Mode is a dropdown with `Delaunay` (default) and `Fan`; on the cube's convex
+  quads both give the same two triangles per face, so nothing changes.
+
+## Step: Concave caps triangulated
+
+**Action:**
+Connect `[StringToCurves]` (text `O`) -> `[MergeCurves]` -> `[Extrude]` ->
+`[TriangulateGeometry]` -> `[GeometryToMesh]` -> `[DrawMesh]` and look at the
+output. Then set Mode of `[TriangulateGeometry]` to `Fan`.
+
+**Expected:**
+- With Mode `Delaunay` the caps render filled and flat, including the hole, with
+  no dark slivers or faces folded across the outline or the hole.
+- With Mode `Fan` the cap folds over itself and shows dark slivers, and the hole
+  may be partly covered.
+- The Stats of `[TriangulateGeometry]` show one primitive per triangle and the
+  IsSide primitive attribute has one value per triangle.
 
 ## Step: Text as lines
 
@@ -539,8 +556,8 @@ and set `Depth` to 0.
 - The two bridge edges per hole carry the `IsBridge` edge attribute and no walls are built there; a shape without
   holes has no `IsBridge` attribute and 0 boundary edges.
 - A concave outline renders without folds: `[GeometryToMesh]` triangulates concave N-gons with a constrained Delaunay
-  triangulation instead of a fan, so a cap like the merged outline keeps its notch. Compare with `[TriangulateGeometry]`
-  on the same geometry, which still fans and folds there.
+  triangulation instead of a fan, so a cap like the merged outline keeps its notch. `[TriangulateGeometry]` with its
+  default Mode `Delaunay` gives the same result when inserted before `[GeometryToMesh]`; Mode `Fan` folds there.
 
 ## Step: Weld duplicated points
 
