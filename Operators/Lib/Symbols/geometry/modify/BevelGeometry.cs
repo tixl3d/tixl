@@ -30,10 +30,17 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     [Output(Guid = "48342188-0139-4ea4-943d-a5b5d59b7a4a")]
     public readonly Slot<Geometry> Result = new();
 
+    /// <summary>True for one evaluation after Result received a new geometry, e.g. when an async computation finished.</summary>
+    [Output(Guid = "c7a8a9cf-59a2-48e9-9a2f-f99c67f73824")]
+    public readonly Slot<bool> HasChanged = new();
+
     public BevelGeometry()
     {
         Result.UpdateAction = Update;
+        HasChanged.UpdateAction = UpdateHasChanged;
     }
+
+    private void UpdateHasChanged(EvaluationContext context) => _resultChange.Update(context, Result, HasChanged);
 
     private void Update(EvaluationContext context)
     {
@@ -50,6 +57,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         if (source == null || source.PrimitiveCount == 0 || settings.Width <= 0)
         {
             Result.Value = original;
+            _resultChange.Mark();
             return;
         }
 
@@ -64,12 +72,16 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                                                       return target;
                                                   });
             Result.Value = result != null ? _curves.Combine(result, original) : original;
+            if (_asyncComputation.HasNewResult)
+                _resultChange.Mark();
+
             return;
         }
 
         _asyncComputation.WaitForPending(Result);
         Build(_output, source, settings, CancellationToken.None);
         Result.Value = _curves.Combine(_output, original);
+        _resultChange.Mark();
     }
 
     private void Build(Geometry target, Geometry source, Settings settings, CancellationToken token)
@@ -1145,6 +1157,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
     private readonly Geometry _output = new();
     private readonly AsyncComputation<Geometry> _asyncComputation = new();
+    private readonly ResultChangePulse _resultChange = new();
     private readonly List<Vector3> _outPositions = [];
     private readonly List<Vector3> _outNormals = [];
 

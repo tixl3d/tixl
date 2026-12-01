@@ -32,6 +32,11 @@ public sealed class AsyncComputation<T> where T : class
     public bool IsComputing => _runningTask != null;
 
     /// <summary>
+    /// True after the <see cref="Update"/> that collected a finished computation, until the next call.
+    /// </summary>
+    public bool HasNewResult => _resultJustLanded;
+
+    /// <summary>
     /// Collects a finished computation, starts a new one if the inputs changed, and
     /// maintains the slot's update trigger and the export handshake. Returns the
     /// latest finished result - null until the first one lands.

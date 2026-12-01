@@ -30,10 +30,17 @@ internal sealed class StraightSkeleton : Instance<StraightSkeleton>, IStatusProv
     [Output(Guid = "4fa8de00-a7f4-4487-a725-f8b4170d3b63")]
     public readonly Slot<Geometry> Result = new();
 
+    /// <summary>True for one evaluation after Result received a new geometry, e.g. when an async computation finished.</summary>
+    [Output(Guid = "baba88fe-c01d-4d98-a4bb-e36feb8d3a56")]
+    public readonly Slot<bool> HasChanged = new();
+
     public StraightSkeleton()
     {
         Result.UpdateAction = Update;
+        HasChanged.UpdateAction = UpdateHasChanged;
     }
+
+    private void UpdateHasChanged(EvaluationContext context) => _resultChange.Update(context, Result, HasChanged);
 
     private void Update(EvaluationContext context)
     {
@@ -47,6 +54,7 @@ internal sealed class StraightSkeleton : Instance<StraightSkeleton>, IStatusProv
         {
             _asyncComputation.WaitForPending(Result);
             Result.Value = null!;
+            _resultChange.Mark();
             _statusMessage = "No closed curves or polygons.";
             return;
         }
@@ -62,11 +70,15 @@ internal sealed class StraightSkeleton : Instance<StraightSkeleton>, IStatusProv
                 _statusMessage = _buildStatus;
             }
 
+            if (_asyncComputation.HasNewResult)
+                _resultChange.Mark();
+
             return;
         }
 
         _asyncComputation.WaitForPending(Result);
         Result.Value = Build(source, height, tolerance, mode, CancellationToken.None);
+        _resultChange.Mark();
         _statusMessage = _buildStatus;
     }
 
@@ -658,6 +670,7 @@ internal sealed class StraightSkeleton : Instance<StraightSkeleton>, IStatusProv
     private const float MaxRetryCollinearTolerance = 8e-3f;
 
     private readonly AsyncComputation<Geometry> _asyncComputation = new();
+    private readonly ResultChangePulse _resultChange = new();
     private volatile string _buildStatus = string.Empty;
     private string _statusMessage = string.Empty;
 

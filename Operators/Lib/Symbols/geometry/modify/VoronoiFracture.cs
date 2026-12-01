@@ -27,10 +27,17 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
     [Output(Guid = "48e5a9c1-d637-4b80-92f4-5c1e8b0d7a26")]
     public readonly Slot<Geometry> Result = new();
 
+    /// <summary>True for one evaluation after Result received a new geometry, e.g. when an async computation finished.</summary>
+    [Output(Guid = "1fccc225-942c-42f6-9a1e-5b67fc46f991")]
+    public readonly Slot<bool> HasChanged = new();
+
     public VoronoiFracture()
     {
         Result.UpdateAction = Update;
+        HasChanged.UpdateAction = UpdateHasChanged;
     }
+
+    private void UpdateHasChanged(EvaluationContext context) => _resultChange.Update(context, Result, HasChanged);
 
     private void Update(EvaluationContext context)
     {
@@ -39,6 +46,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         if (source == null || source.PrimitiveCount == 0)
         {
             Result.Value = original;
+            _resultChange.Mark();
             return;
         }
 
@@ -57,6 +65,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         if (_seeds.Count < 2)
         {
             Result.Value = original;
+            _resultChange.Mark();
             return;
         }
 
@@ -85,12 +94,16 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                                                       return target;
                                                   });
             Result.Value = result != null ? _curves.Combine(result, original) : original;
+            if (_asyncComputation.HasNewResult)
+                _resultChange.Mark();
+
             return;
         }
 
         _asyncComputation.WaitForPending(Result);
         Build(_output, source, _seeds.ToArray(), fillInterior, sourceIsClosed, CancellationToken.None);
         Result.Value = _curves.Combine(_output, original);
+        _resultChange.Mark();
     }
 
     /// <summary>
@@ -1980,6 +1993,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
     private readonly Geometry _output = new();
     private readonly AsyncComputation<Geometry> _asyncComputation = new();
+    private readonly ResultChangePulse _resultChange = new();
     private readonly List<Vector3> _seeds = [];
     private readonly GeometryStats _sourceStats = new();
 

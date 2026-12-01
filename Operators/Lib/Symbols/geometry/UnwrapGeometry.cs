@@ -301,10 +301,17 @@ internal sealed class UnwrapGeometry : Instance<UnwrapGeometry>, IProgressProvid
     [Output(Guid = "62b96028-0b4e-4040-a3c5-931d7bb747a7")]
     public readonly Slot<Geometry> Result = new();
 
+    /// <summary>True for one evaluation after Result received a new geometry, e.g. when an async computation finished.</summary>
+    [Output(Guid = "35cc7fe6-2c65-40b6-9146-9c9ec7c5fd76")]
+    public readonly Slot<bool> HasChanged = new();
+
     public UnwrapGeometry()
     {
         Result.UpdateAction = Update;
+        HasChanged.UpdateAction = UpdateHasChanged;
     }
+
+    private void UpdateHasChanged(EvaluationContext context) => _resultChange.Update(context, Result, HasChanged);
 
     private void Update(EvaluationContext context)
     {
@@ -320,6 +327,7 @@ internal sealed class UnwrapGeometry : Instance<UnwrapGeometry>, IProgressProvid
         if (source == null || source.PrimitiveCount == 0 || source.VertexCount == 0)
         {
             Result.Value = original;
+            _resultChange.Mark();
             return;
         }
 
@@ -337,12 +345,16 @@ internal sealed class UnwrapGeometry : Instance<UnwrapGeometry>, IProgressProvid
                                                       return target;
                                                   });
             Result.Value = _curves.Combine(result, original) ?? original;
+            if (_asyncComputation.HasNewResult)
+                _resultChange.Mark();
+
             return;
         }
 
         _asyncComputation.WaitForPending(Result);
         Build(_output, source, angleDegrees, padding, toTexCoord2, mode, CancellationToken.None);
         Result.Value = _curves.Combine(_output, original) ?? original;
+        _resultChange.Mark();
     }
 
     private void Build(Geometry target, Geometry source, float angleDegrees, float padding, bool toTexCoord2, UnwrapModes mode,
@@ -1040,6 +1052,7 @@ internal sealed class UnwrapGeometry : Instance<UnwrapGeometry>, IProgressProvid
 
     private readonly Geometry _output = new();
     private readonly AsyncComputation<Geometry> _asyncComputation = new();
+    private readonly ResultChangePulse _resultChange = new();
 
     /** The op works on the polygons; the curves are appended to its result unchanged. */
     private readonly GeometryPolygonFilter _polygons = new();
