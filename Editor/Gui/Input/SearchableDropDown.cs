@@ -105,10 +105,10 @@ public static class SearchableDropDown
             // Tooltip flag is internal but is the only practical way to escape a parent modal's
             // clip rect (matches the pattern used in AssetInputWithTypeAheadSearch). Popup is
             // avoided because it conflicts with manual _activeInputId tracking.
-            var popupPos = new Vector2(ImGui.GetItemRectMin().X, ImGui.GetItemRectMax().Y);
-            var popupSize = new Vector2(ImGui.GetItemRectSize().X, 320 * T3Ui.UiScaleFactor);
-            ImGui.SetNextWindowPos(popupPos);
-            ImGui.SetNextWindowSize(popupSize);
+            var popupArea = ImGuiUtils.PlaceDropDownList(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(),
+                                                         new Vector2(ImGui.GetItemRectSize().X, 320 * T3Ui.UiScaleFactor));
+            ImGui.SetNextWindowPos(popupArea.Min);
+            ImGui.SetNextWindowSize(popupArea.GetSize());
 
             ImGui.PushStyleColor(ImGuiCol.ChildBg, UiColors.BackgroundFull.Rgba);
             ImGui.PushStyleColor(ImGuiCol.PopupBg, UiColors.BackgroundFull.Rgba);

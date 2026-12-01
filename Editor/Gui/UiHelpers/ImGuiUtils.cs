@@ -30,4 +30,36 @@ internal static class ImGuiUtils
     {
         ImGui.SetCursorPos(ImGui.GetCursorStartPos());
     }
+
+    /// <summary>
+    /// Returns the screen area for a drop-down list of <paramref name="listSize"/> attached to an item. It opens
+    /// below the item, or above it when the window has no room below. Where neither side fits, it takes the
+    /// roomier side and gets shorter. It is also shifted left to stay inside the window.
+    /// </summary>
+    public static ImRect PlaceDropDownList(Vector2 itemMin, Vector2 itemMax, Vector2 listSize)
+    {
+        var viewport = ImGui.GetMainViewport();
+        var windowMin = viewport.Pos;
+        var windowMax = viewport.Pos + viewport.Size;
+
+        var spaceBelow = windowMax.Y - itemMax.Y;
+        var spaceAbove = itemMin.Y - windowMin.Y;
+
+        float top;
+        float height;
+        if (listSize.Y <= spaceBelow || spaceBelow >= spaceAbove)
+        {
+            height = MathF.Min(listSize.Y, spaceBelow);
+            top = itemMax.Y;
+        }
+        else
+        {
+            height = MathF.Min(listSize.Y, spaceAbove);
+            top = itemMin.Y - height;
+        }
+
+        var left = MathF.Floor(MathF.Max(MathF.Min(itemMin.X, windowMax.X - listSize.X), windowMin.X));
+        top = MathF.Floor(top);
+        return new ImRect(new Vector2(left, top), new Vector2(left + listSize.X, top + height));
+    }
 }

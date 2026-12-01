@@ -168,7 +168,9 @@ internal static class AssetInputWithTypeAheadSearch
 
             shouldUpdateScroll |= justOpened;
 
-            if (DrawMatches(new Vector2(ImGui.GetItemRectMin().X, ImGui.GetItemRectMax().Y),
+            var listArea = ImGuiUtils.PlaceDropDownList(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), MatchListSizePx * T3Ui.UiScaleFactor);
+            if (DrawMatches(listArea.Min,
+                            listArea.GetSize(),
                             State.Matches,
                             ref State.SelectedMatchIndex,
                             State.SearchString,
@@ -201,10 +203,10 @@ internal static class AssetInputWithTypeAheadSearch
     }
 
     /// <summary>
-    /// Draws the list of matching assets as a floating window of <see cref="MatchListSizePx"/> at the given screen position.
+    /// Draws the list of matching assets as a floating window at the given screen position.
     /// </summary>
     /// <returns>True if an asset was clicked</returns>
-    internal static bool DrawMatches(Vector2 position, List<Asset> matches, ref int selectedMatchIndex,
+    internal static bool DrawMatches(Vector2 position, Vector2 size, List<Asset> matches, ref int selectedMatchIndex,
                                      string searchString, bool isSearchResultWindowOpen, bool justOpened, bool shouldUpdateScroll,
                                      out string selectedPath,
                                      out bool clickedOutside,
@@ -222,7 +224,7 @@ internal static class AssetInputWithTypeAheadSearch
                                        | ImGuiWindowFlags.Tooltip // ugly as f**k. Sadly .PopUp will lead to random crashes.
                                        | ImGuiWindowFlags.NoFocusOnAppearing;
 
-        ImGui.SetNextWindowSize(MatchListSizePx * T3Ui.UiScaleFactor);
+        ImGui.SetNextWindowSize(size);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, UiColors.BackgroundFull.Rgba);
         if (ImGui.Begin("##typeAheadSearchPopup", ref isSearchResultWindowOpen, flags))
         {

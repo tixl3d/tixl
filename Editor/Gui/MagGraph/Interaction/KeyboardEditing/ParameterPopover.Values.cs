@@ -257,7 +257,7 @@ internal static partial class ParameterPopover
         var position = new Vector2(MathF.Floor((_popoverRect.Min.X + _popoverRect.Max.X - listSize.X) / 2),
                                    MathF.Floor(_popoverRect.Min.Y - listSize.Y - gap));
 
-        var wasClicked = AssetInputWithTypeAheadSearch.DrawMatches(position, _assetMatches, ref _optionFocus, _valueText,
+        var wasClicked = AssetInputWithTypeAheadSearch.DrawMatches(position, listSize, _assetMatches, ref _optionFocus, _valueText,
                                                                    isSearchResultWindowOpen: true, justOpened: false, _scrollToFocusedAsset,
                                                                    out var clickedAddress, out _, out _isAssetListHovered);
         _scrollToFocusedAsset = false;
