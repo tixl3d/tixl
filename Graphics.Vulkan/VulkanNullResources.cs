@@ -42,7 +42,18 @@ internal sealed unsafe class VulkanNullResources : IDisposable
 
         _sampledView = (VulkanTextureView)backend.CreateTextureView(_sampledTexture, viewDescription, "null texture view");
         _storageView = (VulkanTextureView)backend.CreateTextureView(_storageTexture, viewDescription, "null storage view");
-        _sampler = (VulkanSampler)backend.CreateSampler(new SamplerDescription { MaxAnisotropy = 1, MaxLod = 1 }, "null sampler");
+        // D3D11 samples an unbound slot with its default state: trilinear, clamped, no LOD limit. Many ops bind no sampler
+        // and rely on that, e.g. gradient lookups at t = 1 that would wrap to the first color with Repeat.
+        _sampler = (VulkanSampler)backend.CreateSampler(new SamplerDescription
+                                                            {
+                                                                MinFilter = FilterMode.Linear,
+                                                                MagFilter = FilterMode.Linear,
+                                                                MipFilter = FilterMode.Linear,
+                                                                AddressU = AddressMode.ClampToEdge,
+                                                                AddressV = AddressMode.ClampToEdge,
+                                                                AddressW = AddressMode.ClampToEdge,
+                                                                MaxAnisotropy = 1,
+                                                            }, "null sampler");
 
         _buffer = (VulkanBuffer)backend.CreateBuffer(new GpuBufferDescription
                                                          {
