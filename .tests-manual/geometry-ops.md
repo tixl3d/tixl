@@ -126,6 +126,9 @@ across it and pin the fracture's output.
   input (a plane cuts such a shape in several separate loops, and each has to
   become its own cap).
 - No chunk shows a huge flat face spanning the whole model.
+- No chunk reaches outside the input's silhouette. In a front view, turning on the
+  geometry view's wireframe must show every cut face inside the outline, with no
+  triangles bridging the empty space between letters.
 - Isolating single chunks with `[FilterGeoPartsByIndex]` shows closed pieces.
 
 ## Step: Sweeping the seed orientation

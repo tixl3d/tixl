@@ -95,6 +95,8 @@ Many operators produce geometry with several parts: one per glyph, OBJ group or 
 
 - [ScatterPointsInVolume] places a fixed number of points inside a box or a closed geometry. The same **Seed** always gives the same points.
 - [VoronoiFracture] cuts the geometry into one cell per seed point. Cut faces are marked, so they can be styled separately from the outer surface.
+
+![How VoronoiFracture builds a chunk: the surface pieces inside a cell plus cap faces on the cell planes](../images/ProceduralGeometry/voronoi-fracture.png)
 - [SeparateLooseParts] splits geometry into one part per unconnected piece.
 - [ExplodeGeometry] moves parts away from the center (**Distance**) and shrinks them (**Shrink**).
 - [FilterGeoPartsByIndex] and [FilterGeoPartsInBox] keep only some parts — the quickest way to inspect a single chunk.

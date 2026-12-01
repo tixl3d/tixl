@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using CDT;
 using Lib.Utils;
-using LibTessDotNet;
 using T3.Core.Utils;
 
 namespace Lib.geometry.modify;
@@ -18,10 +18,11 @@ namespace Lib.geometry.modify;
 /// interpolate its point and vertex attributes; cap faces and points only on caps get zeros.
 /// Cells are computed in parallel; per cell only the planes that can actually reach
 /// the cell are applied (nearest seeds first, stop once the bisector lies beyond the
-/// cell's bounding radius).
+/// cell's bounding radius). Concave faces and faces with bridge slits are split into triangles before
+/// clipping, because a cut through a slit can leave surface fragments in empty space.
 /// </summary>
 [Guid("70d8f2b5-3a41-4c96-8e2d-b09c6f5e1a73")]
-[ExportDependencies("LibTessDotNet.dll")]
+[ExportDependencies("CDT.Core.dll")]
 internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProvider
 {
     [Output(Guid = "48e5a9c1-d637-4b80-92f4-5c1e8b0d7a26")]
@@ -460,8 +461,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
             var surfaceCount = _polygons.Count;
             if (_planeCapped.Length < _planes.Count)
+            {
                 _planeCapped = new bool[_planes.Count];
+                _planeCoplanar = new bool[_planes.Count];
+            }
+
             Array.Clear(_planeCapped, 0, _planes.Count);
+            Array.Clear(_planeCoplanar, 0, _planes.Count);
 
             // All cuts first: where a cut ends on the edge two planes share, both planes must
             // subdivide that edge at the same point, or their caps meet in a T-junction.
@@ -501,7 +507,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 BuildCapsForPlane(planeNormal, planeOffset, planeIndex, hullFace, fillInterior, insideTester);
             }
 
-            CloseFacesBorderingCaps(surfaceCount);
+            CloseFacesWithoutCuts(insideTester);
             _polygonPool.ReturnAll(_hull);
 
             // Emit with per-cell point dedup so each chunk is watertight
@@ -1023,13 +1029,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
         /// <summary>
         /// Builds the cap(s) of one plane: the part of the cell's face on that plane that lies
-        /// inside the solid. The face is tessellated with every cut segment as a constraint (a
-        /// degenerate there-and-back contour; the tessellator never lets an output edge cross
-        /// an input edge), which splits it into regions bounded by cuts and hull edges. Each
-        /// region is kept or dropped by probing the solid just inside the cell at its centroid.
-        /// No chaining, no walking the hull, no assumption about the winding of the cuts: a
-        /// concave cross section that meets the hull in several places yields several regions,
-        /// and a region enclosed by a cut loop becomes a hole by the same probe.
+        /// inside the solid. The face is triangulated with a constrained Delaunay triangulation:
+        /// the hull loop bounds it and every cut segment is a constraint, so the edges of the
+        /// triangulation separate exactly the regions the solid's surface cuts the face into.
+        /// Each region is kept or dropped by probing the solid just inside the cell at its
+        /// centroid. No chaining, no walking the hull, no assumption about the winding of the
+        /// cuts: a concave cross section that meets the hull in several places yields several
+        /// regions, and a region enclosed by a cut loop is a separate region too.
         /// </summary>
         private void BuildCapsForPlane(Vector3 planeNormal, float planeOffset, int planeIndex, Polygon? hullFace,
                                        bool fillInterior, MeshInsideTester insideTester)
@@ -1068,14 +1074,25 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     _coplanar.Add(polygon);
             }
 
+            _planeCoplanar[planeIndex] = _coplanar.Count > 0;
+
+            PlaneBasis(planeNormal, out var u, out var v);
+            _capU = u;
+            _capV = v;
+            _capVertices.Clear();
+            _capDelaunayVertices.Clear();
+            _capBuckets.Clear();
+            _capConstraints.Clear();
+            _capConstraintKeys.Clear();
+
             // Every cut endpoint of any plane that lies on one of this face's edges becomes a
             // contour vertex, so neighbouring faces split their common edge the same way
-            _hullContour.Clear();
+            _hullIds.Clear();
             for (var i = 0; i < _hullLoop.Count; i++)
             {
                 var a = _hullLoop[i];
                 var b = _hullLoop[(i + 1) % _hullLoop.Count];
-                _hullContour.Add(new ContourVertex(ToVec3(a)));
+                _hullIds.Add(AddCapVertex(a));
                 var ab = b - a;
                 var lengthSq = ab.LengthSquared();
                 if (lengthSq < _weldEpsilonSq)
@@ -1104,23 +1121,23 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 _edgePoints.Sort((x, y) => x.T.CompareTo(y.T));
                 foreach (var (_, point) in _edgePoints)
                 {
-                    _hullContour.Add(new ContourVertex(ToVec3(point)));
+                    _hullIds.Add(AddCapVertex(point));
                 }
             }
 
-            var tess = new Tess();
-            tess.AddContour(_hullContour.ToArray(), ContourOrientation.Original);
-            // A two-vertex contour is discarded as degenerate, so each cut becomes a hair-thin
-            // quad instead: its long edge is honoured by the tessellation, and the quad's own
-            // region is recognised and dropped below. Endpoints on the hull are contour
-            // vertices of the hull (inserted above with identical coordinates), so the quad
-            // seals against it exactly; reaching past the end instead would cross a shallow
-            // hull edge far from the endpoint and leave a stray vertex there.
-            var constraintWidth = _weldEpsilon * 0.1f;
-            _constraints.Clear();
+            if (_hullIds.Count < 3)
+                return;
+
+            for (var i = 0; i < _hullIds.Count; i++)
+            {
+                AddCapConstraint(_hullIds[i], _hullIds[(i + 1) % _hullIds.Count]);
+            }
+
+            // Cuts and coplanar outlines as constraint edges; a region boundary is then exactly
+            // an edge of the triangulation and needs no offset or tolerance test.
             foreach (var (from, to) in _cutSegments)
             {
-                AddConstraint(tess, SnapToHullEdge(from.Position), SnapToHullEdge(to.Position), planeNormal, constraintWidth);
+                AddCapConstraint(AddCapVertex(SnapToHullEdge(from.Position)), AddCapVertex(SnapToHullEdge(to.Position)));
             }
 
             foreach (var polygon in _coplanar)
@@ -1128,18 +1145,42 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 var outline = polygon.Vertices;
                 for (var i = 0; i < outline.Count; i++)
                 {
-                    AddConstraint(tess, outline[i].Position, outline[(i + 1) % outline.Count].Position, planeNormal, constraintWidth);
+                    AddCapConstraint(AddCapVertex(outline[i].Position), AddCapVertex(outline[(i + 1) % outline.Count].Position));
                 }
             }
 
-            tess.Tessellate(WindingRule.NonZero, ElementType.Polygons, CapPolygonSize, null, ToVec3(planeNormal));
+            _capTriangles.Clear();
+            try
+            {
+                var triangulation = new Triangulation<double>();
+                triangulation.InsertVertices(_capDelaunayVertices);
+                triangulation.InsertEdges(_capConstraints);
+                // The hull loop is the outer boundary. A closed cut loop is a region boundary, not a
+                // hole: the region inside it is a cap face of the solid's cross-section.
+                triangulation.EraseOuterTriangles();
+                foreach (var triangle in triangulation.Triangles.Span)
+                {
+                    if (triangle.V0 < 0 || triangle.V1 < 0 || triangle.V2 < 0
+                        || triangle.V0 >= _capVertices.Count || triangle.V1 >= _capVertices.Count || triangle.V2 >= _capVertices.Count)
+                        continue;
 
-            // Triangles that touch across an edge that is not a cut belong to the same region
-            // and share one verdict. Probing every triangle on its own fails for the thin ones
-            // hugging a cut: nudged a little into the cell, their centroid is already outside.
-            var vertices = tess.Vertices;
-            var elements = tess.Elements;
-            var triangleCount = tess.ElementCount;
+                    _capTriangles.Add(triangle.V0);
+                    _capTriangles.Add(triangle.V1);
+                    _capTriangles.Add(triangle.V2);
+                }
+            }
+            catch (Exception)
+            {
+                // Intersecting or degenerate constraints: leave the face open instead of guessing.
+                return;
+            }
+
+            var triangleCount = _capTriangles.Count / 3;
+            if (triangleCount == 0)
+                return;
+
+            // Triangles that touch across an edge that is not a constraint belong to the same
+            // region and share one verdict.
             _regionOf.Clear();
             _regionArea.Clear();
             _regionBest.Clear();
@@ -1157,9 +1198,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             {
                 for (var k = 0; k < 3; k++)
                 {
-                    var a = elements[t * 3 + k];
-                    var b = elements[t * 3 + (k + 1) % 3];
-                    if (a == Tess.Undef || b == Tess.Undef)
+                    var a = _capTriangles[t * 3 + k];
+                    var b = _capTriangles[t * 3 + (k + 1) % 3];
+                    if (_capConstraintKeys.Contains(PackEdge(a, b)))
                         continue;
 
                     var key = a < b ? (a, b) : (b, a);
@@ -1169,16 +1210,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                         continue;
                     }
 
-                    if (!IsOnCut(vertices[a].Position, vertices[b].Position, constraintWidth * 2))
-                        Union(t, other);
+                    Union(t, other);
                 }
             }
 
-            // Each region probes the solid at its largest triangle, a little into the cell
-            // (the cell lies on the negative side of its planes)
             for (var t = 0; t < triangleCount; t++)
             {
-                if (!TryGetTriangle(vertices, elements, t, out var p0, out var p1, out var p2))
+                if (!TryGetCapTriangle(t, out var p0, out var p1, out var p2))
                     continue;
 
                 var area = Vector3.Cross(p1 - p0, p2 - p0).Length();
@@ -1191,22 +1229,12 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 }
             }
 
+            // Each region probes the solid at its largest triangle, a little into the cell
+            // (the cell lies on the negative side of its planes)
             var probeOffset = planeNormal * (_weldEpsilon * 2);
-            PlaneBasis(planeNormal, out var u, out var v);
             _regionInside.Clear();
             for (var t = 0; t < triangleCount; t++)
             {
-                if (!TryGetTriangle(vertices, elements, t, out var p0, out var p1, out var p2))
-                    continue;
-
-                // Cut endpoints on one line (a plane meeting a flat face along it) give the
-                // tessellator needle triangles with garbage normals; their height is float noise.
-                // Real thin cap triangles are far taller than the constraint width.
-                var normal = Vector3.Cross(p1 - p0, p2 - p0);
-                var perimeter = Vector3.Distance(p0, p1) + Vector3.Distance(p1, p2) + Vector3.Distance(p2, p0);
-                if (normal.Length() < perimeter * constraintWidth || IsInsideConstraintQuad(p0, p1, p2, constraintWidth * 2))
-                    continue;
-
                 var region = Find(t);
                 if (!_regionInside.TryGetValue(region, out var inside))
                 {
@@ -1214,9 +1242,14 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     // sliver between a hull corner and the surface: its probe lands inside the
                     // solid by a hair and would claim a face that welding then folds onto the
                     // surface. Thin triangles inside real regions are unaffected.
+                    // Both probes must agree: the point on the plane decides whether the plane region is
+                    // inside, the point nudged into the cell separates it from the surface when the plane
+                    // runs through it. A probe only inside the cell would cap faces that lie just outside
+                    // the surface, because the cell side of a near-tangent plane is already solid.
                     var probe = _regionBest[region];
                     inside = _regionArea[region] >= _regionBestPerimeter[region] * _weldEpsilon * 0.5f
                              && !IsCoveredByCoplanar(probe, u, v)
+                             && insideTester.IsInside(probe)
                              && insideTester.IsInside(probe - probeOffset);
                     _regionInside[region] = inside;
                 }
@@ -1239,11 +1272,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             // fall back to their triangles.
             foreach (var (_, triangles) in _regionTriangles)
             {
-                if (!TryEmitRegionPolygon(vertices, elements, triangles, planeNormal, planeIndex))
+                if (!TryEmitRegionPolygon(triangles, planeNormal, planeIndex))
                 {
                     foreach (var t in triangles)
                     {
-                        TryGetTriangle(vertices, elements, t, out var p0, out var p1, out var p2);
+                        TryGetCapTriangle(t, out var p0, out var p1, out var p2);
                         EmitCap(planeNormal, planeIndex, p0, p1, p2);
                     }
                 }
@@ -1273,11 +1306,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         /// when the outline isn't one simple loop - a hole, or a pinch point - so the caller
         /// keeps the triangles instead.
         /// </summary>
-        private bool TryEmitRegionPolygon(ContourVertex[] vertices, int[] elements, List<int> triangles, Vector3 planeNormal, int planeIndex)
+        private bool TryEmitRegionPolygon(List<int> triangles, Vector3 planeNormal, int planeIndex)
         {
             if (triangles.Count == 1)
             {
-                TryGetTriangle(vertices, elements, triangles[0], out var q0, out var q1, out var q2);
+                TryGetCapTriangle(triangles[0], out var q0, out var q1, out var q2);
                 EmitCap(planeNormal, planeIndex, q0, q1, q2);
                 return true;
             }
@@ -1287,12 +1320,12 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             _directedEdges.Clear();
             foreach (var t in triangles)
             {
-                var a = elements[t * 3];
-                var b = elements[t * 3 + 1];
-                var c = elements[t * 3 + 2];
-                var pa = ToVector(vertices[a].Position);
-                var pb = ToVector(vertices[b].Position);
-                var pc = ToVector(vertices[c].Position);
+                var a = _capTriangles[t * 3];
+                var b = _capTriangles[t * 3 + 1];
+                var c = _capTriangles[t * 3 + 2];
+                var pa = _capVertices[a];
+                var pb = _capVertices[b];
+                var pc = _capVertices[c];
                 if (Vector3.Dot(Vector3.Cross(pb - pa, pc - pa), planeNormal) < 0)
                     (b, c) = (c, b);
 
@@ -1328,7 +1361,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             var current = start;
             for (var guard = 0; guard <= _nextOnOutline.Count; guard++)
             {
-                cap.Vertices.Add(new Vertex(ToVector(vertices[current].Position), planeNormal));
+                cap.Vertices.Add(new Vertex(_capVertices[current], planeNormal));
                 current = _nextOnOutline[current];
                 if (current == start)
                     break;
@@ -1340,12 +1373,69 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 return false;
             }
 
+            // CDT winds counter-clockwise; the cap faces away from the chunk, like EmitCap.
+            if (Vector3.Dot(NewellNormal(cap), planeNormal) < 0)
+                cap.Vertices.Reverse();
+
             _polygons.Add(cap);
             _planeCapped[planeIndex] = true;
             return true;
         }
 
-        private static Vector3 ToVector(Vec3 v) => new(v.X, v.Y, v.Z);
+        /// <summary>Returns the index of a cap vertex at this position, welding within the weld tolerance.</summary>
+        private int AddCapVertex(Vector3 position)
+        {
+            var x = Vector3.Dot(position, _capU);
+            var y = Vector3.Dot(position, _capV);
+            var kx = (int)MathF.Floor(x / _weldEpsilon);
+            var ky = (int)MathF.Floor(y / _weldEpsilon);
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    if (!_capBuckets.TryGetValue((kx + dx, ky + dy), out var ids))
+                        continue;
+
+                    foreach (var id in ids)
+                    {
+                        if (Vector3.DistanceSquared(_capVertices[id], position) < _weldEpsilonSq)
+                            return id;
+                    }
+                }
+            }
+
+            var vertex = _capVertices.Count;
+            _capVertices.Add(position);
+            _capDelaunayVertices.Add(new V2d<double>(x, y));
+            if (!_capBuckets.TryGetValue((kx, ky), out var bucket))
+            {
+                bucket = [];
+                _capBuckets[(kx, ky)] = bucket;
+            }
+
+            bucket.Add(vertex);
+            return vertex;
+        }
+
+        /** Adds a constraint edge once; CDT rejects duplicates and self edges. */
+        private void AddCapConstraint(int a, int b)
+        {
+            if (a == b || !_capConstraintKeys.Add(PackEdge(a, b)))
+                return;
+
+            _capConstraints.Add(new Edge(a, b));
+        }
+
+        private static long PackEdge(int a, int b) => a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+
+        private bool TryGetCapTriangle(int triangle, out Vector3 p0, out Vector3 p1, out Vector3 p2)
+        {
+            var start = triangle * 3;
+            p0 = _capVertices[_capTriangles[start]];
+            p1 = _capVertices[_capTriangles[start + 1]];
+            p2 = _capVertices[_capTriangles[start + 2]];
+            return true;
+        }
 
         /// <summary>A point within the weld tolerance of a hull edge, projected onto it (same arithmetic as the contour insertion).</summary>
         private Vector3 SnapToHullEdge(Vector3 point)
@@ -1370,85 +1460,6 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             }
 
             return point;
-        }
-
-        /// <summary>One cut as a hair-thin quad; see BuildCapsForPlane.</summary>
-        private void AddConstraint(Tess tess, Vector3 from, Vector3 to, Vector3 planeNormal, float width)
-        {
-            var along = to - from;
-            if (along.LengthSquared() < DegenerateEpsilonSq)
-                return;
-
-            var direction = Vector3.Normalize(along);
-            _constraints.Add((from, to));
-            // Chamfered at 45 degrees: a perpendicular side edge would cross a hull edge or the
-            // next cut, when those run at a shallow angle, far from the corner - beyond what
-            // welding merges. With the chamfer every such crossing stays within a width or two
-            // of the corner, and the offset corners themselves weld onto the base corners.
-            var side = Vector3.Normalize(Vector3.Cross(planeNormal, direction)) * width;
-            var inset = direction * MathF.Min(width, along.Length() * 0.25f);
-            tess.AddContour([
-                                new ContourVertex(ToVec3(from)),
-                                new ContourVertex(ToVec3(to)),
-                                new ContourVertex(ToVec3(to + side - inset)),
-                                new ContourVertex(ToVec3(from + side + inset)),
-                            ], ContourOrientation.Original);
-        }
-
-        private static bool TryGetTriangle(ContourVertex[] vertices, int[] elements, int t, out Vector3 p0, out Vector3 p1, out Vector3 p2)
-        {
-            var i0 = elements[t * 3];
-            var i1 = elements[t * 3 + 1];
-            var i2 = elements[t * 3 + 2];
-            if (i0 == Tess.Undef || i1 == Tess.Undef || i2 == Tess.Undef)
-            {
-                p0 = p1 = p2 = default;
-                return false;
-            }
-
-            p0 = ToVector3(vertices[i0].Position);
-            p1 = ToVector3(vertices[i1].Position);
-            p2 = ToVector3(vertices[i2].Position);
-            return true;
-        }
-
-        /// <summary>A triangle whose three corners all lie within one constraint quad is the quad itself, not cap.</summary>
-        private bool IsInsideConstraintQuad(Vector3 p0, Vector3 p1, Vector3 p2, float reach)
-        {
-            var reachSq = reach * reach;
-            foreach (var (start, end) in _constraints)
-            {
-                if (DistanceToSegmentSq(p0, start, end) < reachSq
-                    && DistanceToSegmentSq(p1, start, end) < reachSq
-                    && DistanceToSegmentSq(p2, start, end) < reachSq)
-                    return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>True if both ends of an edge lie on the same cut segment - the edge then separates regions.</summary>
-        private bool IsOnCut(Vec3 a, Vec3 b, float reach)
-        {
-            var pa = ToVector3(a);
-            var pb = ToVector3(b);
-            var reachSq = reach * reach;
-            foreach (var (start, end) in _constraints)
-            {
-                if (DistanceToSegmentSq(pa, start, end) < reachSq
-                    && DistanceToSegmentSq(pb, start, end) < reachSq)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static float DistanceToSegmentSq(Vector3 p, Vector3 a, Vector3 b)
-        {
-            var ab = b - a;
-            var lengthSq = ab.LengthSquared();
-            var t = lengthSq > 1e-20f ? Math.Clamp(Vector3.Dot(p - a, ab) / lengthSq, 0f, 1f) : 0f;
-            return Vector3.DistanceSquared(p, a + ab * t);
         }
 
         private int Find(int t)
@@ -1528,61 +1539,28 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             v = Vector3.Cross(normal, u);
         }
 
-        private static Vec3 ToVec3(Vector3 p) => new(p.X, p.Y, p.Z);
-        private static Vector3 ToVector3(Vec3 p) => new(p.X, p.Y, p.Z);
-
         /// <summary>
-        /// A cell face without any surface cut is solid if it borders a cap: its hull edges
-        /// are then edges of neighbouring caps. Closing those faces needs no inside test
-        /// and is order-independent; it repeats until nothing changes, so a run of cut-less
-        /// faces is closed from the first one that borders a cap.
+        /// A cell face without any surface cut lies entirely inside or outside the solid, because its plane
+        /// does not cross the surface. One probe on the face decides it. The probe stays on the plane: a point
+        /// nudged into the cell is already inside for a face that lies just outside the surface, which used to
+        /// cap empty space around the mesh. Faces coplanar with the surface are left to the surface itself.
         /// </summary>
-        private void CloseFacesBorderingCaps(int surfaceCount)
+        private void CloseFacesWithoutCuts(MeshInsideTester insideTester)
         {
-            var added = true;
-            while (added)
+            foreach (var hullFace in _hull)
             {
-                added = false;
-                foreach (var hullFace in _hull)
-                {
-                    var planeIndex = hullFace.PlaneIndex;
-                    if (planeIndex < 0 || _planeCapped[planeIndex] || hullFace.Vertices.Count < 3)
-                        continue;
+                var planeIndex = hullFace.PlaneIndex;
+                if (planeIndex < 0 || _planeCapped[planeIndex] || _planeCoplanar[planeIndex] || hullFace.Vertices.Count < 3)
+                    continue;
 
-                    if (!SharesEdgeWithCap(hullFace, surfaceCount))
-                        continue;
+                if (!insideTester.IsInside(Centroid(hullFace)))
+                    continue;
 
-                    var cap = _polygonPool.Rent(hullFace);
-                    cap.IsCap = true;
-                    _polygons.Add(cap);
-                    _planeCapped[planeIndex] = true;
-                    added = true;
-                }
+                var cap = _polygonPool.Rent(hullFace);
+                cap.IsCap = true;
+                _polygons.Add(cap);
+                _planeCapped[planeIndex] = true;
             }
-        }
-
-        private bool SharesEdgeWithCap(Polygon hullFace, int surfaceCount)
-        {
-            var vertices = hullFace.Vertices;
-            for (var i = 0; i < vertices.Count; i++)
-            {
-                var a = vertices[i].Position;
-                var b = vertices[(i + 1) % vertices.Count].Position;
-                for (var polygonIndex = surfaceCount; polygonIndex < _polygons.Count; polygonIndex++)
-                {
-                    var capVertices = _polygons[polygonIndex].Vertices;
-                    for (var j = 0; j < capVertices.Count; j++)
-                    {
-                        var c = capVertices[j].Position;
-                        var d = capVertices[(j + 1) % capVertices.Count].Position;
-                        if ((Vector3.DistanceSquared(a, c) < _weldEpsilonSq && Vector3.DistanceSquared(b, d) < _weldEpsilonSq)
-                            || (Vector3.DistanceSquared(a, d) < _weldEpsilonSq && Vector3.DistanceSquared(b, c) < _weldEpsilonSq))
-                            return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         private static Vector3 NewellNormal(List<Vector3> loop)
@@ -1657,6 +1635,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         }
 
         private bool[] _planeCapped = [];
+        private bool[] _planeCoplanar = [];
         private float _weldEpsilon;
         private float _planeEpsilon;
         private float _onPlaneEpsilon;
@@ -1664,10 +1643,17 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private float _weldGridScale;
         private readonly List<Vector3> _hullLoop = [];
         private readonly List<Polygon> _coplanar = [];
-        private readonly List<(Vector3 Start, Vector3 End)> _constraints = [];
         private readonly List<List<(Vertex From, Vertex To)>> _planeSegments = [];
         private readonly List<Vector3> _cellEdgePoints = [];
-        private readonly List<ContourVertex> _hullContour = [];
+        private readonly List<int> _hullIds = [];
+        private readonly List<Vector3> _capVertices = [];
+        private readonly List<V2d<double>> _capDelaunayVertices = [];
+        private readonly List<Edge> _capConstraints = [];
+        private readonly HashSet<long> _capConstraintKeys = [];
+        private readonly Dictionary<(int X, int Y), List<int>> _capBuckets = [];
+        private readonly List<int> _capTriangles = [];
+        private Vector3 _capU;
+        private Vector3 _capV;
         private readonly List<(float T, Vector3 Position)> _edgePoints = [];
         private readonly List<int> _regionOf = [];
         private readonly List<float> _regionArea = [];
@@ -1717,51 +1703,82 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         {
             var offsets = source.PrimitiveVertexOffsets;
             var corners = source.VertexPoints;
-            _polygons = new Polygon[source.PrimitiveCount];
-            _polygonMin = new Vector3[source.PrimitiveCount];
-            _polygonMax = new Vector3[source.PrimitiveCount];
+            var polygons = new List<Polygon>(source.PrimitiveCount);
+            var triangulator = new PolygonTriangulator();
             Min = new Vector3(float.MaxValue);
             Max = new Vector3(float.MinValue);
 
             for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
             {
-                var polygon = new Polygon { IsCap = false, SourceFace = faceIndex };
-                var min = new Vector3(float.MaxValue);
-                var max = new Vector3(float.MinValue);
-                for (var c = offsets[faceIndex]; c < offsets[faceIndex + 1]; c++)
+                var start = offsets[faceIndex];
+                var end = offsets[faceIndex + 1];
+
+                // A concave face or one that uses an edge twice (the bridge slit [Extrude] splices between a
+                // cap and its holes) is weakly simple: a cut through the slit or a notch can leave its two
+                // halves unpaired, and the open edge then shows up as surface in empty space. Splitting such
+                // faces into triangles first avoids that. The pieces keep the source face for attribute
+                // interpolation; convex faces keep their corners, so common quad meshes are untouched.
+                var cornerCount = end - start;
+                if (cornerCount > 3
+                    && (HasRepeatedEdge(corners, start, end) || IsConcave(source.Positions, corners, start, end))
+                    && triangulator.TryDelaunay(source.Positions, corners, start, end))
                 {
-                    var position = source.Positions[corners[c]];
-                    var normal = cornerNormals != null ? cornerNormals.Values[c] : Vector3.Zero;
-                    polygon.Vertices.Add(new Vertex(position, normal));
-                    min = Vector3.Min(min, position);
-                    max = Vector3.Max(max, position);
+                    foreach (var triangle in triangulator.Triangles)
+                    {
+                        var piece = new Polygon { IsCap = false, SourceFace = faceIndex };
+                        AddCorner(piece, source, corners, cornerNormals, start + triangle.X);
+                        AddCorner(piece, source, corners, cornerNormals, start + triangle.Y);
+                        AddCorner(piece, source, corners, cornerNormals, start + triangle.Z);
+                        polygons.Add(piece);
+                    }
+
+                    continue;
                 }
 
-                _polygons[faceIndex] = polygon;
-                _polygonMin[faceIndex] = min;
-                _polygonMax[faceIndex] = max;
+                var polygon = new Polygon { IsCap = false, SourceFace = faceIndex };
+                for (var c = start; c < end; c++)
+                    AddCorner(polygon, source, corners, cornerNormals, c);
+
+                polygons.Add(polygon);
+            }
+
+            _polygons = polygons.ToArray();
+            _polygonMin = new Vector3[_polygons.Length];
+            _polygonMax = new Vector3[_polygons.Length];
+            for (var polygonIndex = 0; polygonIndex < _polygons.Length; polygonIndex++)
+            {
+                var min = new Vector3(float.MaxValue);
+                var max = new Vector3(float.MinValue);
+                foreach (var vertex in _polygons[polygonIndex].Vertices)
+                {
+                    min = Vector3.Min(min, vertex.Position);
+                    max = Vector3.Max(max, vertex.Position);
+                }
+
+                _polygonMin[polygonIndex] = min;
+                _polygonMax[polygonIndex] = max;
                 Min = Vector3.Min(Min, min);
                 Max = Vector3.Max(Max, max);
             }
 
-            // Slightly padded bounds so the hull box strictly contains every vertex
-            // Only a hair of padding: hull edges must coincide with flat faces lying in the
-            // bounding-box planes, otherwise cut chains ending there sit "almost" on the hull
-            // and the walk inserts near-duplicate box corners (hairline slivers, open edges).
+            // Padded a hair so the hull box strictly contains every vertex: a box plane through
+            // a vertex or edge would make cut endpoints and hull corners coincide, leaving
+            // duplicate constraints and zero-area triangles. This is far below the weld
+            // tolerance, so it never changes which cap regions count as inside.
             var padding = new Vector3(1e-6f);
             Min -= padding;
             Max += padding;
 
             // Uniform grid: roughly one cell per few polygons along each axis
             var extent = Max - Min;
-            var resolution = Math.Clamp((int)MathF.Ceiling(MathF.Cbrt(source.PrimitiveCount / 4f)), 1, 64);
+            var resolution = Math.Clamp((int)MathF.Ceiling(MathF.Cbrt(_polygons.Length / 4f)), 1, 64);
             _gridResolution = resolution;
             _cellSize = new Vector3(MathF.Max(extent.X, 1e-6f) / resolution,
                                     MathF.Max(extent.Y, 1e-6f) / resolution,
                                     MathF.Max(extent.Z, 1e-6f) / resolution);
 
             var cellLists = new List<int>[resolution * resolution * resolution];
-            for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
+            for (var faceIndex = 0; faceIndex < _polygons.Length; faceIndex++)
             {
                 ToGrid(_polygonMin[faceIndex], out var x0, out var y0, out var z0);
                 ToGrid(_polygonMax[faceIndex], out var x1, out var y1, out var z1);
@@ -1786,6 +1803,65 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             {
                 cellLists[i]?.CopyTo(_gridEntries, _gridOffsets[i]);
             }
+        }
+
+        private static void AddCorner(Polygon polygon, Geometry source, int[] corners, GeometryAttribute<Vector3>? cornerNormals, int corner)
+        {
+            var position = source.Positions[corners[corner]];
+            var normal = cornerNormals != null ? cornerNormals.Values[corner] : Vector3.Zero;
+            polygon.Vertices.Add(new Vertex(position, normal));
+        }
+
+        /** True if the outline turns both ways in its dominant projection; a fan would cover its outside. */
+        private static bool IsConcave(Vector3[] positions, int[] corners, int start, int end)
+        {
+            var normal = PolygonTriangulator.GetFaceNormal(positions, corners, start, end);
+            if (normal.LengthSquared() < 1e-20f)
+                return true;
+
+            var axis = PolygonTriangulator.DominantAxis(normal);
+            var cornerCount = end - start;
+            var sign = 0;
+            for (var corner = 0; corner < cornerCount; corner++)
+            {
+                var p0 = PolygonTriangulator.Project(positions, corners, start + corner, axis);
+                var p1 = PolygonTriangulator.Project(positions, corners, start + (corner + 1) % cornerCount, axis);
+                var p2 = PolygonTriangulator.Project(positions, corners, start + (corner + 2) % cornerCount, axis);
+                var cross = (p1.X - p0.X) * (p2.Y - p1.Y) - (p1.Y - p0.Y) * (p2.X - p1.X);
+                if (MathF.Abs(cross) <= 1e-12f)
+                    continue;
+
+                var currentSign = cross > 0 ? 1 : -1;
+                if (sign == 0)
+                {
+                    sign = currentSign;
+                }
+                else if (sign != currentSign)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /** True if the face uses an edge twice, i.e. its outline is weakly simple and cannot be clipped safely. */
+        private bool HasRepeatedEdge(int[] corners, int start, int end)
+        {
+            _edgeKeys.Clear();
+            for (var corner = start; corner < end; corner++)
+            {
+                var a = corners[corner];
+                var b = corners[corner + 1 == end ? start : corner + 1];
+                if (a == b)
+                    return true;
+
+                var key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                if (!_edgeKeys.Add(key))
+                    return true;
+            }
+
+            return false;
         }
 
         public Vector3 Min { get; }
@@ -1918,6 +1994,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         }
 
         private readonly Polygon[] _polygons;
+        private readonly HashSet<long> _edgeKeys = [];
         private readonly Vector3[] _polygonMin;
         private readonly Vector3[] _polygonMax;
         private readonly int _gridResolution;
@@ -1983,7 +2060,6 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         public int SourceFace = -1;
     }
 
-    private const int CapPolygonSize = 3; // triangles: merging across a constraint edge would undo the cut
     private const float ClipToleranceFactor = 1e-6f; // of the mesh extent; below this a vertex counts as lying in the plane
     private const float OnPlaneToleranceFactor = 1e-5f; // of the mesh extent; edges within this are cut boundaries
     private const float WeldToleranceFactor = 1e-3f; // of the mesh extent; slivers below that merge
