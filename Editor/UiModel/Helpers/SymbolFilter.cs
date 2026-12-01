@@ -194,6 +194,49 @@ internal sealed class SymbolFilter
         // }
     }
 
+    /// <summary>
+    /// True if the rest of <paramref name="query"/> can be split into non-empty beginnings of the consecutive words
+    /// starting at <paramref name="wordStart"/>. Words start at index 0 and at every capital letter.
+    /// </summary>
+    private static bool MatchesWordBeginnings(string name, string query, int wordStart, int queryIndex)
+    {
+        var nameIndex = wordStart;
+        while (nameIndex < name.Length
+               && (nameIndex == wordStart || !char.IsUpper(name[nameIndex]))
+               && char.ToUpperInvariant(name[nameIndex]) == char.ToUpperInvariant(query[queryIndex]))
+        {
+            nameIndex++;
+            queryIndex++;
+            if (queryIndex == query.Length)
+                return true;
+
+            var nextWordStart = nameIndex;
+            while (nextWordStart < name.Length && !char.IsUpper(name[nextWordStart]))
+                nextWordStart++;
+
+            if (nextWordStart < name.Length && MatchesWordBeginnings(name, query, nextWordStart, queryIndex))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>True if every query character appears as a capital letter in the name, in order, e.g. "ds" in "DrawState".</summary>
+    private static bool MatchesCapitalsInOrder(string name, string query)
+    {
+        var searchStart = 0;
+        foreach (var c in query)
+        {
+            var indexInName = name.IndexOf(char.ToUpperInvariant(c), searchStart);
+            if (indexInName == -1)
+                return false;
+
+            searchStart = indexInName + 1;
+        }
+
+        return true;
+    }
+
     private static readonly List<string> _logList = [];
 
     internal static double ComputeRelevancy(SymbolUi symbolUi,
@@ -230,10 +273,12 @@ internal sealed class SymbolFilter
             relevancy *= 8.6f;
         }
 
+        // A prefix match must clearly outrank a mid-word match, or the usage-count boost decides the order
+        // and the list flips while typing (e.g. "ran" ranked TransformPoints above RandomizePoints).
         if (symbolName.StartsWith(query, StringComparison.InvariantCultureIgnoreCase))
         {
-            _logList.Add("StartsWith: x8.5");
-            relevancy *= 8.5f;
+            _logList.Add("StartsWith: x50");
+            relevancy *= 50f;
         }
         else
         {
@@ -252,28 +297,20 @@ internal sealed class SymbolFilter
         }
 
         
-        // Bump if characters match upper characters
-        // e.g. "ds" matches "DrawState"
+        // Bump if the query splits into the beginnings of consecutive words, starting with the first word:
+        // "rp" (initials) or "randp" both match "RandomizePoints". This is as deliberate as typing a prefix, so it
+        // gets the same weight (but doesn't stack with it). Skipping a word ("rp" for "RepeatAtPoints") or a
+        // single letter only gets a small bump.
         {
-            var pascalCaseMatch = true;
-            
-            var uppercaseQuery = query.ToUpper();
-            var maxIndex = 0;
-
-            foreach (var indexInName in uppercaseQuery.Select(c => symbolName.IndexOf(c, maxIndex)))
+            var startsWith = symbolName.StartsWith(query, StringComparison.InvariantCultureIgnoreCase);
+            if (!startsWith && query.Length >= 2 && MatchesWordBeginnings(symbolName, query, 0, 0))
             {
-                if (indexInName == -1)
-                {
-                    pascalCaseMatch = false;
-                    break;
-                }
-
-                maxIndex = indexInName + 1; // Move past the current character for the next search
+                _logList.Add("WordBeginnings: x50");
+                relevancy *= 50f;
             }
-
-            if (pascalCaseMatch)
+            else if (MatchesCapitalsInOrder(symbolName, query))
             {
-                _logList.Add($"PascalMatch: x4");
+                _logList.Add("PascalMatch: x4");
                 relevancy *= 4f;
             }
         }
