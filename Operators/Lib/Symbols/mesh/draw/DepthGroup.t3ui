@@ -1,0 +1,31 @@
+{
+  "FormatVersion": 3,
+  "Id": "a0ff92b3-247a-4a30-a330-f5599dbcf3f6",
+  "Description": "Applies distance-based LOD and frustum and depth culling to grouped mesh draws.\n\nMode defaults to Both. Ordinary opaque draws run first and supply depth. Direct [DrawMeshLod] inputs then render front to back by their LOD centers. Transparent draws belong in a separately ordered pass.\n\nAKA: occlusion, visibility, frustum",
+  "InputUis": [
+    {
+      "InputId": "48d48e4c-76e6-4b30-9439-39754418f086",
+      "Position": {"X": 0, "Y": 0},
+      "Description": "None uses full detail. Culling rejects objects outside the frustum or behind opaque depth. LOD selects detail by distance. Both combines LOD and culling."
+    },
+    {
+      "InputId": "71d31327-3664-4388-af17-8d06f0039e3b",
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0,
+        "Y": 0
+      },
+      "Description": "Opaque draw commands and direct [DrawMeshLod] outputs that share the same camera and depth target."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "cc71e445-0ea3-4e77-8b68-944f96b22d25",
+      "Position": {
+        "X": 300,
+        "Y": 0
+      }
+    }
+  ]
+}

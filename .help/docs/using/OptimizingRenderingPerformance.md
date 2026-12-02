@@ -54,6 +54,31 @@ when it got slower. A `*` means the test itself changed in between, so the numbe
 Debug builds of TiXL and the graphics validation layer make the CPU much slower. The window says so, and CPU
 results are only comparable with runs of the same kind.
 
+## Reducing mesh work with LOD and culling
+
+**Level of detail (LOD)** uses a detailed mesh close to the camera and a simpler mesh farther away. Connect the versions of your mesh to [DrawMeshLod]. Set **Medium Distance** and **Low Distance** to choose where each simpler version takes over.
+
+Leave **Repeated Mesh Count** at **0** for automatic detection. When each connected tier gets its mesh directly from [RepeatMeshAtPoints], TiXL reads the point count and chooses detail for each copy. The tiers must have the same number of copies in the same order. Other meshes use one LOD for the whole mesh. If they also contain repeated copies, enter the number per tier to enable per-copy LOD. Set **1** to force a single LOD.
+
+**Culling** skips geometry the camera cannot see. Frustum culling skips geometry outside the camera view. Depth culling uses depth already drawn by opaque objects to skip geometry hidden behind them.
+
+To control several draws together, connect their [DrawMeshLod] outputs and any opaque draws to a [DepthGroup]. Its **Mode** applies to the group.
+
+| Mode | Mesh detail | Culling |
+| --- | --- | --- |
+| None | Full detail | Off |
+| Culling | Full detail | On |
+| LOD | Based on camera distance | Off |
+| Both (default) | Based on camera distance | On |
+
+The **Performance** window shows three counts for the same frame.
+
+- **Total triangles** is the triangle count at full detail.
+- **Candidates** counts triangles across all mesh versions considered for drawing. This can exceed Total when several versions are considered.
+- **Rendered triangles** counts triangles sent to the GPU for drawing after LOD and culling.
+
+Compare modes at the same camera position. The triangle counts show how much geometry each mode draws. GPU frame time shows how long it takes.
+
 ## Tips
 
 - Disable frame-sync by clicking the performance graph in the application header.

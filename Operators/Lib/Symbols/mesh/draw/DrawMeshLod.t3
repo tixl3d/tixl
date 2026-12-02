@@ -1,0 +1,52 @@
+{
+  "FormatVersion": 3,
+  "Id": "50076194-6ff3-5d98-bb24-646931f6fbcd",
+  "Inputs": [
+    {
+      "Id": "723586cc-6286-53b3-a791-0767da31e857",
+      "DefaultValue": null
+    },
+    {
+      "Id": "f22a3d56-b58a-517f-9667-14590301bf34",
+      "DefaultValue": null
+    },
+    {
+      "Id": "23bd519d-3618-5ba2-9461-6fecce9a2683",
+      "DefaultValue": null
+    },
+    {
+      "Id": "eab4fcc6-cfc5-5825-b774-5795b4dbd9dd",
+      "DefaultValue": 10
+    },
+    {
+      "Id": "afa5d23e-93a2-5d73-8936-b20a3b0bc687",
+      "DefaultValue": 30
+    },
+    {
+      "Id": "79304ef7-873e-5c8f-a7c3-bd3ec0674602",
+      "DefaultValue": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      }
+    },
+    {
+      "Id": "2f329cb4-42ce-4ef0-9603-d6112c145312",
+      "DefaultValue": 0
+    },
+    {
+      "Id": "d67b5840-73ca-47e4-991f-95fcc8e0f8ab",
+      "DefaultValue": null
+    },
+    {
+      "Id": "43fec6e8-5b77-46b9-80d0-41650f0a5f02",
+      "DefaultValue": null
+    },
+    {
+      "Id": "6ab311ed-3b07-41ad-88b9-dd3c04446064",
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

@@ -26,6 +26,16 @@ public sealed class DeviceContext
     }
 
     internal readonly IGraphicsBackend Backend;
+    public bool IsSamplingTriangles => _sampleDraws;
+    private TriangleCountSample? _triangleSample;
+    private bool _sampleDraws;
+
+    /// <summary>Requests a complete frame's post-culling triangle submissions and returns the latest completed sample.</summary>
+    public TriangleSubmissionCounts? RequestTriangleCounts()
+    {
+        _triangleSample ??= new TriangleCountSample(Backend);
+        return _triangleSample.Request();
+    }
 
     public InputAssemblerStage InputAssembler { get; }
     public RasterizerStage Rasterizer { get; }
@@ -49,6 +59,7 @@ public sealed class DeviceContext
         // Loading uploads textures and generates their mips before the render loop starts, which opens a
         // frame implicitly. Adopt that one rather than starting a second.
         _commands ??= Backend.BeginFrame();
+        _sampleDraws = _triangleSample?.BeginFrame() == true;
         _renderingActive = false;
     }
 
@@ -58,6 +69,7 @@ public sealed class DeviceContext
             return;
 
         EndRendering();
+        _sampleDraws = false;
         Backend.EndFrame(_commands);
         _commands = null;
     }
@@ -112,6 +124,8 @@ public sealed class DeviceContext
             return;
 
         Commands.Draw(vertexCount, 1, startVertex, 0);
+        if (_sampleDraws)
+            _triangleSample!.Add(Translate.ToTopology(InputAssembler.PrimitiveTopology), vertexCount, 1);
     }
 
     public void DrawInstanced(int vertexCountPerInstance, int instanceCount, int startVertex, int startInstance)
@@ -120,14 +134,21 @@ public sealed class DeviceContext
             return;
 
         Commands.Draw(vertexCountPerInstance, instanceCount, startVertex, startInstance);
+        if (_sampleDraws)
+            _triangleSample!.Add(Translate.ToTopology(InputAssembler.PrimitiveTopology), vertexCountPerInstance, instanceCount);
     }
 
     public void DrawIndexed(int indexCount, int startIndex, int baseVertex)
+        => DrawIndexed(indexCount, startIndex, baseVertex, includeInSceneStats: true);
+
+    public void DrawIndexed(int indexCount, int startIndex, int baseVertex, bool includeInSceneStats)
     {
         if (!PrepareDraw())
             return;
 
         Commands.DrawIndexed(indexCount, 1, startIndex, baseVertex, 0);
+        if (_sampleDraws && includeInSceneStats)
+            _triangleSample!.Add(Translate.ToTopology(InputAssembler.PrimitiveTopology), indexCount, 1);
     }
 
     public void DrawIndexedInstanced(int indexCountPerInstance, int instanceCount, int startIndex, int baseVertex, int startInstance)
@@ -136,6 +157,8 @@ public sealed class DeviceContext
             return;
 
         Commands.DrawIndexed(indexCountPerInstance, instanceCount, startIndex, baseVertex, startInstance);
+        if (_sampleDraws)
+            _triangleSample!.Add(Translate.ToTopology(InputAssembler.PrimitiveTopology), indexCountPerInstance, instanceCount);
     }
 
     public void DrawInstancedIndirect(Buffer arguments, int alignedByteOffset)
@@ -150,6 +173,8 @@ public sealed class DeviceContext
             return;
 
         Commands.DrawIndirect(arguments.GpuBuffer, alignedByteOffset, drawCount, stride);
+        if (_sampleDraws)
+            SampleIndirect(arguments.GpuBuffer, alignedByteOffset, drawCount, stride);
     }
 
     /** Vertex count, instance count, first vertex, first instance. */
@@ -157,11 +182,26 @@ public sealed class DeviceContext
 
     /// <summary>Draws <paramref name="drawCount"/> indexed argument records <paramref name="stride"/> bytes apart with one command.</summary>
     public void DrawIndexedInstancedIndirect(Buffer arguments, int alignedByteOffset, int drawCount, int stride)
+        => DrawIndexedInstancedIndirect(arguments, alignedByteOffset, drawCount, stride, null, null);
+
+    public void DrawIndexedInstancedIndirect(Buffer arguments, int alignedByteOffset, int drawCount, int stride, int? sourceTriangleCount, int? baselineTriangleCount)
     {
         if (arguments.GpuBuffer == null || drawCount <= 0 || !PrepareDraw())
             return;
 
         Commands.DrawIndexedIndirect(arguments.GpuBuffer, alignedByteOffset, drawCount, stride);
+        if (_sampleDraws)
+            SampleIndirect(arguments.GpuBuffer, alignedByteOffset, drawCount, stride, sourceTriangleCount, baselineTriangleCount);
+    }
+
+    private void SampleIndirect(GpuBuffer arguments, int offset, int count, int stride, int? sourceTriangleCount = null, int? baselineTriangleCount = null)
+    {
+        var topology = Translate.ToTopology(InputAssembler.PrimitiveTopology);
+        if (topology is not (Topology.TriangleList or Topology.TriangleStrip))
+            return;
+
+        EndRendering();
+        _triangleSample!.CopyArguments(Commands, topology, arguments, offset, count, stride, sourceTriangleCount, baselineTriangleCount);
     }
 
     /** Index count, instance count, first index, vertex offset, first instance. */

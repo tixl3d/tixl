@@ -119,14 +119,9 @@ TextureCube<float4> PrefilteredSpecular : register(t6);
 Texture2D<float4> BRDFLookup : register(t7);
 Texture2D<float> ShadowMap : register(t8);
 
-psInput vsMain(uint id : SV_VertexID)
+psInput transformMeshVertex(PbrVertex vertex)
 {
     psInput output;
-
-    int faceIndex = id / 3; //  (id % verticesPerInstance) / 3;
-    int faceVertexIndex = id % 3;
-
-    PbrVertex vertex = PbrVertices[FaceIndices[faceIndex][faceVertexIndex]];
 
     float4 posInObject = float4(vertex.Position, 1);
 
@@ -161,6 +156,17 @@ psInput vsMain(uint id : SV_VertexID)
 
     return output;
 }
+
+psInput vsMain(uint id : SV_VertexID)
+{
+    return transformMeshVertex(PbrVertices[FaceIndices[id / 3][id % 3]]);
+}
+
+psInput vsIndexed(uint id : SV_VertexID)
+{
+    return transformMeshVertex(PbrVertices[id]);
+}
+
 
 //=== Global functions ==============================================
 /*{GLOBALS}*/

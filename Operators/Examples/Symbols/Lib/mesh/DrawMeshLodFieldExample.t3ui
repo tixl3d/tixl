@@ -1,0 +1,289 @@
+{
+  "FormatVersion": 3,
+  "Id": "0dc35ef6-55d1-4528-a308-723e817229ea"/*DrawMeshLodFieldExample*/,
+  "Description": "Draws a field of 1,000 rings and a field of 1,000 spheres with a shared wall and an animated camera.\n\nPlay the eight-bar loop to see each field switch mesh detail at 20 and 40 world units. Each field has its own [DrawMeshLod] with three [DrawMesh] material inputs. Both fields and the wall feed one [DepthGroup]. Change its Mode to switch both fields together.",
+  "InputUis": [],
+  "SymbolChildUis": [
+    {
+      "ChildId": "0193591c-26e0-55cc-c1b9-1a2736252569",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "ChildId": "0645237a-ebc0-4b79-8114-eec1e70745de",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 240.0
+      }
+    },
+    {
+      "ChildId": "0e5af120-a652-47f7-865f-c54ddc291fbf",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 618.02765
+      }
+    },
+    {
+      "ChildId": "10651091-b640-4736-81a0-dd1aea4590be",
+      "SymbolName": "Lib.mesh.generate.SphereMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 533.02765
+      }
+    },
+    {
+      "ChildId": "10c0a50b-fd0b-3800-0628-bd179b320b68",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 120.0
+      }
+    },
+    {
+      "ChildId": "12337675-71a5-74c9-4eed-b631c85f1961",
+      "SymbolName": "Lib.numbers.anim.time.Time",
+      "Position": {
+        "X": 244.0741,
+        "Y": 866.7672
+      }
+    },
+    {
+      "ChildId": "194ccafb-6be3-0dd5-10c9-8c9c2c83af85",
+      "SymbolName": "Lib.mesh.draw.DrawMeshLod",
+      "Position": {
+        "X": 640.0,
+        "Y": 150.0
+      }
+    },
+    {
+      "ChildId": "206744a4-c072-4c8a-8612-7a64ad92da91",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 378.02765
+      }
+    },
+    {
+      "ChildId": "21cdee5c-b8b6-abc4-49ee-c5ecf378412e",
+      "SymbolName": "Lib.mesh.generate.TorusMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 155.0
+      }
+    },
+    {
+      "ChildId": "2da29451-2a38-d576-944b-62caf7133ea0",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "ChildId": "4e9efa7f-b969-f140-e1ab-73136db36a79",
+      "SymbolName": "Lib.mesh.generate.TorusMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 275.0
+      }
+    },
+    {
+      "ChildId": "55ad332c-5ac6-9762-3aca-ba096950d786",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 120.0
+      }
+    },
+    {
+      "ChildId": "57e18dcd-2c29-3724-45ce-1a4910a8743d",
+      "SymbolName": "Lib.mesh.generate.CubeMesh",
+      "Position": {
+        "X": 220.0,
+        "Y": -65.21933
+      }
+    },
+    {
+      "ChildId": "5a685c1b-3ffc-4984-8ccd-49ebbb676d52",
+      "SymbolName": "Lib.mesh.generate.SphereMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 653.02765
+      }
+    },
+    {
+      "ChildId": "5c65dbb0-1583-412b-b59b-84e38e74be60",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "ChildId": "5cc80c29-7cfe-4c85-a431-edfd98b528d0",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 378.02765
+      }
+    },
+    {
+      "ChildId": "6b15fc76-95e2-4c9b-edd3-29f44788140d",
+      "SymbolName": "Lib.numbers.vec3.LerpVec3",
+      "Position": {
+        "X": 864.0741,
+        "Y": 831.92316
+      }
+    },
+    {
+      "ChildId": "86eca859-fb65-46dd-a818-cd34fc5ef237",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 618.02765
+      }
+    },
+    {
+      "ChildId": "8c015d89-7ee2-9d0d-b000-4e4c38292981",
+      "SymbolName": "Lib.mesh.generate.TorusMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 35.0
+      }
+    },
+    {
+      "ChildId": "8d03b3b0-aa0e-492a-b3c2-1f227f895d4d",
+      "SymbolName": "Lib.mesh.generate.SphereMesh",
+      "Position": {
+        "X": 80.0,
+        "Y": 413.02765
+      }
+    },
+    {
+      "ChildId": "959cb1c6-0719-0ecb-de8b-8f46be6c274a",
+      "SymbolName": "Lib.numbers.anim.animators.AnimValue",
+      "Position": {
+        "X": 664.0741,
+        "Y": 866.7672
+      }
+    },
+    {
+      "ChildId": "9712dacd-6157-43cb-b966-05ee4bc5ce5a",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 120.0
+      }
+    },
+    {
+      "ChildId": "9a9b95a2-aece-45d7-9100-a6ec9095a033",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 618.02765
+      }
+    },
+    {
+      "ChildId": "aaee38e7-8a7d-4ce8-8611-1438ddb4c904",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 498.02765
+      }
+    },
+    {
+      "ChildId": "c1f88124-db1b-b08c-bc13-32b65447c281",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 240.0
+      }
+    },
+    {
+      "ChildId": "c9948228-6474-a99b-bc3b-143be0f28dd1",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 640.0,
+        "Y": -65.21933
+      }
+    },
+    {
+      "ChildId": "cc342a05-15a7-3943-80f1-3cc65f17157a",
+      "SymbolName": "Lib.image.generate.basic.RenderTarget",
+      "Position": {
+        "X": 1240.0,
+        "Y": 160.0
+      }
+    },
+    {
+      "ChildId": "df4f1998-0afb-47ec-8734-ffe79281ad35",
+      "SymbolName": "Lib.mesh.draw.DrawMeshLod",
+      "Position": {
+        "X": 640.0,
+        "Y": 528.02765
+      }
+    },
+    {
+      "ChildId": "e8bc70db-7c7e-86a3-36d2-ac1df637eba6",
+      "SymbolName": "Lib.render.camera.Camera",
+      "Position": {
+        "X": 1040.0,
+        "Y": 140.0
+      }
+    },
+    {
+      "ChildId": "ea4b3a13-6b25-4e76-8b1a-388d3bc67b14",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 378.02765
+      }
+    },
+    {
+      "ChildId": "f040e55c-e4fd-1dc5-f64e-6147c8f2c9f7",
+      "SymbolName": "Lib.mesh.draw.DepthGroup",
+      "Position": {
+        "X": 840.0,
+        "Y": 100.0
+      }
+    },
+    {
+      "ChildId": "fa6762df-f0db-43b1-8ef5-b71773902a2d",
+      "SymbolName": "Lib.mesh.draw.DrawMesh",
+      "Position": {
+        "X": 395.0,
+        "Y": 498.02765
+      }
+    },
+    {
+      "ChildId": "fb50d08d-59e4-554d-4132-1f4bbc6c8e43",
+      "SymbolName": "Lib.point.generate.GridPoints",
+      "Position": {
+        "X": 80.0,
+        "Y": 240.00002
+      }
+    },
+    {
+      "ChildId": "ff48313f-f26c-4c65-bd49-7832caeb87bc",
+      "SymbolName": "Lib.mesh.generate.RepeatMeshAtPoints",
+      "Position": {
+        "X": 220.0,
+        "Y": 498.02765
+      }
+    }
+  ],
+  "OutputUis": [
+    {
+      "OutputId": "d40ee7c1-0819-4ce6-8473-08789d27e4fb"/*Image*/,
+      "Position": {
+        "X": 1440.0,
+        "Y": 160.0
+      }
+    }
+  ]
+}

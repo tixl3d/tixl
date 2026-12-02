@@ -86,6 +86,8 @@ internal sealed class FakeGraphicsBackend : IGraphicsBackend
     {
     }
 
+    public MappedMemory TryMapReadbackBuffer(GpuBuffer buffer) => MapForRead(buffer, 0);
+
     public MappedMemory MapForRead(GpuResource resource, int subresource) => default;
     public void Unmap(GpuResource resource, int subresource) { }
 

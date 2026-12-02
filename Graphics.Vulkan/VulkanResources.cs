@@ -137,6 +137,7 @@ internal sealed unsafe class VulkanBuffer(VulkanBackend backend, VkBuffer buffer
 
     /** The serial of the frame that last wrote the current slice, so a second write in that frame is recognised. */
     internal long SliceWrittenInFrameSerial = -1;
+    internal long LastCopyFrameSerial;
 
     /// <summary>
     /// Where a Map(WriteDiscard) lands when the buffer was already written this frame. Unmap records the bytes

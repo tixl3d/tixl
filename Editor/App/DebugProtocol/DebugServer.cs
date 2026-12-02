@@ -1527,6 +1527,10 @@ internal static class DebugServer
             renderStats[name] = count;
         }
 
+        var triangles = Program.Device?.ImmediateContext.RequestTriangleCounts();
+        renderStats["Total triangles"] = triangles?.Total;
+        renderStats["Candidates"] = triangles?.Candidates;
+        renderStats["Rendered triangles"] = triangles?.Rendered;
         result["renderStats"] = renderStats;
         result["gpuMemory"] = TryGetGpuMemoryInfo();
         result["liveGpuResources"] = Program.Device?.Backend.LiveResourceCount ?? 0;
