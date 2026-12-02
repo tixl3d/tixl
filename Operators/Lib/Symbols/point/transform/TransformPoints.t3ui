@@ -28,7 +28,8 @@
         "X": -32.16922,
         "Y": 1087.1665
       },
-      "GroupTitle": "Transform"
+      "GroupTitle": "Transform",
+      "DisplayAs": "SegmentedSwitch"
     },
     {
       "InputId": "319d71a9-b8dd-406f-a3a2-1c7508ba2ca7"/*Shearing*/,
