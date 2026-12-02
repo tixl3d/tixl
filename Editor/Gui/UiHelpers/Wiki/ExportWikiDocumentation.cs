@@ -14,9 +14,13 @@ namespace T3.Editor.Gui.UiHelpers.Wiki;
 /// </summary>
 public static class ExportWikiDocumentation
 {
-    public static void ExportWiki()
+    /** FailedCount counts pages and index files that could not be written; details are in the log. */
+    public readonly record struct ExportResult(int ExportedCount, int FailedCount, string Folder);
+
+    public static ExportResult ExportWiki()
     {
         var exported = new List<SymbolUi>();
+        var failedCount = 0;
 
         foreach (var symbolUi in EditorSymbolPackage.AllSymbolUis)
         {
@@ -50,6 +54,7 @@ public static class ExportWikiDocumentation
             catch (Exception e)
             {
                 Log.Error($" can't save docs for {symbolUi.Symbol.Name}: {e.Message}");
+                failedCount++;
             }
         }
 
@@ -60,6 +65,7 @@ public static class ExportWikiDocumentation
         catch (Exception e)
         {
             Log.Error($"Failed to write namespace index pages: {e.Message}");
+            failedCount++;
         }
 
         try
@@ -69,9 +75,12 @@ public static class ExportWikiDocumentation
         catch (Exception e)
         {
             Log.Error($"Failed to write operator index.json: {e.Message}");
+            failedCount++;
         }
 
-        Log.Debug($"Exported {exported.Count} operator pages into {GetOperatorsRoot()}");
+        var folder = Path.GetFullPath(GetOperatorsRoot());
+        Log.Debug($"Exported {exported.Count} operator pages into {folder}");
+        return new ExportResult(exported.Count, failedCount, folder);
     }
 
     /// <summary>
@@ -160,7 +169,7 @@ public static class ExportWikiDocumentation
             sb.AppendLine();
         }
         
-        File.WriteAllText(filepath, sb.ToString());
+        WriteWithLf(filepath, sb.ToString());
     }
 
     /// <summary>
@@ -241,7 +250,7 @@ public static class ExportWikiDocumentation
             sb.AppendLine();
             sb.AppendLine("*Auto-generated from the operator library.*");
 
-            File.WriteAllText(Path.Combine(dir, "README.md"), sb.ToString());
+            WriteWithLf(Path.Combine(dir, "README.md"), sb.ToString());
         }
     }
 
@@ -290,7 +299,7 @@ public static class ExportWikiDocumentation
                           };
 
         var json = JsonSerializer.Serialize(root, options);
-        File.WriteAllText(Path.Combine(GetOperatorsRoot(), "index.json"), json);
+        WriteWithLf(Path.Combine(GetOperatorsRoot(), "index.json"), json);
     }
 
     private sealed class IndexRoot
@@ -303,6 +312,12 @@ public static class ExportWikiDocumentation
     {
         public string Url { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
+    }
+
+    /** The repo is LF-only; AppendLine and the JSON writer emit CRLF on Windows. */
+    private static void WriteWithLf(string filepath, string content)
+    {
+        File.WriteAllText(filepath, content.ReplaceLineEndings("\n"));
     }
 
     private const string HelpOperatorsFolder = ".help/docs/operators";
