@@ -14,6 +14,7 @@ namespace Lib.io.dmx;
 internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICustomDropdownHolder
 {
     private const int SacnPort = 5568;
+    private const string AnyIpLabel = "0.0.0.0 (Any)";
     private const string SacnDiscoveryIp = "239.255.250.214";
 
     [Output(Guid = "a3c4a2e8-bc1b-453a-9773-1952a6ea10a3")]
@@ -567,7 +568,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
 
     private static List<NetworkAdapterInfo> GetNetworkInterfaces()
     {
-        var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost (127.0.0.1)") };
+        var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost") };
         try
         {
             list.AddRange(from ni in NetworkInterface.GetAllNetworkInterfaces()
@@ -580,7 +581,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         return list;
     }
 
-    private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{Name}: {IpAddress}"; }
+    private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{IpAddress} ({Name})"; }
     private struct SacnPacketOptions { public int MaxFps; public byte Priority; public string SourceName; public bool EnableSync; public ushort SyncUniverse; }
 
     private sealed class ConnectionSettings
@@ -609,7 +610,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     public void SetStatus(string m, IStatusProvider.StatusLevel l) { _lastErrorMessage = m; _lastStatusLevel = l; }
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
-        if (inputId == LocalIpAddress.Id) return LocalIpAddress.Value ?? string.Empty;
+        if (inputId == LocalIpAddress.Id) return IPAddress.TryParse(LocalIpAddress.Value, out var localIp) && localIp.Equals(IPAddress.Any) ? AnyIpLabel : LocalIpAddress.Value ?? string.Empty;
         if (inputId == TargetIpAddress.Id) return TargetIpAddress.Value ?? string.Empty;
         return string.Empty;
     }
@@ -618,6 +619,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     {
         if (inputId == LocalIpAddress.Id)
         {
+            yield return AnyIpLabel;
             _networkInterfaces = GetNetworkInterfaces();
             foreach (var adapter in _networkInterfaces) yield return adapter.DisplayName;
         }
@@ -634,9 +636,9 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         if (string.IsNullOrEmpty(selected) || !isAListItem) return;
         if (inputId == LocalIpAddress.Id)
         {
-            var foundAdapter = _networkInterfaces.FirstOrDefault(i => i.DisplayName == selected);
-            if (foundAdapter == null) return;
-            LocalIpAddress.SetTypedInputValue(foundAdapter.IpAddress.ToString());
+            if (selected == AnyIpLabel) { LocalIpAddress.SetTypedInputValue("0.0.0.0"); return; }
+            var adapter = _networkInterfaces.FirstOrDefault(i => i.DisplayName == selected);
+            LocalIpAddress.SetTypedInputValue(adapter?.IpAddress.ToString() ?? selected);
         }
         else if (inputId == TargetIpAddress.Id)
         {
@@ -649,7 +651,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     #region Inputs
     [Input(Guid = "2a8d39a3-5a41-477d-815a-8b8b9d8b1e4a")] public readonly MultiInputSlot<List<int>> InputsValues = new();
     [Input(Guid = "B2C3D4E5-F6A7-8901-BCDE-F234567890AB")] public readonly InputSlot<List<int>> UniverseChannels = new();
-    [Input(Guid = "f8a7e0c8-c6c7-4b53-9a3a-3e5f2a4f4e1c")] public readonly InputSlot<string> LocalIpAddress = new();
+    [Input(Guid = "f8a7e0c8-c6c7-4b53-9a3a-3e5f2a4f4e1c")] public readonly InputSlot<string> LocalIpAddress = new("0.0.0.0");
     [Input(Guid = "9c233633-959f-4447-b248-4d431c1b18e7")] public readonly InputSlot<bool> SendTrigger = new();
     [Input(Guid = "c2a9e3e3-a4e9-430b-9c6a-4e1a1e0b8e2e")] public readonly InputSlot<bool> Reconnect = new();
     [Input(Guid = "8c6c9a8d-29c5-489e-8c6b-9e4a3c1e2b6a")] public readonly InputSlot<bool> SendUnicast = new();

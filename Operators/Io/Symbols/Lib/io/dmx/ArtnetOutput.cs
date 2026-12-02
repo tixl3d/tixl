@@ -12,6 +12,7 @@ namespace Lib.io.dmx
     internal sealed class ArtnetOutput : Instance<ArtnetOutput>, IStatusProvider, ICustomDropdownHolder
     {
         private const int ArtNetPort = 6454;
+        private const string AnyIpLabel = "0.0.0.0 (Any)";
         private const int MaxUniverse = 32767;
         private static readonly byte[] _artnetId = "Art-Net\0"u8.ToArray();
 
@@ -65,6 +66,7 @@ namespace Lib.io.dmx
         private int _maxFps;
         private volatile bool _printToLog;
         private IPAddress? _selectedSubnetMask;
+        private string? _maskSourceAddress;
         private CancellationTokenSource? _senderCts;
         private double _lastRetryTime;
         private double _lastNetworkRefreshTime;
@@ -85,6 +87,14 @@ namespace Lib.io.dmx
             _printToLog = PrintToLog.GetValue(context);
             var localIpString = LocalIpAddress.GetValue(context);
             var targetIpString = TargetIpAddress.GetValue(context);
+
+            // A mask only describes the address it was picked for; a leftover from another adapter would compute
+            // a broadcast on the wrong network.
+            if (localIpString != _maskSourceAddress)
+            {
+                _maskSourceAddress = localIpString;
+                _selectedSubnetMask = null;
+            }
 
             if (_selectedSubnetMask == null && !string.IsNullOrEmpty(localIpString))
             {
@@ -570,7 +580,7 @@ namespace Lib.io.dmx
 
         private static List<NetworkAdapterInfo> GetNetworkInterfaces()
         {
-            var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost (127.0.0.1)") };
+            var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost") };
             try
             {
                 list.AddRange(from ni in NetworkInterface.GetAllNetworkInterfaces()
@@ -583,7 +593,7 @@ namespace Lib.io.dmx
             return list;
         }
 
-        private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{Name}: {IpAddress}"; }
+        private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{IpAddress} ({Name})"; }
 
         private sealed class ConnectionSettings
         {
@@ -624,13 +634,56 @@ namespace Lib.io.dmx
         public string? GetStatusMessage() => _lastErrorMessage;
         public void SetStatus(string m, IStatusProvider.StatusLevel l) { _lastErrorMessage = m; _lastStatusLevel = l; }
 
-        string ICustomDropdownHolder.GetValueForInput(Guid inputId) { if (inputId == LocalIpAddress.Id) return LocalIpAddress.Value ?? string.Empty; if (inputId == TargetIpAddress.Id) return TargetIpAddress.Value ?? string.Empty; return string.Empty; }
-        IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) { if (inputId == LocalIpAddress.Id) { _networkInterfaces = GetNetworkInterfaces(); foreach (var adapter in _networkInterfaces) yield return adapter.DisplayName; } else if (inputId == TargetIpAddress.Id) { if (!_isPolling && _discoveredNodes.IsEmpty) yield return "Enable 'Discover Nodes' to search..."; else if (_isPolling && _discoveredNodes.IsEmpty) yield return "Searching for nodes..."; else foreach (var nodeName in _discoveredNodes.Values.OrderBy(name => name)) yield return nodeName; } }
-        void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem) { if (string.IsNullOrEmpty(selected) || !isAListItem) return; if (inputId == LocalIpAddress.Id) { var foundAdapter = _networkInterfaces.FirstOrDefault(i => i.DisplayName == selected); if (foundAdapter == null) return; LocalIpAddress.SetTypedInputValue(foundAdapter.IpAddress.ToString()); _selectedSubnetMask = foundAdapter.SubnetMask; } else if (inputId == TargetIpAddress.Id) { var finalIp = selected; var match = Regex.Match(selected, @"\(([^)]*)\)"); if (match.Success) finalIp = match.Groups[1].Value; TargetIpAddress.SetTypedInputValue(finalIp); } }
+        string ICustomDropdownHolder.GetValueForInput(Guid inputId)
+        {
+            if (inputId == LocalIpAddress.Id)
+                return IPAddress.TryParse(LocalIpAddress.Value, out var localIp) && localIp.Equals(IPAddress.Any) ? AnyIpLabel : LocalIpAddress.Value ?? string.Empty;
+            if (inputId == TargetIpAddress.Id) return TargetIpAddress.Value ?? string.Empty;
+            return string.Empty;
+        }
+
+        IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
+        {
+            if (inputId == LocalIpAddress.Id)
+            {
+                yield return AnyIpLabel;
+                _networkInterfaces = GetNetworkInterfaces();
+                foreach (var adapter in _networkInterfaces) yield return adapter.DisplayName;
+            }
+            else if (inputId == TargetIpAddress.Id)
+            {
+                if (!_isPolling && _discoveredNodes.IsEmpty) yield return "Enable 'Discover Nodes' to search...";
+                else if (_isPolling && _discoveredNodes.IsEmpty) yield return "Searching for nodes...";
+                else foreach (var nodeName in _discoveredNodes.Values.OrderBy(name => name)) yield return nodeName;
+            }
+        }
+
+        void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
+        {
+            if (string.IsNullOrEmpty(selected) || !isAListItem) return;
+            if (inputId == LocalIpAddress.Id)
+            {
+                if (selected == AnyIpLabel)
+                {
+                    LocalIpAddress.SetTypedInputValue("0.0.0.0");
+                    return;
+                }
+                var adapter = _networkInterfaces.FirstOrDefault(i => i.DisplayName == selected);
+                LocalIpAddress.SetTypedInputValue(adapter?.IpAddress.ToString() ?? selected);
+                _selectedSubnetMask = adapter?.SubnetMask;
+            }
+            else if (inputId == TargetIpAddress.Id)
+            {
+                var finalIp = selected;
+                var match = Regex.Match(selected, @"\(([^)]*)\)");
+                if (match.Success) finalIp = match.Groups[1].Value;
+                TargetIpAddress.SetTypedInputValue(finalIp);
+            }
+        }
 
         [Input(Guid = "F7520A37-C2D4-41FA-A6BA-A6ED0423A4EC")] public readonly MultiInputSlot<List<int>> InputsValues = new();
         [Input(Guid = "B2C3D4E5-F6A7-8901-BCDE-F234567890AB")] public readonly InputSlot<List<int>> UniverseChannels = new();
-        [Input(Guid = "fcbfe87b-b8aa-461c-a5ac-b22bb29ad36d")] public readonly InputSlot<string> LocalIpAddress = new();
+        [Input(Guid = "fcbfe87b-b8aa-461c-a5ac-b22bb29ad36d")] public readonly InputSlot<string> LocalIpAddress = new("0.0.0.0");
         [Input(Guid = "168d0023-554f-46cd-9e62-8f3d1f564b8d")] public readonly InputSlot<bool> SendTrigger = new();
         [Input(Guid = "73babdb1-f88f-4e4d-aa3f-0536678b0793")] public readonly InputSlot<bool> Reconnect = new();
         [Input(Guid = "d293bb33-2fba-4048-99b8-86aa15a478f2")] public readonly InputSlot<bool> SendSync = new();
