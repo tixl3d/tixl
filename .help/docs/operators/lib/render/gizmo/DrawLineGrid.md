@@ -2,21 +2,25 @@
 
 *in [Lib.render.gizmo](README.md)*
 
-Renders a grid of lines in the given scaling. 
-This might be useful for debugging or to use as content.
+Draws a grid of lines with line geometry.
 
-Also see [GridPlane]
+This might be useful for debugging or as content. Unlike [GridPlane], the lines are actual geometry and are affected by [SetFog].
+
+AKA: floor, grid, graticule
+
+See also: [GridPlane]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **UniformScale** (Single) | — |
+| **UniformScale** (Single) | Scales the whole grid. At 1 the grid spans 100 units. |
 | **Color** (Vector4) | — |
 | **LineWidth** (Single) | — |
 | **BlendMod** (Int32) | — |
 | **Segments** (Int2) | — |
-| **Orientation** (Int32) | — |
-| **ShowAxis** (Boolean) | — |
+| **Orientation** (Int32) | Selects the plane the grid is aligned to. |
+| **ShowAxis** (Boolean) | Additionally draws colored x, y and z axis lines. |
+| **EnableZTest** (Boolean) | Enables depth testing and writing for the grid lines. |
 
 ## Outputs
 | Name | Type |

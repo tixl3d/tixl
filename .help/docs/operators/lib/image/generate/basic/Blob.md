@@ -2,18 +2,17 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-Generates ellipses, circles, blobs, vignettes, and similar shapes.
+Generates ellipses, circles, blobs, vignettes and similar soft shapes.
 
-Updated version of [_BlobOld] with slightly different functionality: uses an ellipse as a base rather than a rounded rectangle.
-For other behaviours, consider [RoundedRect] or [RadialGradient].
+Unlike [RoundedRect], the shape is based on an ellipse.
+
+AKA: circle, ellipse, vignette, dot, disc
 
 Tips:
-- Set "Feather" to a negative value to create a vignette.
-- The background color is still visible on feathered edges when it's set to transparent.
-- For more information on mipmaps, see the attached link about realtime rendering in TiXL.
+- Set Feather to a negative value to create a vignette.
+- The background color is still visible on feathered edges, even if it is transparent.
 
-
-Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob]
+See also: [RoundedRect], [NGon], [Rings], [RadialGradient], [LinearGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -28,7 +27,7 @@ Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blo
 | **Feather** (Single) | Feather edges to reduce pixel artifacts.<br/>Can also be used to blur the blob.<br/>Set to a negative value to create a vignette. |
 | **FeatherBias** (Single) | Weights the feathering towards one edge or the other of the blurred region. |
 | **Position** (Vector2) | X/Y position, in relative units. |
-| **GenerateMips** (Boolean) | Generate mipmaps (scaled-down versions of this image for use in situations where many small copies are shown on screen.)<br/>Will increase memory usage. |
+| **GenerateMips** (Boolean) | Generates mipmaps (scaled-down versions of the image that improve quality when it is displayed small). Increases memory usage. |
 | **Resolution** (Int2) | Output resolution in pixels. Set to 0 for dynamic resolution. |
 | **TextureFormat** (Format) | — |
 

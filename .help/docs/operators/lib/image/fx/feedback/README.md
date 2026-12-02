@@ -2,13 +2,13 @@
 
 ## Operators
 
-- [**AdvancedFeedback**](AdvancedFeedback.md) — An advanced version of the [FluidFeedback] effect is much more versatile but harder to control. It also utilizes [DetectEdges] and stabilizes the feedback buffer to a meaningful value range, thus avoiding black or overly bright values.
-- [**AdvancedFeedback2**](AdvancedFeedback2.md) — An improved feedback effect based on OKLab space.
-- [**AfterGlow**](AfterGlow.md) — Creates an afterglow effect for moving images just like the newer version [AfterGlow2]
-- [**AfterGlow2**](AfterGlow2.md) — Creates an afterglow effect for moving images
-- [**FluidFeedback**](FluidFeedback.md) — An example of how feedback combined with displacement can lead to a variety of effects.
-- [**SimpleLiquid**](SimpleLiquid.md) — A port of 'simple detailed fluid' from 'https://www.shadertoy.com/view/sl3Szs' by Lomateron.
-- [**SimpleLiquid2**](SimpleLiquid2.md) — This Simple Detailed Fluid effect is a port of 'https://www.shadertoy.com/view/sl3Szs' by Lomateron.
+- [**AdvancedFeedback**](AdvancedFeedback.md) — A more versatile but harder to control version of [FluidFeedback] that also amplifies edges and shifts colors of the feedback buffer each frame.
+- [**AdvancedFeedback2**](AdvancedFeedback2.md) — An improved feedback effect that adjusts the feedback buffer in OKLab color space.
+- [**AfterGlow**](AfterGlow.md) — Creates an afterglow effect that leaves fading trails behind moving images. The newer [AfterGlow2] is recommended.
+- [**AfterGlow2**](AfterGlow2.md) — Creates an afterglow effect that leaves fading, blurred trails behind moving images.
+- [**FluidFeedback**](FluidFeedback.md) — Renders the connected content into a feedback buffer that is transformed, displaced and blurred each frame, creating fluid-like trails.
+- [**SimpleLiquid**](SimpleLiquid.md) — Simulates a simple 2D fluid of colored mass in a compute shader. A port of "simple detailed fluid" (https://www.shadertoy.com/view/sl3Szs) by Lomateron.
+- [**SimpleLiquid2**](SimpleLiquid2.md) — Simulates a simple 2D fluid of colored mass in a compute shader. A port of "simple detailed fluid" (https://www.shadertoy.com/view/sl3Szs) by Lomateron.
 
 ---
 

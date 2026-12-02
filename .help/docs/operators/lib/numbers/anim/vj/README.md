@@ -2,10 +2,10 @@
 
 ## Operators
 
-- [**ForwardBeatTaps**](ForwardBeatTaps.md) — A helper op that forwards beat tapping to TiXL interfaces.
-- [**GetBpm**](GetBpm.md) — Returns the current BPM rate
-- [**SetBpm**](SetBpm.md) — DANGER: Overriding the BPM rate will interfere with your playback and animation speed.
-- [**SetSpeedFactors**](SetSpeedFactors.md) — Speed factors are multiplied to most animation operators like [AnimValue] and [Counter].
+- [**ForwardBeatTaps**](ForwardBeatTaps.md) — Forwards beat tapping to the TiXL playback, e.g. to tap the BPM rate with a MIDI controller.
+- [**GetBpm**](GetBpm.md) — Returns the current BPM rate.
+- [**SetBpm**](SetBpm.md) — Overrides the BPM rate of the playback.
+- [**SetSpeedFactors**](SetSpeedFactors.md) — Sets speed factors for animation operators in the connected subgraph.
 
 ---
 

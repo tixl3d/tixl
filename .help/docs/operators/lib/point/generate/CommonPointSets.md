@@ -2,14 +2,11 @@
 
 *in [Lib.point.generate](README.md)*
 
-Provides a set of useful point lists that can be used to draw shapes, lines and other geometric forms.
-[RepeatAtPoints] can be used to distribute these shapes.
+Provides a set of useful point lists that can be used to draw shapes like crosses, cubes, quads and arrows.
 
-[DrawPoints], [DrawLines] can be used to visualize them.
+[RepeatAtPoints] can be used to distribute these shapes. [DrawPoints] and [DrawLines] can be used to visualize them.
 
-Also known as: Gridpoints, CrossPoints, Crosses, Arrow, Arrows
-
-
+AKA: crosspoints, crosses, arrow, arrows, gizmo
 
 ## Outputs
 | Name | Type |

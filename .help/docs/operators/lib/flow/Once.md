@@ -2,7 +2,11 @@
 
 *in [Lib.flow](README.md)*
 
-Briefly indicates whether the incoming Boolean value has changed.
+Outputs true for a single update when the Trigger input changed, otherwise false.
+
+This is useful for connecting to IsEnabled or reset inputs that should only fire once, e.g. for initializing buffers.
+
+See also: [HasStringChanged]
 
 ## Outputs
 | Name | Type |

@@ -2,13 +2,13 @@
 
 *in [Lib.mesh.draw](README.md)*
 
-Draws incoming geometry and meshnodes in an abstract shading style.
+Draws a mesh in an abstract hatched line shading style.
 
-An interactive tutorial for the complete TiXL render pipeline can be found at [HowToDrawThings].
+The brightness from the scene lights is mapped through the Shading gradient and turned into screen-space stripes between ColorShade and ColorHighlight.
 
-The most commonly used render methods are [Drawmesh], [DrawMeshUnlit], [DrawMeshHatched], and [DrawMeshAtPoints].
+See also: [DrawMesh], [DrawMeshUnlit], [DrawMeshCelShading], [DrawMeshAtPoints]
 
-They can then be combined with [SetMaterial], [SetFog], [SetPointLight], and many others to create the look of scenes.
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -16,16 +16,16 @@ They can then be combined with [SetMaterial], [SetFog], [SetPointLight], and man
 | **ColorHighlight** (Vector4) | Defines the color in which the bright areas / lines are displayed. |
 | **ColorShade** (Vector4) | Defines the color in which the dark / shaded areas are displayed |
 | **LineWidth** (Single) | Thickness of the Lines / Highlighted areas |
-| **FollowSurface** (Single) | Defines how strongly the lines follow the surface of the mesh.<br/><br/>Low values: The lines mainly follow the angle of the view.<br/>High values: Lines also increasingly flow along the surfaces of the mesh |
-| **OffsetDirection** (Single) | Rotates the alignment of the lines. |
+| **FollowSurface** (Single) | Defines how strongly the line direction follows the surface normal, in degrees.<br/><br/>Low values: the lines mainly follow the screen orientation.<br/>High values: the lines increasingly flow along the surfaces of the mesh. |
+| **OffsetDirection** (Single) | Rotates the line direction in degrees. |
 | **RandomFaceDirection** (Single) | Randomly rotates all lines on all faces. |
 | **RandomFaceLighting** (Single) | Brightens random faces to varying degrees. |
-| **Shading** (Gradient) | Defines the gradient between highlight and shade colors |
-| **Culling** (CullMode) | Defines the transparency of the surfaces.<br/>None: All surfaces are "bothsided" or always visible from all sides<br/>Front: The normals are flipped (frontside is transparent / backside visible)<br/>Back: Default (Frontside is visible / backside is invisible) |
-| **EnableZTest** (Boolean) | This defines whether the mesh covers itself or is covered by or covers other meshes. |
-| **EnableZWrite** (Boolean) | This defines whether the mesh covers itself or is covered by or covers other meshes. |
-| **ColorMap** (Texture2D) | Texture Input from [LoadImage]. |
-| **Mesh** (MeshBuffers Required) | Input for Incoming Mesh Geometry |
+| **Shading** (Gradient) | Maps the light brightness to the line coverage. The red channel of the gradient is used. |
+| **Culling** (CullMode) | Which faces are hidden.<br/><br/>None: both sides are drawn.<br/>Front: front faces are hidden, only back faces are visible.<br/>Back: back faces are hidden (default). |
+| **EnableZTest** (Boolean) | If enabled, fragments hidden behind already drawn geometry (according to the depth buffer) are discarded. |
+| **EnableZWrite** (Boolean) | If enabled, the mesh writes into the depth buffer so it can occlude itself and geometry drawn later. |
+| **ColorMap** (Texture2D) | Optional texture, e.g. from [LoadImage]. |
+| **Mesh** (MeshBuffers Required) | — |
 
 ## Outputs
 | Name | Type |

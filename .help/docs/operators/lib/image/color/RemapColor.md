@@ -2,28 +2,28 @@
 
 *in [Lib.image.color](README.md)*
 
-Replaces the colors of an image with a gradient based on its brightness. This can be used to emulate gradient curves or level adjustments or color cycling effects.
+Replaces the colors of an image with a gradient based on their brightness.
 
-Tip: This operator can be used to simulate "adjustment curves" from image manipulation software when gradient interpolation is set to spline.
+This can emulate adjustment curves (with spline gradient interpolation), level adjustments or color cycling effects. The gradient's alpha becomes the output alpha unless DontColorAlpha is enabled.
 
-Note: The gradient's alpha channel can control the intensity of the effect.
+AKA: gradientmap, colorramp, lut, curves
 
-Also consider using [Tint].
+See also: [Tint]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
 | **Gradient** (Gradient) | — |
-| **Mode** (Int32) | — |
-| **Exposure** (Single) | — |
-| **GainAndBias** (Vector2) | — |
-| **Cycle** (Single) | — |
-| **WrapMode** (TextureAddressMode) | — |
-| **DontColorAlpha** (Boolean) | — |
+| **Mode** (Int32) | UseGrayScale: maps the average RGB brightness to the gradient.<br/>IndividualChannels: maps each channel separately to the matching channel of the gradient. |
+| **Exposure** (Single) | Multiplies the brightness before the gradient lookup. |
+| **GainAndBias** (Vector2) | Applies gain (X) and bias (Y) to the brightness before the gradient lookup. |
+| **Cycle** (Single) | Offsets the gradient lookup. Animate it for color cycling. |
+| **WrapMode** (TextureAddressMode) | How the gradient is sampled outside the 0 to 1 range. |
+| **DontColorAlpha** (Boolean) | Keeps the alpha computed from the input instead of using the gradient alpha. |
 | **Resolution** (Int2) | — |
-| **Repeat** (Single) | — |
-| **GradientSteps** (Int32) | — |
+| **Repeat** (Single) | Number of gradient repetitions over the brightness range. Use WrapMode to define how it repeats. |
+| **GradientSteps** (Int32) | Number of samples used to convert the gradient into a texture. |
 
 ## Outputs
 | Name | Type |

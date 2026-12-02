@@ -2,20 +2,22 @@
 
 *in [Lib.image.fx.blur](README.md)*
 
-Blurs the incoming image
+Blurs the incoming image.
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAbberation] [Glow] [Grain] [Blur]
+AKA: gaussian, soften, defocus
+
+See also: [FastBlur], [DirectionalBlur], [BlurWithMask], [Bloom], [MotionBlur], [DepthOfField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D Required) | — |
-| **Size** (Single) | Defines the strength/radius of the blur |
-| **Samples** (Single) | Defines the number of iterations with which the image is blurred. <br/><br/>Higher values produce higher quality at the cost of computing speed. |
-| **Offset** (Single) | Offsets the brightness of the image |
-| **Opacity** (Single) | Changes the opacity/gamma of the image |
-| **Resolution** (Int2) | Overwrites/redefines the resolution of the incoming image |
-| **Wrap** (TextureAddressMode) | Defines what is displayed at the edge of the image or how it is repeated should it be cut off/offset over its borders. |
+| **Size** (Single) | Blur radius in percent of the image size. |
+| **Samples** (Single) | Number of samples on each side per pass. Higher values are smoother but slower. |
+| **Offset** (Single) | Added to the RGB of the result. |
+| **Opacity** (Single) | Multiplies the RGB of the result. |
+| **Resolution** (Int2) | Overrides the output resolution. |
+| **Wrap** (TextureAddressMode) | Defines how pixels beyond the image border are sampled. |
 
 ## Outputs
 | Name | Type |

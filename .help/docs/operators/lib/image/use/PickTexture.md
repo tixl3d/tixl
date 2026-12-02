@@ -2,7 +2,13 @@
 
 *in [Lib.image.use](README.md)*
 
-Picks one of the connected textures. Only the selected connection will be updated.
+Outputs one of the connected textures selected by Index.
+
+Only the selected input is updated. The index wraps around the number of connected inputs.
+
+AKA: switch, select, choose
+
+See also: [BlendImages], [FirstValidTexture]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

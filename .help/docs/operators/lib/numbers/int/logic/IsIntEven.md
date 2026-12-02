@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.int.logic](README.md)*
 
-Checks whether the incoming or defined Integer is Odd or Even and gives out a bool accordingly
+Returns true if the integer is even.
 
-Can be combined with [IntValue] and [Boolean] to visualize
+Negative odd numbers return false as well.
+
+See also: [IntValue], [Boolean]
 
 ## Outputs
 | Name | Type |

@@ -6,7 +6,7 @@
 
 ## Operators
 
-- [**ParticleSystem**](ParticleSystem.md) — Emits particles on emit points and applies the connected forces.
+- [**ParticleSystem**](ParticleSystem.md) — Emits particles at the emit points and simulates them with the connected forces.
 
 ---
 

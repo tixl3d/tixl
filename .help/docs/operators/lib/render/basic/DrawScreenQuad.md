@@ -11,7 +11,7 @@ Renders a rectangle that is locked to the camera view and automatically adjusts 
 | **Color** (Vector4) | Selects a color which will be multiplied with the incoming image. |
 | **Width** (Single) | Multiplier for Width |
 | **Height** (Single) | Multiplier for Height |
-| **BlendMode** (Int32) | Selects the Blend mode |
+| **BlendMode** (Int32) | — |
 | **EnableDepthTest** (Boolean) | This defines whether the Quad covers itself or is covered by or covers other meshes. |
 | **EnableDepthWrite** (Boolean) | This defines whether the Quad covers itself or is covered by or covers other meshes. |
 | **Position** (Vector2) | Manipulates the position of the Quad<br/>X = Right / Left<br/>Y = Up / Down |

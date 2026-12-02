@@ -2,13 +2,17 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Normalizes a Vec3
+Scales a Vector3 to the length given by Factor, keeping its direction.
+
+Vectors shorter than 0.001 are not normalized.
+
+See also: [Magnitude]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **A** (Vector3) | Vec3 input |
-| **Factor** (Single) | Factor for normalization |
+| **A** (Vector3) | — |
+| **Factor** (Single) | Length of the result. |
 
 ## Outputs
 | Name | Type |

@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**KeepPreviousPointBuffer**](KeepPreviousPointBuffer.md) — Can be used to implement double buffering of points.
+- [**KeepPreviousPointBuffer**](KeepPreviousPointBuffer.md) — Keeps copies of a GPU buffer from the current and the previous update, for double buffering.
 
 ---
 

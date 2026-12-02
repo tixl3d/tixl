@@ -3,11 +3,13 @@
 *in [Lib.numbers.float.adjust](README.md)*
 
 Clamps an input float between two values.
+
 Can be used to find minimum or maximum values.
 
-AKA: Min, Max
+AKA: min, max, limit
 
-Tips: Also consider using [Remap] with clamping enabled.
+Tips:
+- Also consider using [Remap] with clamping enabled.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

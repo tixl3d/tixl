@@ -2,8 +2,8 @@
 
 ## Operators
 
-- [**ChangeCase**](ChangeCase.md) — Changes a case of string to upper or lower case.
-- [**WrapString**](WrapString.md) — Wraps a string at a column width
+- [**ChangeCase**](ChangeCase.md) — Changes the case of a string to upper or lower case.
+- [**WrapString**](WrapString.md) — Wraps a string at a column width.
 
 ---
 

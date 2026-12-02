@@ -2,10 +2,13 @@
 
 *in [Lib.image.use](README.md)*
 
-Creates a custom shader from a source parameter. This can be useful for prototyping.
+Computes the color of every pixel of a texture from a short HLSL code fragment.
 
-Use "Ignore Template" to bring in your entire shader.
+The code is the body of a pixel shader that sets the result color `c` (float4). Prepared variables include `uv`, `PixelCoord` and the images ImageA and ImageB; helpers like SampleGradient(f) and Biased(f) connect the code to the Gradient and GainAndBias parameters. Explore the presets for examples.
 
+Full documentation: https://help.tixl.app/advanced/UsingCustomShaders/
+
+AKA: shader, hlsl, glsl, code, shadertoy
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -13,22 +16,22 @@ Use "Ignore Template" to bring in your entire shader.
 | **ImageA** (Texture2D) | — |
 | **ImageB** (Texture2D) | — |
 | **Offset** (Vector2) | — |
-| **A** (Single) | — |
-| **B** (Single) | — |
-| **C** (Single) | — |
-| **D** (Single) | — |
+| **A** (Single) | Generic float parameter available in the shader code as A. |
+| **B** (Single) | Generic float parameter available in the shader code as B. |
+| **C** (Single) | Generic float parameter available in the shader code as C. |
+| **D** (Single) | Generic float parameter available in the shader code as D. |
 | **GainAndBias** (Vector2) | — |
 | **Gradient** (Gradient) | — |
-| **ShaderCode** (String) | — |
-| **AdditionalCode** (String) | — |
+| **ShaderCode** (String) | Body of the pixel shader. Must assign the result color to c. |
+| **AdditionalCode** (String) | Code inserted before the shader function, e.g. helper functions or resource declarations. |
 | **TemplateFile** (String) | — |
 | **Resolution** (Int2) | — |
 | **TextureFormat** (Format) | — |
 | **GenerateMips** (Boolean) | — |
-| **Clear** (Boolean) | Clearing RenderTarget<br/>setting it to false also enables blending mode, so that result is blended on top of backbuffer |
-| **ShaderResources** (ShaderResourceView) | Use SrvFromTexutre2d for additional texture inputs. They will need to be defined in AdditionalCode, for example:<br/><br/>Texture2D<float4> Image3 : register(t2); |
-| **ConstantBuffers** (Buffer) | Use FloatsToBuffer or Ints to buffer to pass additional input params, define in AdditionalCode for example:<br/><br/>cbuffer AdditionalIntParams : register(b2)<br/>{<br/>    int Index;<br/>}<br/>cbuffer AdditionalFloatParams : register(b3)<br/>{<br/>    float4 Color;<br/>} |
-| **CustomSampler** (SamplerState) | Use SamplerState node to add custom sampler(s); first sampler input is defined in template as CustomSampler.<br/>samplers coming after that will need to be defined in AdditionalCode, for example:<br/><br/>sampler Sampler2 : register(s2); |
+| **Clear** (Boolean) | Clears the render target before drawing. If disabled, the result is blended on top of the previous content. |
+| **ShaderResources** (ShaderResourceView) | Additional texture inputs, e.g. from [SrvFromTexture2d]. They must be declared in AdditionalCode, for example:<br/><br/>`Texture2D<float4> Image3 : register(t2);` |
+| **ConstantBuffers** (Buffer) | Additional constant buffers, e.g. from [FloatsToBuffer]. They must be declared in AdditionalCode, for example:<br/><br/>`cbuffer AdditionalIntParams: register(b2) { int Index; }`<br/><br/>`cbuffer AdditionalFloatParams: register(b3) { float4 Color; }` |
+| **CustomSampler** (SamplerState) | Custom sampler states from [SamplerState]. The first one is available in the template as CustomSampler; further samplers must be declared in AdditionalCode, for example:<br/><br/>`sampler Sampler2 : register(s2);` |
 
 ## Outputs
 | Name | Type |

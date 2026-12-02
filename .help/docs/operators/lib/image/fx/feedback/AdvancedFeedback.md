@@ -2,34 +2,35 @@
 
 *in [Lib.image.fx.feedback](README.md)*
 
-An advanced version of the [FluidFeedback] effect is much more versatile but harder to control. It also utilizes [DetectEdges] and stabilizes the feedback buffer to a meaningful value range, thus avoiding black or overly bright values.
+A more versatile but harder to control version of [FluidFeedback] that also amplifies edges and shifts colors of the feedback buffer each frame.
 
+It keeps the feedback buffer within a meaningful value range, avoiding images that drift to black or overly bright values.
 
-All Feedback Ops: [FluidFeedback] [AdvancedFeedback] [AdvancedFeedback2]
+AKA: feedback, trails, echo, smear
 
-Also see [AfterGlow2]
+See also: [FluidFeedback], [AdvancedFeedback], [AdvancedFeedback2], [AfterGlow2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Command** (Command Required) | — |
-| **Displacement** (Single) | — |
+| **Command** (Command Required) | The 2D or 3D content rendered on top of the feedback buffer each frame. |
+| **Displacement** (Single) | Displaces the feedback image each frame. |
 | **Shade** (Single) | — |
-| **BlurRadius** (Single) | — |
-| **SampleDistance** (Single) | — |
-| **SampleRadius** (Single) | — |
+| **BlurRadius** (Single) | Blurs the feedback buffer each frame. |
+| **SampleDistance** (Single) | Currently ignored. |
+| **SampleRadius** (Single) | Distance in pixels used for the edge and range detection. |
 | **Twist** (Single) | — |
-| **Zoom** (Single) | — |
-| **Rotate** (Single) | — |
-| **Offset** (Vector2) | — |
+| **Zoom** (Single) | Scales the feedback image each frame. Values slightly above 1 create a zoom-in trail. |
+| **Rotate** (Single) | Rotates the feedback image each frame. |
+| **Offset** (Vector2) | Moves the feedback image each frame. |
 | **DisplaceOffset** (Single) | — |
 | **ShiftHue** (Single) | — |
 | **ShiftSaturation** (Single) | — |
 | **ShiftBrightness** (Single) | — |
-| **LimitBrights** (Single) | — |
-| **AmplifyEdges** (Single) | — |
-| **Reset** (Boolean) | — |
-| **IsEnabled** (Boolean) | — |
+| **LimitBrights** (Single) | Darkens very bright areas of the feedback buffer to keep it stable. |
+| **AmplifyEdges** (Single) | Adds the color difference to neighboring pixels each frame. |
+| **Reset** (Boolean) | Clears the feedback buffer. |
+| **IsEnabled** (Boolean) | If disabled, the feedback buffer is not updated. |
 
 ## Outputs
 | Name | Type |

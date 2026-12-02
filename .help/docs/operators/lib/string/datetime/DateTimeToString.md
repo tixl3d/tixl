@@ -2,13 +2,15 @@
 
 *in [Lib.string.datetime](README.md)*
 
-Uses [NowAsDateTime] output to convert it into a string
+Converts a DateTime (e.g. from [NowAsDateTime]) into a string.
+
+See also: [CountDown], [StringToDateTime]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Value** (DateTime Required) | Input for a 'DateTime' parameter<br/><br/>For example by [NowAsDateTime] operator |
-| **Format** (String) | — |
+| **Value** (DateTime Required) | — |
+| **Format** (String) | .NET DateTime format like yyyy-MM-dd HH:mm:ss. Empty uses the invariant default format. |
 
 ## Outputs
 | Name | Type |

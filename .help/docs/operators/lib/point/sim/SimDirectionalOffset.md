@@ -2,20 +2,18 @@
 
 *in [Lib.point.sim](README.md)*
 
-Linearly offsets the incoming points along the defined axis.
+Offsets the points of a simulation buffer along a direction on every frame.
 
-Needs a [DrawPoints], [DrawLines] or [DrawMeshAtPoints] or similar in order to become visible.
-
-Needs Points as a base, for example: [RadialPoints], [SpherePoints], [PointsOnMesh]
+As the buffer is modified in place, the offset accumulates over time; use it with [PointSimulation]. A draw operator like [DrawPoints], [DrawLines] or [DrawMeshAtPoints] is needed to make the points visible.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GPoints** (BufferWithViews) | Point input |
-| **Direction** (Vector3) | Defines how much the Points are offset on the given axis |
-| **Amount** (Single) | Defines the strength of the force |
-| **RandomAmount** (Single) | Randomizes the force per point |
-| **Mode** (Int32) | Selects the mode |
+| **GPoints** (BufferWithViews) | — |
+| **Direction** (Vector3) | Offset per frame. |
+| **Amount** (Single) | Multiplier for Direction. |
+| **RandomAmount** (Single) | Randomly increases the offset per point by up to this factor. |
+| **Mode** (Int32) | Legacy: Offsets the positions directly.<br/>EncodeInRotation: Adds the offset to a velocity encoded in the length of the rotation quaternion, as used by legacy simulations. |
 | **ShowGizmo** (GizmoVisibility) | Defines if and how the gizmo is shown in the Output View |
 
 ## Outputs

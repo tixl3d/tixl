@@ -2,11 +2,9 @@
 
 *in [Lib.numbers.float.logic](README.md)*
 
-Tests whether the incoming value is higher than the threshold and outputs the result as a Boolean
+Tests whether the incoming value is greater than a threshold and outputs the result as a boolean.
 
-Operator with more Options: [HasValueChanged]
-
-Similar to [HasValueIncreased], [IsGreater] and [HasValueDecreased]
+See also: [Compare], [HasValueChanged], [HasValueIncreased], [HasValueDecreased]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

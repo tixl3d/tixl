@@ -2,18 +2,21 @@
 
 *in [Lib.render.shading](README.md)*
 
-Same as [LenseFlareSetup] but all elements can be tweaked separately.
+Draws a pre-made lens flare like [LenseFlareSetup], but with separate intensity controls for each element.
 
-Note: Some effects can have unpredictable behaviour if the point light position matches the camera look target.
+Some elements can behave unpredictably if the point light position matches the camera target.
 
+AKA: lensflare, flare, glare, anamorphic
+
+See also: [LenseFlareSetup], [DefineLensFlare]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Brightness** (Single) | Controls the intensity of all elements listed in the advanced options. |
-| **RandomSeed** (Int32) | Automatically creates different combinations of LenseFlares.<br/><br/>Elements include: MultiIris |
-| **LightIndex** (Int32) | Select the Index / ID of the Pointlight to which the Lensflare is attached. |
-| **RandomizeColor** (Vector4) | Select a color to tint various elements. |
+| **Brightness** (Single) | Overall intensity multiplied with all element intensities. |
+| **RandomSeed** (Int32) | Varies the random edge glow and iris reflection elements. |
+| **LightIndex** (Int32) | Index of the point light the flare is attached to. |
+| **RandomizeColor** (Vector4) | Tint color for the center glow, edge glow and iris elements. |
 | **Digital** (Single) | Intensity of secondary digital bars. |
 | **Star** (Single) | Brightness and magnitude of the primary stellar element in the center of the light. |
 | **Center** (Single) | Intensity and magnitude of the primary element in the center of the light. |

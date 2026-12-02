@@ -2,15 +2,19 @@
 
 *in [Lib.image.generate.fractal](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Renders the Mandelbrot set colored by a gradient of the smooth iteration count.
+
+AKA: fractal, mandelbrot
+
+See also: [FractalNoise]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Phase** (Single) | — |
-| **Scale** (Single) | — |
-| **Offset** (Vector2) | — |
-| **ColorScale** (Single) | — |
+| **Phase** (Single) | Shifts the gradient lookup. |
+| **Scale** (Single) | Zoom as power of ten: each step of 1 zooms in by a factor of 10. |
+| **Offset** (Vector2) | Position in the complex plane at the image center. |
+| **ColorScale** (Single) | Number of iterations covered by one repetition of the gradient. |
 | **Gradient** (Gradient) | — |
 
 ## Outputs

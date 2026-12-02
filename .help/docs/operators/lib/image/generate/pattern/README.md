@@ -2,15 +2,15 @@
 
 ## Operators
 
-- [**FraserGrid**](FraserGrid.md) — The basis for the Fräser spiral illusion.
-- [**NumberPattern**](NumberPattern.md) — Renders columns for values that can be driven by an input texture. This can create a nice effect as an overlay.
+- [**FraserGrid**](FraserGrid.md) — Generates the pattern of the Fraser spiral illusion: rows of tilted shapes on a grid that make concentric circles appear as a spiral.
+- [**NumberPattern**](NumberPattern.md) — Renders columns of scrolling numbers whose values can be driven by an input texture.
 - [**Raster**](Raster.md) — Generates a wide range of patterns of dots and lines.
-- [**Rings**](Rings.md) — Generates a procedural rings texture that can produce a wide variety of radial patterns. Please try the presets.
-- [**RyojiPattern1**](RyojiPattern1.md) — Generates animated patterns inspired by Ryoji Ikeda. It subdivides the image into smaller and smaller segments and can produce a wide variety of effects. Please check the presets and the example.
-- [**RyojiPattern2**](RyojiPattern2.md) — A pattern generator inspired by the work of Ryoji Ikeda. It subdivides the image space recursively and can generate a range of different patterns.
-- [**SinForm**](SinForm.md) — Generates a sine curve with various parameters
-- [**ValueRaster**](ValueRaster.md)
-- [**ZollnerPattern**](ZollnerPattern.md) — Creates an image for an optical illusion.
+- [**Rings**](Rings.md) — Generates a procedural texture of concentric rings with segments, twist and random highlights that can produce a wide variety of radial patterns.
+- [**RyojiPattern1**](RyojiPattern1.md) — Generates animated patterns inspired by the work of Ryoji Ikeda by recursively subdividing the image into smaller segments.
+- [**RyojiPattern2**](RyojiPattern2.md) — Generates animated patterns inspired by the work of Ryoji Ikeda by recursively subdividing the image into smaller segments.
+- [**SinForm**](SinForm.md) — Generates sine curves with adjustable copies, offsets and line widths.
+- [**ValueRaster**](ValueRaster.md) — Draws a graph-paper grid of major and minor lines for a given value range that adapts its spacing in decades (powers of ten).
+- [**ZollnerPattern**](ZollnerPattern.md) — Generates the pattern of the Zöllner illusion: parallel bars crossed by short hooks that make the bars appear tilted.
 
 ---
 

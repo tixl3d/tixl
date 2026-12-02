@@ -2,28 +2,25 @@
 
 *in [Lib.numbers.curve](README.md)*
 
-Creates a window in the 'graph' in which a curve editor with a single curve is created. 
+Samples an editable curve at position U and outputs the value.
 
-This curve can be edited (in the 'Parameters' view) in the same way as the animation curves in the standard timeline.
+The curve is edited directly in the operator's graph node or in the Parameter window, the same way as animation curves in the timeline. The curve itself is also available as an output, e.g. for [CurvesToTexture].
 
-Functions:
+Tips:
+- Click to select points, drag to move points and their tangents.
+- Alt+click on the curve to add a point.
+- Right-click for options like interpolation; right-drag to pan the view.
+- The icon in the upper left corner opens the curve in a bigger window.
+- Connect [AnimValue] to U to get an easily editable animated curve.
+- Selecting and moving the operator in the graph is easiest by dragging the area to the left of the curve editor.
 
-- Left mouse click: Select points
-- Left-click and drag: Move points and their Bezier points
-- Left-click + alt: Create new point on the curve
-- Right-click: Options (extra and interpolation etc.)
-- Right-click dragging: Panning the view inside the curve editor
-- Clicking the Icon in the upper left corner opens the curve in a bigger window
-
-ProTip: If the 'result' from an [AnimValue] is connected to the U-Input, you get an easily editable automatically animated curve with many options
-
-Info: Selecting and moving this operator in the graph can sometimes be difficult. To the left of the CurveEditor there is a surface (with anti-slip coating ;) ) that is best suited for selecting and moving the operator.
+See also: [AnimValue], [Sin]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Curve** (Curve) | Curve Input / Editor |
-| **U** (Single Relevant) | Input for controlling the horizontal axis |
+| **Curve** (Curve) | — |
+| **U** (Single Relevant) | Position on the curve's horizontal axis at which it is sampled. |
 
 ## Outputs
 | Name | Type |

@@ -2,22 +2,24 @@
 
 *in [Lib.image.analyze](README.md)*
 
-Visualizes the color and intensity distribution within an image by overlaying a Waveform and a Vectorscope.
+Overlays a waveform and a vectorscope to visualize the brightness and color distribution of an image.
 
-These overlays can be incredibly valuable. Countless tutorials on YouTube demonstrate how they can be applied to color correction and other use cases.
+The waveform plots the distribution of the red, green and blue values of each image column (values above 1 are shown in the upper half). The vectorscope shows hue as angle and saturation as distance from the center. Both are common tools for color correction.
 
-Similar: [ImageLevels] [CompareImages]
+AKA: scope, vectorscope
+
+See also: [ImageLevels], [CompareImages], [ColorGrade]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **EffectTexture** (Texture2D) | — |
-| **Height** (Single) | — |
+| **EffectTexture** (Texture2D) | Image to analyze. |
+| **Height** (Single) | Height of the waveform area. |
 | **Opacity** (Single) | — |
-| **DimBackground** (Single) | — |
-| **ColorIntensity** (Single) | — |
+| **DimBackground** (Single) | Darkens the image behind the overlays. |
+| **ColorIntensity** (Single) | Brightness of the plotted samples. |
 | **ShowVectorscope** (Boolean) | — |
-| **EnlargeVectorScopeCenter** (Single) | — |
+| **EnlargeVectorScopeCenter** (Single) | Magnifies the center of the vectorscope to show low saturations in more detail. |
 | **OverrideSize** (Int2) | — |
 | **VectorScopePosition** (Vector2) | — |
 

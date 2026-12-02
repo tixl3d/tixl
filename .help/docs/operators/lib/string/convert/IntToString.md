@@ -2,15 +2,18 @@
 
 *in [Lib.string.convert](README.md)*
 
-Converts an [IntValue] to a string.
+Converts an int value to a string.
 
-Tip: You can override the string formatting to something like... "{0:0} times" add prefixes or suffixes.
+Tips:
+- Override the format with something like "{0:0} times" to add prefixes or suffixes.
+
+See also: [FloatToString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Int32) | — |
-| **Format** (String) | — |
+| **Format** (String) | .NET composite format string like {0:0.00}. Empty uses the default formatting. |
 
 ## Outputs
 | Name | Type |

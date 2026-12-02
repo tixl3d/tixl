@@ -2,31 +2,33 @@
 
 ## Operators
 
-- [**BlendMeshToPoints**](BlendMeshToPoints.md) — Allows to deform a mesh with a point buffer, for example you can use [MeshVerticesToPoints] and apply a point modifier.
-- [**BlendMeshVertices**](BlendMeshVertices.md) — Blends between two sets of mesh vertices. This only yields meaningful (i.e., predictable) results for meshes with the same vertex count and topology.
-- [**CollapseVertices**](CollapseVertices.md) — A simple effect that snaps the position of vertices to a grid.
-- [**ColorVerticesWithField**](ColorVerticesWithField.md) — Uses a color field to set vertex colors from their position in that field.
-- [**CombineMeshes**](CombineMeshes.md) — Combines the connected mesh buffers into a new mesh
-- [**CustomFaceShader**](CustomFaceShader.md) — Uses shader and some parameters to manipulate mesh faces.
-- [**CustomVertexShader**](CustomVertexShader.md) — Uses custom shader code to manipulate the vertices of a mesh.
-- [**DeformMesh**](DeformMesh.md) — Spherize, Taper and Twist. It works better if your mesh has a high density of vertices.
-- [**DisplaceMesh**](DisplaceMesh.md) — Distorts the input mesh by displacing its vertices by an amount controlled by the connected input texture.
-- [**DisplaceMeshNoise**](DisplaceMeshNoise.md) — Displaces a Mesh with Perlin noise.
-- [**DisplaceMeshVAT**](DisplaceMeshVAT.md) — VAT stands for Vertex Animation Texture.
-- [**FlipNormals**](FlipNormals.md) — Reverses the normals of the input mesh. This can be useful for drawing shader "inside" surfaces of a mesh.
-- [**MeshFacesPoints**](MeshFacesPoints.md)
-- [**MeshProjectUV**](MeshProjectUV.md) — Overwrites the existing UV coordinates with planar mapping.
-- [**MoveMeshToPointLine**](MoveMeshToPointLine.md) — Deforms a mesh in world space origin along a line defined by points.
-- [**PickMeshBuffer**](PickMeshBuffer.md) — Switch between different mesh buffers
-- [**RecomputeNormals**](RecomputeNormals.md) — Recalculates the normals (smoothing groups) of the surfaces of a mesh. For example, if these are changed by [DeformMesh] and similar operators
-- [**ScatterMeshFaces**](ScatterMeshFaces.md) — This op is similar to [DisplaceMesh]. However, it uses face centers instead of the vertices to "scatter" a mesh while keeping the size of the individual faces.
-- [**SelectVertices**](SelectVertices.md) — Sets the selection property of mesh vertices from a volume. This can later be used to selectively apply manipulations like displace.
-- [**SelectVerticesWithSDF**](SelectVerticesWithSDF.md) — Allows selecting and adding values to vertices in 3D space via SDF Objects/Fields.
-- [**SplitMeshVertices**](SplitMeshVertices.md) — This can be relevant to "scatter" smooth shaded geometry or change shading to flat.
-- [**TextureDisplaceMesh**](TextureDisplaceMesh.md) — Uses a projected texture with a normal map to displace the mesh.
-- [**TransformMesh**](TransformMesh.md) — Generates a new set of transformed vertices for a mesh.
-- [**TransformMeshUVs**](TransformMeshUVs.md) — Manipulates the existing UV coordinates of a mesh to change the mapping of textures.
-- [**Warp2dMesh**](Warp2dMesh.md) — Uses a set of reference points to warp a mesh geometry. This can be useful for adjusting projection mapping.
+- [**BlendMeshToPoints**](BlendMeshToPoints.md) — Blends the vertices of a mesh towards the positions, orientations and colors of a point buffer.
+- [**BlendMeshVertices**](BlendMeshVertices.md) — Blends between the vertices of two meshes.
+- [**CollapseVertices**](CollapseVertices.md) — Snaps mesh vertices to a grid whose cell size depends on a selection volume.
+- [**ColorVerticesWithField**](ColorVerticesWithField.md) — Sets the vertex colors of a mesh by sampling a field at each vertex position.
+- [**CombineMeshes**](CombineMeshes.md) — Combines all connected meshes into a single mesh.
+- [**CustomFaceShader**](CustomFaceShader.md) — Manipulates mesh triangles with a short HLSL code fragment - each face gets its own unshared vertices, which allows faceting effects.
+- [**CustomVertexShader**](CustomVertexShader.md) — Manipulates the vertices of a mesh with a short HLSL code fragment.
+- [**DeformMesh**](DeformMesh.md) — Deforms a mesh with spherize, taper and twist effects.
+- [**DisplaceMesh**](DisplaceMesh.md) — Displaces the vertices of a mesh by the colors of a texture sampled at their UV coordinates.
+- [**DisplaceMeshNoise**](DisplaceMeshNoise.md) — Displaces the vertices of a mesh with 3D simplex noise.
+- [**DisplaceMeshVAT**](DisplaceMeshVAT.md) — Animates a mesh with a vertex animation texture (VAT).
+- [**FilterMeshFaces**](FilterMeshFaces.md) — Picks a subset of the faces of a mesh based on start index, step and count or percentage.
+- [**FlipNormals**](FlipNormals.md) — Turns a mesh inside out by inverting its normals and reversing the winding order of its faces.
+- [**MeshBoxProjectUV**](MeshBoxProjectUV.md) — Overwrites the UV coordinates of a mesh with a box projection.
+- [**MeshFacesPoints**](MeshFacesPoints.md) — Creates points at the centers, corners or edges of the faces of a mesh.
+- [**MeshProjectUV**](MeshProjectUV.md) — Overwrites the UV coordinates of a mesh with a planar projection.
+- [**MoveMeshToPointLine**](MoveMeshToPointLine.md) — Bends a mesh along a line defined by points.
+- [**PickMeshBuffer**](PickMeshBuffer.md) — Outputs one of the connected meshes, selected by Index.
+- [**RecomputeNormals**](RecomputeNormals.md) — Recomputes smooth vertex normals and tangents from the faces of a mesh.
+- [**ScatterMeshFaces**](ScatterMeshFaces.md) — Moves, rotates and shrinks the individual faces of a mesh around their centers.
+- [**SelectVertices**](SelectVertices.md) — Sets the selection value of mesh vertices from a volume shape.
+- [**SelectVerticesWithSDF**](SelectVerticesWithSDF.md) — Sets the selection value of mesh vertices from their distance to a signed distance field.
+- [**SplitMeshVertices**](SplitMeshVertices.md) — Gives every face of a mesh its own three vertices, so faces no longer share vertices.
+- [**TextureDisplaceMesh**](TextureDisplaceMesh.md) — Displaces the vertices of a mesh by a texture that is projected onto it from the front.
+- [**TransformMesh**](TransformMesh.md) — Translates, rotates and scales the vertices of a mesh.
+- [**TransformMeshUVs**](TransformMeshUVs.md) — Translates, rotates and scales the existing UV coordinates of a mesh.
+- [**Warp2dMesh**](Warp2dMesh.md) — Warps a mesh on the XY plane by mapping a source quad onto a target quad.
 
 ---
 

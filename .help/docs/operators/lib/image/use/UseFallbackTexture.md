@@ -2,18 +2,19 @@
 
 *in [Lib.image.use](README.md)*
 
-Automatically replaces a non-loadable texture with a predefined backup. 
-For example to define a backup if a [LoadImageFromUrl] cannot be reached due to a lack of Internet.
+Outputs a fallback texture if the main texture is missing.
 
-Needs a [LoadImage].
+For example, this can provide a replacement if an image from [LoadImageFromUrl] cannot be loaded because of a missing internet connection.
 
-Useful combinations: [UnsplashAPI]
+AKA: fallback, default, placeholder
+
+See also: [FirstValidTexture], [UnsplashAPI]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **TextureA** (Texture2D Required) | Main Texture input |
-| **Fallback** (Texture2D Required) | Input for Backup / Fallback texture |
+| **TextureA** (Texture2D Required) | Main texture. |
+| **Fallback** (Texture2D Required) | Texture used if TextureA is null. |
 
 ## Outputs
 | Name | Type |

@@ -2,13 +2,15 @@
 
 *in [Lib.numbers.bool.logic](README.md)*
 
-Holds the "activated" state of a boolean. Also check [DelayTrigger].
+Switches to true when triggered and stays true until reset.
+
+See also: [FlipBool], [KeepBoolean], [DelayTriggerChange]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Trigger** (Boolean Required) | — |
-| **ResetTrigger** (Boolean) | — |
+| **ResetTrigger** (Boolean) | While true, the output is set to DefaultValue. |
 | **DefaultValue** (Boolean) | — |
 
 ## Outputs

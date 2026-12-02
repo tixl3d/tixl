@@ -2,24 +2,19 @@
 
 *in [Lib.numbers.vec4](README.md)*
 
-Creates a Color from 4 values (RGBA)
+Creates a color from red, green, blue and alpha values.
 
-Similar to [AColor] and [PickColor] and the same as [Vector4]
-Alternative with more functions: [SampleGradient]
+The same as [Vector4] with different naming.
 
-
-For the opposite see [Vector4Components]
-
-Also see: [HSBToColor]
-
+See also: [Vector4Components], [HSBToColor], [SampleGradient], [PickColor]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **R** (Single) | Red |
-| **G** (Single) | Green |
-| **B** (Single) | Blue |
-| **A** (Single) | Alpha |
+| **R** (Single) | — |
+| **G** (Single) | — |
+| **B** (Single) | — |
+| **A** (Single) | — |
 
 ## Outputs
 | Name | Type |

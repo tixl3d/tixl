@@ -2,11 +2,13 @@
 
 *in [Lib.image.generate.load](README.md)*
 
-Loads an image file with the specified URL. This process does not use caching.
+Loads an image from a URL as a texture.
 
-To load an image from a local folder use [LoadImage]
+The image is not cached and is reloaded when the URL changes or an update is triggered.
 
-Also see [RequestUrl]
+AKA: download, web, http
+
+See also: [LoadImage], [RequestUrl], [UseFallbackTexture]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -18,5 +20,5 @@ Also see [RequestUrl]
 | Name | Type |
 |---|---|
 | **Texture** | T3.Core.DataTypes.Texture2D |
-| **ShaderResourceView** | SharpDX.Direct3D11.ShaderResourceView |
+| **ShaderResourceView** | T3.Graphics.Compat.ShaderResourceView |
 

@@ -2,9 +2,10 @@
 
 ## Operators
 
-- [**DrawPointSprites**](DrawPointSprites.md)
-- [**DrawPointSpritesShaded**](DrawPointSpritesShaded.md)
-- [**TextSprites**](TextSprites.md) — Creates Points and Sprites from text that can be animated and then rendered with [DrawPointSprites] or [DrawPointSpritesShaded].
+- [**DrawPointSprites**](DrawPointSprites.md) — Draws a sprite quad for each point, using the size, pivot and texture coordinates from a sprite buffer.
+- [**DrawPointSpritesShaded**](DrawPointSpritesShaded.md) — Draws a sprite quad for each point like [DrawPointSprites], but shaded with the PBR material, environment and point lights of the context.
+- [**TextBuildup**](TextBuildup.md) — Animates text from [TextSprites] in and out, one character or group at a time.
+- [**TextSprites**](TextSprites.md) — Creates points and sprites from text that can be animated and then rendered with [DrawPointSprites] or [DrawPointSpritesShaded].
 
 ---
 

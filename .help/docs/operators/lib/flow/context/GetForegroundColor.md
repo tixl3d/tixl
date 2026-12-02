@@ -2,8 +2,9 @@
 
 *in [Lib.flow.context](README.md)*
 
-Gets the current foreground color from the context.
-This can then be used to apply it to drawing operators, which can be affected by the primary drawing color.
+Returns the current foreground color from the evaluation context.
+
+This can be used to apply it to drawing operators that would otherwise ignore it.
 
 ## Outputs
 | Name | Type |

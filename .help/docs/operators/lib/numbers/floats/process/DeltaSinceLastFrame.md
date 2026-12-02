@@ -2,14 +2,17 @@
 
 *in [Lib.numbers.floats.process](README.md)*
 
-Returns the change of the value during the last frame (or a given smoothing average).
-Please note that this time is not frame-locked and will jitter slightly.
+Returns the change of the value since the last frame.
+
+Please note that the frame time is not locked and will jitter slightly.
+
+See also: [HasValueChanged]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Single) | — |
-| **Threshold** (Single) | — |
+| **Threshold** (Single) | Not used. |
 
 ## Outputs
 | Name | Type |

@@ -4,9 +4,7 @@
 
 Allows the real-time manipulation of any value using a key on the keyboard.
 
-Useful combinations: [BoolToFloat] [BoolToInt] [FlipFlop] [HasBooleanChanged] [TriggerAnim]
-
-Also see: [MouseInput] [MidiInput]
+See also: [BoolToFloat], [BoolToInt], [FlipFlop], [HasBooleanChanged], [TriggerAnim], [MouseInput], [MidiInput]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

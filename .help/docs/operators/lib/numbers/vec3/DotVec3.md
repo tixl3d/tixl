@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Applies a dot product to two Vec3's
+Computes the dot product of two Vector3 values.
+
+See also: [CrossVec3], [DotVec2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

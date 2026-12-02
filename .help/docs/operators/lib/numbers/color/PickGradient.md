@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Picks one of the connected gradients
+Returns one of the connected gradients by index.
+
+See also: [BlendGradients]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

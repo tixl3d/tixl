@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.ints](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Combines the connected integer values into an int list.
+
+See also: [MergeIntLists], [PickIntFromList], [IntListLength]
 
 ## Outputs
 | Name | Type |

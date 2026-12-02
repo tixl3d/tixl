@@ -21,7 +21,7 @@ AKA: websocket, socket, web, real-time, client
 | **ListLength** (Int32) | The maximum number of received lines to store in the `ReceivedLines` output list. |
 | **MessageParts** (String) | A list of strings or values that will be joined together to form the message to be sent. |
 | **ParsingMode** (Int32) | Defines how incoming messages are parsed. Options include treating the message as a single string, splitting it into lines, parsing it as a JSON dictionary, or splitting it by a custom delimiter. |
-| **PrintToLog** (Boolean) | If enabled, prints connection status, sent/received messages, and errors to the T3 log. Useful for debugging. |
+| **PrintToLog** (Boolean) | If enabled, prints connection status, sent/received messages, and errors to the TiXL log. Useful for debugging. |
 | **SendOnChange** (Boolean) | If enabled, a message is sent automatically whenever the content of `MessageParts` changes. |
 | **SendTrigger** (Boolean) | A trigger to manually send the message. The message is sent when this value changes from 0 to 1. |
 | **Separator** (String) | A string used to join the `MessageParts` together before sending. |

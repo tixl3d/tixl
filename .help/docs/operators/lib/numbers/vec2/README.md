@@ -6,20 +6,21 @@
 
 ## Operators
 
-- [**AddVec2**](AddVec2.md) — Adds two Vec2 variables together
-- [**DampVec2**](DampVec2.md) — Smooths the incoming Vector2.
-- [**DivideVector2**](DivideVector2.md)
-- [**DotVec2**](DotVec2.md) — Applies a dot product to two Vec2's
-- [**GridPosition**](GridPosition.md) — Converts an index to a grid raster position and sizes that can be used to draw a [Layer2d].
-- [**HasVec2Changed**](HasVec2Changed.md) — Checks if the change of the incoming vector exceeded the given threshold.
-- [**Int2ToVector2**](Int2ToVector2.md) — Converts an [Int2] into a [Vector2]
-- [**PadVec2Range**](PadVec2Range.md) — Pad (aka extend) a value range (x=min and y=max).
-- [**PerlinNoise2**](PerlinNoise2.md) — Generates a continuously and randomly changing value in the predefined range based on Perlin Noise / Gradient Noise.
-- [**PickVector2**](PickVector2.md) — Selects one Vector2 of many, like a switch.
-- [**RemapVec2**](RemapVec2.md) — Remaps an incoming Vec2 from one value range to another. This can be useful for conforming vectors to a range or for inverting components.
-- [**ScaleVector2**](ScaleVector2.md) — Multiplies two incoming [Vector2]s with each other
-- [**Vec2ToVec3**](Vec2ToVec3.md) — Converts a vec2 and a single to a vec3
-- [**Vector2Components**](Vector2Components.md) — Converts a Vector2 into two individual values
+- [**AddVec2**](AddVec2.md) — Adds two Vector2 values.
+- [**DampVec2**](DampVec2.md) — Damps (smooths) an incoming Vector2 over time.
+- [**DivideVector2**](DivideVector2.md) — Divides Vector2 A by B component-wise and then by UniformScale.
+- [**DotVec2**](DotVec2.md) — Computes the dot product of two Vector2 values.
+- [**GridPosition**](GridPosition.md) — Converts an index into the position and size of a cell in a grid, for placing [Layer2d] elements.
+- [**HasVec2Changed**](HasVec2Changed.md) — Returns true when the distance between the incoming Vector2 and its value on the previous frame exceeds Threshold.
+- [**Int2ToVector2**](Int2ToVector2.md) — Converts an Int2 into a Vector2.
+- [**PadVec2Range**](PadVec2Range.md) — Extends a value range given as a Vector2 (X = min, Y = max) around its center.
+- [**PerlinNoise2**](PerlinNoise2.md) — Generates two continuously and randomly changing values based on Perlin noise.
+- [**PickVector2**](PickVector2.md) — Selects one of the connected Vector2 inputs by Index, like a switch.
+- [**RemapVec2**](RemapVec2.md) — Remaps a Vector2 from one value range to another.
+- [**ScaleVector2**](ScaleVector2.md) — Multiplies two Vector2 values component-wise and by a uniform factor.
+- [**Vec2JitterOffset**](Vec2JitterOffset.md) — Returns a sub-pixel jitter offset between -0.5 and 0.5 from a Halton(2,3) sequence.
+- [**Vec2ToVec3**](Vec2ToVec3.md) — Combines a Vector2 and a float into a Vector3.
+- [**Vector2Components**](Vector2Components.md) — Splits a Vector2 into its X and Y values.
 
 ---
 

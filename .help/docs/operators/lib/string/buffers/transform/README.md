@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**StringInsert**](StringInsert.md) — Can replace and move characters to any position within a string
+- [**StringInsert**](StringInsert.md) — Overwrites a part of the original string with the insertion string at a given position.
 
 ---
 

@@ -2,7 +2,13 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-Renders columns for values that can be driven by an input texture. This can create a nice effect as an overlay.
+Renders columns of scrolling numbers whose values can be driven by an input texture.
+
+This can be used as an overlay for a technical or data-driven look.
+
+AKA: digits, data, matrix
+
+See also: [RyojiPattern2], [ValueRaster]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

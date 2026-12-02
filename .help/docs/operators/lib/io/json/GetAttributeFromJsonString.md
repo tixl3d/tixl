@@ -4,9 +4,7 @@
 
 Loads a JSON string from a URL and outputs the defined part as a string.
 
-Simpler alternative [RequestUrl]
-
-Also see [LoadImageFromUrl] [WriteToFile] [ReadFile] [PickStringPart] [FilesInFolder]
+See also: [RequestUrl] (simpler alternative), [LoadImageFromUrl], [WriteToFile], [ReadFile], [PickStringPart], [FilesInFolder]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

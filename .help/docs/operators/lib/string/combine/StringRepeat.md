@@ -8,7 +8,7 @@ Repeats a string multiple times.
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Fragment** (String) | — |
-| **Count** (Int32) | — |
+| **Count** (Int32) | Number of repetitions, clamped to 0..1000. |
 
 ## Outputs
 | Name | Type |

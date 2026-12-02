@@ -2,37 +2,31 @@
 
 *in [Lib.point.draw](README.md)*
 
-Draws a point buffer with the set camera, transform, and fog. The points are drawn as camera-facing billboards, ignoring the point orientation. The W attribute of the points is used for scaling. This can be controlled with the UseWForSize parameter.
+Draws a point buffer as camera-facing sprites.
 
-You can connect a texture to override the round shape.
+The orientation of the points is ignored. The size is PointSize multiplied by the point's Scale (see UsePointsScale) and optionally its F1 or F2 attribute (see ScaleFactor). A PointSize of 1 results in a diameter of 0.2 world units; with SizeMode Pixels, PointSize is the diameter in pixels. Point colors are multiplied with Color and the optional texture, which replaces the default round shape.
 
-There are many Operators allowing you to create and manipulate point buffers in countless ways. Please have a look at the examples listed below.
+Points are drawn in buffer order and not sorted by distance to the camera, which can cause artifacts with transparent blending. Try other blend modes or disable depth writing for additive effects. Very large points cause high fill rates and can drastically impact performance.
 
-For additional effects, you can experiment with different blend modes or disable depth testing. Note, however, that the points are drawn in the order they are defined in the buffer and not sorted by distance to the camera. This can introduce unwanted artifacts with transparent blending.
-
-Although drawing points is fast, drawing very large points can lead to high fill rates and can drastically impact render performance.
-
-Some notes regarding the size: For historic reasons we apply a 1/10 factor on the size: A point with W=1 will have a radius of 0.01 world units. So a scale of 5 draws a point with a 1 unit diameter.
-
-
-Also see: [HowToDrawThings], [HowToUsePoints], [DrawLines], [DrawRibbons].
-For an Operator with more Options see [DrawBillboards].
+See also: [DrawBillboards], [DrawPointsShaded], [DrawLines], [DrawRibbons]
+Also check out the [HowToDrawThings] and [HowToUsePoints] tutorials.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GPoints** (BufferWithViews Required) | Input for Points |
-| **PointSize** (Single) | Defines the size of the Points |
-| **ScaleFactor** (Int32) | — |
-| **UsePointsScale** (Boolean) | — |
-| **Color** (Vector4) | Defines the color of the Points.<br/>If a Texture is used this color will be multiplied. |
-| **BlendMode** (Int32) | Defines the Blendmode. |
-| **AlphaCutOff** (Single) | — |
-| **FadeNearest** (Single) | Points closer to the camera fade out. |
-| **EnableZWrite** (Boolean) | Defines whether points cover themselves or are covered by or cover other 3D elements. |
-| **EnableZTest** (Boolean) | Defines whether points cover themselves or are covered by or cover other 3D elements. |
-| **Texture_** (Texture2D) | Input for a texture map |
-| **ColorField** (ShaderGraphNode) | — |
+| **GPoints** (BufferWithViews Required) | — |
+| **PointSize** (Single) | Size of the points. A size of 1 results in a diameter of 0.2 world units. |
+| **SizeMode** (Int32) | WorldUnits: PointSize 1 is 0.2 units across, so points shrink with distance. Pixels: PointSize is the diameter in pixels on the output, e.g. for markers that keep their size while zooming. |
+| **ScaleFactor** (Int32) | Point attribute that multiplies the size: None, F1 or F2. |
+| **UsePointsScale** (Boolean) | Multiplies the size with the point's Scale.x and Scale.y. |
+| **Color** (Vector4) | Multiplied with the point colors and the texture. |
+| **BlendMode** (Int32) | — |
+| **AlphaCutOff** (Single) | Pixels with an alpha below this value are discarded. This avoids hard edges around transparent areas when depth writing is enabled. |
+| **FadeNearest** (Single) | Points closer to the camera than this distance fade out; they are fully visible at twice the distance. 0 disables the fade. |
+| **EnableZWrite** (Boolean) | Writes the points to the depth buffer so they can hide geometry drawn later. |
+| **EnableZTest** (Boolean) | Hides points behind other geometry. |
+| **Texture_** (Texture2D) | Replaces the default round shape. Multiplied with the point color. |
+| **ColorField** (ShaderGraphNode) | Optional field that multiplies the color depending on the world position of each point. |
 
 ## Outputs
 | Name | Type |

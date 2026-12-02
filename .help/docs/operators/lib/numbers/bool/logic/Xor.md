@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.bool.logic](README.md)*
 
-Combines two boolean values with a not operation.
+Returns true if exactly one of the two inputs is true.
+
+AKA: exclusive, xor
+
+See also: [And], [Or], [Not]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

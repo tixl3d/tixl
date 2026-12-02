@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Divides Vector2 A by B component-wise and then by UniformScale.
+
+Division by 0 results in infinite or NaN values.
+
+See also: [ScaleVector2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

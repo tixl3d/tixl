@@ -2,11 +2,13 @@
 
 *in [Lib.image.use](README.md)*
 
-Blends two images by the brightness of a 3rd mask image.
+Blends two images by the brightness of a third mask image.
 
-In the mask, fully black areas will only render that portion of image A, and fully white areas will only render that of image B. Values in between will interpolate between the two.
+Black areas of the mask show ImageA, white areas ImageB, and values in between interpolate between the two.
 
-All blend ops and similar: [BlendImages] [Blend] [BlendWithMask] [Combine3Images]
+AKA: mask, matte, mix, composite
+
+See also: [BlendImages], [Blend], [Combine3Images]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

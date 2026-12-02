@@ -2,16 +2,15 @@
 
 *in [Lib.numbers.anim.animators](README.md)*
 
-Generate interactive animation values that can be triggered with a boolean value.
-It offers a variety of shapes and modes.
+Generates an animation value that is started by a boolean trigger.
+
+It offers a variety of shapes and modes. An example setup: [HasValueIncreased] → [TriggerAnim] → [SampleGradient] → [Blob].
 
 Tips:
 - Hold CTRL to directly manipulate rate and shape in the graph.
-- Have a look at [HowToAnimate] to get some ideas on how to use this.
 
-An example setup might be:
-
-[HasValueIIncreased]->[TriggerAnim]->[SampleGradient]->[Blob]
+See also: [AdsrEnvelope], [AnimValue]
+Also check out the [HowToAnimate] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,23 +2,24 @@
 
 *in [Lib.point.generate](README.md)*
 
-Generate a list of points by repeating a transform operation.
-This can be very useful in combination with [DrawMeshAtPoints].
+Generates a list of points by repeatedly applying a transform step.
 
-Also, by driving the Offset parameter with an LFO, you can produce seamlessly animated endless scenes. This can be useful for VJ projects.
+Each point i is placed with Translate, Rotate and Scale multiplied by (i + 1 + Phase). F1 is set to the relative scale plus StartW. This can be very useful in combination with [DrawMeshAtPoints].
+
+By driving the Phase parameter with an LFO, seamlessly animated endless scenes can be produced.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Count** (Int32) | — |
 | **StartPosition** (Vector3) | — |
-| **StartW** (Single) | — |
+| **StartW** (Single) | Added to the F1 attribute of all points. |
 | **Translate** (Vector3) | — |
 | **Scale** (Single) | — |
-| **Rotate** (Vector3) | — |
+| **Rotate** (Vector3) | Rotation step in degrees per point. |
 | **Pivot** (Vector3) | — |
-| **Phase** (Single) | — |
-| **AddSeparator** (Boolean) | — |
+| **Phase** (Single) | Offsets the repetition steps. Animate it to move all points along the repetition. |
+| **AddSeparator** (Boolean) | Appends a separator so multiple lists can be combined into separate lines. |
 
 ## Outputs
 | Name | Type |

@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.color](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Returns the color at the given index of a color list.
+
+The index wraps around, so negative or too large values never fail. If the list is empty the last result is kept.
+
+See also: [KeepColors], [CombineColorLists]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

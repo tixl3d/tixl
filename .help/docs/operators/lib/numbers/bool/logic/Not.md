@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.bool.logic](README.md)*
 
-Creates and/or inverts a single Boolean value
+Inverts a boolean value.
 
-Similar to [Boolean] (but inverted)
+AKA: invert, negate
+
+See also: [And], [Or], [Xor]
 
 ## Outputs
 | Name | Type |

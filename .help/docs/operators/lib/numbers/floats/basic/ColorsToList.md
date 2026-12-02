@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.floats.basic](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Combines connected colors into a list of Vector4 values.
+
+See also: [FloatsToList], [ColorListToInts]
 
 ## Outputs
 | Name | Type |

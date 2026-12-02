@@ -2,17 +2,23 @@
 
 *in [Lib.particle.force](README.md)*
 
-Generates a force acting on particles in a defined direction in space.
+Accelerates all particles in a constant direction.
 
-Useful for simulating gravity, wind or attractive forces.
+Useful for simulating gravity, wind or other constant forces.
+
+AKA: gravity, wind
+
+See also: [TurbulenceForce], [VelocityForce]
+
+Also check out the [HowToUseParticles] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Amount** (Single) | Strength of the force |
-| **Direction** (Vector3) | Defines the direction in which the force acts<br/><br/>ProTip: The 'ShowGizmo' feature creates a set of arrows that makes adjusting the direction easier |
-| **RandomAmount** (Single) | Adds or subtracts a random value per particle |
-| **ShowGizmo** (GizmoVisibility) | Defines the visibility of the gizmo |
+| **Amount** (Single) | Strength of the force. |
+| **Direction** (Vector3) | Direction of the acceleration. Its length also scales the force.<br/><br/>Tip: Enable ShowGizmo to see the direction as arrows. |
+| **RandomAmount** (Single) | Random additional strength per particle (0 to RandomAmount times Amount). |
+| **ShowGizmo** (GizmoVisibility) | Shows the direction as arrows in the output view. |
 
 ## Outputs
 | Name | Type |

@@ -2,22 +2,23 @@
 
 *in [Lib.image.use](README.md)*
 
-This will render multiple instances of the incoming op each pass with slightly offset local time. 
-Its primary purpose is to increase rendering quality for output with Render to Image Sequences or Video. Depending on the complexity of the graph, this effect can be very slow. You can use [HasTimeChanged] with Mode=AdvancedWithMotionBlur to trigger updates to the first pass. This can be useful for simulation or feedback effects. Tip: When rendering videos or sequences, you can override the sample count.
+Renders the incoming graph several times per frame with slightly offset local time and averages the results to create motion blur.
 
-As an alternative: See [MotionBlur] for an operator that requires far fewer resources because it uses real-time camera data such as motion vectors.
+Its main purpose is to increase the quality of rendered image sequences or videos. Depending on the complexity of the graph, this can be very slow. [HasTimeChanged] with Mode AdvancedWithMotionBlur can trigger updates only for the first pass, which is useful for simulations or feedback effects.
 
-Also see: [DepthOfField]
+AKA: motionblur, shutter, accumulation
 
+Tips:
+- When rendering videos or sequences, the sample count can be overridden.
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAbberation] [Glow] [Grain] [Blur]
+See also: [MotionBlur], [DepthOfField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Texture** (Texture2D Required) | — |
 | **Passes** (Int32) | Controls the fidelity of the effect.<br/>Higher numbers create smoother results at the cost of rendering speed. |
-| **Strength** (Single) | Controls the strength of the blur.<br/><br/>ProTip: For precise adjustment, it can be helpful to reduce the passes to "2" making the strength clearly visible. |
+| **Strength** (Single) | Strength of the blur, i.e. the time range covered by the passes.<br/><br/>Tips:<br/>- For precise adjustment, reduce Passes to 2 to make the strength clearly visible. |
 
 ## Outputs
 | Name | Type |

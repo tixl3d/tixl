@@ -4,7 +4,8 @@
 
 Creates a volume around the camera in which points that behave like dust or snow are spawned and repeated / wrapped infinitely.
 
-Tip: This effect can be combined with [SetFog], [DepthOfField], [MotionBlur] among others.
+Tips:
+- This effect can be combined with [SetFog], [DepthOfField], [MotionBlur] among others.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

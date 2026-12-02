@@ -2,11 +2,13 @@
 
 *in [Lib.point.generate](README.md)*
 
-Generates the bounding box containing the points used as input / Indices : Center - 0, Min - 1, Max - 8.
+Computes the axis-aligned bounding box of the connected points and outputs it as a single point.
 
-In order to access its points' position, use [PointsToCPU] with [GetPointDataFromList].
+The resulting point is located at the center of the box and its Scale is set to the size of the box. Points with NaN positions are ignored.
 
-It iterates through the source points, excluding those with invalid W values (-nan(ind)), and calculates the minimum and maximum bounds in each dimension (x, y, z). These bounds define the eight points of the bounding box: the minimum and maximum corners of the box. Additionally, it computes the middle point of the bounding box by averaging the minimum and maximum bounds
+To access the values on the CPU, use [ReadPointsFromGpu] with [GetPointDataFromList].
+
+See also: [BoundPoints]
 
 ## Outputs
 | Name | Type |

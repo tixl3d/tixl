@@ -6,13 +6,14 @@
 
 ## Operators
 
-- [**PointSimulation**](PointSimulation.md) — Creates a simulation buffer for applying simulation-like force fields, curl noise, or flocking simulation.
-- [**SamplePointSimAttributes**](SamplePointSimAttributes.md) — Affects a point simulation by sampling a 2D texture.
-- [**SimCentricalOffset**](SimCentricalOffset.md) — Applies a directed force to points (acceleration stored in W). Use [SimForwardMovement] to move them as agents.
-- [**SimDirectionalOffset**](SimDirectionalOffset.md) — Linearly offsets the incoming points along the defined axis.
-- [**SimDisplacePoints2d**](SimDisplacePoints2d.md) — Applies a displacement to the current point position.
-- [**SimForceOffset**](SimForceOffset.md) — Creates a gizmo with a spherical force that can be used to affect points
-- [**SimNoiseOffset**](SimNoiseOffset.md) — Adds Perlin curl noise to a point buffer.
+- [**FlashPointAttributes**](FlashPointAttributes.md) — Flashes attributes onto a selection of points on a trigger and lets them recover to the incoming points over time.
+- [**PointSimulation**](PointSimulation.md) — Creates a simulation buffer for applying simulation-like force fields, curl noise, or flocking simulations.
+- [**SamplePointSimAttributes**](SamplePointSimAttributes.md) — Modifies the attributes of a simulation buffer by sampling a 2D texture at the point positions.
+- [**SimCentricalOffset**](SimCentricalOffset.md) — Pushes the points of a simulation buffer away from a center, or pulls them towards it, on every frame.
+- [**SimDirectionalOffset**](SimDirectionalOffset.md) — Offsets the points of a simulation buffer along a direction on every frame.
+- [**SimDisplacePoints2d**](SimDisplacePoints2d.md) — Displaces points of a simulation buffer by sampling a 2D texture.
+- [**SimForceOffset**](SimForceOffset.md) — Pushes or pulls the points of a simulation buffer within a spherical area and adds a constant gravity offset on every frame.
+- [**SimNoiseOffset**](SimNoiseOffset.md) — Adds Perlin or curl noise movement to a simulation buffer.
 
 ---
 

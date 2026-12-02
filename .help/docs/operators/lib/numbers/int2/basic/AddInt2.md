@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.int2.basic](README.md)*
 
-Adds two int2
+Adds two Int2 values component-wise.
+
+See also: [AddInt], [ScaleResolution]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

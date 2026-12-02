@@ -9,6 +9,7 @@
 - [Lib.point.io](io/README.md)
 - [Lib.point.modify](modify/README.md)
 - [Lib.point.sim](sim/README.md)
+- [Lib.point.track](track/README.md)
 - [Lib.point.transform](transform/README.md)
 - [Lib.point.usse](usse/README.md)
 

@@ -2,10 +2,11 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Blends between two values (Lerp).
+Blends between two Vector3 values (Lerp).
 
-Also see:
-- [BlendVector3] to blend between more Vector3s.
+F = 0 returns A and F = 1 returns B.
+
+See also: [BlendVector3], [Lerp]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -13,7 +14,7 @@ Also see:
 | **A** (Vector3) | — |
 | **B** (Vector3) | — |
 | **F** (Single) | — |
-| **Clamp** (Boolean) | — |
+| **Clamp** (Boolean) | Limits F to 0 to 1 to prevent extrapolation. |
 
 ## Outputs
 | Name | Type |

@@ -2,25 +2,27 @@
 
 *in [Lib.image.use](README.md)*
 
-Blends two images.
+Blends one image on top of another with a blend mode like normal, screen or multiply.
 
-If you want to cross fade (mix) images, consider using [BlendImages]
+To cross-fade between several images use [BlendImages].
 
-All blend ops and similar: [BlendImages] [Blend] [BlendWithMask] [Combine3Images]
+AKA: composite, layer, mix, over, screen, multiply
+
+See also: [BlendImages], [BlendWithMask], [Combine3Images]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **ImageA** (Texture2D Required) | The background image defining the resolution of the output. |
-| **ColorA** (Vector4) | A color multiplied onto the background image |
+| **ImageA** (Texture2D Required) | The background image. Defines the resolution of the output. |
+| **ColorA** (Vector4) | Color multiplied with ImageA. |
 | **ImageB** (Texture2D Required) | The image blended on top of the background image. |
-| **ColorB** (Vector4) | An optional color multiplied. The alpha channel can be used to fade out the image.<br/><br/>Consider connecting this to a [SampleGradient]. |
-| **BlendMode** (Int32) | Various blending modes for the colors. |
+| **ColorB** (Vector4) | Color multiplied with ImageB. Its alpha can be used to fade out the image.<br/><br/>Consider connecting a [SampleGradient]. |
+| **BlendMode** (Int32) | How the colors of ImageB are combined with ImageA. |
 | **AlphaMode** (Int32) | Various modes for how the alpha channels are combined. |
 | **NormalForUpperHalf** (Boolean) | If used with blend modes other than normal, that blend mode will only be used if the alpha channel is below 0.5.<br/>Above that, the image will be fully blended with normal mode.<br/><br/>As an example: If blended with Screen mode...<br/>- Alpha = 0.0: none of the image will be visible<br/>- Alpha = 0.5: the image will be fully visible with screen mode<br/>- Alpha = 1.0: the image will be fully visible with normal mode<br/><br/> |
 | **ScaleMode** (Int32) | — |
-| **GenerateMips** (Boolean) | Generated MipMap levels. Please read the "Realtime Rendering for Artists" wiki page for mode details. |
-| **Resolution** (Int2) | The target resolution. Please make sure to check the documentation on how T3 handles resolutions. |
+| **GenerateMips** (Boolean) | Generates mipmap levels. |
+| **Resolution** (Int2) | Overrides the output resolution. If 0, the resolution of ImageA is used. |
 
 ## Outputs
 | Name | Type |

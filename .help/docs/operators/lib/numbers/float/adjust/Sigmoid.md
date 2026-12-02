@@ -2,14 +2,17 @@
 
 *in [Lib.numbers.float.adjust](README.md)*
 
-Returns a sigmoid function 1/(1+e^x-1).
-It's very similar to [SmoothStep] but never reaches the -1 and 1 boundaries.
+Applies the logistic sigmoid function 1/(1+e^(Stretch*Value)).
+
+The output is between 0 and 1 and is 0.5 for a Value of 0. With a positive Stretch the output decreases as Value increases; use a negative Stretch for a rising curve.
+
+See also: [SmoothStep], [Remap]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Single) | — |
-| **Stretch** (Single) | — |
+| **Stretch** (Single) | Steepness of the curve. The sign flips the direction. |
 
 ## Outputs
 | Name | Type |

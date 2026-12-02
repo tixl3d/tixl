@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.float.basic](README.md)*
 
-Subtracts two float values.
+Subtracts Input2 from Input1.
+
+AKA: subtract, minus
+
+See also: [Add]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

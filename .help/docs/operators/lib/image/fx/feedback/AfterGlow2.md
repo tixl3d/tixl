@@ -2,21 +2,21 @@
 
 *in [Lib.image.fx.feedback](README.md)*
 
-Creates an afterglow effect for moving images
+Creates an afterglow effect that leaves fading, blurred trails behind moving images.
 
-Other Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+AKA: trails, echo, persistence, ghosting
 
-All Feedback Ops: [FluidFeedback] [AdvancedFeedback] [AdvancedFeedback2]
+See also: [FluidFeedback], [AdvancedFeedback], [AdvancedFeedback2], [MotionBlur], [Glow], [Bloom]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
-| **DecayRate** (Single) | Defines how quickly the afterglow fades |
-| **GlowImpact** (Single) | Controls the intensity of a glow effect |
-| **BlurAmount** (Single) | Controls how much the images created by the afterglow effect are blurred |
-| **Color** (Vector4) | Defines a color that is added to the afterglow |
-| **OrgColor** (Vector4) | Defines a color that is added to the original image |
+| **DecayRate** (Single) | How quickly the trails fade to black. Higher values fade faster. |
+| **GlowImpact** (Single) | Brightness of the image accumulated into the trails each frame. |
+| **BlurAmount** (Single) | Blur size of the image that is accumulated into the trails each frame. |
+| **Color** (Vector4) | Tints the trails. |
+| **OrgColor** (Vector4) | Tints the original image before the trails are added. |
 
 ## Outputs
 | Name | Type |

@@ -2,22 +2,17 @@
 
 *in [Lib.field.space](README.md)*
 
-Rotates the incoming field in 3D space.
-Similar node with more options: [TransformField]
+Rotates the incoming field around a single axis.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-Other nodes: [RepeatWithMirror], [PolarRepeat], [TwistField].
-
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+See also: [RotateField], [TransformField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **Rotation** (Single) | — |
+| **Rotation** (Single) | Rotation angle in degrees. |
 | **Axis** (Int32) | — |
 
 ## Outputs

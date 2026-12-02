@@ -2,12 +2,11 @@
 
 *in [Lib.io.file](README.md)*
 
-Scans a folder for all existing files and creates a list that can be used with [PickFromStringList]
-It also counts files in a folder and outputs the amount as an integer.
+Scans a folder for all existing files and outputs them as a string list that can be used with [PickStringFromList].
 
-See the example [FilesInFolderExample] and [FadingSlideShow] for what might be a useful combination
+It also outputs the number of files as an integer.
 
-Other interesting related ops: [ReadFile] [RequestUrl] [PickStringPart] [WriteToFile] [GetAttributeFromJsonString]
+See also: [FadingSlideShow], [ReadFile], [RequestUrl], [PickStringPart], [WriteToFile], [GetAttributeFromJsonString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

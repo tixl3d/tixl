@@ -2,14 +2,16 @@
 
 *in [Lib.numbers.int.process](README.md)*
 
-Bounds the defined or incoming integer to the predefined upper and lower limit
+Limits an integer to the range between Min and Max.
+
+See also: [Clamp], [MinInt], [MaxInt]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Value** (Int32) | Integer input to be clamped |
-| **Min** (Int32) | Lower limit |
-| **Max** (Int32) | Upper limit |
+| **Value** (Int32) | — |
+| **Min** (Int32) | — |
+| **Max** (Int32) | — |
 
 ## Outputs
 | Name | Type |

@@ -2,17 +2,15 @@
 
 *in [Lib.render.analyze](README.md)*
 
-Returns the given position in screen space coordinates.
+Returns the screen space position of a point rendered with the current camera.
 
-This can be useful to attach labels or annotations to objects rendered by a camera.
-
-Please check out the example.
+X ranges from -aspect ratio to +aspect ratio and Y from -1 to 1. This can be useful to attach labels or annotations to objects rendered by a camera.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **LocalPosition** (Vector3) | Optional offset to the converted position |
-| **SetDepthToZero** (Boolean) | Sets the z-component of the view space coordinate to z. <br/>In most cases, this is what you want for using directly as screen space position. |
+| **LocalPosition** (Vector3) | Position in the local space of the current object transform. |
+| **SetDepthToZero** (Boolean) | Sets the Z component of the result to 0 instead of the clip space depth. In most cases this is what you want for a screen space position. |
 
 ## Outputs
 | Name | Type |

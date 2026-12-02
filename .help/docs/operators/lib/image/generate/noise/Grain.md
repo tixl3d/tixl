@@ -2,28 +2,29 @@
 
 *in [Lib.image.generate.noise](README.md)*
 
-Adds animated image pixel noise similar to that of an analog TV or film grain.
+Adds animated pixel noise similar to analog TV noise or film grain.
 
-ProTip: While this effect can be used in real-time applications at virtually no cost, it can have a significant negative impact on the effectiveness of image and video compression methods.
+AKA: noise, film, static, dither
 
-- This means that video streams and video files can lose quality and require more bandwidth or memory.
-- Individual videos and image sequences can require considerably more storage space.
+Tips:
+- The effect is cheap to render, but it strongly reduces the efficiency of video and image compression: video streams and files can lose quality or require more bandwidth and storage.
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+See also: [MotionBlur], [DepthOfField], [ChromaticAbberation], [Glow], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
 | **Amount** (Single) | Controls the intensity of the image noise. |
-| **Color** (Single) | Controls the saturation of the noise.<br/><br/>0: monochromatic noise<br/>5: Colored Noise as in old TV Sets |
-| **Exponent** (Single) | Controls the Exponent |
-| **Brightness** (Single) | Controls the image brightness |
-| **Animate** (Single) | Controls the speed of the animation<br/><br/>Low values can look like noise in liquids<br/><br/>High values (50 and up) can look like TV static or film grain |
+| **Color** (Single) | Saturation of the noise.<br/>0: monochromatic noise.<br/>5: colored noise as in old TV sets. |
+| **Exponent** (Single) | — |
+| **Brightness** (Single) | — |
+| **Animate** (Single) | Speed of the animation.<br/>Low values can look like noise in liquids, high values (50 and above) like TV static or film grain. |
 | **RandomPhase** (Single) | — |
 | **Scale** (Single) | Changes the size of the generated noise pattern / pixels. |
+| **CleanMode** (Boolean) | Removes stripes that become visible at large scales. |
 | **Resolution** (Int2) | Can be used to override the default render size. |
-| **GenerateMipmaps** (Boolean) | Enables generation of mipmaps.<br/><br/>ProTip: This can be useful and produces better results if "Grain" is not used as a pure post effect, but is applied to a surface which is rendered in 3D space from different distances and angles. For example, a television / CCTV screen during a fly-through. |
+| **GenerateMipmaps** (Boolean) | Generates mipmaps. This improves quality if the grain is applied to a surface rendered at different distances and angles, e.g. a TV screen during a camera fly-through. |
 
 ## Outputs
 | Name | Type |

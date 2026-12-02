@@ -2,18 +2,23 @@
 
 *in [Lib.particle.force](README.md)*
 
-Controls particle speeds by increasing, damping or limiting the particle velocit.y
-This can be useful for "pumping" and syncing effects.
+Accelerates, damps or limits the speed of particles without changing their direction.
+
+Useful for pumping or beat-synced speed effects. Particles without velocity are not affected.
+
+AKA: speed, damping, limit
+
+See also: [DirectionalForce], [ParticleSystem]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Amount** (Single) | — |
-| **Accelerate** (Single) | — |
-| **Variation** (Single) | — |
-| **VariationGainAndBias** (Vector2) | — |
-| **MinSpeed** (Single) | — |
-| **MaxSpeed** (Single) | — |
+| **Amount** (Single) | Overall strength of the acceleration. |
+| **Accelerate** (Single) | Change of speed per frame. Negative values slow particles down. |
+| **Variation** (Single) | Random reduction of the strength per particle (0..1). |
+| **VariationGainAndBias** (Vector2) | Shapes the random distribution of the variation. |
+| **MinSpeed** (Single) | Lower speed limit. Always applied. |
+| **MaxSpeed** (Single) | Upper speed limit. Always applied. |
 
 ## Outputs
 | Name | Type |

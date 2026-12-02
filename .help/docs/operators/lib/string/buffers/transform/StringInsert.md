@@ -2,15 +2,17 @@
 
 *in [Lib.string.buffers.transform](README.md)*
 
-Can replace and move characters to any position within a string
+Overwrites a part of the original string with the insertion string at a given position.
+
+The length of the original string is kept. If the insertion is not shorter than the original, the result is not updated.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Original** (String) | Input for the string into which something is to be inserted |
 | **Insertion** (String) | String to be inserted into the 'original' string |
-| **Position** (Int32) | Defines the position at which the 'Insertion' string is inserted into the 'original' string<br/><br/>This value can be animated |
-| **UseModuloPosition** (Boolean) | If modulo is activated, the string position is looped if the value is too high or too low |
+| **Position** (Int32) | Character position of the insertion. Clamped to the valid range. |
+| **UseModuloPosition** (Boolean) | Wraps the absolute position around the valid range instead of clamping it. |
 
 ## Outputs
 | Name | Type |

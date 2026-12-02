@@ -2,9 +2,9 @@
 
 *in [Lib.point.modify](README.md)*
 
-Samples point attributes from the RGB channels of the connected operator.
+Obsolete. Use [AttributesFromImageChannels] instead.
 
-This version has been deprecated, please use [SetAttrFromImageRgba]
+Samples point attributes from the RGB channels of the connected image.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

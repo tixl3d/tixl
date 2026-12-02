@@ -2,9 +2,9 @@
 
 *in [Lib.flow](README.md)*
 
-Executes the subgraph only once. This can be useful for initializing buffers or resetting states.
+Obsolete. Use [Execute] or [RenderTarget] with [Once] connected to IsEnabled.
 
-This is obsolete. Please consider using [Execute] or [RenderTarget] with [Once] connected to IsEnabled.
+Executes the subgraph only once. This can be useful for initializing buffers or resetting states.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

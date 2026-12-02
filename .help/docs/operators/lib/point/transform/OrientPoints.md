@@ -2,7 +2,7 @@
 
 *in [Lib.point.transform](README.md)*
 
-Orients the rotation of points so that Z points towards a target position. You can also orient the point to the screen or the camera.
+Rotates points so that their z-axis points towards a target position, the screen or the camera.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -10,7 +10,7 @@ Orients the rotation of points so that Z points towards a target position. You c
 | **Points** (BufferWithViews Required) | — |
 | **Amount** (Single) | — |
 | **AmountFactor** (Int32) | — |
-| **Target** (Vector3) | Target Position |
+| **Target** (Vector3) | Target position. |
 | **UpVector** (Vector3) | — |
 | **Flip** (Boolean) | — |
 | **OrientationMode** (Int32) | — |

@@ -2,8 +2,11 @@
 
 *in [Lib.flow.context](README.md)*
 
-Stores a matrix as an array of vector4 on the evaluation context.
-This is used internally by passing transform matrices between render passes for things like rendering shadow maps.
+Stores a matrix (as an array of four Vector4 rows) in the evaluation context.
+
+This is used internally for passing transform matrices between render passes, e.g. for rendering shadow maps.
+
+See also: [GetMatrixVar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

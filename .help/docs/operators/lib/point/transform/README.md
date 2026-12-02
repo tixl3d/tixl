@@ -2,21 +2,22 @@
 
 ## Operators
 
-- [**BoundPoints**](BoundPoints.md) — Constraints points within a boundary volume
-- [**FindClosestPointsOnMesh**](FindClosestPointsOnMesh.md) — Combines points and a mesh and finds the nearest neighbors between points and mesh.
-- [**IkChain**](IkChain.md) — FABRIK inverse kinematic on the GPU. While this operator is still experimental, it works pretty good. Suggestions and help needed.
-- [**MovePointsToCurveSpace**](MovePointsToCurveSpace.md) — An advanced op that transforms points into a curved space defined by another set of points.
-- [**OrientPoints**](OrientPoints.md) — Orients the rotation of points so that Z points towards a target position. You can also orient the point to the screen or the camera.
+- [**BoundPoints**](BoundPoints.md) — Clamps point positions into a box, so points outside are moved onto its nearest surface.
+- [**FindClosestPointsOnMesh**](FindClosestPointsOnMesh.md) — Finds the closest position on a mesh for each point.
+- [**IkChain**](IkChain.md) — Applies FABRIK inverse kinematics on the GPU so chains of points reach towards target points.
+- [**MovePointsToCurveSpace**](MovePointsToCurveSpace.md) — Transforms points into a curved space defined by another set of points.
+- [**OrientPoints**](OrientPoints.md) — Rotates points so that their z-axis points towards a target position, the screen or the camera.
+- [**OrientPointsToMovement**](OrientPointsToMovement.md) — Rotates points so that their z-axis points in the direction they moved since the last frame.
 - [**PolarTransformPoints**](PolarTransformPoints.md) — Reprojects points from a rectangular space to a radial coordinate system.
-- [**ReorientLinePoints**](ReorientLinePoints.md) — Align the orientation of points so that z- poitns forward.
-- [**SnapPointsToGrid**](SnapPointsToGrid.md) — Rounds (floors) the position of points onto a grid, i.e., snaps them to the position of a grid.
-- [**SnapToPoints**](SnapToPoints.md) — Generate a new point buffer with points snapped to other points if the distance is below a threshold.
-- [**SoftTransformPoints**](SoftTransformPoints.md) — Transforms points inside a volume. Experimenting with different FallOff parameters can provide a wide variety of effects.
-- [**TransformFromClipSpace**](TransformFromClipSpace.md) — Transforms Point positions from world to clip space.
-- [**TransformPoints**](TransformPoints.md) — Transforms incoming points.
-- [**TransformSomePoints**](TransformSomePoints.md) — Transform some points
-- [**WrapPointPosition**](WrapPointPosition.md) — Can be used to wrap positions around a cubic volume, e.g., around the current camera position.
-- [**WrapPoints**](WrapPoints.md) — Wraps points within a boundary volume.
+- [**ReorientLinePoints**](ReorientLinePoints.md) — Aligns the orientation of line points so that their z-axis points along the line.
+- [**SnapPointsToGrid**](SnapPointsToGrid.md) — Moves points towards the center of their grid cell, i.e., snaps them onto a grid.
+- [**SnapToPoints**](SnapToPoints.md) — Moves each point of PointsA towards the point with the same index in PointsB if their distance is below a threshold.
+- [**SoftTransformPoints**](SoftTransformPoints.md) — Transforms points inside a volume with a soft falloff. Experimenting with different FallOff parameters can provide a wide variety of effects.
+- [**TransformFromClipSpace**](TransformFromClipSpace.md) — Transforms point positions and rotations with the camera-to-world matrix of the current camera.
+- [**TransformPoints**](TransformPoints.md) — Transforms incoming points with translation, rotation, scale and shearing.
+- [**TransformSomePoints**](TransformSomePoints.md) — Transforms only some of the points, selected by a repeating pattern of taken and skipped points.
+- [**WrapPointPosition**](WrapPointPosition.md) — Wraps point positions around a cubic volume, e.g., around the current camera position, so points leaving one side reappear on the opposite side.
+- [**WrapPoints**](WrapPoints.md) — Wraps point positions into a box: points leaving one side reappear on the opposite side.
 
 ---
 

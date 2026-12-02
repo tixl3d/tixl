@@ -3,9 +3,10 @@
 *in [Lib.render.basic](README.md)*
 
 Creates a 2D plane in 3D space onto which the incoming image is rendered.
-This op automatically adjusts to the correct aspect ratio.
 
-A possible alternative [QuadMesh] -> [DrawMesh] -> [SetMaterial] in combination with [RenderTarget].
+The plane automatically adjusts to the aspect ratio of the image.
+
+See also: [DrawScreenQuad], [QuadMesh], [DrawMesh], [SetMaterial], [RenderTarget]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -18,7 +19,7 @@ A possible alternative [QuadMesh] -> [DrawMesh] -> [SetMaterial] in combination 
 | **Scale** (Single) | Uniformly scales the plane. |
 | **ScaleMode** (Int32) | Selects the mode in which the plane should dynamically adapt to the aspect ratio of the viewport. |
 | **Color** (Vector4) | Selects a color which will be multiplied with the incoming image. |
-| **BlendMode** (Int32) | Selects the blend mode. |
+| **BlendMode** (Int32) | — |
 | **EnableDepthTest** (Boolean) | This defines whether the mesh / plane covers itself or is covered by or covers other meshes. |
 | **EnableDepthWrite** (Boolean) | This defines whether the mesh / plane covers itself or is covered by or covers other meshes. |
 | **Filtering** (Filter) | — |

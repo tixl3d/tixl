@@ -2,11 +2,11 @@
 
 *in [Lib.render.utils](README.md)*
 
-Has the function of extracting the resolution from an operator that is initialized later (for example a [Rendertarget]) in order to use it at an earlier point in the node tree.
+Returns the resolution requested by the current context, e.g. the resolution of the [RenderTarget] this subgraph is rendered into.
 
-To do this, you can connect the 'Resolution' input of a render target to the output of the 'RequestResolution'. The requested resolution can now be extracted and used again.
+This allows using that resolution at an earlier point of the graph, e.g. to size textures or as a shader parameter.
 
-Also see [SetRequestedResolution]
+See also: [SetRequestedResolution]
 
 ## Outputs
 | Name | Type |

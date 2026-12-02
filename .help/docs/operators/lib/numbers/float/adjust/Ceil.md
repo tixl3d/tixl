@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.float.adjust](README.md)*
 
-Rounds to the next highest integer value.
+Rounds up to the next higher integer value.
 
-Also see [Round] & [Floor]
+See also: [Round], [Floor]
 
 ## Outputs
 | Name | Type |

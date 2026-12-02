@@ -2,11 +2,13 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-The basis for the Fräser spiral illusion.
+Generates the pattern of the Fraser spiral illusion: rows of tilted shapes on a grid that make concentric circles appear as a spiral.
 
-Originally programmed for [WorksForEverybody]
+Originally programmed for [WorksForEverybody]. The RGB channels of a connected Image can modulate bar width, shape size and line ratio.
 
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+AKA: illusion, optical, fraser
+
+See also: [ZollnerPattern], [Raster], [CheckerBoard], [SinForm]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

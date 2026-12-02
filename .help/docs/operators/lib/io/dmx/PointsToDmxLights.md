@@ -64,3 +64,4 @@ Converts 3D points into DMX channel values for lighting fixtures. Supports posit
 |---|---|
 | **Result** | System.Collections.Generic.List`1[System.Int32] |
 | **VisualizeLights** | T3.Core.DataTypes.BufferWithViews |
+

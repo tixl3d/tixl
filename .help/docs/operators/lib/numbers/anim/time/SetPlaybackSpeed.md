@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.anim.time](README.md)*
 
-An advanced option that allows you to slow down the playback (including audio). This might be useful in some situations, though some details might not work as expected.
+Changes the playback speed, including audio.
+
+This is an advanced option; some details may not work as expected.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

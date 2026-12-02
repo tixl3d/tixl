@@ -8,7 +8,7 @@ Returns true if the connected input changed, either from False to True or vice v
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Boolean) | — |
-| **Mode** (Int32) | — |
+| **Mode** (Int32) | - Changed: True on any change.<br/>- Increased: True when switching from false to true.<br/>- Decreased: True when switching from true to false. |
 
 ## Outputs
 | Name | Type |

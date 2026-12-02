@@ -2,7 +2,9 @@
 
 *in [Lib.point.sim](README.md)*
 
-Affects a point simulation by sampling a 2D texture.
+Modifies the attributes of a simulation buffer by sampling a 2D texture at the point positions.
+
+See also: [PointSimulation]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

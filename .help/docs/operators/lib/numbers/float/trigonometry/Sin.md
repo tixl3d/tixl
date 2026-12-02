@@ -2,20 +2,25 @@
 
 *in [Lib.numbers.float.trigonometry](README.md)*
 
-Creates a sine wave also known as sinusoidal wave or sinusoid.
+Creates a sine wave.
 
-Useful combinations: [Time] and an input
+Computes sin(Input / Period + Phase) * Amplitude + Offset.
 
-Alternative: [Cos] [AnimValue] [SampleCurve]
+AKA: sine, wave, oscillate, lfo
+
+Tips:
+- Connect [Time] to Input to get a continuous oscillation.
+
+See also: [Cos], [AnimValue], [SampleCurve]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Input** (Single) | Input value<br/>Example: [Time]<br/> |
-| **Period** (Single) | Defines how fast the curve fluctuates between the highest and lowest point |
-| **Phase** (Single) | Offsets the curve forward / backward |
-| **Amplitude** (Single) | Defines the highest and lowest value of the curve |
-| **Offset** (Single) | Adds / subtracts a value from the output |
+| **Input** (Single) | e.g. from [Time]. |
+| **Period** (Single) | Divides the input. One full cycle takes 2π × Period input units. Must not be 0. |
+| **Phase** (Single) | Offset of the wave in radians. |
+| **Amplitude** (Single) | Scales the wave. The output ranges from Offset-Amplitude to Offset+Amplitude. |
+| **Offset** (Single) | Added to the output. |
 
 ## Outputs
 | Name | Type |

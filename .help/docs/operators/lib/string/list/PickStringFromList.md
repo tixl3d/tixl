@@ -2,13 +2,15 @@
 
 *in [Lib.string.list](README.md)*
 
-Can switch between different strings if the 'Fragments' output of a [SplitString] operator is used as an input
+Picks a string from a string list by index, e.g. from the Fragments output of [SplitString].
+
+See also: [SplitString], [FilesInFolder], [PickString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Input** (List`1 Required) | Input for [SplitString] |
-| **Index** (Int32 Relevant) | Index that controls which part of a string is used |
+| **Input** (List`1 Required) | — |
+| **Index** (Int32 Relevant) | Wraps around the list length. |
 
 ## Outputs
 | Name | Type |

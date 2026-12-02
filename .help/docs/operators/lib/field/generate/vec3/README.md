@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**ToroidalVortexField**](ToroidalVortexField.md) — Generates a torus like vector field.
+- [**ToroidalVortexField**](ToroidalVortexField.md) — Generates a vector field that swirls around a ring, like a smoke ring.
 
 ---
 

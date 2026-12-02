@@ -2,24 +2,9 @@
 
 *in [Lib.numbers.anim.vj](README.md)*
 
-Speed factors are multiplied to most animation operators like [AnimValue] and [Counter].
+Sets speed factors for animation operators in the connected subgraph.
 
-This is an extremely powerful method to adjust the pace of visuals while staying beat synced.
-
-In NormalizedRates mode...
-- ...0.5 means neutral (factor 1).
-- ...lower means slower: 1/2 1/4 1/8 1/16 frozen
-- ...larger means faster x2 x4 x8 x16 x32
-
-SpeedFactorA is applied to:
-[Counter]
-
-SpeedFactorB is applied to:
-[AnimValue]
-[AnimVec2]
-[AnimVec3]
-
-To keep things flexible it supports Image and Commands types (but not crossing between them).
+This adjusts the pace of visuals while staying beat-synced. SpeedFactorA is used by [Counter], SpeedFactorB by [AnimValue], [AnimVec2] and [AnimVec3] (see their AllowSpeedFactor parameter). Both Commands and Texture subgraphs are supported, but only one per instance.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -28,7 +13,7 @@ To keep things flexible it supports Image and Commands types (but not crossing b
 | **Texture** (Texture2D) | — |
 | **SpeedFactorA** (Single) | — |
 | **SpeedFactorB** (Single) | — |
-| **ApplyAs** (Int32) | — |
+| **ApplyAs** (Int32) | - NormalizedRates: 0.5 is neutral (factor 1); lower values give 1/2, 1/4, 1/8, 1/16 down to frozen; higher values give ×2, ×4, ×8, ×16, ×32.<br/>- Factor: The value is used as a multiplier. |
 
 ## Outputs
 | Name | Type |

@@ -9,8 +9,8 @@ Similar to the Performance display top left next to the menu in TiXL's UI.
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Command** (Command) | Scene input to be measured |
-| **Enabled** (Boolean) | Activates the measuring |
+| **Command** (Command) | Scene to be measured. |
+| **Enabled** (Boolean) | — |
 | **LogToConsole** (Boolean) | If activated, all measurement results are displayed in the console. |
 
 ## Outputs

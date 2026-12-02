@@ -2,7 +2,11 @@
 
 *in [Lib.point.modify](README.md)*
 
-Sets various attributes of points
+Sets various attributes of points to fixed values.
+
+Each attribute is only changed if its Set toggle is enabled.
+
+See also: [MapPointAttributes], [SelectPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -15,7 +19,7 @@ Sets various attributes of points
 | **SetRotation** (Boolean) | — |
 | **RotationAxis** (Vector3) | — |
 | **RotationAngle** (Single) | — |
-| **SetExtend** (Boolean) | — |
+| **SetScale** (Boolean) | — |
 | **Extend** (Vector3) | — |
 | **SetFx1** (Boolean) | — |
 | **Fx1** (Single) | — |

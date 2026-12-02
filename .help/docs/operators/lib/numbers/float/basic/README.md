@@ -2,16 +2,16 @@
 
 ## Operators
 
-- [**Add**](Add.md) — Adds two float values and outputs the result as a float
-- [**Div**](Div.md) — Divides two float values and outputs the quotient / result as float
+- [**Add**](Add.md) — Adds two float values.
+- [**Div**](Div.md) — Divides A by B.
 - [**Expression**](Expression.md) — Evaluates a math formula with variables a, b, c, d and outputs the result as a float
-- [**Log**](Log.md) — Calculates the result of a logarithmic function
-- [**Modulo**](Modulo.md) — Modulo for floats.
+- [**Log**](Log.md) — Computes the logarithm of Value to the given Base.
+- [**Modulo**](Modulo.md) — Computes the floored modulo of a float.
 - [**Multiply**](Multiply.md) — Multiplies two floats.
-- [**Pow**](Pow.md) — Calculates the result of an exponential function
+- [**Pow**](Pow.md) — Raises Value to the power of Exponent.
 - [**Sqrt**](Sqrt.md) — Computes the square root of a float value.
-- [**Sub**](Sub.md) — Subtracts two float values.
-- [**Sum**](Sum.md) — Allows connecting any amount of floats whose sum is output
+- [**Sub**](Sub.md) — Subtracts Input2 from Input1.
+- [**Sum**](Sum.md) — Outputs the sum of any number of connected float values.
 
 ---
 

@@ -2,7 +2,11 @@
 
 *in [Lib.image.use](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Outputs the first connected texture that is not null.
+
+Useful to provide a fallback when an upstream operator (e.g. a file or video loader) fails to produce a texture.
+
+See also: [UseFallbackTexture], [PickTexture]
 
 ## Outputs
 | Name | Type |

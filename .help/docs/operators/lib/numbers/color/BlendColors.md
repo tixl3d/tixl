@@ -2,15 +2,17 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Blends two colors with the defined blend mode
+Blends two colors with the selected blend mode.
+
+See also: [BlendGradients]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **ColorA** (Vector4) | Input for the first color |
-| **ColorB** (Vector4) | Input for a second color |
-| **Factor** (Single) | Defines how strongly color B is faded into color A |
-| **Mode** (Int32) | Defines the mode with which the colors are merged. |
+| **ColorA** (Vector4) | — |
+| **ColorB** (Vector4) | — |
+| **Factor** (Single) | How strongly ColorB is blended into ColorA. |
+| **Mode** (Int32) | — |
 
 ## Outputs
 | Name | Type |

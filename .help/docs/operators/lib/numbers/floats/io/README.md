@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**PlaybackFFT**](PlaybackFFT.md) — Returns the bass audio FFT buffer during soundtrack playback.
+- [**PlaybackFFT**](PlaybackFFT.md) — Returns the audio analysis of the soundtrack as a float list.
 
 ---
 

@@ -2,20 +2,26 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-Renders streaks onto the incoming image. You can use the threshold to limit the range that is used for streaks. Also, check out the presets.
+Renders star-shaped glow streaks from bright areas of the incoming image.
+
+Use Threshold to limit which areas create streaks. Also check out the presets.
+
+AKA: starglow, glint, lensflare, sparkle, cross
+
+See also: [Glow], [Bloom], [LightRaysFx]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D Required) | — |
 | **Color** (Vector4) | — |
-| **Range** (Single) | — |
+| **Range** (Single) | Length of the streaks. |
 | **Brightness** (Single) | — |
 | **Threshold** (Single) | — |
 | **BlendMode** (Int32) | — |
-| **OriginalColor** (Vector4) | — |
-| **Quality** (Int32) | Experimental! 0 = Best quality, 7 = Lowest quality <br/>You need to activate GenerateMips on the RenderTarget if you want to use the lower qualities.<br/>As it's based on MipMaps, a lower quality should be less expensive. <br/> |
-| **GlareModes** (Int32) | — |
+| **OriginalColor** (Vector4) | Multiplied with the original image. |
+| **Quality** (Int32) | Experimental. 0 = best quality, 7 = lowest quality.<br/>Lower qualities sample lower mip levels and should be cheaper. They require GenerateMips to be enabled on the RenderTarget of the incoming image. |
+| **GlareModes** (Int32) | Shape of the streaks: Diagonals, Cross, Star, Horizontal or Vertical. |
 
 ## Outputs
 | Name | Type |

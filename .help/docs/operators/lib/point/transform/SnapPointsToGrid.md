@@ -2,9 +2,9 @@
 
 *in [Lib.point.transform](README.md)*
 
-Rounds (floors) the position of points onto a grid, i.e., snaps them to the position of a grid.
+Moves points towards the center of their grid cell, i.e., snaps them onto a grid.
 
-This can be useful to debug compute shader effects that rely on a spatial grid.
+The Mode and GainAndBias control how points are pulled depending on their distance to the cell center. This can be useful to debug compute shader effects that rely on a spatial grid.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

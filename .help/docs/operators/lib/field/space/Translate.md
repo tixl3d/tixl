@@ -2,23 +2,17 @@
 
 *in [Lib.field.space](README.md)*
 
-Transforms the position of the field in 3D space.
-Similar node with more options: [TransformField]
+Moves the incoming field.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-Other nodes: [RepeatWithMirror], [PolarRepeat], [TwistField].
-
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
+See also: [TransformField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **InputField** (ShaderGraphNode) | Field input |
-| **Translation** (Vector3) | Defines the offset of the field in space |
+| **InputField** (ShaderGraphNode) | — |
+| **Translation** (Vector3) | — |
 
 ## Outputs
 | Name | Type |

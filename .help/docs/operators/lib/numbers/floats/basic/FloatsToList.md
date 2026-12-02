@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.floats.basic](README.md)*
 
-Combines connected float values into a List.
+Combines connected float values into a list.
+
+See also: [PickFloatFromList], [FloatListLength], [ColorsToList]
 
 ## Outputs
 | Name | Type |

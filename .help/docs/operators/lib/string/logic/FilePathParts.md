@@ -2,7 +2,7 @@
 
 *in [Lib.string.logic](README.md)*
 
-Extracts directory, filename and extension from a filepath and checks if filepath exists.
+Extracts directory, filename and extension from a file path and checks if the file exists.
 
 ## Outputs
 | Name | Type |

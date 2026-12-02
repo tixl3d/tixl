@@ -2,21 +2,22 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-TilesAmount parameter works only if Divisor = 0. If Divisor is greater than 0, it will divide the resolution of your image and try to keep the tiles close to a square shape.
+Reduces the image to a grid of uniform tiles, each filled with the color at its center.
 
-[MosaicTiling] is similar. I needed a "pixel perfect" alternative that allows defining the desired X and Y resolution using integers.
+Unlike [MosiacTiling], this gives "pixel perfect" control: either define the tile count in X and Y with TileAmount, or set Divisor to derive square tiles from the source resolution. A Shape image can be repeated in every tile.
 
-Tags:
-lowres / low-res / Pixelart / resolution / Mosaic / tiling / old-school / retro / grid
+AKA: pixelate, mosaic, lowres, pixelart, retro, grid
+
+See also: [MosiacTiling], [Dither], [AsciiRender]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D Required) | — |
-| **Color** (Vector4) | Multiplier color applied to the final output |
-| **Divisor** (Int32) | Sets the size of the tiles according to the source resolution |
-| **TileAmount** (Int2) | Set X and Y resolution (ignored if Divisor is greater than 0) |
-| **Shape** (Texture2D) | Customize the tile, could be used to  |
+| **Color** (Vector4) | Multiplied with the result. |
+| **Divisor** (Int32) | If greater than 0, the tiles are 2 x Divisor pixels of the source image wide and TileAmount is ignored. |
+| **TileAmount** (Int2) | Number of tiles in X and Y. Only used if Divisor is 0. |
+| **Shape** (Texture2D) | Image repeated in each tile and multiplied with its color, e.g. a circle for LED looks. |
 
 ## Outputs
 | Name | Type |

@@ -2,22 +2,19 @@
 
 *in [Lib.image.generate.load](README.md)*
 
-Loads an image file as a Texture2D.
+Loads an image file as a texture.
 
-Some notes:
-- Resources are cached, so accessing the same filename again will be much faster.
-- An ImageBuffer will forward its size so that image FX operators will produce buffers of identical sizes.
-- Mipmaps are created automatically.
+Most common image formats are supported, but only with 8-bit precision. Mipmaps are created automatically. Image effect operators use the resolution of the loaded image for their results.
 
-Most image types are supported, but only in 8-bit.
+AKA: image, file, texture, picture, import
 
-To directly use an image from a URL use [LoadImageFromUrl]
+See also: [LoadImageFromUrl], [LoadSvgAsTexture2D], [ImageSequenceClip]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Path** (String) | — |
-| **CacheResources** (Boolean) | — |
+| **CacheResources** (Boolean) | Keeps every loaded file in a cache of this operator, so switching back to a previously loaded path is instant. Useful if the path is animated. |
 
 ## Outputs
 | Name | Type |

@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.int.basic](README.md)*
 
-Subtracts int B from int A.
+Subtracts Input2 from Input1.
+
+See also: [AddInt]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

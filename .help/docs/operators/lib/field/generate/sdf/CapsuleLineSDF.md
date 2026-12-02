@@ -2,22 +2,19 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural capsule field by connecting two points.
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Generates a capsule connecting two points as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [CapsuleSDF], [ChainLinkSDF], [FractalSDF].
+See also: [CylinderSDF], [ChainLinkSDF]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **StartingPoint** (Vector3) | Transforms the center of the starting point |
-| **EndPoint** (Vector3) | Transforms the center of the end point |
-| **Thickness** (Single) | Defines the thickness of the capsule |
+| **Center** (Vector3) | Offsets both points. |
+| **StartingPoint** (Vector3) | Start of the capsule, relative to Center. |
+| **EndPoint** (Vector3) | End of the capsule, relative to Center. |
+| **Thickness** (Single) | Radius of the capsule. |
 
 ## Outputs
 | Name | Type |

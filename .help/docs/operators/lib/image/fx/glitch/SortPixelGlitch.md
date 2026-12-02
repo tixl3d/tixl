@@ -2,12 +2,11 @@
 
 *in [Lib.image.fx.glitch](README.md)*
 
-An interesting image glitch effect.
+Creates glitch streaks by smearing pixels along rows or columns, starting at areas that pass a brightness threshold.
 
-Vaguely similar Op: [GlitchDisplace]
+AKA: pixelsort, datamosh, streak
 
-
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+See also: [GlitchDisplace], [GlitchQuick], [MotionBlur], [DepthOfField], [ChromaticAbberation], [Glow], [Grain], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

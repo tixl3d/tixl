@@ -2,7 +2,7 @@
 
 *in [Lib.flow.context](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Internal helper. Executes the connected update commands and then passes through the buffer.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -13,5 +13,5 @@
 ## Outputs
 | Name | Type |
 |---|---|
-| **Output** | SharpDX.Direct3D11.Buffer |
+| **Output** | T3.Graphics.Compat.Buffer |
 

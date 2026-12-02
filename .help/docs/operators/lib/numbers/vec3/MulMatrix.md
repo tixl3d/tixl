@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Multiplies two 4x4 matrices
+Multiplies two 4x4 matrices.
+
+See also: [TransformVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,11 +2,11 @@
 
 ## Operators
 
-- [**Int2Components**](Int2Components.md) — Converts an int2 to 4 single integers
-- [**MakeResolution**](MakeResolution.md) — Creates an int2 from two single ints
-- [**MaxInt2**](MaxInt2.md) — Returns the larger of two integer values (also as an int2)
-- [**ScaleResolution**](ScaleResolution.md) — Non-uniformly scales/multiplies an int2 which is used for defining resolutions
-- [**ScaleSize**](ScaleSize.md) — Uniformly scales/multiplies an int2 which is used for defining resolutions
+- [**Int2Components**](Int2Components.md) — Splits an Int2 into Width and Height, and also outputs their product (Length) and Width / Height (AspectRatio).
+- [**MakeResolution**](MakeResolution.md) — Creates an Int2 resolution from Width and Height.
+- [**MaxInt2**](MaxInt2.md) — Returns the component-wise maximum of all connected Int2 values.
+- [**ScaleResolution**](ScaleResolution.md) — Scales an Int2 resolution by separate X and Y factors.
+- [**ScaleSize**](ScaleSize.md) — Scales an Int2 resolution by a uniform factor and an optional per-axis Stretch.
 
 ---
 

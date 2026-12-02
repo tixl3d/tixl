@@ -2,17 +2,17 @@
 
 *in [Lib.string.combine](README.md)*
 
-Combines any number with strings with the provided optional separator.
+Combines any number of strings with an optional separator.
 
-To add line breaks use "\n".
+AKA: concat, join, append
 
-Alternative titles: Concat, Join
+See also: [JoinStringList]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Input** (String Required) | — |
-| **Separator** (String) | Optional separator inserted between elements. <br/>Use "\n" to insert line breaks. |
+| **Separator** (String) | Optional separator inserted between elements.<br/>Use "\n" to insert line breaks. |
 
 ## Outputs
 | Name | Type |

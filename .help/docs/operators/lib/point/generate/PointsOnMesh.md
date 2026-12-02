@@ -2,25 +2,22 @@
 
 *in [Lib.point.generate](README.md)*
 
-Get evenly distributed points on a mesh. Note that the initial evaluation of the mesh is extremely slow and should not be done on every frame.
+Distributes points evenly on the surface of a mesh.
 
-Useful combinations [LoadObj] and [DrawPoints]
+The initial evaluation of the mesh is slow and should not be done on every frame.
 
-Similar Operators:
-To create a point at each vertex of the connected mesh [MeshVerticesToPoints] can be used.
-To create a point at each face of the connected mesh [MeshFacesPoints] can be used.
-
-Similar: [GridPoints], [RadialPoints], [SpherePoints],
+See also: [MeshVerticesToPoints], [MeshFacesPoints], [GridPoints], [RadialPoints], [SpherePoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Mesh** (MeshBuffers Required) | Mesh input via [LoadObj] for example |
-| **Count** (Int32) | Defines the amount of points that are spawning on the surface |
-| **Seed** (Single) | Seed to randomize the position of the points |
-| **Texture** (Texture2D) | Defines the color of the points via an image operator like [LoadImage] for example |
+| **Mesh** (MeshBuffers Required) | — |
+| **Count** (Int32) | — |
+| **Seed** (Single) | Changes the random distribution. |
+| **ExtraAttributes** (Int32) | Writes additional mesh data into the point's FX1 and FX2 attributes.<br/><br/>TexCoord: interpolated UVs of the first UV set.<br/>TexCoord2: interpolated UVs of the second UV set.<br/>VertexSelectF1 / VertexSelectF2: interpolated vertex selection (see [SelectVertices]) written into FX1 or FX2. |
+| **Texture** (Texture2D) | Optional image that defines the color of the points. |
 | **UseVertexSelection** (Boolean) | Defines whether an operator set in between, such as [SelectVertices], is taken into account. |
-| **IsEnabled** (Boolean) | Toggle on / off |
+| **IsEnabled** (Boolean) | — |
 
 ## Outputs
 | Name | Type |

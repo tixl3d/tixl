@@ -2,8 +2,8 @@
 
 ## Operators
 
-- [**FindKeyframes**](FindKeyframes.md) — Experimental operator to access keyframe times of another operator instance. This can be useful to build interactive use cases that rely on setting the playback time.
-- [**SetKeyframes**](SetKeyframes.md) — Allows to record keyframes to a connected animated operator
+- [**FindKeyframes**](FindKeyframes.md) — Returns time and value of keyframes of an animated parameter of another operator (experimental).
+- [**SetKeyframes**](SetKeyframes.md) — Records keyframes into an animated parameter of another operator.
 
 ---
 

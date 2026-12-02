@@ -2,14 +2,16 @@
 
 ## Operators
 
-- [**DrawMesh**](DrawMesh.md) — Uses PBR rendering to draw incoming geometry and meshnodes according to the desired settings.
-- [**DrawMeshAtPoints**](DrawMeshAtPoints.md) — Draws PBR shaded instances of a mesh defined by the connected point buffer.
-- [**DrawMeshCelShading**](DrawMeshCelShading.md) — This is an attempt to create a cel shader. In fact, it's more a gradient-based shading as you need to use a gradient to define what colors will be used to shade your mesh. Make sure to use at least one [PointLight] and adjust the Brightness and the light intensity. You can set the gradient interpolation to hold, but you can still use the other interpolations; then you'll have full control, for example, if you don't want hard edges between colors.
-- [**DrawMeshChunksAtPoints**](DrawMeshChunksAtPoints.md)
-- [**DrawMeshHatched**](DrawMeshHatched.md) — Draws incoming geometry and meshnodes in an abstract shading style.
+- [**CustomDrawMesh**](CustomDrawMesh.md) — Draws instances of a mesh at points with a custom HLSL pixel shader fragment.
+- [**CustomDrawMeshChunks**](CustomDrawMeshChunks.md) — Draws one chunk of a multi-chunk mesh at each point, with custom HLSL code in the pixel shader.
+- [**DrawMesh**](DrawMesh.md) — Draws a mesh with PBR shading using the current material, lights, fog and environment.
+- [**DrawMeshAtPoints**](DrawMeshAtPoints.md) — Draws a PBR shaded instance of a mesh at each point of a point buffer.
+- [**DrawMeshCelShading**](DrawMeshCelShading.md) — Draws a mesh with gradient-based toon shading and dark silhouette edges.
+- [**DrawMeshChunks**](DrawMeshChunks.md) — Draws one chunk of a multi-chunk mesh at each point, with PBR shading and optional shadows.
+- [**DrawMeshHatched**](DrawMeshHatched.md) — Draws a mesh in an abstract hatched line shading style.
 - [**DrawMeshUnlit**](DrawMeshUnlit.md) — Draws incoming geometry and meshnodes without any shading and according to the desired settings.
-- [**DrawMeshWithShadow**](DrawMeshWithShadow.md) — Is used together with [SetShadow] and a [SetPointLight] to render incoming geometry with a shadow map.
-- [**VisualizeUvMap**](VisualizeUvMap.md) — A draw helper to check the UV maps of a given mesh
+- [**DrawMeshWithShadow**](DrawMeshWithShadow.md) — Obsolete. Use [DrawMesh] inside [SetShadow] instead, which sets the shadow color, bias and offset for all draws inside it.
+- [**VisualizeUvMap**](VisualizeUvMap.md) — Draws the UV layout of a mesh flattened over its texture to check the UV mapping.
 
 ---
 

@@ -2,18 +2,20 @@
 
 *in [Lib.flow.context](README.md)*
 
-Fetches a float variable from the context.
+Reads a float variable from the evaluation context.
 
-Use [SetFloatVar] to set the variable further up the graph. Also [GetIntVar]
+The variable has to be set further right in the graph with [SetFloatVar] or [Loop]. If it is not defined, FallbackDefault is returned.
 
-Important:
-If you're using this together with [Loop], don't forget to use 'f' as the normalized progress variable.
+Tips:
+- With [Loop], the normalized progress variable is "f" and the index is "i" by default.
+
+See also: [SetFloatVar], [GetIntVar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **VariableName** (String) | Note: When used with [Loop] this is frequently "f". |
-| **FallbackDefault** (Single) | — |
+| **VariableName** (String) | Name of the context variable. The dropdown lists variables currently defined in the context. |
+| **FallbackDefault** (Single) | Returned if the variable is not defined in the current context. |
 
 ## Outputs
 | Name | Type |

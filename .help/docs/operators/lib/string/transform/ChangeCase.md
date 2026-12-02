@@ -2,7 +2,7 @@
 
 *in [Lib.string.transform](README.md)*
 
-Changes a case of string to upper or lower case.
+Changes the case of a string to upper or lower case.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

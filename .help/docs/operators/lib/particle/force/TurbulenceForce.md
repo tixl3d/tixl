@@ -2,19 +2,25 @@
 
 *in [Lib.particle.force](README.md)*
 
-Adds a turbulence force to a Particle Simulation.
+Adds a curl noise turbulence to the particle velocities.
 
-Also see [SimNoiseOffset] and [AddNoise]
+Curl noise creates swirling, flow-like motion without sinks. An optional field can scale the effect per position.
+
+AKA: noise, curl, swirl, wind
+
+See also: [DirectionalForce], [VectorFieldForce], [SimNoiseOffset], [AddNoise]
+
+Also check out the [HowToUseParticles] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Amount** (Single) | Defines the total intensity of the random movements. |
-| **Frequency** (Single) | Defines the frequency, i.e. how fast the points move. |
-| **Phase** (Single) | Defines the phase of the noise and can be animated with a [Value], e.g. using [Time]. |
-| **Variation** (Single) | Adds more variance and detail to the noise. |
-| **ValueField** (ShaderGraphNode) | — |
-| **VariationGroupCount** (Int32) | — |
+| **Amount** (Single) | Strength of the turbulence. |
+| **Frequency** (Single) | Scale of the noise pattern. Higher values create smaller swirls. |
+| **Phase** (Single) | Moves through the noise; can be animated, e.g. with [Time]. |
+| **Variation** (Single) | Random noise offset per particle, which makes particles move less uniformly. |
+| **ValueField** (ShaderGraphNode) | Optional field whose brightness scales the effect at each particle position. |
+| **VariationGroupCount** (Int32) | Number of groups that share the same variation offset. 0 gives each particle its own offset. |
 
 ## Outputs
 | Name | Type |

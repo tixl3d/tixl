@@ -2,20 +2,21 @@
 
 *in [Lib.mesh.generate](README.md)*
 
-Generates a procedural three-dimensional UV sphere mesh which can be rendered with [DrawMesh], [DrawMeshUnlit] and [DrawMeshHatched] among others.
+Generates a UV sphere mesh.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToDrawThings].
+It can be rendered with [DrawMesh], [DrawMeshUnlit], [DrawMeshHatched] and others, or used as a source for points with [MeshVerticesToPoints] or [PointsOnMesh]. To import meshes from other programs use [LoadObj].
 
-It can also become the source for a particle system with [MeshVerticesToPoints] or [PointsOnMesh].
-To import static 3D meshes from other programs refer to [LoadObj].
+AKA: ball, globe
 
+See also: [IcosahedronMesh]
 
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Radius** (Single) | Controls the size. |
-| **Segments** (Int2) | Controls the quantity of segments.<br/>The first value controls the division along the equator of the sphere.<br/>The second value controls the division from pole to pole. |
+| **Radius** (Single) | — |
+| **Segments** (Int2) | X: number of divisions around the equator.<br/>Y: number of divisions from pole to pole. |
 
 ## Outputs
 | Name | Type |

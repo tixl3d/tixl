@@ -4,6 +4,10 @@
 
 Returns true if all of the connected booleans are true.
 
+Returns false if nothing is connected.
+
+See also: [Any], [And]
+
 ## Outputs
 | Name | Type |
 |---|---|

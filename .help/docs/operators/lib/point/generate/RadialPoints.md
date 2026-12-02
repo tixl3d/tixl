@@ -4,17 +4,17 @@
 
 A versatile generator of circular point sets that can create a variety of circles, spirals, helixes, etc.
 
-Try the presets to get an overview.
+Try the presets to get an overview. Needs [DrawPoints], [DrawLines], [DrawMeshAtPoints] or similar in order to become visible.
 
-Needs a [DrawPoints], [DrawLines] or [DrawMeshAtPoints] or similar in order to become visible.
+AKA: circle, spiral, helix, ring
 
-Similar: [GridPoints], [SpherePoints], [PointsOnMesh]
+See also: [GridPoints], [SpherePoints], [PointsOnMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Count** (Int32) | Amount of points generated between the first and last point |
-| **Radius** (Single) | Radius of radial |
+| **Count** (Int32) | — |
+| **Radius** (Single) | — |
 | **OffsetRadius** (Single) | This value defines how far the radius of the last point deviates from the radius of the first point.<br/><br/>Especially helpful if Cycles are increased |
 | **Center** (Vector3) | Moves the points:<br/><br/>X (-left / +right), <br/>Y (-down / + up), <br/>Z (-forward / +backwards) |
 | **Axis** (Vector3) | — |
@@ -23,9 +23,9 @@ Similar: [GridPoints], [SpherePoints], [PointsOnMesh]
 | **Rotations** (Single) | — |
 | **GainAndBias** (Vector2) | — |
 | **CloseCircleLine** (Boolean) | When drawing the radial points as a closed line, two additional points have to be appended: One at the start position and one as separator.<br/><br/>It will add an overlapping point and a separator, so the number of corners will be Count - 2. |
-| **Scale** (Vector2) | The first value will be default uniform scale factor. <br/>The y component is and offset to that at the end of the point. |
-| **F1** (Vector2) | The first value will be default Fx1 value. <br/>The y component is and offset to that at the end of the point. |
-| **F2** (Vector2) | The first value will be default Fx2 value. <br/>The y component is and offset to that at the end of the point. |
+| **Scale** (Vector2) | X is the scale of the first point. Y is added towards the last point. |
+| **F1** (Vector2) | X is the F1 value of the first point. Y is added towards the last point. |
+| **F2** (Vector2) | X is the F2 value of the first point. Y is added towards the last point. |
 | **Color** (Vector4) | — |
 | **OrientationAxis** (Vector3) | — |
 | **OrientationAngle** (Single) | — |

@@ -2,12 +2,11 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Defines a gradient from a set of colors and positions.
-This can be useful for animating gradients.
+Defines a gradient from four colors and positions.
 
-Positions outside the range of 0 ... 1 will be ignored.
+This can be useful for animating gradients. Positions outside the range 0…1 are ignored.
 
-Consider using [BuildGradient] for a more flexible solution.
+See also: [BuildGradient], [SampleGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

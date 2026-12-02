@@ -2,20 +2,19 @@
 
 *in [Lib.particle.force](README.md)*
 
-Switches between connected forces for the ParticleSystem. Can be used to switch between forces or deactivate all.
-The index starts with 0 for the first input and will wrap on values exceeding the count of connected inputs.
+Passes one of the connected particle forces to the [ParticleSystem], selected by Index.
 
-Tip: 
-- use index -1 to activate none (i.e. disable all)
-- use index -2 to activate all
+The index starts with 0 for the first input and wraps around the number of connected inputs. Negative values wrap as well, except -1, which keeps the previously selected force.
 
-Is used with [ParticleSystem] and any force such as [AxisStepForce], [TurbulenceForce] etc.
+AKA: select, pick
+
+See also: [ParticleSystem], [AxisStepForce], [TurbulenceForce]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Input** (ParticleSystem Required) | — |
-| **Index** (Int32) | Defines which of the incoming Forces is active<br/>-1 disables all forces<br/>-2 activates all forces |
+| **Index** (Int32) | Index of the active force. Wraps around the number of connections; -1 keeps the previous selection. |
 
 ## Outputs
 | Name | Type |

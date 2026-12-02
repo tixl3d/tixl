@@ -2,16 +2,18 @@
 
 *in [Lib.numbers.int.logic](README.md)*
 
-Compares two integers and gives out the result as a Boolean and/or an Integer
+Compares Value with TestValue and outputs the result as a boolean and as an integer.
+
+See also: [HasIntChanged], [PickInt]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Value** (Int32) | Value A for comparison |
-| **TestValue** (Int32) | Value B for comparison |
-| **Mode** (Int32) | Testmode |
-| **ResultForTrue** (Int32) | Defines what integer is sent out if comparison is true |
-| **ResultForFalse** (Int32) | Defines what integer is sent out if comparison is false |
+| **Value** (Int32) | — |
+| **TestValue** (Int32) | — |
+| **Mode** (Int32) | — |
+| **ResultForTrue** (Int32) | Integer output if the comparison is true. |
+| **ResultForFalse** (Int32) | Integer output if the comparison is false. |
 
 ## Outputs
 | Name | Type |

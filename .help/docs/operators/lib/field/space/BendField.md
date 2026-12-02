@@ -2,24 +2,21 @@
 
 *in [Lib.field.space](README.md)*
 
-Bends / curves the incoming field along the given axis.
-This works best for small source volumes within a limited unit range.
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Bends the incoming field around the given axis.
 
-Similar nodes: [ReflectField], [RepeatWithMirror], [TwistField].
+This works best for small shapes near the origin. Space deformations break the Lipschitz continuity of the field. Lower StepFactor if the raymarched result shows artifacts.
 
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
+See also: [TwistField], [ReflectField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **Amount** (Single) | — |
-| **Axis** (Int32) | Defines the axis along which the field is bent<br/>(If changing this value has no effect, any other value must be changed to bring the change into effect) |
-| **StepFactor** (Single) | Reduce this factor to avoid ray marching artifacts. |
+| **Amount** (Single) | Bend angle in degrees per world unit. |
+| **Axis** (Int32) | Axis around which the field is bent. |
+| **StepFactor** (Single) | Multiplies the resulting distance. Values below 1 reduce raymarching artifacts but need more steps. |
 
 ## Outputs
 | Name | Type |

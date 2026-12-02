@@ -2,9 +2,13 @@
 
 *in [Lib.image.use](README.md)*
 
-A node to combine 3 input images into the RGBA channels of a new one.
+Combines channels of up to three images into the RGB channels of a new image.
 
-All blend ops and similar: [BlendImages] [Blend] [BlendWithMask] [Combine3Images]
+For each output channel the source image and channel can be selected.
+
+AKA: merge, channels, pack, swizzle
+
+See also: [BlendImages], [Blend], [BlendWithMask], [ChannelMixer]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

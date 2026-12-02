@@ -2,13 +2,19 @@
 
 *in [Lib.render.postfx](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Blends each new frame of an image over the accumulated result of the previous frames.
+
+This creates trails, smooths noisy renderings over time or averages jittered samples. Unlike [TXAA], there is no reprojection, so moving content leaves trails.
+
+AKA: feedback, trails, accumulate, afterimage, echo
+
+See also: [TXAA], [AfterGlow]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Texture** (Texture2D) | — |
-| **FeedbackAmount** (Single) | — |
+| **FeedbackAmount** (Single) | How much of the previous result is kept. 0 shows only the new frame, values close to 1 produce long trails, 1 freezes the image. |
 
 ## Outputs
 | Name | Type |

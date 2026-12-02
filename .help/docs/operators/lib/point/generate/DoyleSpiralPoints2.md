@@ -2,10 +2,9 @@
 
 *in [Lib.point.generate](README.md)*
 
-Generate a set of points with decreasing sizes that can be used to draw a Doyle spiral:
+Generates points with growing sizes that can be used to draw a Doyle spiral.
 
-In the mathematics of circle packing, a Doyle spiral is a pattern of non-crossing circles in the plane in which each circle is surrounded by a ring of six tangent circles. 
-These patterns contain spiral arms formed by circles linked through opposite points of tangency, with their centers on logarithmic spirals of three different shapes. 
+In the mathematics of circle packing, a Doyle spiral is a pattern of non-crossing circles in the plane in which each circle is surrounded by a ring of six tangent circles. These patterns contain spiral arms formed by circles linked through opposite points of tangency, with their centers on logarithmic spirals of three different shapes.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

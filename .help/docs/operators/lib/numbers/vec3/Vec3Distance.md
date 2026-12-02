@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Computes the distance between two vectors. (I.e., subtract two positions)
+Computes the distance between two Vector3 positions.
+
+See also: [Magnitude], [SubVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

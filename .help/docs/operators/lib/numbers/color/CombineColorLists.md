@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.color](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Concatenates all connected color lists into a single list.
+
+See also: [PickColorFromList], [KeepColors]
 
 ## Outputs
 | Name | Type |

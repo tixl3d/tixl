@@ -2,8 +2,11 @@
 
 *in [Lib.numbers.data.utils](README.md)*
 
-Returns Position, Rotation and W from a point.
-This can be useful if combined with [PointsToCPU].
+Returns position, orientation and W of a point in a point list.
+
+This can be useful combined with [ReadPointsFromGpu].
+
+See also: [GetListItemAttribute]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

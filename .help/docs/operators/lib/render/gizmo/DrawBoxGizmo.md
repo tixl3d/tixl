@@ -2,15 +2,19 @@
 
 *in [Lib.render.gizmo](README.md)*
 
-Creates a 3D wireframe cube that can be used as a bounding box
+Draws a wireframe box with lines, e.g. to visualize a bounding box or volume.
+
+AKA: cube, bounds, bbox, wireframe
+
+See also: [DrawSphereGizmo], [Locator]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Color** (Vector4) | Defines the color |
-| **Stretch** (Vector3) | Scales the box along its individual axes |
-| **Scale** (Single) | Scales the size of the box linearly |
-| **Position** (Vector3) | Defines the position of the box in 3D space |
+| **Color** (Vector4) | — |
+| **Stretch** (Vector3) | Scales the box along the individual axes. |
+| **Scale** (Single) | Uniform scale factor of the box. |
+| **Position** (Vector3) | — |
 
 ## Outputs
 | Name | Type |

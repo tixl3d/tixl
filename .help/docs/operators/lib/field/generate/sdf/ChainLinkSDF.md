@@ -2,22 +2,19 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural chain link field which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
-Can be used with [RepeatFieldLimit] to generate a chain.
+Generates a single chain link as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators. Use [RepeatFieldLimit] together with [RotateAxis] to build a chain.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [CapsuleLineSDF], [FractalSDF].
+See also: [TorusSDF], [CapsuleLineSDF]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Length** (Single) | Defines the length |
-| **Size** (Single) | Defines the radius / size |
-| **Thickness** (Single) | Defines the thickness |
+| **Center** (Vector3) | — |
+| **Length** (Single) | Half the length of the straight section along the Y axis. |
+| **Size** (Single) | Radius of the rounded ends. |
+| **Thickness** (Single) | Radius of the wire. |
 
 ## Outputs
 | Name | Type |

@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Creates an RGBA color from HSB settings (same as HSB in the Color Picker)
+Creates an RGBA color from hue, saturation and brightness, like HSB in the color picker.
+
+See also: [HSLToColor], [OKLChToColor]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

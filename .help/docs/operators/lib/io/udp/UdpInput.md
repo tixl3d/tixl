@@ -20,7 +20,7 @@ AKA: udp, network, socket, datagram
 | **ListLength** (Int32) | The maximum number of received lines to store in the `ReceivedLines` output list. |
 | **LocalIpAddress** (String) | The IP address of the network interface to listen on. A dropdown shows available addresses. Use '0.0.0.0' to listen on all available network interfaces. |
 | **Port** (Int32) | The UDP port to listen for messages on. |
-| **PrintToLog** (Boolean) | If enabled, prints received data and sender information to the T3 log. Useful for debugging. |
+| **PrintToLog** (Boolean) | If enabled, prints received data and sender information to the TiXL log. Useful for debugging. |
 
 ## Outputs
 | Name | Type |

@@ -2,11 +2,13 @@
 
 *in [Lib.image.use](README.md)*
 
-Combines roughness, metallic, and ambient occlusion texture maps into a single texture for [SetMaterial].
+Combines selected channels of up to three images into a single texture for PBR materials with [SetMaterial].
 
-If no normal map is available [NormalMap] can be used to generate one.
+This is an older, more generic version of [CombineMaterialChannels]. If no normal map is available, [NormalMap] can generate one.
 
-Newer version: [CombineMaterialChannels2]
+AKA: pbr, orm, roughness, metallic, occlusion
+
+See also: [CombineMaterialChannels], [Combine3Images]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

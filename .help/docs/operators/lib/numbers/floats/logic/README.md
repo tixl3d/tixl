@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**PickFloatFromList**](PickFloatFromList.md) — Picks a float value from the connected float list.
+- [**PickFloatFromList**](PickFloatFromList.md) — Picks a float value from a list by index.
 - [**PickFloatList**](PickFloatList.md) — Picks a FloatList from the connected list inputs.
 
 ---

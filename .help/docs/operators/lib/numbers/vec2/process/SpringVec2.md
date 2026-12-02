@@ -2,11 +2,11 @@
 
 *in [Lib.numbers.vec2.process](README.md)*
 
-This is the vector 2 version of [Spring] 
+Follows the incoming Vector2 with a springy motion that can overshoot.
 
-Example: [SpringVec3Example]
+This is the Vector2 version of [Spring].
 
-Similar op: [SpringVec3]
+See also: [SpringVec3], [DampVec2], [EaseVec2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -14,7 +14,7 @@ Similar op: [SpringVec3]
 | **Value** (Vector2 Required) | — |
 | **Tension** (Single) | — |
 | **Strength** (Single) | — |
-| **UseAppRunTime** (Boolean) | — |
+| **UseAppRunTime** (Boolean) | Use the application run time instead of the playback time. |
 
 ## Outputs
 | Name | Type |

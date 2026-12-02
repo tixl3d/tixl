@@ -2,17 +2,15 @@
 
 *in [Lib.numbers.float.process](README.md)*
 
-Tests whether the incoming value has decreased by a defined threshold and outputs this as a Boolean
+Tests whether the incoming value has decreased by more than a threshold since the last update and outputs the result as a boolean.
 
-Operator with more Options: [HasValueChanged]
-
-Similar to [HasValueIncreased], [IsGreater] and [HasValueDecreased]
+See also: [HasValueChanged] (more options), [HasValueIncreased], [IsGreater]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Single) | — |
-| **Threshold** (Single) | — |
+| **Threshold** (Single) | Minimum decrease since the last update to output True. |
 
 ## Outputs
 | Name | Type |

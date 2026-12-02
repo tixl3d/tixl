@@ -2,14 +2,18 @@
 
 *in [Lib.field.combine](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Combines the colors of two or more connected fields.
+
+When bypassed, only the first connected field is passed through.
+
+See also: [CombineSDF]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputFields** (ShaderGraphNode Required) | — |
-| **K** (Single) | — |
-| **CombineMethod** (Int32) | — |
+| **K** (Single) | Mix factor. Only used with the Mix method. |
+| **CombineMethod** (Int32) | Mix: blends towards each following field by K.<br/>Add: adds the colors.<br/>Multiply: multiplies the colors. |
 
 ## Outputs
 | Name | Type |

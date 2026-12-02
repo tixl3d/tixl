@@ -2,33 +2,36 @@
 
 *in [Lib.render.shading](README.md)*
 
-Sets the Physically Based Rendering (PBR) Material for the current RenderTarget which is then used by [DrawMesh] and other PBR rendering operators. Each of the material properties can be controlled by a color and/or by connecting a texture input by using a [LoadImage] operator.
+Sets the physically based rendering (PBR) material for the connected subgraph, used by [DrawMesh], [DrawScene] and other PBR draw operators.
 
-Please note that the color parameter is multiplied to the texture: so for an emissive texture to be visible, you have to first set the Emissive Color to white (or 1,1,1).
+Each material property can be controlled by a value and/or a texture, e.g. from [LoadImage]. Colors are multiplied with their textures, so for an emissive texture to be visible, EmissiveColor must not be black. Roughness and Metal are added to the values of the RoughnessMetallicOcclusionMap. The roughness rendering requires an environment set by [SetEnvironment]; without it a predefined default environment is used.
 
-The base (albedo) color can also be adjusted by the Draw operators.
-Please use [CombineMaterialChannels] to combine Roughness, Metallic and Occlusion textures into a single texture that can be connected to the .RoughnessMetallicOcclusion parameter.
-For the roughness rendering the draw operators need an IBL texture set by [SetEnvironment]. If [SetEnvironment] is not used there is still a predefined default IBL.
+The Reference output can be used with [UseMaterial] or [DefineMaterials].
 
+AKA: pbr, shader, surface, texture
 
-Also see: [HowToDrawThings]
+Tips:
+- Use [CombineMaterialChannels] to combine roughness, metallic and occlusion textures into a single texture.
+- If no normal map is available, [NormalMap] can be used to generate one.
 
-If no normalmap is available [NormalMap] can be used to generate one.
+See also: [UseMaterial], [DefineMaterials], [SetEnvironment]
+
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **SubTree** (Command Required) | — |
-| **BaseColor** (Vector4) | Defines the Color which is multiplied with the "BaseColorMap". |
-| **BaseColorMap** (Texture2D) | Input for a Diffuse- / Albedo- / ColorMap or Texture via a [LoadImage] Operator. |
-| **EmissiveColor** (Vector4) | Defines the color and brightness with which the material emits light*.<br/><br/>Please Note: If an [EmissiveColorMap] is used this must be set to white!<br/><br/>*Please Note: As of now: Materials in T3 cannot be used to *actually* illuminate scenes. Scenes are lit with a combination of [SetEnvironment] and [Pointlight] Operators. |
-| **EmissiveColorMap** (Texture2D) | Input for an Emissive Color Map via a [LoadImage] Operator.<br/>Please Note: The "Emissive Color" must be set to white, otherwise the image will always be rendered black. |
-| **Specular** (Single) | Defines how intense the highlights of light sources are visible. |
-| **Roughness** (Single) | Defines how much reflections and highlights are blurred. |
-| **Metal** (Single) | Defines how similar to metal the material reacts to light and reflects the environment.<br/><br/>A value of 1 can create a look similar to chrome. |
-| **NormalMap** (Texture2D) | Input for a Normalmap via a [LoadImage] Operator. |
-| **RoughnessMetallicOcclusionMap** (Texture2D) | — |
-| **MaterialId** (String) | — |
+| **BaseColor** (Vector4) | Multiplied with the BaseColorMap. |
+| **BaseColorMap** (Texture2D) | Base color (albedo) texture, e.g. from [LoadImage]. |
+| **EmissiveColor** (Vector4) | Color and brightness of the light emitted by the surface. Multiplied with the EmissiveColorMap.<br/><br/>Emissive materials do not illuminate other objects; scenes are lit with [SetEnvironment] and [PointLight]. |
+| **EmissiveColorMap** (Texture2D) | Emissive texture. EmissiveColor must not be black for it to be visible. |
+| **Specular** (Single) | Intensity of the highlights of light sources. |
+| **Roughness** (Single) | Defines how much reflections and highlights are blurred. Added to the red channel of the RoughnessMetallicOcclusionMap. |
+| **Metal** (Single) | Defines how metallic the surface reacts to light and reflects the environment. Added to the green channel of the RoughnessMetallicOcclusionMap.<br/><br/>A value of 1 can create a look similar to chrome. |
+| **NormalMap** (Texture2D) | Tangent space normal map texture. |
+| **RoughnessMetallicOcclusionMap** (Texture2D) | Texture with roughness in the red, metallic in the green and ambient occlusion in the blue channel. |
+| **MaterialId** (String) | Name of the material, used to select it in [DrawScene] when defined with [DefineMaterials]. |
 
 ## Outputs
 | Name | Type |

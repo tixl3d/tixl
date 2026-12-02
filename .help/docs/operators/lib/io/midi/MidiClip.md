@@ -2,24 +2,16 @@
 
 *in [Lib.io.midi](README.md)*
 
-Creates a time clip bar within the DopeView of the Timeline, similar to how video editing apps show clips.
-TimeClips can be moved by drag and drop and arranged next to and on top of each other (classic NLE non-linear editing).
+Loads a standard MIDI file (.mid / .midi) and presents it as a timeline-bound DataClip. Appears in the timeline clip area; drag and trim like any other TimeClip.
 
-When the time marker is running over / playing the time clip it is activated.
+The file's tracks are converted into data channels following the MIDI recording conventions: notes become interval events carrying the raw velocity (0-127), control changes, pitch bend and channel pressure become tick events with raw MIDI values. The file name takes the place of the device name, so replaying through [SimulateIoData] drives [MidiInput] operators whose Device is set to the file name.
 
-To load an image sequence into the DopeView of the Timeline [ImageSequenceClip] can be used.
-[TimeClip] can be used to activate full node trees.
+Parsing is shared, so multiple [MidiClip] ops referencing the same file share one converted dataset.
 
-## Input Parameters
-| Name (Relevancy & Type) | Description |
-|---|---|
-| **Filename** (String) | Defines the storage location of the midi |
-| **PrintLogMessages** (Boolean) | Enables / disables output of the midi information into the Console window |
+AKA: LoadMidiFile, midi file, mid
 
 ## Outputs
 | Name | Type |
 |---|---|
-| **Values** | T3.Core.DataTypes.Dict`1[System.Single] |
-| **ChannelNames** | System.Collections.Generic.List`1[System.String] |
-| **DeltaTicksPerQuarterNote** | System.Single |
+| **Clip** | T3.Core.DataTypes.DataSet.DataClip |
 

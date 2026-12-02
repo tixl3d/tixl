@@ -2,7 +2,9 @@
 
 *in [Lib.point.helper](README.md)*
 
-Converts a point to transform matrix.
+Converts the first point of a CPU point list into a 4x4 transformation matrix.
+
+The matrix combines the position, orientation and scale of the point.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

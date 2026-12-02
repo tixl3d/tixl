@@ -2,7 +2,9 @@
 
 *in [Lib.point.modify](README.md)*
 
-Sort points by distance to camera, so that the distant sprites can be drawn first, and ones closer to camera get blended correctly
+Sorts points by distance to the camera, so that distant sprites can be drawn first and closer ones get blended correctly.
+
+The sorting is progressive and converges over multiple frames.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

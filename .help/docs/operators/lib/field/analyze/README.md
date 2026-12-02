@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**VisualizeFieldDistance**](VisualizeFieldDistance.md) — Visualizes the distance a field by drawing a plane with contour lines.
+- [**VisualizeFieldDistance**](VisualizeFieldDistance.md) — Draws a plane that visualizes the distance of a field with contour lines.
 
 ---
 

@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Returns the length of a Vector2.
+
+AKA: length
+
+See also: [Magnitude]
 
 ## Outputs
 | Name | Type |

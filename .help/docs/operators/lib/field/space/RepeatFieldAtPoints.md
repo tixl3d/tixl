@@ -2,26 +2,21 @@
 
 *in [Lib.field.space](README.md)*
 
-Repeats the incoming field at the connected points.
-Warning: This operator is extremely slow especially when used with [RayMarchField].
-Therefore the maximum point count is currently clamped at 50 to avoid GPU stalls.
+Places a copy of the incoming field at each connected point.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Each copy uses the position and orientation of its point and is tinted with the point color. This is very slow, especially with [RaymarchField], so only the first 100 points are used. Use point generators like [RadialPoints] or [SpherePoints] for the points.
 
-Similar nodes: [RepeatWithMirror], [PolarRepeat].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input for the field.
-And it needs a [Point], [Radialpoints], [SpherePoints] or similar to define where the field is to be repeated.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+See also: [RepeatField3], [RepeatPolar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **InputField** (ShaderGraphNode Required) | SDF input |
-| **Points** (BufferWithViews Required) | Points input |
-| **K** (Single) | Value that changes the transitions between the field objects depending on the Combine Method |
-| **CombineMethod** (Int32) | Defines if and how the repeated field objects behave when they intersect |
+| **InputField** (ShaderGraphNode Required) | — |
+| **Points** (BufferWithViews Required) | Position, orientation and color of the copies. |
+| **K** (Single) | Blend radius for the soft and round combine methods. |
+| **CombineMethod** (Int32) | How overlapping copies are combined. |
 
 ## Outputs
 | Name | Type |

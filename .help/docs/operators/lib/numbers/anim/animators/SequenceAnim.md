@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.anim.animators](README.md)*
 
-Creates a visual sequencer that can be controlled by adding a string of numbers
+A step sequencer that animates values from a string of numbers.
+
+See also: [AnimValue], [TriggerAnim]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -18,7 +20,7 @@ Creates a visual sequencer that can be controlled by adding a string of numbers
 | **Bias** (Single) | Bias for the min/max scaling |
 | **RecordingMode** (Int32) | Recording value might be useful for tapping in rhythms during a live set.<br/>If there is an input (e.g. MidiInput) connected to recordValue, it will detect hits and write them to the cycle.<br/><br/>The different modes define how recording should work: Either continuous overdubbing or by clearing the complete cycle on recording start.<br/> |
 | **RecordValue** (Single) | Input for recording a sequence of values |
-| **OverrideTime** (Single) | Overwrites the standard time of the T3 timeline |
+| **OverrideTime** (Single) | If connected, used instead of the current time. |
 | **Direction** (Int32) | — |
 | **Interpolation** (Int32) | — |
 

@@ -2,20 +2,23 @@
 
 *in [Lib.point.draw](README.md)*
 
-This helper operator visualizes points and their orientation. It is permanently visible, but you can toggle the default settings for these gizmos using the "Gizmo" toggle in the output window.
+Visualizes the positions, order, orientation and attributes of points.
 
-Understanding the size, order, and orientation of points in space can be crucial for content creation.
+The visualization is drawn as a gizmo; its default visibility can be toggled with the "Gizmo" toggle in the output window.
 
-Depending on the use case, this operator can help you visualize:
+Understanding the size, order and orientation of points in space can be crucial for content creation. Depending on the use case, this operator can show:
 
-   The centers
-   The "w" attribute (represented by the scale of the center points)
-   The "w" attribute (listed as the connected table on the left)
-   The orientation with its axes: x (right), y (up), z (forward)
-   The orientation as sprites (indicated with an "F")
-   The velocity of the points encoded in the rotation (relevant only for Simulation operators).
+- The centers
+- The F1 attribute, represented by the scale of the center points
+- The attributes as a table connected to the points
+- The orientation with its axes: x (right), y (up), z (forward)
+- The orientation as sprites (indicated with an "F")
+- The velocity of simulated points
 
-Also, please take a look at the presets.
+Tips:
+- Take a look at the presets.
+
+Also check out the [HowToUsePoints] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -29,7 +32,6 @@ Also, please take a look at the presets.
 | **LineThickness** (Single) | — |
 | **Color** (Vector4) | — |
 | **PointSize** (Single) | — |
-| **UseWForSize** (Boolean) | — |
 | **ShowAttributeList** (Boolean) | — |
 | **StartIndex** (Int32) | — |
 | **ShowVelocity** (Boolean) | — |

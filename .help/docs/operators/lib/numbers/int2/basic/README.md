@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**AddInt2**](AddInt2.md) — Adds two int2
+- [**AddInt2**](AddInt2.md) — Adds two Int2 values component-wise.
 
 ---
 

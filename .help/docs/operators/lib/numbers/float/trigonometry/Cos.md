@@ -2,13 +2,13 @@
 
 *in [Lib.numbers.float.trigonometry](README.md)*
 
-Creates a cosine wave also known as cosinusoidal wave or cosinusoid.
+Computes the cosine of the input in radians.
 
-Useful combinations: [Time] as an input
+Connect [Time] to create a cosine wave.
 
-Alternative with featuring more options: [Sin] 
+AKA: cosine, wave, oscillate
 
-Also see: [AnimValue] [SampleCurve]
+See also: [Sin] (more options), [AnimValue], [SampleCurve]
 
 ## Outputs
 | Name | Type |

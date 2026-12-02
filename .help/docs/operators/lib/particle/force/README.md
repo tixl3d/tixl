@@ -2,24 +2,22 @@
 
 ## Operators
 
-- [**AxisStepForce**](AxisStepForce.md) — A force for the [ParticleSystem] that applies random accelerations toward an axis direction. This can lead to interesting results in motion design. If ApplyTrigger is true, a random selection ratio of particles is chosen and accelerated.
-- [**CollisionForce**](CollisionForce.md) — A simple simulation of sphere collision between points. The radius of the points is defined on emit by the [ParticleSystem]'s PointRadiusW factor.
-- [**CustomForce**](CustomForce.md) — Allows to write small shaders to create custom particle force effects.
-- [**DirectionalForce**](DirectionalForce.md) — Generates a force acting on particles in a defined direction in space.
-- [**FieldDistanceForce**](FieldDistanceForce.md) — Tries to keep particles within an SDF distance range.
-- [**FieldVolumeForce**](FieldVolumeForce.md) — Allows the use of a signed distance field as a force to manipulate a particle system.
-- [**FollowMeshSurfaceForce**](FollowMeshSurfaceForce.md) — Contains particles close to a surface of a simple(!) mesh geometry.
-- [**MeshVolumeForce**](MeshVolumeForce.md) — Experimental force that moves particles along a low poly mesh.
-- [**RandomJumpForce**](RandomJumpForce.md)
-- [**ReconstructiveForce**](ReconstructiveForce.md) — Blends the simulation particle points toward the original matching emit points.
-- [**SnapToAnglesForce**](SnapToAnglesForce.md) — Slowly align particle velocity with repeated angle steps on the xy-plane.
-- [**SwitchParticleForce**](SwitchParticleForce.md) — Switches between connected forces for the ParticleSystem. Can be used to switch between forces or deactivate all.
-- [**TextureMapForce**](TextureMapForce.md) — Accelerate particles from a signed normal map. The map is stretched to the camera clip space.
-- [**TurbulenceForce**](TurbulenceForce.md) — Adds a turbulence force to a Particle Simulation.
-- [**VectorFieldForce**](VectorFieldForce.md) — Applies a vector field to the particle velocity.
-- [**VelocityForce**](VelocityForce.md) — Controls particle speeds by increasing, damping or limiting the particle velocit.y
-- [**VerletRibbonForce**](VerletRibbonForce.md) — An experimental ribbon force simulation.
-- [**VolumeForce**](VolumeForce.md) — Repels particles from primitive volumes.
+- [**AxisStepForce**](AxisStepForce.md) — Kicks randomly selected particles along a random X, Y or Z axis direction.
+- [**CollisionForce**](CollisionForce.md) — Simulates collisions between particles treated as spheres.
+- [**CustomForce**](CustomForce.md) — Applies a custom particle force written as a short HLSL code fragment.
+- [**DirectionalForce**](DirectionalForce.md) — Accelerates all particles in a constant direction.
+- [**FieldDistanceForce**](FieldDistanceForce.md) — Pulls particles towards the surface of a signed distance field.
+- [**FieldVolumeForce**](FieldVolumeForce.md) — Uses a signed distance field as a volume that particles collide with, are attracted to or repelled from.
+- [**FollowMeshSurfaceForce**](FollowMeshSurfaceForce.md) — Keeps particles close to the surface of a mesh and lets them flow along it.
+- [**MeshVolumeForce**](MeshVolumeForce.md) — Uses a mesh as a volume that particles collide with, are attracted to or repelled from.
+- [**ReconstructiveForce**](ReconstructiveForce.md) — Pulls particles back towards their matching target points inside a spherical volume.
+- [**SnapToAnglesForce**](SnapToAnglesForce.md) — Gradually aligns the particle velocities to fixed angle steps within a plane.
+- [**SwitchParticleForce**](SwitchParticleForce.md) — Passes one of the connected particle forces to the [ParticleSystem], selected by Index.
+- [**TextureMapForce**](TextureMapForce.md) — Accelerates particles by the vectors of a signed normal map that is stretched over the camera view.
+- [**TurbulenceForce**](TurbulenceForce.md) — Adds a curl noise turbulence to the particle velocities.
+- [**VectorFieldForce**](VectorFieldForce.md) — Accelerates particles by the vectors of a vector field sampled at their positions.
+- [**VelocityForce**](VelocityForce.md) — Accelerates, damps or limits the speed of particles without changing their direction.
+- [**VerletRibbonForce**](VerletRibbonForce.md) — Experimental. Simulates particles as chains of connected segments, like ropes or ribbons, using Verlet integration.
 
 ---
 

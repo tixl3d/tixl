@@ -9,7 +9,7 @@
 
 ## Operators
 
-- [**AdsrEnvelope**](AdsrEnvelope.md)
+- [**AdsrEnvelope**](AdsrEnvelope.md) — Generates an Attack, Decay, Sustain, and Release (ADSR) envelope, mapped to the Min/Max range.
 
 ---
 

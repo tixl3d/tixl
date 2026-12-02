@@ -2,15 +2,11 @@
 
 *in [Lib.point.transform](README.md)*
 
-Combines points and a mesh and finds the nearest neighbors between points and mesh.
-Useful to visualize 'scan effects' and allows the display of complex details.
+Finds the closest position on a mesh for each point.
 
-The example shows the necessary structure.
+Useful to visualize scan effects and to display complex details. The example shows the necessary structure.
 
-Needs Points such as [GridPoints], [SpherePoints] etc.
-Needs a mesh such as [LoadObj], [TorusMesh] etc.
-
-Becomes visible with [DrawPoints] and [DrawLines] or similar.
+Needs points such as [GridPoints] or [SpherePoints], a mesh such as [LoadObj] or [TorusMesh], and [DrawPoints], [DrawLines] or similar to become visible.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

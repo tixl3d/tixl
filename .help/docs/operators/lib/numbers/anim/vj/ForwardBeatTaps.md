@@ -2,10 +2,9 @@
 
 *in [Lib.numbers.anim.vj](README.md)*
 
-A helper op that forwards beat tapping to TiXL interfaces. 
-This can be useful for tapping BPM rate with a MIDI controller.
-[MidiInput] [Trigger] [Gamepad]
+Forwards beat tapping to the TiXL playback, e.g. to tap the BPM rate with a MIDI controller.
 
+See also: [MidiInput], [Trigger], [Gamepad]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

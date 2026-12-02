@@ -2,7 +2,13 @@
 
 *in [Lib.numbers.int.logic](README.md)*
 
-Picks a value from the connected Int inputs.
+Picks one of the connected integer inputs by Index.
+
+The Index wraps around the number of connections, so negative and large values are valid.
+
+AKA: switch, select
+
+See also: [PickIntFromList], [PickFloat]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

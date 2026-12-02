@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.float.basic](README.md)*
 
-Allows connecting any amount of floats whose sum is output
+Outputs the sum of any number of connected float values.
 
-Also see [Add]
+See also: [Add]
 
 ## Outputs
 | Name | Type |

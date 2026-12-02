@@ -2,26 +2,27 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-Generates a sine curve with various parameters
+Generates sine curves with adjustable copies, offsets and line widths.
 
-The presets show various application possibilities for different patterns
+Check the presets for different patterns.
 
+AKA: wave, sine, lines, oscillator
 
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+See also: [ZollnerPattern], [FraserGrid], [Raster], [CheckerBoard], [RyojiPattern1], [RyojiPattern2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Image** (Texture2D) | Custom input for a background image |
-| **Fill** (Vector4) | Defines the color of the line |
-| **Background** (Vector4) | Defines the background color |
-| **LineWidth** (Single) | Defines the thickness of the lines |
-| **Fade** (Single) | Defines the smoothness of the line edges |
-| **Size** (Vector2) | Scales the lines on the x and y axis |
-| **Offset** (Vector2) | Transforms the position of the line |
-| **Rotate** (Single) | Rotates the line |
-| **Copies** (Single) | Defines the amount of duplicated lines |
-| **OffsetCopies** (Vector2) | Offsets the duplicated lines |
+| **Image** (Texture2D) | Optional background image. |
+| **Fill** (Vector4) | Color of the curves. |
+| **Background** (Vector4) | — |
+| **LineWidth** (Single) | — |
+| **Fade** (Single) | Softness of the line edges. |
+| **Size** (Vector2) | Scales the curve horizontally (wavelength) and vertically (amplitude). |
+| **Offset** (Vector2) | Moves the curve. |
+| **Rotate** (Single) | — |
+| **Copies** (Single) | Number of duplicated curves. |
+| **OffsetCopies** (Vector2) | Offset between the duplicated curves. |
 | **Resolution** (Int2) | — |
 | **TextureFormat** (Format) | — |
 

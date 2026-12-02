@@ -2,7 +2,7 @@
 
 *in [Lib.string.list](README.md)*
 
-Counts the characters in a string and outputs the amount as a float
+Returns the number of characters in a string as an int.
 
 ## Outputs
 | Name | Type |

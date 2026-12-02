@@ -2,7 +2,7 @@
 
 *in [Lib.string.datetime](README.md)*
 
-Converts [Time] float output and similar to a string
+Converts a time float (e.g. from [Time]) to a formatted string.
 
 ## Outputs
 | Name | Type |

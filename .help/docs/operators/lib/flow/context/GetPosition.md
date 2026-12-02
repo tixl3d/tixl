@@ -2,13 +2,17 @@
 
 *in [Lib.flow.context](README.md)*
 
-Gets the current position, rotation, and scale in the world so it can be applied to other transforms.
+Returns the current position, scale and transform matrix of the evaluation context.
+
+The outputs only update when the UpdateCommand output is executed, so it must be connected into a command chain inside the transform hierarchy of interest.
+
+See also: [Transform]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Space** (Int32) | — |
-| **PositionOffset** (Vector3) | — |
+| **Space** (Int32) | WorldSpace: object to world.<br/>CameraSpace: relative to the current camera.<br/>ClipSpace: projected into clip space (not divided by w). |
+| **PositionOffset** (Vector3) | Local offset that gets transformed into the selected space. |
 
 ## Outputs
 | Name | Type |

@@ -2,14 +2,14 @@
 
 ## Operators
 
-- [**Abs**](Abs.md) — The absolute value of a number.
-- [**Ceil**](Ceil.md) — Rounds to the next highest integer value.
+- [**Abs**](Abs.md) — Outputs the absolute value of a number.
+- [**Ceil**](Ceil.md) — Rounds up to the next higher integer value.
 - [**Clamp**](Clamp.md) — Clamps an input float between two values.
-- [**Floor**](Floor.md) — Rounds to the next lower integer value.
-- [**InvertFloat**](InvertFloat.md) — Negates a float value.
-- [**Remap**](Remap.md) — Remaps a value range to a new value range. Optionally applies bias, clamping, or modulo.
-- [**Round**](Round.md) — Advanced version of rounding. See https://www.desmos.com/calculator/rojg8taxot for more additional details.
-- [**Sigmoid**](Sigmoid.md) — Returns a sigmoid function 1/(1+e^x-1).
+- [**Floor**](Floor.md) — Removes the fractional part of a value.
+- [**InvertFloat**](InvertFloat.md) — Negates a float value if Invert is enabled.
+- [**Remap**](Remap.md) — Remaps a value from an input range to an output range. Optionally applies bias and gain, clamping, or modulo.
+- [**Round**](Round.md) — Rounds a value to steps, with an adjustable smooth transition between the steps.
+- [**Sigmoid**](Sigmoid.md) — Applies the logistic sigmoid function 1/(1+e^(Stretch*Value)).
 
 ---
 

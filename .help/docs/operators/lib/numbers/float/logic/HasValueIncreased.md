@@ -2,17 +2,15 @@
 
 *in [Lib.numbers.float.logic](README.md)*
 
-Tests whether the incoming value has increased by a defined threshold and outputs this as a Boolean
+Tests whether the incoming value has increased by more than a threshold since the last update and outputs the result as a boolean.
 
-Operator with more options: [HasValueChanged]
-
-Similar to [HasValueIncreased], [IsGreater] and [HasValueDecreased]
+See also: [HasValueChanged] (more options), [HasValueDecreased], [IsGreater]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Value** (Single) | Value to be tested if it has increased |
-| **Threshold** (Single) | If the value has increased more than is defined here the output boolean will be 'True' |
+| **Value** (Single) | — |
+| **Threshold** (Single) | Minimum increase since the last update to output True. |
 
 ## Outputs
 | Name | Type |

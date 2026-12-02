@@ -2,27 +2,21 @@
 
 *in [Lib.field.space](README.md)*
 
-Twists the input field along the given axis.
-This works best for small source volumes within unit range.
+Twists the incoming field around the given axis.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+This works best for small shapes near the origin. Space deformations break the Lipschitz continuity of the field. Lower StepFactor if the raymarched result shows artifacts.
 
-Other nodes: [RepeatWithMirror], [PolarRepeat], [ReflectField].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-It needs an incoming field like [BoxSDF], [SphereSDF], [TorusSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
-
-
+See also: [BendField], [RepeatPolar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode Required) | — |
-| **Amount** (Single) | Defines the amount of twisting |
-| **Axis** (Int32) | Defines the axis around which the field is to be warped |
-| **StepFactor** (Single) | Decrease step size to avoid raymarching artifacts. |
+| **Amount** (Single) | Twist angle in degrees per world unit. |
+| **Axis** (Int32) | Axis around which the field is twisted. |
+| **StepFactor** (Single) | Multiplies the resulting distance. Values below 1 reduce raymarching artifacts but need more steps. |
 
 ## Outputs
 | Name | Type |

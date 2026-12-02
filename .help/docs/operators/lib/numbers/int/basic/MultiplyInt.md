@@ -2,13 +2,15 @@
 
 *in [Lib.numbers.int.basic](README.md)*
 
-Multiplies two Integers
+Multiplies two integers.
+
+See also: [MultiplyInts]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **A** (Int32) | Integer Input A |
-| **B** (Int32) | Integer Input B |
+| **A** (Int32) | — |
+| **B** (Int32) | — |
 
 ## Outputs
 | Name | Type |

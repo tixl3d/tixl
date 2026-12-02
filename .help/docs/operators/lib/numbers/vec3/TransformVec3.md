@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Transform Vector3 with the given transform matrix.
+Transforms a Vector3 position with a 4x4 matrix.
+
+The vector is treated as a point (w = 1), so translation is applied.
+
+See also: [MulMatrix], [RotateVector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,9 +2,11 @@
 
 *in [Lib.render.camera](README.md)*
 
-Returns various matrices of the current context camera. 
+Returns the world-to-clip-space matrix of the current context camera.
 
-This is used internally for things like rendering shadow maps.
+The Command output must be evaluated within the subgraph of a camera. The matrix is transposed and returned as an array of four Vector4 rows, e.g. to pass it into a shader constant buffer. This is used internally for things like rendering shadow maps.
+
+See also: [CamPosition]
 
 ## Outputs
 | Name | Type |
