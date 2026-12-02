@@ -171,6 +171,13 @@
       "Outputs": []
     },
     {
+      "Id": "5be35d2d-832e-4cf0-ac5d-48c656dc25a5"/*GetShadowParameters*/,
+      "SymbolId": "83106ab0-9429-4197-98d8-365f6b4cf652",
+      "SymbolName": "Lib.render.shading._.GetShadowParameters",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "6fab49c8-3846-4d35-817f-40c2dc58be67"/*GetPbrParameters*/,
       "SymbolId": "ca4fe8c4-cf61-4196-84e4-d69dc8869a25",
       "SymbolName": "Lib.render.shading._.GetPbrParameters",
@@ -448,6 +455,12 @@
       "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
     },
     {
+      "SourceParentOrChildId": "5be35d2d-832e-4cf0-ac5d-48c656dc25a5",
+      "SourceSlotId": "bbfae323-1e13-4b43-b33e-48ce98e92390",
+      "TargetParentOrChildId": "04a18d89-8990-464a-8ecc-0f603b44b21d",
+      "TargetSlotId": "83fdb275-3018-46a9-b75e-e9ee3d8660f4"
+    },
+    {
       "SourceParentOrChildId": "b8773240-5218-4217-8475-975199bc0235",
       "SourceSlotId": "1a9b5e15-e9a7-4ed4-aa1a-2072398921b4",
       "TargetParentOrChildId": "04a18d89-8990-464a-8ecc-0f603b44b21d",
@@ -486,6 +499,12 @@
     {
       "SourceParentOrChildId": "e39b8798-65df-44f0-9cdb-6e0a151f6c21",
       "SourceSlotId": "a200cc39-8fa3-4467-bc8f-eb03731a1ece",
+      "TargetParentOrChildId": "04a18d89-8990-464a-8ecc-0f603b44b21d",
+      "TargetSlotId": "9571b16e-72d1-4544-aa98-8a08b63bb5f6"
+    },
+    {
+      "SourceParentOrChildId": "5be35d2d-832e-4cf0-ac5d-48c656dc25a5",
+      "SourceSlotId": "4c2fb374-643d-492d-a2df-74b5182bef53",
       "TargetParentOrChildId": "04a18d89-8990-464a-8ecc-0f603b44b21d",
       "TargetSlotId": "9571b16e-72d1-4544-aa98-8a08b63bb5f6"
     },

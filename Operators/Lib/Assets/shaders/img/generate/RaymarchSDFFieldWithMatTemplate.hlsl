@@ -79,12 +79,26 @@ cbuffer PreviousTransforms : register(b6)
     float4x4 PrevObjectToClipSpace;
 };
 
+/** Set by [SetShadow] for the draws inside it. Elsewhere all 0, so the transparent ShadowColor skips the lookup. */
+cbuffer ShadowParams : register(b7)
+{
+    float4x4 WorldToLightClipSpace;
+    float4 ShadowColor; // Alpha is the strength
+    float ShadowBias;
+    float ShadowNormalOffset; // In shadow map texels
+    float ShadowTexelSizePerW;
+    float ShadowSpotCosInner;
+    float ShadowSpotCosOuter; // Below -1 when the shadow doesn't come from a spot light
+    float ShadowTanHalfFieldOfView;
+};
+
 Texture2D<float4> BaseColorMap : register(t0);
 Texture2D<float4> EmissiveColorMap : register(t1);
 Texture2D<float4> RSMOMap : register(t2);
 Texture2D<float4> NormalMap : register(t3);
 Texture2D<float4> BRDFLookup : register(t4);
 TextureCube<float4> PrefilteredSpecular : register(t5);
+Texture2D<float> ShadowMap : register(t6);
 
 sampler ClampedSampler : register(s0);
 sampler WrappedSampler : register(s1);
@@ -133,7 +147,7 @@ vsOutput vsMain4(uint vertexId : SV_VertexID)
 }
 
 //=== Additional Resources ==========================================
-/*{RESOURCES(t6)}*/
+/*{RESOURCES(t7)}*/
 
 //=== Global functions ==============================================
 /*{GLOBALS}*/
@@ -199,6 +213,7 @@ float3 UnpackNormal(float4 packedNormal)
 
 static float SdfSpecular = 1;
 #define PBR_SPECULAR SdfSpecular
+#include "shared/shadow-receive.hlsl"
 #include "shared/pbr-render.hlsl"
 
 static const float3 w1 = float3(+1, -1, -1);
@@ -400,14 +415,23 @@ TriPlanarN TriplanarNormal2(float3 p, float h, float scale, Texture2D texN, Samp
 PSOutput psMain(vsOutput input)
 {
     float3 eye=CameraToWorld[3].xyz;
+    float2 clipXY = (input.texCoord.xy * 2 - 1) * float2(1, -1);
     float3 dp=normalize(
         mul(
-            float4(mul( float4((input.texCoord.xy*2-1) * float2(1,-1), 0, 1), 
+            float4(mul( float4(clipXY, 0, 1), 
                         ClipSpaceToCamera).xy,-1,0
             ),
             CameraToWorld        
         ).xyz
     );
+
+    // Orthographic cameras, like the shadow camera of a directional light, cast parallel rays from the near plane.
+    bool isOrthographic = CameraToClipSpace._34 == 0;
+    if (isOrthographic)
+    {
+        dp = -normalize(CameraToWorld[2].xyz);
+        eye = mul(float4(clipXY, 0, 1), ClipSpaceToWorld).xyz;
+    }
 
     //float3 eye = input.worldTViewPos;
 
@@ -514,7 +538,7 @@ PSOutput psMain(vsOutput input)
     frag.uv = uv;
     frag.N = normal;
     frag.Lo = -dp;
-    frag.worldPosition = mul(float4(p, 1), ObjectToWorld).xyz;
+    frag.worldPosition = p;
     frag.fog = 0;
 
     frag.Roughness = AdjustRoughnessForSpecularAA(material.x, SpecularAA);
