@@ -40,9 +40,13 @@ public static class ParameterNameSpacer
             // - letter → digit (e.g., "Layer" + "2" = "Layer 2")
             // - digit → letter, BUT NOT if current letter is uppercase and next is also uppercase or digit
             //   (to preserve acronyms like "2D", "3D")
+            // Keep single-letter indices such as "F1" compact, but still split words like "Layer2".
+            var isSingleLetterToken = char.IsUpper(previousChar)
+                                      && (readIdx < 2 || !char.IsLetter(s[readIdx - 2]));
+
             var needsSpace =
                 (char.IsLower(previousChar) && char.IsUpper(currentChar)) ||
-                (char.IsLetter(previousChar) && char.IsDigit(currentChar)) ||
+                (char.IsLetter(previousChar) && char.IsDigit(currentChar) && !isSingleLetterToken) ||
                 (char.IsDigit(previousChar) && char.IsLetter(currentChar) &&
                 !(char.IsUpper(currentChar) && (!hasNext || char.IsUpper(nextChar))));
 
