@@ -41,7 +41,12 @@ public sealed class FileResource: IResource
         // todo - do we need to dispatch this to the main thread?
         if (changeTypes.WasMoved())
         {
+            var previousPath = AbsolutePath;
             ChangeFilePath(absolutePath);
+
+            if (!string.Equals(previousPath, AbsolutePath, StringComparison.Ordinal))
+                FileWatcherRegistry.Rehook(AbsolutePath, _onResourceChanged);
+
             FileMoved?.Invoke(this, absolutePath);
         }
         else if (changeTypes.WasDeleted())
@@ -53,28 +58,30 @@ public sealed class FileResource: IResource
         FileChanged?.Invoke(this, changeTypes);
     }
     
+    /// <summary>
+    /// Retargets the resource at a moved file. Package moves are re-registered by the AssetRegistry before this
+    /// runs, so the moved asset (with its new id) is adopted; external files are retargeted in place.
+    /// </summary>
     private void ChangeFilePath(string absolutePath)
     {
-        Log.Warning($"FileResource.ChangeFilePath({absolutePath}) currently not implemented.");
-        // TODO: Check
-        // if (!_registered)
-        // {
-        //     AbsolutePath = absolutePath;
-        //     return;
-        // }
-        //
-        // // todo - packages should pre-load resources to manage them themselves? what about resources not owned by a package?
-        // // todo - check to see if owning package has changed
-        // // todo - adjust dependencies if owning package did change
-        //
-        // lock (CollectionLock)
-        // {
-        //     Unregister(this);
-        //     
-        //     AbsolutePath = absolutePath;
-        //     _fileInfo = null;
-        //     Register(this);
-        // }
+        var path = absolutePath.ToForwardSlashes();
+
+        if (AssetRegistry.TryToGetAssetFromFilepath(path, false, out var movedAsset) && movedAsset.Id != Asset.Id)
+        {
+            lock (CollectionLock)
+            {
+                FileResourcesByAssetId.Remove(Asset.Id);
+                Asset = movedAsset;
+                FileResourcesByAssetId[Asset.Id] = this;
+            }
+
+            _fileInfo = null;
+            return;
+        }
+
+        Asset.FullPath = path;
+        Asset.FileSystemInfo = new FileInfo(path);
+        _fileInfo = null;
     }
     
     internal void Claim(IResource owner)
@@ -172,7 +179,7 @@ public sealed class FileResource: IResource
         var path = asset.FullPath;
         if (!string.IsNullOrEmpty(path))
         {
-            resource.ResourcePackage?.FileWatcher?.AddFileHook(path, resource._onResourceChanged);
+            FileWatcherRegistry.AddHook(path, resource._onResourceChanged);
         }
     
         resource._registered = true;
@@ -194,7 +201,7 @@ public sealed class FileResource: IResource
         var path = asset.FullPath.ToForwardSlashes();
         if (!string.IsNullOrEmpty(path))
         {
-            resource.ResourcePackage?.FileWatcher?.RemoveFileHook(path, resource._onResourceChanged);
+            FileWatcherRegistry.RemoveHook(path, resource._onResourceChanged);
         }
     
         resource._registered = false;

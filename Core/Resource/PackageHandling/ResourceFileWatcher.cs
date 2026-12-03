@@ -18,10 +18,20 @@ namespace T3.Core.Resource;
 /// </summary>
 public sealed class ResourceFileWatcher : IDisposable
 {
-    public ResourceFileWatcher(string watchedFolder)
+    /// <param name="watchedFolder">Folder to watch. Stored as an absolute path so OS events compare equal.</param>
+    /// <param name="includeSubdirectories">Package folders watch everything below them; ad-hoc folder
+    /// watchers for files outside packages stay flat to keep their handle count and event volume low.</param>
+    /// <param name="createDirectory">Package asset folders are created on demand; a folder that already hosts
+    /// the watched file must not be created by watching it.</param>
+    public ResourceFileWatcher(string watchedFolder, bool includeSubdirectories = true, bool createDirectory = true)
     {
-        Directory.CreateDirectory(watchedFolder);
-        _watchedDirectory = watchedFolder;
+        if (createDirectory)
+        {
+            Directory.CreateDirectory(watchedFolder);
+        }
+
+        _watchedDirectory = Path.GetFullPath(watchedFolder);
+        _includeSubdirectories = includeSubdirectories;
 
         // Watch unconditionally (not only while file hooks exist): external changes to the
         // assets folder must keep the AssetRegistry and asset library in sync.
@@ -44,52 +54,54 @@ public sealed class ResourceFileWatcher : IDisposable
 
         ArgumentNullException.ThrowIfNull(action);
 
-        if (!FilepathStartsWith(filepath,_watchedDirectory))
+        var key = filepath.ToForwardSlashes();
+        if (!CanWatch(key))
         {
             Log.Error($"Cannot watch file outside of watched directory: \"{filepath}\" is not in \"{_watchedDirectory}\"");
             return;
         }
 
-        if (!_fileChangeActions.TryGetValue(filepath, out var existingActions))
+        if (!_fileChangeActions.TryGetValue(key, out var existingActions))
         {
             existingActions = new List<FileWatcherAction>();
-            _fileChangeActions.TryAdd(filepath, existingActions);
+            _fileChangeActions.TryAdd(key, existingActions);
         }
 
         existingActions.Add(action);
     }
 
-    private bool FilepathStartsWith(string path, string start)
+    /// <summary>True when this watcher receives events for the given file.</summary>
+    internal bool CanWatch(string absolutePath)
     {
-        if (path.Length < start.Length)
+        var path = absolutePath.ToForwardSlashes();
+        var root = _watchedDirectory.ToForwardSlashes();
+        if (!path.StartsWith(root, PathComparison))
             return false;
 
-        for (var index = 0; index < start.Length; index++)
-        {
-            var cA = path[index];
-            var cB = start[index];
-            if (cA == cB)
-                continue;
-
-            if ((cA == '/' || cA == '\\') && (cB == '/' || cB == '\\'))
-                continue;
-
-            return false;
-        }
-
-        return true;
+        // "/a/bc" must not count as being below "/a/b".
+        return path.Length == root.Length || root.EndsWith('/') || path[root.Length] == '/';
     }
 
-    internal void RemoveFileHook(string absolutePathFs, FileWatcherAction onResourceChanged)
+    private static readonly StringComparison PathComparison =
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static readonly StringComparer PathComparer =
+        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    /// <returns>True when the hook was registered for this path in this watcher.</returns>
+    internal bool RemoveFileHook(string absolutePathFs, FileWatcherAction onResourceChanged)
     {
-        if (!_fileChangeActions.TryGetValue(absolutePathFs, out var actions))
-            return;
+        var key = absolutePathFs.ToForwardSlashes();
+        if (!_fileChangeActions.TryGetValue(key, out var actions))
+            return false;
 
-        actions.Remove(onResourceChanged);
-        if (actions.Count != 0)
-            return;
+        if (!actions.Remove(onResourceChanged))
+            return false;
 
-        _fileChangeActions.Remove(absolutePathFs, out _);
+        if (actions.Count == 0)
+            _fileChangeActions.Remove(key, out _);
+
+        return true;
     }
 
     internal void RaiseQueuedFileChanges()
@@ -104,6 +116,7 @@ public sealed class ResourceFileWatcher : IDisposable
 
             var fileEvents = _newFileEvents.OrderBy(x => x.Value.TimeTicks).ToArray();
             FileKey previous = default;
+            HashSet<string>? dispatchedPaths = null;
 
             foreach (var (fileKey, details) in fileEvents)
             {
@@ -153,8 +166,10 @@ public sealed class ResourceFileWatcher : IDisposable
                     FileStateChangeCounter++;
                 }
 
-                // 2. Dispatch hooks to Resources/Operators
-                if (_fileChangeActions.TryGetValue(path, out var actions))
+                // 2. Dispatch hooks. A save can raise several events for the same path (Created + Changed);
+                // reloading once per path avoids dropping the freshly loaded value again.
+                if (_fileChangeActions.TryGetValue(path, out var actions)
+                    && (dispatchedPaths ??= new HashSet<string>(PathComparer)).Add(path))
                 {
                     foreach (var action in actions)
                     {
@@ -194,14 +209,7 @@ public sealed class ResourceFileWatcher : IDisposable
         if(CoreSettings.Config.LogFileEvents)
             Log.Debug($"FileEvent(change) [{e.ChangeType}] {e.FullPath}");
         
-        e.FullPath.ToForwardSlashesUnsafe();
-        var isRenamed = false;
-
-        if (e is RenamedEventArgs renamedArgs)
-        {
-            renamedArgs.OldFullPath.ToForwardSlashesUnsafe();
-            isRenamed = true;
-        }
+        var isRenamed = e is RenamedEventArgs;
 
         var fileKey = new FileKey(e.FullPath, e.ChangeType, isRenamed);
         lock (_eventLock)
@@ -241,7 +249,7 @@ public sealed class ResourceFileWatcher : IDisposable
     {
         var fsWatcher = new FileSystemWatcher(_watchedDirectory)
                             {
-                                IncludeSubdirectories = true,
+                                IncludeSubdirectories = _includeSubdirectories,
                                 EnableRaisingEvents = true,
                                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName
                             };
@@ -280,9 +288,10 @@ public sealed class ResourceFileWatcher : IDisposable
     private readonly Dictionary<FileKey, FileWatchDetails> _newFileEvents = new();
     private readonly Lock _eventLock = new();
     private readonly string _watchedDirectory;
+    private readonly bool _includeSubdirectories;
     private FileSystemWatcher? _fsWatcher;
 
-    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new();
+    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new(PathComparer);
     private readonly Queue<FileWatchQueuedAction> _queuedActions = new();
     public event EventHandler<string>? FileCreated;
     public event EventHandler<string>? FileDeleted;
