@@ -106,9 +106,9 @@ Additional inputs: use [FloatsToBuffer] / [IntsToBuffer] for extra constant buff
 
 ### GLSL
 
-Set **Language** to **GLSL** and `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
+Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
 
-Sources can also opt in with `#define TIXL_GLSL 1`; the **Language** input is preferred. GLSL needs the Vulkan backend: in the editor unset `TIXL_BACKEND=d3d11`, and run an exported Windows Player with `TIXL_BACKEND=vulkan`. The D3D11 fallback reports a clear error instead of compiling it.
+The template starts with `#define TIXL_GLSL 1`, which opts the shader into Slang's GLSL mode; keep it as the first non-whitespace line. GLSL needs the Vulkan backend: in the editor unset `TIXL_BACKEND=d3d11`, and run an exported Windows Player with `TIXL_BACKEND=vulkan`. The D3D11 fallback reports a clear error instead of compiling it.
 
 ## CustomPointShader
 

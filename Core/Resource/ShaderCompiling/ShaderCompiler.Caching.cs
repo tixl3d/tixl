@@ -256,15 +256,11 @@ public abstract partial class ShaderCompiler
     /// Cache key for a compilation. Must be stable across processes: string.GetHashCode() is randomized
     /// per process and would make the on-disk cache miss on every launch.
     /// </summary>
-    private static ulong ComputeStableHash(string sourceCode, string entryPoint, string shaderTypeName, ShaderLanguage language)
+    private static ulong ComputeStableHash(string sourceCode, string entryPoint, string shaderTypeName)
     {
         var hash = sourceCode.ComputeStableHash();
         hash = entryPoint.ComputeStableHash(hash);
         hash = shaderTypeName.ComputeStableHash(hash);
-
-        // HLSL is the legacy default; salting it would invalidate every shipped DXBC cache.
-        if (language != ShaderLanguage.Hlsl)
-            hash = language.ToString().ComputeStableHash(hash);
 
         // Unsalted for FXC, so existing DXBC caches and those shipped with exports stay valid.
         var target = Instance.CacheTarget;

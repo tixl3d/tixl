@@ -5,7 +5,6 @@ using T3.Core.DataTypes;
 using T3.Core.Operator.Interfaces;
 using T3.Core.Operator.Slots;
 using T3.Core.Resource;
-using T3.Core.Resource.ShaderCompiling;
 using T3.Core.Stats;
 using T3.Core.Utils;
 using ShaderCompiler = T3.Core.Resource.ShaderCompiling.ShaderCompiler;
@@ -17,12 +16,6 @@ namespace T3.Core.Operator;
 /// Shader updating can be complex, so this interface is used to provide the common functionality for all of them
 /// </summary>
 /// <typeparam name="T">The type of shader (i.e. T3.Core.DataTypes.PixelShader)</typeparam>
-
-/// <summary>Lets a code operator choose its shader front end independently of the source marker.</summary>
-public interface IShaderLanguageProvider
-{
-    InputSlot<int> Language { get; }
-}
 
 public interface IShaderCodeOperator<T> where T : AbstractShader
 {
@@ -38,11 +31,6 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         Action<EvaluationContext> invalidateShader = context => ShaderSlot.DirtyFlag.Invalidate();
         Code.UpdateAction += invalidateShader;
         EntryPoint.UpdateAction += invalidateShader;
-
-        var languageSlot = (this as IShaderLanguageProvider)?.Language;
-        if (languageSlot != null)
-            languageSlot.UpdateAction += invalidateShader;
-
         ShaderSlot.UpdateAction += UpdateShader;
     }
 
@@ -52,7 +40,6 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         var sourceSlot = Code;
         var entryPointSlot = EntryPoint;
         var debugNameSlot = DebugName;
-        var languageSlot = (this as IShaderLanguageProvider)?.Language;
 
         var debugName = debugNameSlot.GetValue(context);
         var shaderSlot = ShaderSlot;
@@ -60,15 +47,14 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         if (currentShader != null)
             currentShader.Name = debugName ?? string.Empty;
 
-        var languageChanged = languageSlot?.DirtyFlag.IsDirty ?? false;
-        if (!sourceSlot.DirtyFlag.IsDirty && !entryPointSlot.DirtyFlag.IsDirty && !languageChanged)
+        if (!sourceSlot.DirtyFlag.IsDirty && !entryPointSlot.DirtyFlag.IsDirty)
         {
             return;
         }
 
         var previousSource = Code.Value;
         var newSource = sourceSlot.GetValue(context);
-        if (previousSource == newSource && !languageChanged)
+        if(previousSource==newSource)
             return;
         
         var entryPoint = entryPointSlot.GetValue(context);
@@ -93,14 +79,12 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
             debugName = $"{typeof(T).Name}";
         }
 
-        var language = languageSlot == null ? ShaderLanguage.Hlsl : (ShaderLanguage)languageSlot.GetValue(context);
         var compilationArgs = new ShaderCompiler.ShaderCompilationArgs(
                                                                        SourceCode: newSource,
                                                                        EntryPoint: entryPoint,
                                                                        Owner: instance,
                                                                        Name: debugName,
-                                                                       OldBytecode: currentShader?.CompiledBytecode,
-                                                                       Language: language);
+                                                                       OldBytecode: currentShader?.CompiledBytecode);
         
         // The cache key is the full source text, so a hit is always correct - no need to force recompilation.
         var startTime = Stopwatch.GetTimestamp();

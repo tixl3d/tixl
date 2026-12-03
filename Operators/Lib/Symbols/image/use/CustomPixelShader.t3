@@ -68,10 +68,6 @@
       "DefaultValue": null
     },
     {
-      "Id": "bce88298-e92f-4156-bc54-5505d49ddb3e"/*Language*/,
-      "DefaultValue": 0
-    },
-    {
       "Id": "c9a801ec-13fb-4ad4-b0cd-d125b5db500a"/*AdditionalCode*/,
       "DefaultValue": ""
     },
@@ -656,12 +652,6 @@
       "SourceSlotId": "15672e8f-c483-432e-8ced-f2bd18c1be67",
       "TargetParentOrChildId": "5e6d5cb9-df8f-494d-b50e-31499b257f34",
       "TargetSlotId": "a192e8cc-2874-4f02-bbf1-4622e99666e1"
-    },
-    {
-      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
-      "SourceSlotId": "bce88298-e92f-4156-bc54-5505d49ddb3e",
-      "TargetParentOrChildId": "5e6d5cb9-df8f-494d-b50e-31499b257f34",
-      "TargetSlotId": "e1a7505d-efa7-4949-93ec-a3ca50a5e5a0"
     },
     {
       "SourceParentOrChildId": "efd3aeb9-2f4a-4297-a015-01e78f9521cb",

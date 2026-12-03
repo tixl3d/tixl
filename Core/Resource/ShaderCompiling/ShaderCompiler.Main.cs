@@ -18,10 +18,10 @@ namespace T3.Core.Resource.ShaderCompiling;
 public abstract partial class ShaderCompiler
 {
     /// <summary>
-    /// Compiles shader source with whichever compiler the platform uses. HLSL is the default; sources with
-    /// <see cref="ShaderCompilationArgs.Language"/> set to GLSL (or the legacy marker) use Slang's GLSL front
-    /// end. An operator passes itself as the owner so its includes resolve against its package; shaders with
-    /// no includes and no operator behind them - the editor's own ImGui shaders - pass none.
+    /// Compiles shader source with whichever compiler the platform uses. HLSL is the default; sources marked
+    /// for GLSL use Slang's GLSL front end. An operator passes itself as the owner so its includes resolve
+    /// against its package; shaders with no includes and no operator behind them - the editor's own ImGui
+    /// shaders - pass none.
     /// </summary>
     public static bool TryCompileShaderFromSource<TShader>(ShaderCompilationArgs args, bool useCache,
                                                              bool forceRecompile, [NotNullWhen(true)] out TShader? shader, out string reason)
@@ -44,7 +44,7 @@ public abstract partial class ShaderCompiler
         if (string.IsNullOrWhiteSpace(args.EntryPoint))
             args.EntryPoint = "main";
 
-        var hash = ComputeStableHash(args.SourceCode, args.EntryPoint, typeof(TShader).Name, args.Language);
+        var hash = ComputeStableHash(args.SourceCode, args.EntryPoint, typeof(TShader).Name);
         hash = AddIncludedSourcesToHash(args.SourceCode, consumer, hash, []);
         bool success = false;
         bool loadedFromCache = false;
@@ -190,17 +190,9 @@ public abstract partial class ShaderCompiler
                                  .Select(x => x[1]);
     }
 
-    /// <summary>Detects the legacy directive that opts a shader into Slang's GLSL mode.</summary>
-    internal static bool IsGlslSource(string sourceCode)
-    {
-        foreach (var line in sourceCode.Split('\n'))
-        {
-            if (line.TrimStart().StartsWith("#define TIXL_GLSL", StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
+    /// <summary>Detects the directive that opts a shader into Slang's GLSL mode.</summary>
+    internal static bool IsGlslSource(string sourceCode) =>
+        sourceCode.TrimStart().StartsWith("#define TIXL_GLSL", StringComparison.Ordinal);
 
     internal record struct ShaderCompilationFileArgs(
         FileResource FileResource, 
@@ -222,8 +214,7 @@ public abstract partial class ShaderCompiler
         string EntryPoint, 
         IResourceConsumer? Owner, 
         string Name, 
-        byte[]? OldBytecode,
-        ShaderLanguage Language = ShaderLanguage.Hlsl);
+        byte[]? OldBytecode);
 
     
     public sealed class ShaderResourcePackage : IResourcePackage

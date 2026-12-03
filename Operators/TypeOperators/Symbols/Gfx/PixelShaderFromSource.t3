@@ -13,10 +13,6 @@
     {
       "Id": "baa49d7d-127c-4c93-ae90-7e4db3598af9"/*DebugName*/,
       "DefaultValue": ""
-    },
-    {
-      "Id": "e1a7505d-efa7-4949-93ec-a3ca50a5e5a0"/*Language*/,
-      "DefaultValue": 0
     }
   ],
   "Children": [],
