@@ -189,6 +189,9 @@ public abstract partial class ShaderCompiler
                                  .Select(x => x[1]);
     }
 
+    /// <summary>Detects the marker that opts a shader into Slang's GLSL mode.</summary>
+    internal static bool IsGlslSource(string sourceCode) => sourceCode.Contains("#define TIXL_GLSL", StringComparison.Ordinal);
+
     internal record struct ShaderCompilationFileArgs(
         FileResource FileResource, 
         string EntryPoint, 

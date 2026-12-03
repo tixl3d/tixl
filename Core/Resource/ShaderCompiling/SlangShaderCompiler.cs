@@ -252,6 +252,9 @@ public sealed class SlangShaderCompiler : ShaderCompiler
                 "-reflection-json", reflectionPath,
             ];
 
+        if (IsGlslSource(args.SourceCode))
+            arguments.Add("-allow-glsl");
+
         foreach (var directory in IncludeDirectories(args))
         {
             arguments.Add("-I");

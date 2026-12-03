@@ -29,6 +29,13 @@ public sealed partial class DX11ShaderCompiler : ShaderCompiler
     protected override bool CompileShaderFromSource<TShader>(ShaderCompilationArgs args, out byte[] blob, out string errorMessage,
                                                              List<ShaderCompileFailures.Diagnostic> diagnostics)
     {
+        if (IsGlslSource(args.SourceCode))
+        {
+            blob = null;
+            errorMessage = "GLSL shader sources need the Vulkan backend. Unset TIXL_BACKEND=d3d11 or use an HLSL template.";
+            return false;
+        }
+
         CompilationResult compilationResult = null;
         string resultMessage;
         bool success;
