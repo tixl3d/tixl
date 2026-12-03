@@ -88,6 +88,10 @@ Feed the beveled cube into a `[VoronoiFracture]`, its `Points` from a
   a dash in every row of the parts table's open-edges column; the volume equals
   the beveled cube's. This holds up to hundreds of seeds.
 - Changing the scatter `Seed` produces a different, deterministic fracture.
+- Degenerate chunks are dropped: no part has fewer than four points or zero volume, so the old flat triangle chunks are
+  gone.
+- A chunk at a zero-width hole bridge of the input can stay open at that corner (a non-planar four-edge loop) instead of
+  being closed with a folded patch; all other chunks stay closed.
 - With many seeds (hundreds) and a large Distance, fully interior fragments
   (all faces cut, no original surface) are present in the exploded cloud — the
   solid's inside is not hollow.
@@ -562,6 +566,8 @@ and set `Depth` to 0.
   intermediate rings sit near the back cap instead of evenly spaced. Polygon count grows by two per wall and Volume
   stays the same. Caps stay N-gons so they can be beveled or inset; on a holed shape the keyhole bridge slit shows as
   open edges with more than one segment. Back at 1 / 0.5 / 0.5 the output matches the unsegmented version.
+- The bridge slits stay a modeling artifact of `[Extrude]`; `[VoronoiFracture]` resolves them into real holes (one per
+  spliced hole) before clipping, so cells at a hole bridge no longer inherit the slit.
 - A concave outline renders without folds: `[GeometryToMesh]` triangulates concave N-gons with a constrained Delaunay
   triangulation instead of a fan, so a cap like the merged outline keeps its notch. `[TriangulateGeometry]` with its
   default Mode `Delaunay` gives the same result when inserted before `[GeometryToMesh]`; Mode `Fan` folds there.

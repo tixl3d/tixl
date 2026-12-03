@@ -357,6 +357,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
     /// <param name="FaceSources">Per face: the source face it was cut from, -1 for caps and hull faces.</param>
     private readonly record struct CellResult(Vector3[] Positions, int[] Corners, Vector3[] Normals, int[] FaceOffsets, bool[] IsCap, int[] FaceSources);
 
+    /** A dropped chunk: no points, no faces, an empty face offset table. */
+    private static readonly CellResult EmptyCell = new([], [], [], [0], [], []);
+
     /// <summary>
     /// Per-thread clipping state. Everything a cell needs lives here, so cells can be
     /// built concurrently without touching op-level buffers.
@@ -487,6 +490,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     AddCellEdgePoint(from.Position);
                     AddCellEdgePoint(to.Position);
                 }
+
             }
 
             for (var planeIndex = 0; planeIndex < _planes.Count; planeIndex++)
@@ -524,6 +528,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             EmitPolygons(_polygons, withNormals);
             RemoveDuplicateFaces();
             FillCapHoles(withNormals, sourceIsClosed);
+
+            // A chunk with fewer than four points is a triangle or an edge, and a flat chunk has no
+            // volume; neither can survive an export.
+            if (_positions.Count < 4 || MathF.Abs(CellVolume()) <= 1e-12f)
+                return EmptyCell;
 
             return new CellResult(_positions.ToArray(), _corners.ToArray(), _normals.ToArray(), _faceOffsets.ToArray(), _isCap.ToArray(), _faceSources.ToArray());
         }
@@ -745,6 +754,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 }
             }
 
+            // Boundary edges as undirected pairs. The directed walk below cannot close a pinched
+            // boundary whose two branches leave the same point; the undirected fallback can.
+            _unfilledEdges.Clear();
+            _boundaryAdjacency.Clear();
+            _boundaryFaceOfEdge.Clear();
             // Directed: the hole runs opposite to the face edge, so it inherits a consistent winding
             _holeEdges.Clear();
             _surfaceHoleEdges.Clear();
@@ -763,6 +777,21 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     _holeEdges[b] = a;
                     if (!_isCap[f])
                         _surfaceHoleEdges.Add(b);
+
+                    _unfilledEdges.Add(key);
+                    _boundaryFaceOfEdge[key] = f;
+                    if (!_boundaryAdjacency.TryGetValue(a, out var neighboursA))
+                    {
+                        neighboursA = [];
+                        _boundaryAdjacency[a] = neighboursA;
+                    }
+                    neighboursA.Add((b, key));
+                    if (!_boundaryAdjacency.TryGetValue(b, out var neighboursB))
+                    {
+                        neighboursB = [];
+                        _boundaryAdjacency[b] = neighboursB;
+                    }
+                    neighboursB.Add((a, key));
                 }
             }
 
@@ -817,29 +846,222 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 if (usesSurfaceEdge && !isTiny && !sourceIsClosed)
                     continue;
 
-                var normal = Vector3.Zero;
+
+                AddHolePatch(_holeLoop, withNormals);
                 for (var i = 0; i < _holeLoop.Count; i++)
                 {
-                    var p0 = _positions[_holeLoop[i]];
-                    var p1 = _positions[_holeLoop[(i + 1) % _holeLoop.Count]];
-                    normal += new Vector3((p0.Y - p1.Y) * (p0.Z + p1.Z),
-                                          (p0.Z - p1.Z) * (p0.X + p1.X),
-                                          (p0.X - p1.X) * (p0.Y + p1.Y));
+                    var a = _holeLoop[i];
+                    var b = _holeLoop[(i + 1) % _holeLoop.Count];
+                    _unfilledEdges.Remove(a < b ? (a, b) : (b, a));
                 }
-
-                if (normal.LengthSquared() > 1e-20f)
-                    normal = Vector3.Normalize(normal);
-
-                foreach (var pointId in _holeLoop)
-                {
-                    _corners.Add(pointId);
-                    _normals.Add(withNormals ? normal : Vector3.Zero);
-                }
-
-                _faceOffsets.Add(_corners.Count);
-                _isCap.Add(true);
-                _faceSources.Add(-1);
             }
+
+            // A boundary can be pinched: two boundary edges leave the same point, so the directed
+            // walk above never closes it and a sliver stays open. Find the cycle as undirected
+            // edges and patch it. This is mainly a degenerate corner where a cell plane grazes a
+            // surface vertex; out of a closed input any leftover boundary is ours to close.
+            while (_unfilledEdges.Count > 0)
+            {
+                var startEdge = default((int, int));
+                foreach (var edge in _unfilledEdges)
+                {
+                    startEdge = edge;
+                    break;
+                }
+
+                _fallbackLoop.Clear();
+                _fallbackLoop.Add(startEdge.Item1);
+                _fallbackLoop.Add(startEdge.Item2);
+                _fallbackUsedEdges.Clear();
+                _fallbackUsedEdges.Add(startEdge);
+                if (TryFindUndirectedBoundaryCycle(startEdge.Item1, startEdge.Item2)
+                    && _fallbackLoop.Count >= 3
+                    && ShouldPatchHole(_fallbackLoop, sourceIsClosed))
+                {
+                    OrientHolePatch(_fallbackLoop);
+                    AddHolePatch(_fallbackLoop, withNormals);
+                    foreach (var edge in _fallbackUsedEdges)
+                        _unfilledEdges.Remove(edge);
+                }
+                else
+                {
+                    _unfilledEdges.Remove(startEdge);
+                }
+            }
+        }
+
+        /** Depth-first search for a cycle of unfilled boundary edges from <paramref name="current"/> back to <paramref name="start"/>. */
+        private bool TryFindUndirectedBoundaryCycle(int start, int current)
+        {
+            if (!_boundaryAdjacency.TryGetValue(current, out var neighbours))
+                return false;
+
+            foreach (var (other, key) in neighbours)
+            {
+                if (!_unfilledEdges.Contains(key) || !_fallbackUsedEdges.Add(key))
+                    continue;
+
+                if (other == start)
+                    return true;
+
+                if (_fallbackLoop.Contains(other))
+                {
+                    _fallbackUsedEdges.Remove(key);
+                    continue;
+                }
+
+                _fallbackLoop.Add(other);
+                if (TryFindUndirectedBoundaryCycle(start, other))
+                    return true;
+
+                _fallbackLoop.RemoveAt(_fallbackLoop.Count - 1);
+                _fallbackUsedEdges.Remove(key);
+            }
+
+            return false;
+        }
+
+        /** Same rule as the directed pass: leave a real surface border of an open input alone. */
+        private bool ShouldPatchHole(List<int> loop, bool sourceIsClosed)
+        {
+            var usesSurfaceEdge = false;
+            var isTiny = true;
+            var tinyLimitSq = _weldEpsilonSq * 64;
+            for (var i = 0; i < loop.Count; i++)
+            {
+                var point = loop[i];
+                var next = loop[(i + 1) % loop.Count];
+                usesSurfaceEdge |= _surfaceHoleEdges.Contains(next);
+                isTiny &= Vector3.DistanceSquared(_positions[point], _positions[next]) < tinyLimitSq;
+            }
+
+            return !usesSurfaceEdge || isTiny || sourceIsClosed;
+        }
+
+        /**
+         * Winds the fallback loop like the face it continues. The patch is usually the missing piece of a cap,
+         * so the face to match is the most coplanar neighbour - not the first boundary face, which may be a wall
+         * perpendicular to the patch and would flip it the wrong way, leaving a coplanar but inward-facing sliver.
+         */
+        private void OrientHolePatch(List<int> loop)
+        {
+            var normal = HoleNormal(loop);
+            if (normal.LengthSquared() < 1e-20f)
+                return;
+
+            var bestParallel = 0.5f;
+            var flip = false;
+            for (var i = 0; i < loop.Count; i++)
+            {
+                var a = loop[i];
+                var b = loop[(i + 1) % loop.Count];
+                if (!_boundaryFaceOfEdge.TryGetValue(a < b ? (a, b) : (b, a), out var face))
+                    continue;
+
+                var dot = Vector3.Dot(normal, FaceNormal(face));
+                var parallel = MathF.Abs(dot);
+                if (parallel <= bestParallel)
+                    continue;
+
+                bestParallel = parallel;
+                flip = dot < 0;
+            }
+
+            if (flip)
+                loop.Reverse();
+        }
+
+        private Vector3 HoleNormal(List<int> loop)
+        {
+            var normal = Vector3.Zero;
+            for (var i = 0; i < loop.Count; i++)
+            {
+                var p0 = _positions[loop[i]];
+                var p1 = _positions[loop[(i + 1) % loop.Count]];
+                normal += new Vector3((p0.Y - p1.Y) * (p0.Z + p1.Z),
+                                      (p0.Z - p1.Z) * (p0.X + p1.X),
+                                      (p0.X - p1.X) * (p0.Y + p1.Y));
+            }
+
+            return normal.LengthSquared() > 1e-20f ? Vector3.Normalize(normal) : normal;
+        }
+
+        private Vector3 FaceNormal(int face)
+        {
+            var start = _faceOffsets[face];
+            var end = _faceOffsets[face + 1];
+            var normal = Vector3.Zero;
+            for (var c = start; c < end; c++)
+            {
+                var p0 = _positions[_corners[c]];
+                var p1 = _positions[_corners[c + 1 == end ? start : c + 1]];
+                normal += new Vector3((p0.Y - p1.Y) * (p0.Z + p1.Z),
+                                      (p0.Z - p1.Z) * (p0.X + p1.X),
+                                      (p0.X - p1.X) * (p0.Y + p1.Y));
+            }
+
+            return normal.LengthSquared() > 1e-20f ? Vector3.Normalize(normal) : normal;
+        }
+
+        private void AddHolePatch(List<int> loop, bool withNormals)
+        {
+            var normal = HoleNormal(loop);
+
+            // A loop around a corner between a cap and the surface is not planar. One N-gon would
+            // fold over the neighbouring faces, a fan would invent a lid, and dropping the whole
+            // chunk would lose a real part. Leave that corner open instead.
+            if (loop.Count > 3 && !IsPlanar(loop, normal))
+                return;
+
+            foreach (var pointId in loop)
+            {
+                _corners.Add(pointId);
+                _normals.Add(withNormals ? normal : Vector3.Zero);
+            }
+
+            _faceOffsets.Add(_corners.Count);
+            _isCap.Add(true);
+            _faceSources.Add(-1);
+        }
+
+        /** True when the loop is flat enough to be one N-gon. */
+        private bool IsPlanar(List<int> loop, Vector3 normal)
+        {
+            var centre = Vector3.Zero;
+            foreach (var point in loop)
+                centre += _positions[point];
+
+            centre /= loop.Count;
+            var limit = _weldEpsilon * 2;
+            foreach (var point in loop)
+            {
+                if (MathF.Abs(Vector3.Dot(normal, _positions[point] - centre)) > limit)
+                    return false;
+            }
+
+            return true;
+        }
+
+        /** Signed volume of the cell built so far; a flat or point-like chunk has none. */
+        private float CellVolume()
+        {
+            var sum = 0.0;
+            var faceCount = _faceOffsets.Count - 1;
+            for (var face = 0; face < faceCount; face++)
+            {
+                var start = _faceOffsets[face];
+                var end = _faceOffsets[face + 1];
+                if (end - start < 3)
+                    continue;
+
+                var p0 = _positions[_corners[start]];
+                for (var c = start + 2; c < end; c++)
+                {
+                    sum += Vector3.Dot(p0, Vector3.Cross(_positions[_corners[c - 1]], _positions[_corners[c]])) / 6.0;
+                }
+            }
+
+            return (float)sum;
         }
 
         private void ComputeBounds(out Vector3 min, out Vector3 max)
@@ -1085,6 +1307,38 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             _capConstraints.Clear();
             _capConstraintKeys.Clear();
 
+            // The cell face in plane coordinates: it is convex, so a cut segment can be clipped
+            // against it exactly. A cut that ends a hair *inside* the face would otherwise be a
+            // spur that does not split the region, and the whole face would be capped.
+            _hull2D.Clear();
+            var doubleArea = 0f;
+            for (var i = 0; i < _hullLoop.Count; i++)
+            {
+                var a = _hullLoop[i];
+                var b = _hullLoop[(i + 1) % _hullLoop.Count];
+                _hull2D.Add(new Vector2(Vector3.Dot(a, u), Vector3.Dot(a, v)));
+                doubleArea += Vector3.Dot(a, u) * Vector3.Dot(b, v) - Vector3.Dot(b, u) * Vector3.Dot(a, v);
+            }
+
+            _hullCcw = doubleArea > 0f;
+            _capCuts.Clear();
+            foreach (var (from, to) in _cutSegments)
+            {
+                var a2 = new Vector2(Vector3.Dot(from.Position, u), Vector3.Dot(from.Position, v));
+                var b2 = new Vector2(Vector3.Dot(to.Position, u), Vector3.Dot(to.Position, v));
+                if (!TryClipSegmentToHull(a2, b2, out var clippedA, out var clippedB))
+                    continue;
+
+                // A cut that stops a hair short of the face border would be a spur that does not
+                // split the region; snap such ends onto the border so the constraint divides it.
+                SnapToHull(ref clippedA);
+                SnapToHull(ref clippedB);
+                _capCuts.Add((ToPlanePoint(clippedA, planeNormal, planeOffset), ToPlanePoint(clippedB, planeNormal, planeOffset)));
+                // Let the contour split its edge at these points too, so the cut constraint meets it.
+                AddCellEdgePoint(ToPlanePoint(clippedA, planeNormal, planeOffset));
+                AddCellEdgePoint(ToPlanePoint(clippedB, planeNormal, planeOffset));
+            }
+
             // Every cut endpoint of any plane that lies on one of this face's edges becomes a
             // contour vertex, so neighbouring faces split their common edge the same way
             _hullIds.Clear();
@@ -1102,20 +1356,12 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 // neighbouring plane's cut ends at) would bend the contour into a needle region.
                 // Cut endpoints near a hull edge get the same projection below, so they agree.
                 _edgePoints.Clear();
-                foreach (var point in _cellEdgePoints)
+                AddEdgeCandidates(a, b, ab, lengthSq, _cellEdgePoints);
+                // The clipped cut ends have to be contour vertices too: otherwise the cut keeps a
+                // dangling end on the edge and does not split the region.
+                foreach (var (from, to) in _capCuts)
                 {
-                    var t = Vector3.Dot(point - a, ab) / lengthSq;
-                    if (t <= 0 || t >= 1)
-                        continue;
-
-                    var onEdge = a + ab * t;
-                    if (Vector3.DistanceSquared(point, onEdge) > _weldEpsilonSq)
-                        continue;
-
-                    if (Vector3.DistanceSquared(onEdge, a) < _weldEpsilonSq || Vector3.DistanceSquared(onEdge, b) < _weldEpsilonSq)
-                        continue;
-
-                    _edgePoints.Add((t, onEdge));
+                    AddEdgeCandidates(a, b, ab, lengthSq, [from, to]);
                 }
 
                 _edgePoints.Sort((x, y) => x.T.CompareTo(y.T));
@@ -1124,6 +1370,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     _hullIds.Add(AddCapVertex(point));
                 }
             }
+
 
             if (_hullIds.Count < 3)
                 return;
@@ -1135,9 +1382,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
             // Cuts and coplanar outlines as constraint edges; a region boundary is then exactly
             // an edge of the triangulation and needs no offset or tolerance test.
-            foreach (var (from, to) in _cutSegments)
+            foreach (var (from, to) in _capCuts)
             {
-                AddCapConstraint(AddCapVertex(SnapToHullEdge(from.Position)), AddCapVertex(SnapToHullEdge(to.Position)));
+                AddCapConstraint(AddCapVertex(from), AddCapVertex(to));
             }
 
             foreach (var polygon in _coplanar)
@@ -1145,34 +1392,79 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 var outline = polygon.Vertices;
                 for (var i = 0; i < outline.Count; i++)
                 {
-                    AddCapConstraint(AddCapVertex(outline[i].Position), AddCapVertex(outline[(i + 1) % outline.Count].Position));
+                    var a = outline[i].Position;
+                    var b = outline[(i + 1) % outline.Count].Position;
+                    var a2 = new Vector2(Vector3.Dot(a, u), Vector3.Dot(a, v));
+                    var b2 = new Vector2(Vector3.Dot(b, u), Vector3.Dot(b, v));
+                    if (!TryClipSegmentToHull(a2, b2, out var clippedA, out var clippedB))
+                        continue;
+
+                    AddCapConstraint(AddCapVertex(ToPlanePoint(clippedA, planeNormal, planeOffset)),
+                                     AddCapVertex(ToPlanePoint(clippedB, planeNormal, planeOffset)));
                 }
             }
 
             _capTriangles.Clear();
+            Triangulation<double> triangulation;
             try
             {
-                var triangulation = new Triangulation<double>();
+                triangulation = new Triangulation<double>();
                 triangulation.InsertVertices(_capDelaunayVertices);
                 triangulation.InsertEdges(_capConstraints);
-                // The hull loop is the outer boundary. A closed cut loop is a region boundary, not a
-                // hole: the region inside it is a cap face of the solid's cross-section.
-                triangulation.EraseOuterTriangles();
-                foreach (var triangle in triangulation.Triangles.Span)
-                {
-                    if (triangle.V0 < 0 || triangle.V1 < 0 || triangle.V2 < 0
-                        || triangle.V0 >= _capVertices.Count || triangle.V1 >= _capVertices.Count || triangle.V2 >= _capVertices.Count)
-                        continue;
-
-                    _capTriangles.Add(triangle.V0);
-                    _capTriangles.Add(triangle.V1);
-                    _capTriangles.Add(triangle.V2);
-                }
             }
             catch (Exception)
             {
-                // Intersecting or degenerate constraints: leave the face open instead of guessing.
+                // Cut chains can cross the hull edge or another chain where a cell plane grazes a
+                // corner. A conforming triangulation resolves that by splitting the constraints;
+                // the added points are ordinary cap vertices on the same plane.
+                try
+                {
+                    triangulation = new Triangulation<double>();
+                    triangulation.InsertVertices(_capDelaunayVertices);
+                    triangulation.ConformToEdges(_capConstraints);
+                }
+                catch (Exception)
+                {
+                    // Still degenerate: leave the face open. CloseFacesWithoutCuts won't fill it,
+                    // because the plane has cuts and its inside has to come from the regions.
+                    return;
+                }
+            }
+
+            try
+            {
+                // The hull loop is the outer boundary. A closed cut loop is a region boundary, not a
+                // hole: the region inside it is a cap face of the solid's cross-section.
+                triangulation.EraseOuterTriangles();
+            }
+            catch (Exception)
+            {
                 return;
+            }
+
+            // The triangulation may have added intersection points, and it stores the constraints it
+            // actually used (split into pieces). Take both back so the regions are separated exactly.
+            _capVertices.Clear();
+            foreach (var vertex in triangulation.Vertices.Span)
+            {
+                _capVertices.Add(_capU * (float)vertex.X + _capV * (float)vertex.Y + planeNormal * planeOffset);
+            }
+
+            _capConstraintKeys.Clear();
+            foreach (var edge in triangulation.FixedEdges)
+            {
+                _capConstraintKeys.Add(PackEdge(edge.V1, edge.V2));
+            }
+
+            foreach (var triangle in triangulation.Triangles.Span)
+            {
+                if (triangle.V0 < 0 || triangle.V1 < 0 || triangle.V2 < 0
+                    || triangle.V0 >= _capVertices.Count || triangle.V1 >= _capVertices.Count || triangle.V2 >= _capVertices.Count)
+                    continue;
+
+                _capTriangles.Add(triangle.V0);
+                _capTriangles.Add(triangle.V1);
+                _capTriangles.Add(triangle.V2);
             }
 
             var triangleCount = _capTriangles.Count / 3;
@@ -1247,10 +1539,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     // runs through it. A probe only inside the cell would cap faces that lie just outside
                     // the surface, because the cell side of a near-tangent plane is already solid.
                     var probe = _regionBest[region];
-                    inside = _regionArea[region] >= _regionBestPerimeter[region] * _weldEpsilon * 0.5f
-                             && !IsCoveredByCoplanar(probe, u, v)
-                             && insideTester.IsInside(probe)
-                             && insideTester.IsInside(probe - probeOffset);
+                    var farEnough = _regionArea[region] >= _regionBestPerimeter[region] * _weldEpsilon * 0.5f;
+                    var covered = IsCoveredByCoplanar(probe, u, v);
+                    var inPlane = insideTester.IsInside(probe);
+                    var inCell = insideTester.IsInside(probe - probeOffset);
+                    inside = farEnough && !covered && inPlane && inCell;
                     _regionInside[region] = inside;
                 }
 
@@ -1290,6 +1583,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             var cap = _polygonPool.Rent();
             cap.IsCap = true;
             cap.PlaneIndex = planeIndex;
+
+            // A cap must be flat: welded cut ends can sit a hair off the plane, and a folded corner
+            // would make the triangulated cap overlap the neighbouring surface.
+            var planeOffset = _planes[planeIndex].Offset;
+            p0 = ProjectOnPlane(p0, planeNormal, planeOffset);
+            p1 = ProjectOnPlane(p1, planeNormal, planeOffset);
+            p2 = ProjectOnPlane(p2, planeNormal, planeOffset);
             if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), planeNormal) < 0)
                 (p1, p2) = (p2, p1);
 
@@ -1358,10 +1658,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             var cap = _polygonPool.Rent();
             cap.IsCap = true;
             cap.PlaneIndex = planeIndex;
+            var planeOffset = _planes[planeIndex].Offset;
             var current = start;
             for (var guard = 0; guard <= _nextOnOutline.Count; guard++)
             {
-                cap.Vertices.Add(new Vertex(_capVertices[current], planeNormal));
+                cap.Vertices.Add(new Vertex(ProjectOnPlane(_capVertices[current], planeNormal, planeOffset), planeNormal));
                 current = _nextOnOutline[current];
                 if (current == start)
                     break;
@@ -1420,8 +1721,15 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         /** Adds a constraint edge once; CDT rejects duplicates and self edges. */
         private void AddCapConstraint(int a, int b)
         {
-            if (a == b || !_capConstraintKeys.Add(PackEdge(a, b)))
+            if (a == b)
+            {
                 return;
+            }
+
+            if (!_capConstraintKeys.Add(PackEdge(a, b)))
+            {
+                return;
+            }
 
             _capConstraints.Add(new Edge(a, b));
         }
@@ -1438,28 +1746,98 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         }
 
         /// <summary>A point within the weld tolerance of a hull edge, projected onto it (same arithmetic as the contour insertion).</summary>
-        private Vector3 SnapToHullEdge(Vector3 point)
+        private void AddEdgeCandidates(Vector3 a, Vector3 b, Vector3 ab, float lengthSq, IReadOnlyList<Vector3> points)
         {
-            var count = _hullLoop.Count;
-            for (var i = 0; i < count; i++)
+            foreach (var point in points)
             {
-                var a = _hullLoop[i];
-                var b = _hullLoop[(i + 1) % count];
-                var ab = b - a;
-                var lengthSq = ab.LengthSquared();
-                if (lengthSq < _weldEpsilonSq)
-                    continue;
-
                 var t = Vector3.Dot(point - a, ab) / lengthSq;
                 if (t <= 0 || t >= 1)
                     continue;
 
                 var onEdge = a + ab * t;
-                if (Vector3.DistanceSquared(point, onEdge) <= _weldEpsilonSq)
-                    return onEdge;
+                if (Vector3.DistanceSquared(point, onEdge) > _weldEpsilonSq)
+                    continue;
+
+                if (Vector3.DistanceSquared(onEdge, a) < _weldEpsilonSq || Vector3.DistanceSquared(onEdge, b) < _weldEpsilonSq)
+                    continue;
+
+                _edgePoints.Add((t, onEdge));
+            }
+        }
+
+        /** Moves a point within the weld tolerance of the cell face onto its outline. */
+        private void SnapToHull(ref Vector2 point)
+        {
+            var bestDistance = _weldEpsilon;
+            var bestPoint = point;
+            for (var i = 0; i < _hull2D.Count; i++)
+            {
+                var a = _hull2D[i];
+                var b = _hull2D[(i + 1) % _hull2D.Count];
+                var ab = b - a;
+                var lengthSq = ab.LengthSquared();
+                if (lengthSq < 1e-12f)
+                    continue;
+
+                var t = Math.Clamp(Vector2.Dot(point - a, ab) / lengthSq, 0f, 1f);
+                var projected = a + ab * t;
+                var distance = Vector2.Distance(point, projected);
+                if (distance >= bestDistance)
+                    continue;
+
+                bestDistance = distance;
+                bestPoint = projected;
             }
 
-            return point;
+            point = bestPoint;
+        }
+
+        private Vector3 ToPlanePoint(Vector2 point, Vector3 planeNormal, float planeOffset)
+            => _capU * point.X + _capV * point.Y + planeNormal * planeOffset;
+
+        /** Clips a segment to the convex cell face in plane coordinates (Liang–Barsky). */
+        private bool TryClipSegmentToHull(Vector2 a, Vector2 b, out Vector2 clippedA, out Vector2 clippedB)
+        {
+            clippedA = a;
+            clippedB = b;
+            var direction = b - a;
+            var t0 = 0f;
+            var t1 = 1f;
+            var sign = _hullCcw ? 1f : -1f;
+            for (var i = 0; i < _hull2D.Count; i++)
+            {
+                var p = _hull2D[i];
+                var q = _hull2D[(i + 1) % _hull2D.Count];
+                var edge = q - p;
+                var distanceA = sign * (edge.X * (a.Y - p.Y) - edge.Y * (a.X - p.X));
+                var distanceD = sign * (edge.X * direction.Y - edge.Y * direction.X);
+                if (MathF.Abs(distanceD) < 1e-12f)
+                {
+                    if (distanceA < 0f)
+                        return false;
+
+                    continue;
+                }
+
+                var t = -distanceA / distanceD;
+                if (distanceD > 0f)
+                {
+                    if (t > t0)
+                        t0 = t;
+                }
+                else
+                {
+                    if (t < t1)
+                        t1 = t;
+                }
+
+                if (t0 > t1)
+                    return false;
+            }
+
+            clippedA = a + direction * t0;
+            clippedB = a + direction * t1;
+            return (clippedB - clippedA).LengthSquared() > 1e-12f;
         }
 
         private int Find(int t)
@@ -1544,6 +1922,8 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         /// does not cross the surface. One probe on the face decides it. The probe stays on the plane: a point
         /// nudged into the cell is already inside for a face that lies just outside the surface, which used to
         /// cap empty space around the mesh. Faces coplanar with the surface are left to the surface itself.
+        /// A plane that has cuts is never closed here: its shape comes from the cut regions, and a whole-face
+        /// probe would be right only by accident where a cut runs along the cell edge.
         /// </summary>
         private void CloseFacesWithoutCuts(MeshInsideTester insideTester)
         {
@@ -1553,8 +1933,14 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 if (planeIndex < 0 || _planeCapped[planeIndex] || _planeCoplanar[planeIndex] || hullFace.Vertices.Count < 3)
                     continue;
 
+                // A plane with cuts gets its caps from the cut regions; only a genuinely cut-less
+                // face may be decided by one probe.
+                if (planeIndex < _planeSegments.Count && _planeSegments[planeIndex].Count > 0)
+                    continue;
+
                 if (!insideTester.IsInside(Centroid(hullFace)))
                     continue;
+
 
                 var cap = _polygonPool.Rent(hullFace);
                 cap.IsCap = true;
@@ -1562,6 +1948,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 _planeCapped[planeIndex] = true;
             }
         }
+
+        private static Vector3 ProjectOnPlane(Vector3 point, Vector3 planeNormal, float planeOffset)
+            => point - planeNormal * (Vector3.Dot(planeNormal, point) - planeOffset);
 
         private static Vector3 NewellNormal(List<Vector3> loop)
         {
@@ -1652,6 +2041,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private readonly HashSet<long> _capConstraintKeys = [];
         private readonly Dictionary<(int X, int Y), List<int>> _capBuckets = [];
         private readonly List<int> _capTriangles = [];
+        private readonly List<Vector2> _hull2D = [];
+        private readonly List<(Vector3 A, Vector3 B)> _capCuts = [];
+        private bool _hullCcw;
         private Vector3 _capU;
         private Vector3 _capV;
         private readonly List<(float T, Vector3 Position)> _edgePoints = [];
@@ -1678,6 +2070,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private readonly HashSet<long> _faceKeys = [];
         private readonly List<bool> _keepFace = [];
         private readonly Dictionary<int, int> _holeEdges = [];
+        private readonly HashSet<(int, int)> _unfilledEdges = [];
+        private readonly Dictionary<int, List<(int Other, (int, int) Key)>> _boundaryAdjacency = [];
+        private readonly Dictionary<(int, int), int> _boundaryFaceOfEdge = [];
+        private readonly List<int> _fallbackLoop = [];
+        private readonly HashSet<(int, int)> _fallbackUsedEdges = [];
         private readonly HashSet<int> _surfaceHoleEdges = [];
         private readonly HashSet<int> _holeUsed = [];
         private readonly List<int> _holeLoop = [];
@@ -1719,6 +2116,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 // faces into triangles first avoids that. The pieces keep the source face for attribute
                 // interpolation; convex faces keep their corners, so common quad meshes are untouched.
                 var cornerCount = end - start;
+
+                // A cap spliced by [Extrude] has a zero-width keyhole slit instead of a real hole.
+                // Rebuild it as triangles around an actual hole first, so the surface is closed with
+                // the hole wall and cells near the old slit don't inherit that degenerate topology.
+                if (cornerCount > 4 && TrySplitKeyholeCap(source, corners, cornerNormals, start, end, faceIndex, polygons))
+                    continue;
+
                 if (cornerCount > 3
                     && (HasRepeatedEdge(corners, start, end) || IsConcave(source.Positions, corners, start, end))
                     && triangulator.TryDelaunay(source.Positions, corners, start, end))
@@ -1803,6 +2207,166 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             {
                 cellLists[i]?.CopyTo(_gridEntries, _gridOffsets[i]);
             }
+        }
+
+        /// <summary>
+        /// Splits a keyhole cap (outer outline with one hole spliced in through two bridge edges) into
+        /// triangles around a real hole. The corner list has exactly two points twice: the outer bridge
+        /// point P = [a, b] and the hole start C = [c, d] with a &lt; c &lt; d &lt; b. The outer loop is the
+        /// part outside C, the hole loop is [c, d). Both are fed to a CDT that keeps the area between
+        /// them and drops the hole. This removes the zero-width slit from the surface entirely.
+        /// </summary>
+        private static bool TrySplitKeyholeCap(Geometry source, int[] corners, GeometryAttribute<Vector3>? cornerNormals,
+                                               int start, int end, int faceIndex, List<Polygon> polygons)
+        {
+            var first = new Dictionary<int, int>();
+            var second = new Dictionary<int, int>();
+            for (var corner = start; corner < end; corner++)
+            {
+                var point = corners[corner];
+                if (first.ContainsKey(point))
+                {
+                    second[point] = corner;
+                }
+                else
+                {
+                    first[point] = corner;
+                }
+            }
+
+            if (second.Count != 2)
+                return false;
+
+            // The two duplicated points are the outer bridge corner P and the hole start C. Which is
+            // which depends on where the hole was spliced in: the hole's two occurrences are nested
+            // inside the outer pair's, so determine the nesting instead of assuming an order.
+            var duplicated = new List<int>(second.Keys);
+            var x1 = first[duplicated[0]];
+            var x2 = second[duplicated[0]];
+            if (x1 > x2)
+                (x1, x2) = (x2, x1);
+
+            var y1 = first[duplicated[1]];
+            var y2 = second[duplicated[1]];
+            if (y1 > y2)
+                (y1, y2) = (y2, y1);
+
+            int a, b, c, d;
+            if (x1 < y1 && y2 < x2)
+            {
+                (a, b) = (x1, x2); // outer bridge
+                (c, d) = (y1, y2); // hole
+            }
+            else if (y1 < x1 && x2 < y2)
+            {
+                (a, b) = (y1, y2);
+                (c, d) = (x1, x2);
+            }
+            else
+            {
+                return false;
+            }
+
+            var outerCorners = new List<int>();
+            for (var corner = b; corner < end; corner++)
+                outerCorners.Add(corner);
+            for (var corner = start; corner < a; corner++)
+                outerCorners.Add(corner);
+            var holeCorners = new List<int>();
+            for (var corner = c; corner < d; corner++)
+                holeCorners.Add(corner);
+
+            if (outerCorners.Count < 3 || holeCorners.Count < 3)
+                return false;
+
+            var normal = LoopNormal(outerCorners.ConvertAll(corner => source.Positions[corners[corner]]));
+            if (normal.LengthSquared() < 1e-20f)
+                return false;
+
+            normal = Vector3.Normalize(normal);
+            var axis = MathF.Abs(normal.X) > MathF.Abs(normal.Y)
+                           ? (MathF.Abs(normal.X) > MathF.Abs(normal.Z) ? 0 : 2)
+                           : (MathF.Abs(normal.Y) > MathF.Abs(normal.Z) ? 1 : 2);
+            var u = (axis + 1) % 3;
+            var v = (axis + 2) % 3;
+
+            var vertices = new List<V2d<double>>(outerCorners.Count + holeCorners.Count);
+            var positions = new List<Vector3>(outerCorners.Count + holeCorners.Count);
+            AddLoop(outerCorners);
+            var holeStart = vertices.Count;
+            AddLoop(holeCorners);
+
+            var constraints = new List<Edge>();
+            for (var i = 0; i < outerCorners.Count; i++)
+                constraints.Add(new Edge(i, (i + 1) % outerCorners.Count));
+            for (var i = 0; i < holeCorners.Count; i++)
+                constraints.Add(new Edge(holeStart + i, holeStart + (i + 1) % holeCorners.Count));
+
+            Triangulation<double> cdt;
+            try
+            {
+                cdt = new Triangulation<double>();
+                cdt.InsertVertices(vertices);
+                cdt.InsertEdges(constraints);
+                cdt.EraseOuterTrianglesAndHoles();
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            var triangleCount = 0;
+            foreach (var triangle in cdt.Triangles.Span)
+            {
+                if (triangle.V0 < 0 || triangle.V1 < 0 || triangle.V2 < 0
+                    || triangle.V0 >= positions.Count || triangle.V1 >= positions.Count || triangle.V2 >= positions.Count)
+                    continue;
+
+                var p0 = positions[triangle.V0];
+                var p1 = positions[triangle.V1];
+                var p2 = positions[triangle.V2];
+                var triangleNormal = Vector3.Cross(p1 - p0, p2 - p0);
+                if (triangleNormal.LengthSquared() < 1e-20f)
+                    continue;
+
+                if (Vector3.Dot(triangleNormal, normal) < 0)
+                    (p1, p2) = (p2, p1);
+
+                var pieceNormal = Vector3.Normalize(Vector3.Cross(p1 - p0, p2 - p0));
+                var piece = new Polygon { IsCap = false, SourceFace = faceIndex };
+                piece.Vertices.Add(new Vertex(p0, pieceNormal));
+                piece.Vertices.Add(new Vertex(p1, pieceNormal));
+                piece.Vertices.Add(new Vertex(p2, pieceNormal));
+                polygons.Add(piece);
+                triangleCount++;
+            }
+
+            return triangleCount > 0;
+
+            void AddLoop(List<int> loopCorners)
+            {
+                foreach (var corner in loopCorners)
+                {
+                    var position = source.Positions[corners[corner]];
+                    vertices.Add(new V2d<double>(position[u], position[v]));
+                    positions.Add(position);
+                }
+            }
+        }
+
+        private static Vector3 LoopNormal(List<Vector3> loop)
+        {
+            var normal = Vector3.Zero;
+            for (var i = 0; i < loop.Count; i++)
+            {
+                var a = loop[i];
+                var b = loop[(i + 1) % loop.Count];
+                normal += new Vector3((a.Y - b.Y) * (a.Z + b.Z),
+                                      (a.Z - b.Z) * (a.X + b.X),
+                                      (a.X - b.X) * (a.Y + b.Y));
+            }
+
+            return normal;
         }
 
         private static void AddCorner(Polygon polygon, Geometry source, int[] corners, GeometryAttribute<Vector3>? cornerNormals, int corner)
