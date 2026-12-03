@@ -3,6 +3,9 @@
   "Id": "3352d3a1-ab04-4d0a-bb43-da69095b73fd"/*RadialPoints*/,
   "Description": "A versatile generator of circular point sets that can create a variety of circles, spirals, helixes, etc.\n\nTry the presets to get an overview. Needs [DrawPoints], [DrawLines], [DrawMeshAtPoints] or similar in order to become visible.\n\nAKA: circle, spiral, helix, ring\n\nSee also: [GridPoints], [SpherePoints], [PointsOnMesh]",
   "SymbolTags": "1",
+  "SmartTitle": {
+    "Template": "{b654ffe2-d46e-4a62-89b3-a9692d5c6481}×"
+  },
   "InputUis": [
     {
       "InputId": "01a62754-7629-487d-a43a-f0cd2fbfafce"/*OrientationAxis*/,

@@ -2,6 +2,9 @@
   "FormatVersion": 3,
   "Id": "85c19291-2bc1-4271-88f9-f1b50696da1b"/*CubeGeometry*/,
   "Description": "Generates a cube as CPU-side procedural geometry: six faces, each split into a grid of quads by Segments, with hard-edge corner normals and per-face UVs.\n\nUse [GeometryToMesh] to compile the geometry for rendering with [DrawMesh].",
+  "SmartTitle": {
+    "Template": "{d5c13c76-103e-4264-8056-88a33a9f0e99}"
+  },
   "InputUis": [
     {
       "InputId": "51c56d70-2a5b-4525-b4d1-87c867c25ae2"/*Segments*/,

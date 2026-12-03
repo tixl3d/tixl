@@ -2,6 +2,9 @@
   "FormatVersion": 3,
   "Id": "5f2a7c19-83d4-4e6b-a0c8-b7e1d9f3a256"/*ColorFacesFromAttribute*/,
   "Description": "Colors faces by picking from a color list with an attribute as index.\n\nThe Attribute dropdown offers the part index, the part's seed index (one color per fracture chunk) and every face attribute of the incoming geometry. With OnlySelected, only faces with Selection > 0.5 are colored - so the cut faces of a [VoronoiFracture] get one color per chunk while the outer surface keeps its color. Wrap repeats or clamps the list.\n\nAKA: palette, tint chunks, color by id, ColorFromAttribute",
+  "SmartTitle": {
+    "Template": "@{a6c48e21-3d9f-4b75-8f0a-2e7d1c9b5348}"
+  },
   "InputUis": [
     {
       "InputId": "17e0d5a9-b4c2-4f83-96b7-d3f8a1e6c452"/*Wrap*/,
@@ -30,7 +33,6 @@
     },
     {
       "InputId": "e2a95c07-6b38-4d1f-a4c6-58f0b7e3d921"/*Colors*/,
-      "Relevancy": "Required",
       "Position": {
         "X": 0.0,
         "Y": 45.0

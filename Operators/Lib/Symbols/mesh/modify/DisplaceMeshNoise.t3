@@ -126,7 +126,16 @@
       "SymbolId": "a60adc26-d7c6-4615-af78-8d2d6da46b79",
       "SymbolName": "Lib.render._dx11.api._TransformsCBuffer",
       "InputValues": [],
-      "Outputs": []
+      "Outputs": [
+        {
+          "Id": "7a76d147-4b8e-48cf-aa3e-aac3aa90e888"/*_TransformsCBuffer*/,
+          "IsDisabled": true
+        },
+        {
+          "Id": "a200cc39-8fa3-4467-bc8f-eb03731a1ece"/*_TransformsCBuffer*/,
+          "IsDisabled": true
+        }
+      ]
     },
     {
       "Id": "7b8eaf92-c02e-49d9-b359-69a764a1b3c7"/*GetBufferComponents*/,
