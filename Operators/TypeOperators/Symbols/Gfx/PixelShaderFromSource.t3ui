@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "9f784a4a-857f-41ad-afc1-0de08c1cfec6"/*PixelShaderFromSource*/,
-  "Description": "",
+  "Description": "Compiles a pixel shader from HLSL or GLSL source. GLSL requires the Vulkan backend.",
   "InputUis": [
     {
       "InputId": "2b616fb0-2966-45a9-a0cc-da960ca509cf"/*EntryPoint*/,
@@ -28,6 +28,15 @@
         "Y": 0.0
       },
       "Usage": "Default"
+    },
+    {
+      "InputId": "e1a7505d-efa7-4949-93ec-a3ca50a5e5a0"/*Language*/,
+      "Description": "Front-end syntax of ShaderSource. GLSL requires the Vulkan backend.",
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "DisplayAs": "SegmentedSwitch"
     }
   ],
   "SymbolChildUis": [],

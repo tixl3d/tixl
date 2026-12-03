@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "46daab0e-e957-413e-826c-0699569d0e07"/*CustomPixelShader*/,
-  "Description": "Computes the color of every pixel of a texture from a short HLSL or GLSL code fragment.\n\nThe code is the body of a pixel shader that sets the result color `c` (float4). Prepared variables include `uv`, `PixelCoord` and the images ImageA and ImageB; helpers like SampleGradient(f) and Biased(f) connect the code to the Gradient and GainAndBias parameters. Explore the presets for examples.\n\nTo write GLSL, set TemplateFile to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl`. GLSL requires the Vulkan backend; an exported Windows Player needs `TIXL_BACKEND=vulkan`.\n\nFull documentation: https://help.tixl.app/advanced/UsingCustomShaders/\n\nAKA: shader, hlsl, glsl, code, shadertoy",
+  "Description": "Computes the color of every pixel of a texture from a short HLSL or GLSL code fragment.\n\nThe code is the body of a pixel shader that sets the result color `c` (float4). Prepared variables include `uv`, `PixelCoord` and the images ImageA and ImageB; helpers like SampleGradient(f) and Biased(f) connect the code to the Gradient and GainAndBias parameters. Explore the presets for examples.\n\nTo write GLSL, set Language to GLSL and TemplateFile to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl`. GLSL requires the Vulkan backend; an exported Windows Player needs `TIXL_BACKEND=vulkan`. Sources can also opt in with `#define TIXL_GLSL 1`; the Language input is preferred.\n\nFull documentation: https://help.tixl.app/advanced/UsingCustomShaders/\n\nAKA: shader, hlsl, glsl, code, shadertoy",
   "InputUis": [
     {
       "InputId": "1ed14f4d-3b1e-4f24-9d83-d96005217716"/*TemplateFile*/,
@@ -72,7 +72,7 @@
       },
       "Description": "Body of the pixel shader. Must assign the result color to c. GLSL syntax is accepted when the GLSL template is selected.",
       "Usage": "Code",
-      "CodeLanguage": "Hlsl"
+      "CodeLanguage": "HLSL / GLSL"
     },
     {
       "InputId": "8ea35e89-137a-4cb3-b26d-ba6bd9e5ce12"/*CustomSampler*/,
@@ -127,6 +127,16 @@
       "Description": "Additional texture inputs, e.g. from [SrvFromTexture2d]. They must be declared in AdditionalCode, for example:\n\n`Texture2D<float4> Image3 : register(t2);`"
     },
     {
+      "InputId": "bce88298-e92f-4156-bc54-5505d49ddb3e"/*Language*/,
+      "GroupTitle": "Settings",
+      "Position": {
+        "X": 1091.8137,
+        "Y": 567.4334
+      },
+      "Description": "Front-end syntax of ShaderCode. GLSL requires the Vulkan backend.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
       "InputId": "c9a801ec-13fb-4ad4-b0cd-d125b5db500a"/*AdditionalCode*/,
       "Position": {
         "X": 1759.3374,
@@ -135,7 +145,7 @@
       "GroupTitle": "Additional Options...",
       "Description": "Code inserted before the shader function, e.g. helper functions or resource declarations.",
       "Usage": "Code",
-      "CodeLanguage": "Hlsl"
+      "CodeLanguage": "HLSL / GLSL"
     },
     {
       "InputId": "db522fd4-5cfc-49f6-9983-02ec0dd6090a"/*D*/,

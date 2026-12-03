@@ -351,6 +351,30 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
         Assert.NotEmpty(blob);
     }
 
+    [Fact]
+    public void ALanguageSelectedGlslPixelShaderCompiles()
+    {
+        var shaders = RepositoryShaderFolder();
+        if (shaders == null || SlangShaderCompiler.FindCompiler() == null)
+        {
+            output.WriteLine("Skipped: slangc or the shader folder was not found.");
+            return;
+        }
+
+        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.hlsl"));
+        var source = template.Replace("/*{method}*/", "gl_FragColor = texture2D(ImageA, uv) * vec4(1.0, 0.5, 0.25, 1.0);")
+                             .Replace("/*{defines}*/", string.Empty)
+                             .Replace("#define TIXL_GLSL 1", string.Empty);
+        Assert.DoesNotContain("#define TIXL_GLSL", source);
+
+        var compiler = new SlangShaderCompiler(null!);
+        var args = new ShaderCompiler.ShaderCompilationArgs(source, "psMain", new TestResourceConsumer(shaders),
+                                                            "CustomImageShader-glsl-template.hlsl", null, ShaderLanguage.Glsl);
+
+        Assert.True(compiler.TryCompileSource<PixelShader>(args, out var blob, out var reason), reason);
+        Assert.NotEmpty(blob);
+    }
+
     /// <summary>The operator shaders in the repository, or null when the tests run from somewhere else.</summary>
     private static string? RepositoryShaderFolder()
     {

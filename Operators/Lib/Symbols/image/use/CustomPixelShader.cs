@@ -1,3 +1,5 @@
+using T3.Core.Resource.ShaderCompiling;
+
 namespace Lib.image.use;
 
 [Guid("46daab0e-e957-413e-826c-0699569d0e07")]
@@ -39,6 +41,9 @@ internal sealed class CustomPixelShader : Instance<CustomPixelShader>
 
         [Input(Guid = "1ed14f4d-3b1e-4f24-9d83-d96005217716")]
         public readonly InputSlot<string> TemplateFile = new InputSlot<string>();
+
+        [Input(Guid = "bce88298-e92f-4156-bc54-5505d49ddb3e", MappedType = typeof(ShaderLanguage))]
+        public readonly InputSlot<int> Language = new InputSlot<int>();
 
         [Input(Guid = "83e06d04-02bd-40cc-8666-d5dd62a9e63e")]
         public readonly InputSlot<T3.Core.DataTypes.Vector.Int2> Resolution = new InputSlot<T3.Core.DataTypes.Vector.Int2>();
