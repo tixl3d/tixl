@@ -100,7 +100,7 @@ internal sealed partial class MagGraphView
 
     private void DrawMissingItemLabel(ImDrawListPtr drawList, MagGraphMissingItem missingItem, Vector2 pMin, Color color)
     {
-        var fontSize = Fonts.FontNormal.FontSize * (CanvasScale / T3Ui.UiScaleFactor).Clamp(0.1f, 1);
+        var fontSize = GetGraphFontSize(Fonts.FontNormal) * CanvasScale.Clamp(0.1f, 1);
         // Centered in the first line, like the labels of real items
         var labelPos = pMin + new Vector2(8 * CanvasScale, (MagGraphItem.LineHeight * CanvasScale - fontSize) / 2);
         drawList.AddText(Fonts.FontNormal, fontSize, labelPos, color, missingItem.Label);
@@ -109,7 +109,7 @@ internal sealed partial class MagGraphView
         if (missingItem.LineCount < 2)
             return;
 
-        var smallFontSize = Fonts.FontSmall.FontSize * (CanvasScale / T3Ui.UiScaleFactor).Clamp(0.1f, 1);
+        var smallFontSize = GetGraphFontSize(Fonts.FontSmall) * CanvasScale.Clamp(0.1f, 1);
         drawList.AddText(Fonts.FontSmall, smallFontSize, labelPos + new Vector2(0, fontSize * 1.1f), color.Fade(0.6f), "missing");
     }
 

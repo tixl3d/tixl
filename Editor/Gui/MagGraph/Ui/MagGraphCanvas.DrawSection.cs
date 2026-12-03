@@ -70,34 +70,35 @@ internal sealed partial class MagGraphView
 
         var canvasScale = canvas.Scale.X;
 
-        // The title font size also drives the collapse toggle and the label indent
-
-        float titleFontSize = 0;// Fonts.FontLarge.FontSize;
+        // The title font size also drives the collapse toggle and the label indent.
+        // Like node labels, section text ignores the UI scale so it keeps its proportion to the frame.
+        var largeFontSize = GetGraphFontSize(Fonts.FontLarge);
+        float titleFontSize;
 
         if (section.Collapsed)
         {
             titleFontSize = canvasScale > 1
-                ? Fonts.FontLarge.FontSize
+                ? largeFontSize
                 : canvasScale > 1f / Fonts.FontLarge.Scale
-                    ? Fonts.FontLarge.FontSize
-                    : Fonts.FontLarge.FontSize * canvasScale * 1;
+                    ? largeFontSize
+                    : largeFontSize * canvasScale;
         }
         else
         {
             // Shrink with the canvas, but hold at normal text size so the label stays readable when zoomed out.
             // Far out the hold gives way again (at a third of the zoom), so labels don't cover the ops they name.
-            var scaledSize = Fonts.FontLarge.FontSize * canvasScale;
+            var scaledSize = largeFontSize * canvasScale;
             titleFontSize = canvasScale > 1
-                ? Fonts.FontLarge.FontSize
-                : MathF.Max(scaledSize, MathF.Min(Fonts.FontNormal.FontSize, scaledSize * 3));
+                ? largeFontSize
+                : MathF.Max(scaledSize, MathF.Min(GetGraphFontSize(Fonts.FontNormal), scaledSize * 3));
         }
     
 
         // Collapse toggle - scaled with the title font, with a clickable minimum when zoomed out.
         // Emitted before header and resize handles so it wins their overlap zones.
-        var toggleSize = MathF.Max(titleFontSize, 13 * T3Ui.UiScaleFactor);
+        var toggleSize = MathF.Max(titleFontSize, 13);
         {
-            var togglePos = pMin + new Vector2(4, 3) * T3Ui.UiScaleFactor;
+            var togglePos = pMin + new Vector2(4, 3);
             ImGui.SetCursorScreenPos(togglePos);
             if (ImGui.InvisibleButton("##collapse", new Vector2(toggleSize, toggleSize)))
             {
@@ -199,14 +200,14 @@ internal sealed partial class MagGraphView
         // Label and description
         if (context.ActiveSectionId != magSection.Id || context.StateMachine.CurrentState != GraphStates.RenameSection)
         {
-            var labelHeight = 25f * T3Ui.UiScaleFactor;
+            var labelHeight = 25f;
             {
                 if (!string.IsNullOrEmpty(section.Label))
                 {
                     var fade = MathUtils.SmootherStep(0.1f, 0.2f, canvasScale) * 0.8f * _context.GraphOpacity;
                     drawList.AddText(Fonts.FontLarge,
                                      titleFontSize,
-                                     pMin + new Vector2(toggleSize + 8 * T3Ui.UiScaleFactor, 3 * T3Ui.UiScaleFactor),
+                                     pMin + new Vector2(toggleSize + 8, 3),
                                      ColorVariations.OperatorLabel.Apply(section.Color.Fade(fade)),
                                      section.Label);
                     labelHeight = titleFontSize;
@@ -217,14 +218,15 @@ internal sealed partial class MagGraphView
             {
                 var font = section.Title.StartsWith("# ") ? Fonts.FontLarge : Fonts.FontNormal;
                 drawList.PushClipRect(pMin, pMax, true);
-                var labelPos = pMin + new Vector2(8, 8) * T3Ui.UiScaleFactor + new Vector2(0, labelHeight);
+                var labelPos = pMin + new Vector2(8, 8 + labelHeight);
 
                 var fade = MathUtils.SmootherStep(0.25f, 0.6f, canvasScale) * 0.8f;
+                var graphFontSize = GetGraphFontSize(font);
                 var fontSize = canvasScale > 1
-                                   ? font.FontSize
+                                   ? graphFontSize
                                    : canvasScale > Fonts.FontSmall.Scale / Fonts.FontNormal.Scale
-                                       ? font.FontSize
-                                       : font.FontSize * canvasScale;
+                                       ? graphFontSize
+                                       : graphFontSize * canvasScale;
                 drawList.AddText(font,
                                  fontSize,
                                  labelPos,

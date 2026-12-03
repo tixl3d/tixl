@@ -273,28 +273,33 @@ internal sealed partial class MagGraphView
                 var font = CanvasScale > 1.8f ? Fonts.FontLarge : Fonts.FontNormal;
                 var labelText = name.AddSpacesForImGuiOutput();
 
-                var requiredLabelSize = item.MeasuredLabel.GetWidth(font, font.FontSize * font.Scale, name, labelText);
+                var labelReferenceSize = GetGraphFontSize(font);
+                var requiredLabelSize = item.MeasuredLabel.GetWidth(font, labelReferenceSize * font.Scale, name, labelText);
 
                 var paddingForPreview = hasPreview ? MagGraphItem.LineHeight + 15 : 0;
                 var availableLabelWidth = (MagGraphItem.Width - paddingForPreview) * 0.9f;
-                var downScaleFactor = MathF.Min(1 / T3Ui.UiScaleFactor, availableLabelWidth / requiredLabelSize);
-                var fontSize = font.FontSize * (downScaleFactor * CanvasScale).Clamp(0.1f, 1);
+                var downScaleFactor = MathF.Min(1, availableLabelWidth / requiredLabelSize);
+                var fontSize = labelReferenceSize * (downScaleFactor * CanvasScale).Clamp(0.1f, 1);
 
                 var visibleLineHeight = Math.Min(pMaxVisible.Y - pMinVisible.Y, MagGraphItem.LineHeight * CanvasScale);
                 var labelY = pMin.Y + visibleLineHeight / 2 - fontSize / 2;
 
-                // Smart title: a smaller second line below the operator name, shown once the row is tall enough to read it.
+                // Smart title: a smaller second line below the operator name. It is a detail that appears only when
+                // zooming in, after the name, while the name eases up to make room for it.
                 var smartTitle = item.SmartTitleText;
                 if (smartTitle != null)
                 {
                     var subtitleFont = CanvasScale > 1.8f ? Fonts.FontNormal : Fonts.FontSmall;
-                    var subtitleSize = MathF.Min(subtitleFont.FontSize, visibleLineHeight * SmartTitleHeightRatio);
-                    var subtitleFade = subtitleSize.RemapAndClamp(MinSmartTitleSize * T3Ui.UiScaleFactor,
-                                                                  (MinSmartTitleSize + 3) * T3Ui.UiScaleFactor, 0, 1);
+                    var subtitleSize = MathF.Min(GetGraphFontSize(subtitleFont), visibleLineHeight * SmartTitleHeightRatio);
+                    var subtitleFade = CanvasScale.RemapAndClamp(SmartTitleFadeInStartZoom, SmartTitleFadeInEndZoom, 0, 1);
                     if (subtitleFade > 0)
                     {
-                        fontSize = MathF.Min(fontSize, visibleLineHeight * (1 - SmartTitleHeightRatio));
-                        labelY = pMin.Y + (visibleLineHeight - fontSize - subtitleSize) / 2;
+                        fontSize = MathUtils.Lerp(fontSize,
+                                                  MathF.Min(fontSize, visibleLineHeight * (1 - SmartTitleHeightRatio)),
+                                                  subtitleFade);
+                        var centeredLabelY = pMin.Y + (visibleLineHeight - fontSize) / 2;
+                        var raisedLabelY = pMin.Y + (visibleLineHeight - fontSize - subtitleSize) / 2;
+                        labelY = MathUtils.Lerp(centeredLabelY, raisedLabelY, subtitleFade);
                         var subtitlePos = new Vector2(MathF.Round(pMin.X + 8 * CanvasScale), MathF.Round(labelY + fontSize));
                         var subtitleColor = labelColor.Fade(0.75f * subtitleFade * CanvasScale.RemapAndClamp(0.3f, 0.7f, 0, 1));
                         DrawSmartTitle(drawList, item, smartTitle, subtitleFont, subtitleSize, subtitlePos,
@@ -435,8 +440,9 @@ internal sealed partial class MagGraphView
                 int inputIndex;
                 var itemWidth = pMax.X - pMin.X;
 
-                var labelFontSize = MathF.Min(Fonts.FontNormal.FontSize / T3Ui.UiScaleFactor * Fonts.FontNormal.Scale * canvasTextScaleFactor,
-                                              Fonts.FontNormal.FontSize);
+                var inputLabelReferenceSize = GetGraphFontSize(Fonts.FontNormal);
+                var labelFontSize = MathF.Min(inputLabelReferenceSize * Fonts.FontNormal.Scale * canvasTextScaleFactor,
+                                              inputLabelReferenceSize);
                 var reservedValueWidth = Fonts.FontNormal.CalcTextSizeA(labelFontSize, float.MaxValue, 0, "-000.000").X;
                 for (inputIndex = 0; inputIndex < item.InputLines.Length; inputIndex++)
                 {
@@ -1603,8 +1609,18 @@ internal sealed partial class MagGraphView
     /// <summary>Share of the first row's height given to the smart title line.</summary>
     private const float SmartTitleHeightRatio = 0.4f;
 
-    /// <summary>Font size in pixels (at UI scale 1) below which the smart title is hidden.</summary>
-    private const float MinSmartTitleSize = 6;
+    /** Canvas zoom range over which the smart title fades in, after the operator name is fully readable. */
+    private const float SmartTitleFadeInStartZoom = 0.8f;
+    private const float SmartTitleFadeInEndZoom = 1f;
+
+    /// <summary>
+    /// The font's size at a UI scale of 1. Node and section geometry is in canvas units and ignores the UI scale, so
+    /// text drawn inside them must ignore it too, or labels, smart titles and inputs lose their proportions.
+    /// </summary>
+    private static float GetGraphFontSize(ImFontPtr font)
+    {
+        return font.FontSize / T3Ui.UiScaleFactor;
+    }
 
     /// <summary>Draws the smart title, cut with an ellipsis where it doesn't fit the node.</summary>
     private static void DrawSmartTitle(ImDrawListPtr drawList, MagGraphItem item, string text, ImFontPtr font, float fontSize,
