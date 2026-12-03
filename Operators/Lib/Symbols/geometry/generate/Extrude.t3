@@ -15,6 +15,17 @@
       "DefaultValue": 0.2
     },
     {
+      "Id": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "7a4c1e93-5d28-4b06-9f71-3e8a2c5d0b46"/*GainAndBias*/,
+      "DefaultValue": {
+        "X": 0.5,
+        "Y": 0.5
+      }
+    },
+    {
       "Id": "7c148d6e-84b6-43f5-8a09-9f88d6183b48"/*Curves*/,
       "DefaultValue": null
     },

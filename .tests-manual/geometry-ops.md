@@ -558,6 +558,10 @@ and set `Depth` to 0.
   the slits.
 - The two bridge edges per hole carry the `IsBridge` edge attribute and no walls are built there; a shape without
   holes has no `IsBridge` attribute and 0 boundary edges.
+- Set `Segments` to 3 and `GainAndBias` to 0.2 / 0.8: each wall quad is split into three rings along Z, and the two
+  intermediate rings sit near the back cap instead of evenly spaced. Polygon count grows by two per wall and Volume
+  stays the same. Caps stay N-gons so they can be beveled or inset; on a holed shape the keyhole bridge slit shows as
+  open edges with more than one segment. Back at 1 / 0.5 / 0.5 the output matches the unsegmented version.
 - A concave outline renders without folds: `[GeometryToMesh]` triangulates concave N-gons with a constrained Delaunay
   triangulation instead of a fan, so a cap like the merged outline keeps its notch. `[TriangulateGeometry]` with its
   default Mode `Delaunay` gives the same result when inserted before `[GeometryToMesh]`; Mode `Fan` folds there.
