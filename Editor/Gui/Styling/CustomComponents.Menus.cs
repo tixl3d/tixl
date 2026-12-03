@@ -82,9 +82,10 @@ internal static partial class CustomComponents
     }
 
     public static bool DrawMenuItem(int id, string label, string keyboardShortCut = null, bool isChecked = false, bool isEnabled = true,
-                                    bool reserveIconColumn = true)
+                                    bool reserveIconColumn = true, bool reserveCheckmarkColumn = true)
     {
-        return DrawMenuItem(id, Icon.None, label, keyboardShortCut, isChecked, isEnabled, reserveIconColumn: reserveIconColumn);
+        return DrawMenuItem(id, Icon.None, label, keyboardShortCut, isChecked, isEnabled,
+                            reserveCheckmarkColumn: reserveCheckmarkColumn, reserveIconColumn: reserveIconColumn);
     }
 
     /// <summary>

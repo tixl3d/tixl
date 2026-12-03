@@ -688,11 +688,11 @@ internal sealed class SetupFlowOutliner
             CustomComponents.MenuGroupHeader("Add stream sender");
             var providers = OutputStreamRegistry.Providers;
             if (providers.Count == 0)
-                CustomComponents.DrawMenuItem(0, "No stream packages loaded (Spout, NDI)", isEnabled: false);
+                CustomComponents.DrawMenuItem(0, "No stream packages loaded (Spout, NDI)", isEnabled: false, reserveCheckmarkColumn: false, reserveIconColumn: false);
 
             for (var i = 0; i < providers.Count; i++)
             {
-                if (CustomComponents.DrawMenuItem(1 + i, providers[i].Kind))
+                if (CustomComponents.DrawMenuItem(1 + i, providers[i].Kind, reserveCheckmarkColumn: false, reserveIconColumn: false))
                 {
                     var stream = Plugs.AddStream(machineConfig, providers[i].Kind);
                     OutlinerItem.BeginRename(selection, SetupEntityKinds.Plug, stream.Id, stream.Name);
@@ -831,13 +831,14 @@ internal sealed class SetupFlowOutliner
 
         if (SetupPopup.Begin(AddContentMenuId))
         {
-            if (CustomComponents.DrawMenuItem(0, "SendToOutput Op"))
+            if (CustomComponents.DrawMenuItem(0, "SendToOutput Op", reserveCheckmarkColumn: false, reserveIconColumn: false))
                 ContentSourceSync.AddContentSend(selection);
 
             CustomComponents.TooltipForLastItem("Adds a SendToOutput op to the open composition.",
                                                 "A selected texture op is wired straight into it.");
 
-            if (CustomComponents.DrawMenuItem(1, EditorUiContent.DefaultName, isEnabled: editorUiSource == null))
+            if (CustomComponents.DrawMenuItem(1, EditorUiContent.DefaultName, isEnabled: editorUiSource == null,
+                                              reserveCheckmarkColumn: false, reserveIconColumn: false))
                 EditorUiContent.AddSource(selection, setup);
 
             CustomComponents.TooltipForLastItem("Mirrors the editor window as content, to map onto a display.",
