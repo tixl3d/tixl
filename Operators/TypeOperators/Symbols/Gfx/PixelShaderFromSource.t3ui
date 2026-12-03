@@ -27,8 +27,9 @@
         "X": 0.0,
         "Y": 0.0
       },
-      "Usage": "Default"
-    }
+      "Usage": "Default",
+      "Description": "Name of the produced shader. A .glsl suffix selects GLSL."
+    },
   ],
   "SymbolChildUis": [],
   "OutputUis": [

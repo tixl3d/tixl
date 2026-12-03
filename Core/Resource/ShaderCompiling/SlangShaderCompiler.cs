@@ -15,7 +15,7 @@ namespace T3.Core.Resource.ShaderCompiling;
 
 /// <summary>
 /// Compiles TiXL's shader sources to SPIR-V with Slang, for the Vulkan backend. HLSL sources are the ones
-/// FXC reads; GLSL sources opt in with a marker and use Slang's GLSL front end. The register classes are
+/// FXC reads; a `.glsl` source or template name selects Slang's GLSL front end. The register classes are
 /// mapped onto binding numbers by <see cref="ShaderSlots"/>, which the backend resolves them with.
 /// </summary>
 /// <remarks>
@@ -252,7 +252,7 @@ public sealed class SlangShaderCompiler : ShaderCompiler
                 "-reflection-json", reflectionPath,
             ];
 
-        if (IsGlslSource(args.SourceCode))
+        if (IsGlslName(args.Name))
             arguments.Add("-allow-glsl");
 
         foreach (var directory in IncludeDirectories(args))

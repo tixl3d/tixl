@@ -42,6 +42,13 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         var debugNameSlot = DebugName;
 
         var debugName = debugNameSlot.GetValue(context);
+        if (!string.IsNullOrWhiteSpace(debugName))
+        {
+            var lastSeparator = debugName.LastIndexOfAny(['/', '\\']);
+            if (lastSeparator >= 0)
+                debugName = debugName[(lastSeparator + 1)..];
+        }
+
         var shaderSlot = ShaderSlot;
         var currentShader = shaderSlot.Value;
         if (currentShader != null)

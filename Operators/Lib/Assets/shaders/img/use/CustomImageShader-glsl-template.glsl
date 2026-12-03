@@ -1,5 +1,3 @@
-#define TIXL_GLSL 1
-
 #include "img/use/CustomImageShader-common.hlsl"
 
 // GLSL spellings of the output and the common sampling calls.

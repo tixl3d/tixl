@@ -317,17 +317,16 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void GlslMarkerIsDetected()
+    public void GlslExtensionIsDetected()
     {
-        Assert.True(ShaderCompiler.IsGlslSource("#define TIXL_GLSL 1\nvoid main() {}"));
-        Assert.True(ShaderCompiler.IsGlslSource("  #define TIXL_GLSL 1\n"));
-        Assert.False(ShaderCompiler.IsGlslSource("// #define TIXL_GLSL 1\nvoid main() {}"));
-        Assert.False(ShaderCompiler.IsGlslSource("void main() {}\n#define TIXL_GLSL 1"));
-        Assert.False(ShaderCompiler.IsGlslSource("float4 psMain() : SV_Target { return 0; }"));
+        Assert.True(ShaderCompiler.IsGlslName("foo.glsl"));
+        Assert.True(ShaderCompiler.IsGlslName("FOO.GLSL"));
+        Assert.False(ShaderCompiler.IsGlslName("foo.hlsl"));
+        Assert.False(ShaderCompiler.IsGlslName("foo"));
     }
 
     [Fact]
-    public void AGlslMarkedPixelShaderCompiles()
+    public void AGlslExtensionPixelShaderCompiles()
     {
         var shaders = RepositoryShaderFolder();
         if (shaders == null || SlangShaderCompiler.FindCompiler() == null)
@@ -336,7 +335,7 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
             return;
         }
 
-        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.hlsl"));
+        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.glsl"));
         Assert.Contains("/*{method}*/", template);
         Assert.Contains("/*{defines}*/", template);
 
@@ -346,7 +345,7 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
         // Compile only; the backend is not needed to prove the in-process Slang session accepts GLSL.
         var compiler = new SlangShaderCompiler(null!);
         var args = new ShaderCompiler.ShaderCompilationArgs(source, "psMain", new TestResourceConsumer(shaders),
-                                                            "CustomImageShader-glsl-template.hlsl", null);
+                                                            "CustomImageShader-glsl-template.glsl", null);
 
         Assert.True(compiler.TryCompileSource<PixelShader>(args, out var blob, out var reason), reason);
         Assert.NotEmpty(blob);
