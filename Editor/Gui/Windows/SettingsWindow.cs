@@ -130,7 +130,7 @@ internal sealed partial class SettingsWindow : Window
                     FormInputs.SetIndentToParameters();
                     changed |= FormInputs.AddFloat("UI Scale",
                                                    ref UserSettings.Config.UiScaleFactor,
-                                                   0.1f, 5f, 0.01f, true, true,
+                                                   UserSettings.MinUiScaleFactor, UserSettings.MaxUiScaleFactor, 0.01f, true, true,
                                                    "The global scale of all rendered UI in the application",
                                                    UserSettings.Defaults.UiScaleFactor);
 
