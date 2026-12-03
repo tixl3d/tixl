@@ -11,6 +11,10 @@ namespace Lib.geometry.modify;
 /// A float selection (by default the flowing Selection, if any) scales the tolerance: two points merge within the tolerance
 /// times the smaller of their weights, and points weighted 0 or less are kept as they are.
 ///
+/// Vertices are welded within each part only. The chunks of a [VoronoiFracture] meet at coincident positions along their
+/// cut boundaries; welding across parts would fuse them into one mesh with shared non-manifold edges. A point that is used
+/// by vertices of different parts is left untouched. Turn Keep Parts Separate off to weld across the whole geometry.
+///
 /// The position-level counterpart of Blender's merge by distance. [GeometryToMesh] emits one vertex per face corner, so a
 /// compiled mesh can still contain duplicate vertices even when its points are welded; its Merge Duplicate Vertices option
 /// removes those.
@@ -18,6 +22,10 @@ namespace Lib.geometry.modify;
 [Guid("12492a88-9e16-49a4-84c7-75ab11bb7bd4")]
 internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, ICustomDropdownHolder
 {
+    private const int NoPartScope = -1;
+    private const int UnsetScope = -2;
+    private const int MixedScope = -3;
+
     [Output(Guid = "0fe84b04-eacd-4e51-8932-bc673e86d07e")]
     public readonly Slot<Geometry?> Result = new();
 
@@ -30,6 +38,7 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
     {
         var source = Geometry.GetValue(context);
         var tolerance = MathF.Max(Tolerance.GetValue(context), 0);
+        var keepPartsSeparate = KeepPartsSeparate.GetValue(context);
         var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
         _lastSource = source;
         _statusLevel = IStatusProvider.StatusLevel.Success;
@@ -52,7 +61,7 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
             return;
         }
 
-        var removedPoints = Weld(source, tolerance, hasSelection);
+        var removedPoints = Weld(source, tolerance, hasSelection, keepPartsSeparate);
         if (removedPoints == 0)
         {
             _statusMessage = hasSelection ? "No selected points to merge within the tolerance." : "No points to merge within the tolerance.";
@@ -66,7 +75,7 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
 
     /// <summary>Groups the points within the tolerance and writes the welded geometry into <see cref="_output"/>.</summary>
     /// <returns>How many points were removed.</returns>
-    private int Weld(Geometry source, float tolerance, bool hasSelection)
+    private int Weld(Geometry source, float tolerance, bool hasSelection, bool keepPartsSeparate)
     {
         var positions = source.Positions;
         var pointCount = positions.Length;
@@ -74,6 +83,7 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
         EnsureLength(ref _nextPointInCell, pointCount);
         EnsureLength(ref _hasVertices, pointCount);
         EnsureLength(ref _outputIndex, pointCount);
+        CollectPointScopes(source, keepPartsSeparate);
 
         // Cells must span the largest pair radius; weights above 1 widen the tolerance rather than being clamped
         var maxWeight = 1f;
@@ -97,8 +107,9 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
         {
             var weight = hasSelection ? _pointWeights[point] : 1f;
 
-            // Unselected points stay out of the grid, so they neither merge nor attract selected neighbours
-            if (weight <= 0)
+            // Unselected points stay out of the grid, so they neither merge nor attract selected neighbours.
+            // A point shared by several parts is left untouched as well: merging it would link the parts.
+            if (weight <= 0 || _pointScope[point] == MixedScope)
             {
                 _representative[point] = point;
                 continue;
@@ -122,6 +133,12 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
 
                         while (candidate >= 0)
                         {
+                            if (_pointScope[candidate] != _pointScope[point])
+                            {
+                                candidate = _nextPointInCell[candidate];
+                                continue;
+                            }
+
                             var distanceSq = Vector3.DistanceSquared(positions[candidate], position);
                             var reach = tolerance * (hasSelection ? MathF.Min(weight, _pointWeights[candidate]) : 1f);
                             if (distanceSq <= reach * reach && distanceSq <= nearestDistanceSq)
@@ -200,6 +217,53 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
         return removedPoints;
     }
 
+    /// <summary>
+    /// Marks the part each point belongs to. Points that vertices of more than one part use are marked
+    /// <see cref="MixedScope"/> and never merged; with parts off every point shares one implicit scope.
+    /// </summary>
+    private void CollectPointScopes(Geometry source, bool keepPartsSeparate)
+    {
+        var pointCount = source.PointCount;
+        EnsureLength(ref _pointScope, pointCount);
+        if (!keepPartsSeparate)
+        {
+            Array.Fill(_pointScope, 0, 0, pointCount);
+            return;
+        }
+
+        var vertexPoints = source.VertexPoints;
+        var vertexCount = vertexPoints.Length;
+        EnsureLength(ref _vertexScope, vertexCount);
+        Array.Fill(_vertexScope, NoPartScope, 0, vertexCount);
+
+        var parts = source.Parts;
+        var primitiveOffsets = source.PrimitiveVertexOffsets;
+        for (var partIndex = 0; partIndex < parts.Length; partIndex++)
+        {
+            var part = parts[partIndex];
+            var primitiveEnd = Math.Min(part.PrimitiveStart + part.PrimitiveCount, source.PrimitiveCount);
+            for (var primitive = Math.Max(part.PrimitiveStart, 0); primitive < primitiveEnd; primitive++)
+            {
+                var vertexStart = primitiveOffsets[primitive];
+                var vertexEnd = primitiveOffsets[primitive + 1];
+                for (var vertex = vertexStart; vertex < vertexEnd; vertex++)
+                    _vertexScope[vertex] = partIndex;
+            }
+        }
+
+        Array.Fill(_pointScope, UnsetScope, 0, pointCount);
+        for (var vertex = 0; vertex < vertexCount; vertex++)
+        {
+            var point = vertexPoints[vertex];
+            var scope = _vertexScope[vertex];
+            var existing = _pointScope[point];
+            if (existing == UnsetScope)
+                _pointScope[point] = scope;
+            else if (existing != scope)
+                _pointScope[point] = MixedScope;
+        }
+    }
+
     /** Hash of a grid cell; a collision only adds distance checks to the candidates it shares a bucket with. */
     private static long CellKey(long x, long y, long z)
     {
@@ -244,6 +308,12 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
     /** Per point: its selection weight, read only when a selection applies. */
     private float[] _pointWeights = [];
 
+    /** Per vertex: the index of the part its primitive belongs to, or NoPartScope. */
+    private int[] _vertexScope = [];
+
+    /** Per point: its part, MixedScope if several parts use it, UnsetScope before it is collected. */
+    private int[] _pointScope = [];
+
     /** Per point: the point it was merged into, or itself. */
     private int[] _representative = [];
 
@@ -268,4 +338,7 @@ internal sealed class MergeVertices : Instance<MergeVertices>, IStatusProvider, 
 
     [Input(Guid = "acac7f65-8ef8-447c-8176-777c6f43011f")]
     public readonly InputSlot<string> Selection = new();
+
+    [Input(Guid = "3464b4dd-4960-4a11-866e-a00c9735ecd7")]
+    public readonly InputSlot<bool> KeepPartsSeparate = new(true);
 }

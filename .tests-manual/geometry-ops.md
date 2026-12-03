@@ -585,6 +585,10 @@ Load an .obj whose positions are listed once per face, e.g. one exported by [Wri
   shrink because the faces now share edges through the welded points. The status reports how many points were merged.
 - With the output of [FillCurves] as input, the status says no points to merge: the fill already shares its points.
 - A Tolerance larger than the spacing of the mesh collapses thin faces; 0 merges only exactly coincident points.
+- With multiple parts the vertices are welded within each part only: `[VoronoiFracture]` -> `[MergeVertices]` keeps the
+  part count and does not raise Non-manifold edges, because the chunks share the coincident positions along their cut
+  boundaries but not their points. Turning Keep Parts Separate off welds those shared positions too, dropping the point
+  count and raising Non-manifold edges at the fused boundaries.
 
 ## Step: Merge duplicate mesh vertices
 
