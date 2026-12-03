@@ -33,6 +33,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
         _lastSource = geometry;
         if (geometry == null)
         {
+            _data.PartRanges = null;
             Buffers.Value = null;
             return;
         }
@@ -63,6 +64,9 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
         if (isNamed && !hasSelection)
             _statusMessage = $"No float attribute '{selectionValue}'; the Selection of all vertices is 0.";
 
+        var usesFill = vertices != _compiler.Vertices;
+        _data.PartRanges = usesFill ? null : (MeshChunkDef[])_compiler.Chunks.Clone();
+
         if (MergeDuplicateVertices.GetValue(context) && WeldDuplicateVertices(vertices, triangles))
         {
             vertices = _weldedVertices;
@@ -74,6 +78,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
             if (geometry.PrimitiveCount > 0)
                 _statusMessage = "The geometry has no polygons and no closed curves to fill. Close the curves, or extrude them with [ExtrudeCurves].";
 
+            _data.PartRanges = null;
             Buffers.Value = null;
             return;
         }

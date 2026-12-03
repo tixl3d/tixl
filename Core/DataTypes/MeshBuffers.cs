@@ -20,6 +20,13 @@ public class MeshBuffers: IDisposable
     public BufferWithViews ChunkDefsBuffer = new ();
 
     /// <summary>
+    /// Optional face ranges of the geometry parts, parallel to the parts of the Geometry this mesh was compiled from.
+    /// Only the face ranges are meaningful: welding may remap vertices. Exporters use them to keep parts apart, e.g.
+    /// as separate objects in an .obj file. Ops that rebuild the mesh drop them.
+    /// </summary>
+    public T3.Core.Rendering.MeshChunkDef[]? PartRanges;
+
+    /// <summary>
     /// Optional <see cref="T3.Core.Rendering.MeshChunkAttributes"/> per chunk, parallel to <see cref="ChunkDefsBuffer"/>.
     /// </summary>
     public BufferWithViews? ChunkAttributesBuffer;

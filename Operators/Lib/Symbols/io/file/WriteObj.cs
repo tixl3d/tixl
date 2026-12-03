@@ -153,12 +153,13 @@ internal sealed class WriteObj : Instance<WriteObj>, IStatusProvider
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
+            int writtenVertices;
             using (var writer = new StreamWriter(absolutePath, false, new UTF8Encoding(false)))
             {
-                WriteObjContent(writer, vertices, indices);
+                writtenVertices = WriteObjContent(writer, vertices, indices, mesh.PartRanges);
             }
 
-            _statusMessage = $"Saved {vertices.Length} vertices / {indices.Length} faces → {relativePath}";
+            _statusMessage = $"Saved {writtenVertices} vertices / {indices.Length} faces → {relativePath}";
             Log.Info(_statusMessage, this);
             return true;
         }
@@ -209,7 +210,8 @@ internal sealed class WriteObj : Instance<WriteObj>, IStatusProvider
         }
     }
 
-    private static void WriteObjContent(TextWriter writer, PbrVertex[] vertices, Int3[] indices)
+    private static int WriteObjContent(TextWriter writer, PbrVertex[] vertices, Int3[] indices,
+                                       MeshChunkDef[]? partRanges)
     {
         var inv = CultureInfo.InvariantCulture;
 
@@ -226,31 +228,147 @@ internal sealed class WriteObj : Instance<WriteObj>, IStatusProvider
             }
         }
 
+        var hasParts = CoversAllFaces(partRanges, indices.Length);
         writer.WriteLine("# Exported by Tixl3d");
-        writer.WriteLine($"# Vertices: {vertices.Length}, Faces: {indices.Length}"
-                         + (includeColors ? " (with vertex colors)" : ""));
+        writer.WriteLine($"# Vertices: {vertices.Length} corners, Faces: {indices.Length}"
+                         + (includeColors ? " (with vertex colors)" : string.Empty)
+                         + (hasParts && partRanges!.Length > 1 ? $", Parts: {partRanges.Length}" : string.Empty));
         writer.WriteLine();
 
-        for (var i = 0; i < vertices.Length; i++)
+        if (!hasParts)
         {
-            var v = vertices[i];
-            var p = v.Position;
-            writer.Write("v ");
-            writer.Write(p.X.ToString("R", inv)); writer.Write(' ');
-            writer.Write(p.Y.ToString("R", inv)); writer.Write(' ');
-            writer.Write(p.Z.ToString("R", inv));
+            for (var i = 0; i < vertices.Length; i++)
+                WriteVertex(writer, vertices[i], includeColors, inv);
 
-            if (includeColors)
+            WriteTexcoordsAndNormals(writer, vertices, inv);
+
+            for (var i = 0; i < indices.Length; i++)
             {
-                var c = v.ColorRgb;
+                var f = indices[i];
+                writer.Write("f ");
+                WriteFaceVertex(writer, f.X + 1);
                 writer.Write(' ');
-                writer.Write(c.X.ToString("R", inv)); writer.Write(' ');
-                writer.Write(c.Y.ToString("R", inv)); writer.Write(' ');
-                writer.Write(c.Z.ToString("R", inv));
+                WriteFaceVertex(writer, f.Y + 1);
+                writer.Write(' ');
+                WriteFaceVertex(writer, f.Z + 1);
+                writer.WriteLine();
             }
-            writer.WriteLine();
+
+            return vertices.Length;
         }
 
+        // Weld identical corners into shared positions, part by part: a mesh compiled one vertex per face corner
+        // otherwise imports into Blender as a cloud of separate triangles. Positions are only shared within a part,
+        // so separate parts stay separate objects.
+        var positionOfVertex = new int[vertices.Length];
+        var positionCount = 0;
+        for (var partIndex = 0; partIndex < partRanges!.Length; partIndex++)
+        {
+            var part = partRanges[partIndex];
+            var firstFace = Math.Clamp(part.StartFaceIndex, 0, indices.Length);
+            var faceEnd = Math.Clamp(firstFace + part.FaceCount, firstFace, indices.Length);
+            var positions = new Dictionary<PositionKey, int>();
+            for (var faceIndex = firstFace; faceIndex < faceEnd; faceIndex++)
+            {
+                var face = indices[faceIndex];
+                for (var corner = 0; corner < 3; corner++)
+                {
+                    var vertexIndex = corner == 0 ? face.X : corner == 1 ? face.Y : face.Z;
+                    if (positionOfVertex[vertexIndex] != 0)
+                        continue;
+
+                    var vertex = vertices[vertexIndex];
+                    var key = new PositionKey(vertex.Position, includeColors ? vertex.ColorRgb : Vector3.One);
+                    if (!positions.TryGetValue(key, out var position))
+                    {
+                        position = ++positionCount;
+                        positions.Add(key, position);
+                        WriteVertex(writer, vertex, includeColors, inv);
+                    }
+
+                    positionOfVertex[vertexIndex] = position;
+                }
+            }
+        }
+
+        WriteTexcoordsAndNormals(writer, vertices, inv);
+
+        // Objects and groups per part, so Blender can keep or split them by object or group.
+        var wroteObject = false;
+        for (var partIndex = 0; partIndex < partRanges!.Length; partIndex++)
+        {
+            var part = partRanges[partIndex];
+            if (part.FaceCount == 0)
+                continue;
+
+            if (wroteObject)
+                writer.WriteLine();
+
+            wroteObject = true;
+            var name = "part_" + partIndex.ToString("D3", inv);
+            writer.WriteLine("o " + name);
+            writer.WriteLine("g " + name);
+
+            var firstFace = Math.Clamp(part.StartFaceIndex, 0, indices.Length);
+            var faceEnd = Math.Clamp(firstFace + part.FaceCount, firstFace, indices.Length);
+            for (var faceIndex = firstFace; faceIndex < faceEnd; faceIndex++)
+            {
+                var face = indices[faceIndex];
+                writer.Write("f ");
+                WriteFaceVertex(writer, positionOfVertex[face.X], face.X + 1);
+                writer.Write(' ');
+                WriteFaceVertex(writer, positionOfVertex[face.Y], face.Y + 1);
+                writer.Write(' ');
+                WriteFaceVertex(writer, positionOfVertex[face.Z], face.Z + 1);
+                writer.WriteLine();
+            }
+        }
+
+        return positionCount;
+    }
+
+    /** True when the ranges are valid and between them cover every face of the mesh exactly once. */
+    private static bool CoversAllFaces(MeshChunkDef[]? ranges, int faceCount)
+    {
+        if (ranges == null || ranges.Length == 0)
+            return false;
+
+        // The ranges have to cover the faces in order, without a gap or overlap: a producer that only
+        // copied or clamped the table must not put faces into the wrong object.
+        var expectedStart = 0;
+        foreach (var range in ranges)
+        {
+            if (range.StartFaceIndex != expectedStart || range.FaceCount < 0)
+                return false;
+
+            expectedStart += range.FaceCount;
+        }
+
+        return expectedStart == faceCount;
+    }
+
+    private static void WriteVertex(TextWriter writer, PbrVertex vertex, bool includeColors, CultureInfo inv)
+    {
+        var p = vertex.Position;
+        writer.Write("v ");
+        writer.Write(p.X.ToString("R", inv)); writer.Write(' ');
+        writer.Write(p.Y.ToString("R", inv)); writer.Write(' ');
+        writer.Write(p.Z.ToString("R", inv));
+
+        if (includeColors)
+        {
+            var c = vertex.ColorRgb;
+            writer.Write(' ');
+            writer.Write(c.X.ToString("R", inv)); writer.Write(' ');
+            writer.Write(c.Y.ToString("R", inv)); writer.Write(' ');
+            writer.Write(c.Z.ToString("R", inv));
+        }
+
+        writer.WriteLine();
+    }
+
+    private static void WriteTexcoordsAndNormals(TextWriter writer, PbrVertex[] vertices, CultureInfo inv)
+    {
         for (var i = 0; i < vertices.Length; i++)
         {
             var uv = vertices[i].Texcoord;
@@ -269,28 +387,23 @@ internal sealed class WriteObj : Instance<WriteObj>, IStatusProvider
         }
 
         writer.WriteLine();
+    }
 
-        for (var i = 0; i < indices.Length; i++)
-        {
-            var f = indices[i];
-            writer.Write("f ");
-            WriteFaceVertex(writer, f.X + 1);
-            writer.Write(' ');
-            WriteFaceVertex(writer, f.Y + 1);
-            writer.Write(' ');
-            WriteFaceVertex(writer, f.Z + 1);
-            writer.WriteLine();
-        }
+    private static void WriteFaceVertex(TextWriter writer, int positionIndex, int attributeIndex)
+    {
+        writer.Write(positionIndex);
+        writer.Write('/');
+        writer.Write(attributeIndex);
+        writer.Write('/');
+        writer.Write(attributeIndex);
     }
 
     private static void WriteFaceVertex(TextWriter writer, int index)
     {
-        writer.Write(index);
-        writer.Write('/');
-        writer.Write(index);
-        writer.Write('/');
-        writer.Write(index);
+        WriteFaceVertex(writer, index, index);
     }
+
+    private readonly record struct PositionKey(Vector3 Position, Vector3 Color);
 
     public IStatusProvider.StatusLevel GetStatusLevel()
     {

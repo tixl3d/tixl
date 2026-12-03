@@ -601,6 +601,10 @@ Duplicate Vertices off and once with it on, and count the `v` lines of both file
 - With it on, the exported vertex count equals the Points count of [FillCurves]; the faces, UVs and normals are
   unchanged and the render looks the same.
 - Corners whose position, normal, UVs or color differ, e.g. at a UV seam, stay separate vertices.
+- `[VoronoiFracture]` -> `[GeometryToMesh]` -> `[WriteObj]` writes one `o part_NNN` and `g part_NNN` per chunk and one
+  position per unique corner position *within* that chunk. Blender imports the chunks as separate objects; they are
+  welded inside each object and no position is shared between objects, so joining and separating by loose parts
+  reproduces the same chunks.
 
 ## Step: Lattice caps
 

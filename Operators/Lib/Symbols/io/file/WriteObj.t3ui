@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "d2a3f0b4-8a17-4c22-9b61-2a4e6d81b0c5"/*WriteObj*/,
-  "Description": "Exports the connected mesh as a Wavefront .obj file.\n\nPer vertex it writes the position, the normal and the first UV set. Vertex colors are written if they exist. Faces are exported as triangles.\n\nLimitations: OBJ can only store one UV set, so a second UV set (TexCoord2) is dropped and no materials or textures are written.\n\nThe file is written when Trigger Write is triggered. An existing file is overwritten without warning.\n\nSee also: [LoadObj], [LoadObjGeometry], [WriteToFile], [LoadObjAsPoints]",
+  "Description": "Exports the connected mesh as a Wavefront .obj file.\n\nPer vertex it writes the position, the normal and the first UV set. Vertex colors are written if they exist. Faces are exported as triangles.\n\nVertices are welded by identical position within each geometry part and the parts are written as separate `o`/`g` objects (part_000, part_001, ...), so Blender imports the chunks of a [VoronoiFracture] as separate objects instead of one cloud of loose triangles. Per-corner normals and UVs are kept, so hard edges and UV seams still shade correctly. Meshes without part information are written as before.\n\nLimitations: OBJ can only store one UV set, so a second UV set (TexCoord2) is dropped and no materials or textures are written.\n\nThe file is written when Trigger Write is triggered. An existing file is overwritten without warning.\n\nSee also: [LoadObj], [LoadObjGeometry], [WriteToFile], [LoadObjAsPoints]",
   "InputUis": [
     {
       "InputId": "1c7a6e9f-4b85-4d23-8a07-3e9d5f2b1c64"/*FileName*/,
@@ -27,7 +27,7 @@
         "X": -200.0,
         "Y": 0.0
       },
-      "Description": "The mesh to export; its vertex positions, normals, UVs and optional vertex colors are written."
+      "Description": "The mesh to export; its vertex positions, normals, UVs and optional vertex colors are written. If the mesh carries the parts of its source geometry, they become separate objects and their vertices are welded."
     },
     {
       "InputId": "8f4b7e2c-1a6d-4e93-b0c5-2d9a3f17e8b4"/*Folder*/,
