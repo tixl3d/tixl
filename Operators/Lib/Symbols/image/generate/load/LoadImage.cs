@@ -19,63 +19,56 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         var useCache = CacheResources.GetValue(context);
         if (!useCache)
         {
-            DisposeCache();            
-            
-            Texture.Value = _textureResource.GetValue(context);
-            Texture.DirtyFlag.Clear();
-
-            if (Texture.Value == null)
-            {
-                _lastErrorMessage = "Failed to load texture: " + Path.Value;
-            
-                if(!string.IsNullOrEmpty(Path.Value))
-                    Log.Warning(_lastErrorMessage, this);
-            
-                return;
-            }
-
-            var currentSrv = SrvManager.GetSrvForTexture(Texture.Value);
-            if (currentSrv == null || currentSrv.IsDisposed)
-                return;
-        
-            try
-            {
-                ResourceManager.Device.ImmediateContext.GenerateMips(currentSrv);
-            }
-            catch (Exception exception)
-            {
-                Log.Error($"Failed to generate mipmaps for texture {Path.Value}:" + exception);
-            }
+            DisposeCache();
+            SetTexture(_textureResource.GetValue(context));
+            return;
         }
-        else
+
+        var filePath = Path.GetValue(context);
+        if (!_resourcesCache.TryGetValue(filePath, out var resource))
         {
-            var filePath = Path.GetValue(context);
-            if (_resourcesCache.TryGetValue(filePath, out var resource))
-            {
-                Texture.Value = resource.Value;
+            resource = ResourceManager.CreateTextureResource(filePath, this);
+            if (resource.Value == null)
                 return;
-            }
 
-            var newResource = ResourceManager.CreateTextureResource(filePath, this);
-            if (newResource.Value != null)
-            {
-                _resourcesCache[filePath] = newResource;
-                
-                var currentSrv = SrvManager.GetSrvForTexture(newResource.Value);
-                if (currentSrv == null || currentSrv.IsDisposed)
-                    return;
-        
-                try
-                {
-                    ResourceManager.Device.ImmediateContext.GenerateMips(currentSrv);
-                }
-                catch (Exception exception)
-                {
-                    Log.Error($"Failed to generate mipmaps for texture {Path.Value}:" + exception);
-                }
-            }
+            _resourcesCache[filePath] = resource;
+
+            // Without this the cached resource reloads its file on change but never invalidates the output,
+            // so the node would keep showing the previous image.
+            resource.AddDependentSlots(Texture);
         }
-        
+
+        SetTexture(resource.Value);
+    }
+
+    private void SetTexture(Texture2D texture)
+    {
+        Texture.Value = texture;
+        Texture.DirtyFlag.Clear();
+
+        if (texture == null)
+        {
+            _lastErrorMessage = "Failed to load texture: " + Path.Value;
+
+            if (!string.IsNullOrEmpty(Path.Value))
+                Log.Warning(_lastErrorMessage, this);
+
+            return;
+        }
+
+        var currentSrv = SrvManager.GetSrvForTexture(texture);
+        if (currentSrv == null || currentSrv.IsDisposed)
+            return;
+
+        try
+        {
+            ResourceManager.Device.ImmediateContext.GenerateMips(currentSrv);
+        }
+        catch (Exception exception)
+        {
+            Log.Error($"Failed to generate mipmaps for texture {Path.Value}:" + exception);
+        }
+
         _lastErrorMessage = string.Empty;
     }
 
