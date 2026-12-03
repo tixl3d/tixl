@@ -31,12 +31,6 @@ Your fragment works with **prepared local variables** and is expected to **set o
 
 The `AdditionalCode` / `AdditionalDefines` parameter is inserted at **global scope** above the main function. Use it for your own helper functions, constants, or declarations of additional resources.
 
-## GLSL
-
-Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl` to write the body in GLSL instead of HLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
-
-The template contains `#define TIXL_GLSL 1`, which opts the shader into Slang's GLSL mode. GLSL needs the Vulkan backend; the D3D11 fallback reports a clear error instead of compiling it.
-
 ## Labelling parameters
 
 A comment line in your code can rename a parameter in the Parameter Window and give it a slider range:
@@ -109,6 +103,12 @@ c = ImageA.Sample(Sampler, uv - d * Offset * float2(1,-1));
 ```
 
 Additional inputs: use [FloatsToBuffer] / [IntsToBuffer] for extra constant buffers, [SrvFromTexture2d] for more textures, and [SamplerState] for custom samplers. Declare each of them in `AdditionalCode`, e.g. `Texture2D<float4> Image3 : register(t3);`.
+
+### GLSL
+
+Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
+
+The template contains `#define TIXL_GLSL 1`, which opts the shader into Slang's GLSL mode. GLSL needs the Vulkan backend: in the editor unset `TIXL_BACKEND=d3d11`, and run an exported Windows Player with `TIXL_BACKEND=vulkan`. The D3D11 fallback reports a clear error instead of compiling it.
 
 ## CustomPointShader
 

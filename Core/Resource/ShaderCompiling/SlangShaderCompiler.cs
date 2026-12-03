@@ -14,9 +14,9 @@ using T3.Graphics;
 namespace T3.Core.Resource.ShaderCompiling;
 
 /// <summary>
-/// Compiles TiXL's HLSL to SPIR-V with Slang, for the Vulkan backend. The shaders are not modified: Slang
-/// reads the same sources FXC does, and the register classes are mapped onto binding numbers by
-/// <see cref="ShaderSlots"/>, which the backend resolves them with.
+/// Compiles TiXL's shader sources to SPIR-V with Slang, for the Vulkan backend. HLSL sources are the ones
+/// FXC reads; GLSL sources opt in with a marker and use Slang's GLSL front end. The register classes are
+/// mapped onto binding numbers by <see cref="ShaderSlots"/>, which the backend resolves them with.
 /// </summary>
 /// <remarks>
 /// Runs slangc's command line in-process through the libslang that ships beside slangc

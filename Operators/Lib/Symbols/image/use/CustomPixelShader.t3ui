@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "46daab0e-e957-413e-826c-0699569d0e07"/*CustomPixelShader*/,
-  "Description": "Computes the color of every pixel of a texture from a short HLSL or GLSL code fragment.\n\nThe code is the body of a pixel shader that sets the result color `c` (float4). Prepared variables include `uv`, `PixelCoord` and the images ImageA and ImageB; helpers like SampleGradient(f) and Biased(f) connect the code to the Gradient and GainAndBias parameters. Explore the presets for examples.\n\nTo write GLSL, set TemplateFile to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl`. GLSL requires the Vulkan backend.\n\nFull documentation: https://help.tixl.app/advanced/UsingCustomShaders/\n\nAKA: shader, hlsl, glsl, code, shadertoy",
+  "Description": "Computes the color of every pixel of a texture from a short HLSL or GLSL code fragment.\n\nThe code is the body of a pixel shader that sets the result color `c` (float4). Prepared variables include `uv`, `PixelCoord` and the images ImageA and ImageB; helpers like SampleGradient(f) and Biased(f) connect the code to the Gradient and GainAndBias parameters. Explore the presets for examples.\n\nTo write GLSL, set TemplateFile to `Lib:shaders/img/use/CustomImageShader-glsl-template.hlsl`. GLSL requires the Vulkan backend; an exported Windows Player needs `TIXL_BACKEND=vulkan`.\n\nFull documentation: https://help.tixl.app/advanced/UsingCustomShaders/\n\nAKA: shader, hlsl, glsl, code, shadertoy",
   "InputUis": [
     {
       "InputId": "1ed14f4d-3b1e-4f24-9d83-d96005217716"/*TemplateFile*/,

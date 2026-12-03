@@ -32,7 +32,8 @@ public sealed partial class DX11ShaderCompiler : ShaderCompiler
         if (IsGlslSource(args.SourceCode))
         {
             blob = null;
-            errorMessage = "GLSL shader sources need the Vulkan backend. Unset TIXL_BACKEND=d3d11 or use an HLSL template.";
+            errorMessage = "GLSL shader sources need the Vulkan backend. In the editor unset TIXL_BACKEND=d3d11; " +
+                           "in an exported Player set TIXL_BACKEND=vulkan. Or use an HLSL template / remove the GLSL marker.";
             return false;
         }
 

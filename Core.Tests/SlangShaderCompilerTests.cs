@@ -320,6 +320,8 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
     public void GlslMarkerIsDetected()
     {
         Assert.True(ShaderCompiler.IsGlslSource("#define TIXL_GLSL 1\nvoid main() {}"));
+        Assert.True(ShaderCompiler.IsGlslSource("  #define TIXL_GLSL 1\n"));
+        Assert.False(ShaderCompiler.IsGlslSource("// #define TIXL_GLSL 1\nvoid main() {}"));
         Assert.False(ShaderCompiler.IsGlslSource("float4 psMain() : SV_Target { return 0; }"));
     }
 
@@ -334,6 +336,9 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
         }
 
         var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.hlsl"));
+        Assert.Contains("/*{method}*/", template);
+        Assert.Contains("/*{defines}*/", template);
+
         var source = template.Replace("/*{method}*/", "gl_FragColor = texture2D(ImageA, uv) * vec4(1.0, 0.5, 0.25, 1.0);")
                              .Replace("/*{defines}*/", string.Empty);
 
