@@ -51,7 +51,7 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         {
             return;
         }
-
+        
         var previousSource = Code.Value;
         var newSource = sourceSlot.GetValue(context);
         if(previousSource==newSource)
