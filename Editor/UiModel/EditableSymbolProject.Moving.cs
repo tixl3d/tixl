@@ -50,20 +50,56 @@ internal sealed partial class EditableSymbolProject
         if (target != this && !TryPrepareHelperMoves(operators, target, namespaceChanges, helpers, out reason))
             return false;
 
-        ApplyMove(operators, helpers, target, namespaceChanges);
-        if (TryCompileAfterMove(target, out var failureLog))
+        string failureLog;
+        try
         {
-            ProjectSetup.UpdateSymbolPackages(target == this ? [this] : [this, target]);
-            if (target != this)
-                MoveAssetsUsedOnlyBy(operators, target);
+            ApplyMove(operators, helpers, target, namespaceChanges);
+            if (TryCompileAfterMove(target, out failureLog))
+            {
+                ProjectSetup.UpdateSymbolPackages(target == this ? [this] : [this, target]);
+                if (target != this)
+                    TryMoveAssetsUsedOnlyBy(operators, target);
 
-            reason = string.Empty;
-            return true;
+                reason = string.Empty;
+                return true;
+            }
+
+            failureLog = "The operators were not moved, because the code would not compile afterwards:\n" + FirstLines(failureLog, MaxReportedLines);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // A locked or vanished file part way through: put back what was moved so far
+            failureLog = $"The operators were not moved, because a file could not be written: {e.Message}";
         }
 
-        RevertMove(operators, helpers, target);
-        reason = "The operators were not moved, because the code would not compile afterwards:\n" + FirstLines(failureLog, MaxReportedLines);
+        TryRevertMove(operators, helpers, target);
+        reason = failureLog;
         return false;
+    }
+
+    /** The move itself succeeded at this point, so a failing asset only stays where it is. */
+    private void TryMoveAssetsUsedOnlyBy(List<MovedOperator> operators, EditableSymbolProject target)
+    {
+        try
+        {
+            MoveAssetsUsedOnlyBy(operators, target);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"The operators were moved to {target.DisplayName}, but moving their assets failed: {e.Message}");
+        }
+    }
+
+    private void TryRevertMove(List<MovedOperator> operators, List<MovedFile> helpers, EditableSymbolProject target)
+    {
+        try
+        {
+            RevertMove(operators, helpers, target);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not undo the move of {operators.Count} operator(s) from {DisplayName}; check both projects: {e.Message}");
+        }
     }
 
     private bool TryPrepareOperatorMoves(IReadOnlyList<SymbolMove> moves, out List<MovedOperator> operators, out string reason)
@@ -97,7 +133,16 @@ internal sealed partial class EditableSymbolProject
             }
 
             var sourcePath = Path.GetFullPath(pathHandler.SourceCodePath);
-            var code = File.ReadAllText(sourcePath);
+            string code;
+            try
+            {
+                code = File.ReadAllText(sourcePath);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                reason = $"Could not read the source code of [{symbol.Name}]: {e.Message}";
+                return false;
+            }
             if (_namespaceWithAtSign.IsMatch(code))
             {
                 reason = $"Can't move [{symbol.Name}]: its namespace contains '@'.";
@@ -197,9 +242,19 @@ internal sealed partial class EditableSymbolProject
                 return false;
             }
 
-            var bytes = File.ReadAllBytes(file);
-            var hasByteOrderMark = bytes.AsSpan().StartsWith(_utf8WithBom.Preamble);
-            var code = File.ReadAllText(file);
+            bool hasByteOrderMark;
+            string code;
+            try
+            {
+                hasByteOrderMark = File.ReadAllBytes(file).AsSpan().StartsWith(_utf8WithBom.Preamble);
+                code = File.ReadAllText(file);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                reason = $"Could not read {relativePath}: {e.Message}";
+                return false;
+            }
+
             helpers.Add(new MovedFile(file, targetPath, code, RewriteNamespaces(code, namespaceChanges), hasByteOrderMark));
         }
 
@@ -472,15 +527,23 @@ internal sealed partial class EditableSymbolProject
         }
     }
 
-    /** Removes the folders a moved file leaves empty, up to (not including) the project folder. */
+    /** Removes the folders a moved file leaves empty, up to (not including) the project folder. Best effort only. */
     private static void DeleteFolderIfEmpty(string folder, string projectFolder)
     {
         var root = Path.GetFullPath(projectFolder);
         var current = Path.GetFullPath(folder);
-        while (current.Length > root.Length && Directory.Exists(current) && !Directory.EnumerateFileSystemEntries(current).Any())
+        try
         {
-            Directory.Delete(current);
-            current = Path.GetDirectoryName(current)!;
+            while (current.Length > root.Length && Directory.Exists(current) && !Directory.EnumerateFileSystemEntries(current).Any())
+            {
+                Directory.Delete(current);
+                current = Path.GetDirectoryName(current)!;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // An Explorer window or a sync client holding the folder must not fail the move
+            Log.Debug($"Could not remove the empty folder {current}: {e.Message}");
         }
     }
 
