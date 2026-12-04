@@ -234,6 +234,42 @@ internal sealed class SmartTitle
         private string? _text;
     }
 
+    /// <summary>
+    /// What a graph node shows besides its name: the symbol's smart title filled in with the child's values, or the
+    /// file name of an operator that loads one. Null for renamed children (their name already describes them) and
+    /// when the title can't be shown. One per node, shared by both graph styles.
+    /// </summary>
+    internal sealed class NodeTitle
+    {
+        internal string? GetText(SymbolUi? symbolUi, Symbol.Child child, Instance? instance)
+        {
+            if (child.HasCustomName)
+                return null;
+
+            if (symbolUi?.SmartTitle is { } smartTitle)
+            {
+                _cache ??= new Cache();
+                return _cache.GetText(smartTitle, child, instance);
+            }
+
+            if (instance is not T3.Core.Operator.Interfaces.IDescriptiveFilename describedFile)
+                return null;
+
+            var path = describedFile.SourcePathSlot.GetCurrentValue();
+            if (!string.Equals(path, _filePath))
+            {
+                _filePath = path;
+                _fileName = string.IsNullOrEmpty(path) ? null : Path.GetFileName(path);
+            }
+
+            return _fileName;
+        }
+
+        private Cache? _cache;
+        private string? _filePath;
+        private string? _fileName;
+    }
+
     private string? Format(Symbol.Child child, Instance? instance)
     {
         var sb = new StringBuilder();

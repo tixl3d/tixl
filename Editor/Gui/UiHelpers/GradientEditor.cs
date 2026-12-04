@@ -52,8 +52,11 @@ public static class GradientEditor
 
         gradientForEditing.SortHandles();
 
+        var scopeId = ImGui.GetID(EditScopeLabel);
+        var hasAppliedPendingEdit = TryApplyPendingEdit(scopeId, gradientForEditing);
+
         DrawGradient(gradientForEditing, drawList, areaOnScreen);
-        
+
         if (!(areaOnScreen.GetHeight() >= RequiredHeightForHandles))
             return InputEditStateFlags.Nothing;
 
@@ -105,6 +108,9 @@ public static class GradientEditor
             gradientForEditing.Steps.Remove(removedStep);
             editResult = InputEditStateFlags.ModifiedAndFinished;
         }
+
+        if (hasAppliedPendingEdit)
+            editResult |= InputEditStateFlags.ModifiedAndFinished;
             
         if (cloneIfModified && hoveredStep != null)
         {
@@ -122,13 +128,13 @@ public static class GradientEditor
 
         if (ImGui.InvisibleButton("insertRange", areaOnScreen.Max - insertRangeMin) && canInsertNewStep)
         {
-            gradientForEditing.Steps.Add(new Gradient.Step()
-                                             {
-                                                 NormalizedPosition = normalizedPosition,
-                                                 Id = Guid.NewGuid(),
-                                                 Color = gradientForEditing.Sample(normalizedPosition)
-                                             });
-            editResult = InputEditStateFlags.ModifiedAndFinished;
+            var insertPosition = normalizedPosition;
+            editResult = RequestEdit(scopeId, gradient => gradient.Steps.Add(new Gradient.Step
+                                                                                 {
+                                                                                     NormalizedPosition = insertPosition,
+                                                                                     Id = Guid.NewGuid(),
+                                                                                     Color = gradient.Sample(insertPosition)
+                                                                                 }));
         }
 
         if (canInsertNewStep && ImGui.IsItemHovered() && !ImGui.IsItemActive())
@@ -155,16 +161,14 @@ public static class GradientEditor
 
                                                 if (CustomComponents.DrawMenuItem(_reverseId, Icon.None, "Reverse", reserveCheckmarkColumn: false, reserveIconColumn: false))
                                                 {
-                                                    Reverse(gradientForEditing);
-                                                    editResult = InputEditStateFlags.ModifiedAndFinished;
+                                                    editResult = RequestEdit(scopeId, Reverse);
                                                 }
 
                                                 if (CustomComponents.DrawMenuItem(_distributeEvenlyId, Icon.None, "Distribute Evenly",
                                                                                   isEnabled: CanDistributeEvenly(gradientForEditing),
                                                                                   reserveCheckmarkColumn: false, reserveIconColumn: false))
                                                 {
-                                                    DistributeEvenly(gradientForEditing);
-                                                    editResult = InputEditStateFlags.ModifiedAndFinished;
+                                                    editResult = RequestEdit(scopeId, DistributeEvenly);
                                                 }
 
                                                 if (CustomComponents.DrawSubMenu(_gradientPresetsId, "Gradient Presets", reserveCheckmarkColumn: false))
@@ -179,9 +183,11 @@ public static class GradientEditor
                                                         if (ImGui.InvisibleButton("" + index, new Vector2(100 * T3Ui.UiScaleFactor, ImGui.GetFrameHeight())))
                                                         {
                                                             var clone = preset.TypedClone();
-                                                            gradientForEditing.Steps = clone.Steps;
-                                                            gradientForEditing.Interpolation = clone.Interpolation;
-                                                            editResult = InputEditStateFlags.ModifiedAndFinished;
+                                                            editResult = RequestEdit(scopeId, gradient =>
+                                                                                              {
+                                                                                                  gradient.Steps = clone.Steps;
+                                                                                                  gradient.Interpolation = clone.Interpolation;
+                                                                                              });
                                                         }
 
                                                         var rect = new ImRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
@@ -217,8 +223,8 @@ public static class GradientEditor
                                                         if (CustomComponents.DrawMenuItem(_interpolationId + 1 + (int)value, value.ToString(), null, isSelected,
                                                                                           reserveIconColumn: false))
                                                         {
-                                                            gradientForEditing.Interpolation = value;
-                                                            editResult = InputEditStateFlags.ModifiedAndFinished;
+                                                            var picked = value;
+                                                            editResult = RequestEdit(scopeId, gradient => gradient.Interpolation = picked);
                                                         }
                                                     }
 
@@ -242,7 +248,7 @@ public static class GradientEditor
                 GradientEditorPopup.Open(areaOnScreen);
             }
 
-            editResult |= GradientEditorPopup.Draw(ref gradientRef, cloneIfModified);
+            editResult |= GradientEditorPopup.Draw(ref gradientRef, cloneIfModified, scopeId);
         }
 
         return editResult;
@@ -359,6 +365,42 @@ public static class GradientEditor
         }
     }
 
+    /// <summary>
+    /// Schedules a one-shot edit for the editor drawn in <paramref name="scopeId"/> and reports the start of an edit.
+    /// The edit is applied on the next frame, because undo snapshots the value when an edit starts: changing it in the
+    /// same frame would record the changed gradient as the original, and undo would restore nothing.
+    /// </summary>
+    internal static InputEditStateFlags RequestEdit(uint scopeId, Action<Gradient> edit)
+    {
+        _pendingEdit = edit;
+        _pendingEditScopeId = scopeId;
+        _pendingEditFrame = ImGui.GetFrameCount();
+        return InputEditStateFlags.Started;
+    }
+
+    private static bool TryApplyPendingEdit(uint scopeId, Gradient gradientForEditing)
+    {
+        if (_pendingEdit == null)
+            return false;
+
+        var frame = ImGui.GetFrameCount();
+        if (frame - _pendingEditFrame > MaxPendingEditFrames)
+        {
+            // The editor that asked for it is no longer drawn
+            _pendingEdit = null;
+            return false;
+        }
+
+        if (scopeId != _pendingEditScopeId || frame == _pendingEditFrame)
+            return false;
+
+        var edit = _pendingEdit;
+        _pendingEdit = null;
+        edit(gradientForEditing);
+        gradientForEditing.SortHandles();
+        return true;
+    }
+
     public static void Reverse(Gradient gradient)
     {
         foreach (var step in gradient.Steps)
@@ -461,6 +503,12 @@ public static class GradientEditor
     /// - clone gradients before rendering (which results in new random ids for steps)
     /// - reused a previously cloned gradient one of it's steps is being hovered.
     /// </summary>
+    private const string EditScopeLabel = "##gradientEditScope";
+    private const int MaxPendingEditFrames = 2;
+    private static Action<Gradient> _pendingEdit;
+    private static uint _pendingEditScopeId;
+    private static int _pendingEditFrame;
+
     private static Gradient _hoveredGradientRef;
     private static Gradient _hoveredGradientForEditing;
 

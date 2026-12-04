@@ -25,7 +25,8 @@ internal static class GradientEditorPopup
         ImGui.SetNextWindowPos(new Vector2(gradientAreaOnScreen.Min.X, gradientAreaOnScreen.Max.Y + 4 * T3Ui.UiScaleFactor));
     }
 
-    public static InputEditStateFlags Draw(ref Gradient gradient, bool cloneIfModified)
+    /// <param name="scopeId">The calling editor's scope, which applies one-shot edits (see <see cref="GradientEditor.RequestEdit"/>).</param>
+    public static InputEditStateFlags Draw(ref Gradient gradient, bool cloneIfModified, uint scopeId)
     {
         var scale = T3Ui.UiScaleFactor;
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8, 8) * scale);
@@ -41,8 +42,7 @@ internal static class GradientEditorPopup
         ColorEditPopup.OpenBesideRect = new ImRect(windowPos, windowPos + ImGui.GetWindowSize());
 
         var originalGradient = gradient;
-        var mustClone = cloneIfModified;
-        editResult |= DrawHeader(width, ref gradient, ref mustClone);
+        editResult |= DrawHeader(width, gradient, scopeId);
         FormInputs.AddVerticalSpace(4);
 
         // The editor's hit areas reach below the gradient, so a fixed-size child keeps them from growing the popup.
@@ -64,8 +64,8 @@ internal static class GradientEditorPopup
         if (_showStepList)
         {
             FormInputs.AddVerticalSpace(6);
-            mustClone = cloneIfModified && ReferenceEquals(gradient, originalGradient);
-            editResult |= DrawStepList(ref gradient, mustClone, width);
+            var mustClone = cloneIfModified && ReferenceEquals(gradient, originalGradient);
+            editResult |= DrawStepList(ref gradient, mustClone, width, scopeId);
         }
 
         ColorEditPopup.OpenBesideRect = null;
@@ -79,7 +79,8 @@ internal static class GradientEditorPopup
         return editResult;
     }
 
-    private static InputEditStateFlags DrawHeader(float width, ref Gradient gradient, ref bool mustClone)
+    /** The header's actions change the whole gradient at once, so they go through <see cref="GradientEditor.RequestEdit"/> to be undoable. */
+    private static InputEditStateFlags DrawHeader(float width, Gradient gradient, uint scopeId)
     {
         var editResult = InputEditStateFlags.Nothing;
         var rowStart = ImGui.GetCursorScreenPos();
@@ -110,9 +111,9 @@ internal static class GradientEditorPopup
         CustomComponents.ContextMenuForItem(DrawInterpolationMenu, null, "##interpolationMenu", ImGuiPopupFlags.MouseButtonLeft);
         if (_pickedInterpolation is { } picked && picked != gradient.Interpolation)
         {
-            EnsureEditable(ref gradient, ref mustClone);
-            gradient.Interpolation = picked;
-            editResult |= InputEditStateFlags.Started | InputEditStateFlags.ModifiedAndFinished;
+            // A copy scoped to this block, so the closure isn't allocated on every frame
+            var interpolation = picked;
+            editResult |= GradientEditor.RequestEdit(scopeId, edited => edited.Interpolation = interpolation);
         }
 
         ImGui.SameLine(0, 0);
@@ -121,9 +122,7 @@ internal static class GradientEditorPopup
         ImGui.SetCursorScreenPos(new Vector2(rowStart.X + width - iconSize.X * 4 - groupGap, rowStart.Y));
         if (CustomComponents.IconButton(Icon.Refresh, iconSize))
         {
-            EnsureEditable(ref gradient, ref mustClone);
-            GradientEditor.Reverse(gradient);
-            editResult |= InputEditStateFlags.Started | InputEditStateFlags.ModifiedAndFinished;
+            editResult |= GradientEditor.RequestEdit(scopeId, GradientEditor.Reverse);
         }
 
         CustomComponents.TooltipForLastItem("Reverse");
@@ -134,9 +133,7 @@ internal static class GradientEditorPopup
                                         canDistribute ? CustomComponents.ButtonStates.Default : CustomComponents.ButtonStates.Disabled)
             && canDistribute)
         {
-            EnsureEditable(ref gradient, ref mustClone);
-            GradientEditor.DistributeEvenly(gradient);
-            editResult |= InputEditStateFlags.Started | InputEditStateFlags.ModifiedAndFinished;
+            editResult |= GradientEditor.RequestEdit(scopeId, GradientEditor.DistributeEvenly);
         }
 
         CustomComponents.TooltipForLastItem("Distribute evenly", canDistribute ? null : "The steps are already evenly spaced.");
@@ -180,7 +177,7 @@ internal static class GradientEditorPopup
         }
     }
 
-    private static InputEditStateFlags DrawStepList(ref Gradient gradient, bool mustClone, float width)
+    private static InputEditStateFlags DrawStepList(ref Gradient gradient, bool mustClone, float width, uint scopeId)
     {
         var scale = T3Ui.UiScaleFactor;
         var editResult = InputEditStateFlags.Nothing;
@@ -254,9 +251,14 @@ internal static class GradientEditorPopup
 
         if (removeIndex >= 0)
         {
-            GetEditableStep(ref gradient, ref mustClone, removeIndex);
-            gradient.Steps.RemoveAt(removeIndex);
-            editResult |= InputEditStateFlags.ModifiedAndFinished;
+            // By index: steps are sorted the same way when the edit is applied, and a cloned default gets new step ids.
+            // A copy scoped to this block, so the closure isn't allocated on every frame.
+            var index = removeIndex;
+            editResult |= GradientEditor.RequestEdit(scopeId, edited =>
+                                                              {
+                                                                  if (index < edited.Steps.Count && edited.Steps.Count > 1)
+                                                                      edited.Steps.RemoveAt(index);
+                                                              });
         }
 
         return editResult;

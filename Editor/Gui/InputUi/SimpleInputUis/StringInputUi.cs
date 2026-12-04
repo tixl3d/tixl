@@ -249,6 +249,15 @@ public sealed class StringInputUi : InputValueUi<string>
         }
 
         var changed = ImGui.InputTextMultiline("##textEdit", ref value, MaxStringLength, new Vector2(-1, clampedToWindowHeight));
+
+        // Read here: the status text and spacing below become the last item, which the caller's checks would see instead
+        var editState = changed ? InputEditStateFlags.Modified : InputEditStateFlags.Nothing;
+        if (ImGui.IsItemActivated())
+            editState |= InputEditStateFlags.Started;
+
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            editState |= InputEditStateFlags.Finished;
+
         if (hasError)
         {
             ImGui.PopStyleVar();
@@ -267,7 +276,7 @@ public sealed class StringInputUi : InputValueUi<string>
         }
 
         FormInputs.AddVerticalSpace(3);
-        return changed ? InputEditStateFlags.Modified : InputEditStateFlags.Nothing;
+        return editState;
     }
 
     /// <summary>
@@ -376,7 +385,7 @@ public sealed class StringInputUi : InputValueUi<string>
             FormInputs.DrawFieldSetHeader("Code Language");
             var language = CodeLanguage;
             if (FormInputs.AddStringInput("##Code Language", ref language, null, null,
-                                          "Language of the code, e.g. Hlsl or CSharp. Used for highlighting; empty for plain text."))
+                                          "Language of the code, e.g. Hlsl or CSharp. Shown in the header of the code editor."))
             {
                 modified = true;
                 CodeLanguage = language;

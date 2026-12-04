@@ -533,7 +533,7 @@ internal static class ColorEditPopup
                     var hueDegrees = hNormalized * 360f;
 
                     ImGui.PushID("h");
-                    if (SingleValueEdit.Draw(ref hueDegrees, inputSize, min: 0, max: 360, clampMin: false, clampMax: false, scale: 1, format: "{0:0.0}") is InputEditStateFlags.Modified)
+                    if (IsModified(SingleValueEdit.Draw(ref hueDegrees, inputSize, min: 0, max: 360, clampMin: false, clampMax: false, scale: 1, format: "{0:0.0}"), ref edited))
                     {
                         if (hueDegrees < 360)
                         {
@@ -552,9 +552,9 @@ internal static class ColorEditPopup
 
                     ImGui.SameLine();
                     ImGui.PushID("s");
-                    if (SingleValueEdit.Draw(ref linearSaturation, inputSize, min: float.Epsilon, max: 1, clampMin: true, clampMax: true,
+                    if (IsModified(SingleValueEdit.Draw(ref linearSaturation, inputSize, min: float.Epsilon, max: 1, clampMin: true, clampMax: true,
                                              scale: 0.005f,
-                                             format: "{0:0.00}") is InputEditStateFlags.Modified)
+                                             format: "{0:0.00}"), ref edited))
                     {
                         cColor.Saturation = linearSaturation.Clamp(float.Epsilon, 1);
                         edited |= InputEditStateFlags.Modified;
@@ -564,7 +564,7 @@ internal static class ColorEditPopup
 
                     ImGui.SameLine();
                     ImGui.PushID("v");
-                if (SingleValueEdit.Draw(ref v, inputSize, min: float.Epsilon, max: 20f, clampMin: true, clampMax: false, scale: 0.005f, format: "{0:0.00}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref v, inputSize, min: float.Epsilon, max: 20f, clampMin: true, clampMax: false, scale: 0.005f, format: "{0:0.00}"), ref edited))
                         {
                         cColor.V = v.Clamp(float.Epsilon, 20f);
                         edited |= InputEditStateFlags.Modified;
@@ -578,7 +578,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 ImGui.PushID("a");
                 var a = cColor.A;
-                if (SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 1, clampMin: true, clampMax: true, scale: 0.005f, format: "{0:0.00}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 1, clampMin: true, clampMax: true, scale: 0.005f, format: "{0:0.00}"), ref edited))
                 {
                     cColor.A = a.Clamp(0, 1);
                     edited |= InputEditStateFlags.Modified;
@@ -591,7 +591,7 @@ internal static class ColorEditPopup
             {
                 var r = cColor.R;
                 ImGui.PushID("r");
-                if (SingleValueEdit.Draw(ref r, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1) is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref r, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1), ref edited))
                 {
                     cColor.R = r;
                     edited |= InputEditStateFlags.Modified;
@@ -602,7 +602,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 var g = cColor.G;
                 ImGui.PushID("g");
-                if (SingleValueEdit.Draw(ref g, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1) is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref g, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1), ref edited))
                 {
                     cColor.G = g;
                     edited |= InputEditStateFlags.Modified;
@@ -613,7 +613,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 var b = cColor.B;
                 ImGui.PushID("b");
-                if (SingleValueEdit.Draw(ref b, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1) is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref b, inputSize, min: 0, max: 1, clampMin: true, clampMax: false, scale: 1), ref edited))
                 {
                     cColor.B = b;
                     edited |= InputEditStateFlags.Modified;
@@ -626,7 +626,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 var a = cColor.A;
                 ImGui.PushID("a");
-                if (SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 1, clampMin: true, clampMax: true, scale: 1) is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 1, clampMin: true, clampMax: true, scale: 1), ref edited))
                 {
                     cColor.A = a;
                     edited |= InputEditStateFlags.Modified;
@@ -640,7 +640,7 @@ internal static class ColorEditPopup
             {
                 var r = MathF.Round(cColor.R * 255);
                 ImGui.PushID("r");
-                if (SingleValueEdit.Draw(ref r, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref r, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}"), ref edited))
                 {
                     cColor.R = r / 255;
                     edited |= InputEditStateFlags.Modified;
@@ -651,7 +651,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 var g = MathF.Round(cColor.G * 255);
                 ImGui.PushID("g");
-                if (SingleValueEdit.Draw(ref g, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref g, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}"), ref edited))
                 {
                     cColor.G = g / 255;
                     edited |= InputEditStateFlags.Modified;
@@ -662,7 +662,7 @@ internal static class ColorEditPopup
                 ImGui.SameLine();
                 var b = MathF.Round(cColor.B * 255);
                 ImGui.PushID("b");
-                if (SingleValueEdit.Draw(ref b, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref b, inputSize, min: 0, max: 255, clampMin: true, clampMax: false, scale: 1, format: "{0:0}"), ref edited))
                 {
                     cColor.B = b / 255;
                     edited |= InputEditStateFlags.Modified;
@@ -676,7 +676,7 @@ internal static class ColorEditPopup
                 var a = MathF.Round(cColor.A * 255);
                 
                 ImGui.PushID("a");
-                if (SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 255, clampMin: true, clampMax: true, scale: 1, format: "{0:0}") is InputEditStateFlags.Modified)
+                if (IsModified(SingleValueEdit.Draw(ref a, inputSize, min: 0, max: 255, clampMin: true, clampMax: true, scale: 1, format: "{0:0}"), ref edited))
                 {
                     cColor.A = a / 255;
                     edited |= InputEditStateFlags.Modified;
@@ -706,6 +706,12 @@ internal static class ColorEditPopup
                     }
                 }
 
+                if (ImGui.IsItemActivated())
+                    edited |= InputEditStateFlags.Started;
+
+                if (ImGui.IsItemDeactivatedAfterEdit())
+                    edited |= InputEditStateFlags.Finished;
+
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -714,6 +720,16 @@ internal static class ColorEditPopup
         ImGui.PopStyleColor();
         ImGui.PopStyleVar();
         return edited;
+    }
+
+    /// <summary>
+    /// Passes the start and end of a typed edit on to <paramref name="edited"/>, so callers can open and commit their
+    /// undo step and save, and returns whether the value changed. Without them typed values were never committed.
+    /// </summary>
+    private static bool IsModified(InputEditStateFlags state, ref InputEditStateFlags edited)
+    {
+        edited |= state & (InputEditStateFlags.Started | InputEditStateFlags.Finished);
+        return (state & InputEditStateFlags.Modified) != 0;
     }
 
     private static InputEditStateFlags DrawUsedColors(ref Color cColor)
