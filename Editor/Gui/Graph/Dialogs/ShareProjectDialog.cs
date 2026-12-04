@@ -39,6 +39,7 @@ internal sealed class ShareProjectDialog : ModalDialog
 
         // The version buttons step from the version the dialog opened with, so clicking twice doesn't add up
         _versionAtOpen = project.CsProjectFile.VersionString;
+        _selectedVersion = _versionAtOpen;
         _majorVersion = ExtensionPublishing.RaiseVersion(_versionAtOpen, ExtensionPublishing.VersionPart.Major);
         _minorVersion = ExtensionPublishing.RaiseVersion(_versionAtOpen, ExtensionPublishing.VersionPart.Minor);
         _patchVersion = ExtensionPublishing.RaiseVersion(_versionAtOpen, ExtensionPublishing.VersionPart.Patch);
@@ -152,7 +153,7 @@ internal sealed class ShareProjectDialog : ModalDialog
             }
 
             ImGui.SameLine();
-            if (CustomComponents.DrawCtaButton("Export", isEnabled: canExport))
+            if (CustomComponents.DrawCtaButton("Export", isEnabled: canExport) && TryApplySelectedVersion(analysis, out analysis))
             {
                 if (ProjectPackageExporter.TryExport(analysis, _targetFolder,
                                                      _stripUnusedSymbols, _excludeUnreferencedAssets,
@@ -181,11 +182,12 @@ internal sealed class ShareProjectDialog : ModalDialog
     /// <summary>
     /// The version the package is released as. Major, Minor and Patch (in the order of the version's numbers) each
     /// step once from the version the dialog opened with; clicking the active one or the revert icon goes back to it.
+    /// The choice is written to the project file only on export, so cancelling leaves the project as it was.
     /// </summary>
     private void DrawVersion(ProjectPackageExporter.Analysis analysis)
     {
         var project = analysis.Project;
-        var current = analysis.VersionString;
+        var current = _selectedVersion;
         FormInputs.DrawInputLabel("Version");
         ImGui.TextUnformatted(current);
 
@@ -200,7 +202,7 @@ internal sealed class ShareProjectDialog : ModalDialog
         {
             ImGui.SameLine();
             if (CustomComponents.IconButton(Icon.Revert, new Vector2(ImGui.GetFrameHeight())))
-                SetVersion(project, _versionAtOpen);
+                SelectVersion(project, _versionAtOpen);
             CustomComponents.TooltipForLastItem(_revertTooltip);
         }
 
@@ -215,14 +217,31 @@ internal sealed class ShareProjectDialog : ModalDialog
     {
         var isActive = currentVersion == version;
         if (CustomComponents.ToggleButton(ref isActive, label, Vector2.Zero))
-            SetVersion(project, isActive ? version : _versionAtOpen);
+            SelectVersion(project, isActive ? version : _versionAtOpen);
         CustomComponents.TooltipForLastItem(tooltip);
     }
 
-    private void SetVersion(EditableSymbolProject project, string version)
+    private void SelectVersion(EditableSymbolProject project, string version)
     {
-        project.CsProjectFile.SetVersion(version);
+        _selectedVersion = version;
+        _registryState = ExtensionPublishing.CheckRegistry(UserSettings.Config.ExtensionRegistryFolder, project.CsProjectFile.ExtensionId, version);
+    }
+
+    /** Writes the chosen version to the project file and analyzes again, so the package carries it. */
+    private bool TryApplySelectedVersion(ProjectPackageExporter.Analysis analysis, out ProjectPackageExporter.Analysis updated)
+    {
+        updated = analysis;
+        if (_selectedVersion == analysis.VersionString)
+            return true;
+
+        var project = analysis.Project;
+        project.CsProjectFile.SetVersion(_selectedVersion);
         Analyze(project);
+        if (_analysis == null)
+            return false;
+
+        updated = _analysis;
+        return true;
     }
 
     /** Shown after a successful export: the package, its registry entry and the commands that publish it. */
@@ -272,8 +291,20 @@ internal sealed class ShareProjectDialog : ModalDialog
             case ExtensionPublishing.RegistryState.NoRegistryFolder:
             case ExtensionPublishing.RegistryState.RegistryFileMissing:
                 ImGui.TextWrapped("Set the folder of your clone of the extension registry to add the version to it.");
-                if (ImGui.Button("Settings > Extensions"))
-                    WindowManager.SettingsWindow.ShowExtensionsCategory();
+
+                // Edited here: the settings window would open behind this modal dialog
+                string? folder = registryFolder;
+                if (FormInputs.AddFilePicker("Registry folder", ref folder, "Clone of github.com/tixl3d/extensions",
+                                             tooltip: "Also in Settings > Extensions. Share Project adds new versions of your community extensions "
+                                                      + "to the registry.json in this folder.",
+                                             showFilePicker: FileOperations.FilePickerTypes.Folder))
+                {
+                    UserSettings.Config.ExtensionRegistryFolder = folder ?? string.Empty;
+                    UserSettings.Save();
+                    _commands = ExtensionPublishing.BuildCommands(release, UserSettings.Config.ExtensionRegistryFolder);
+                    _registryState = ExtensionPublishing.CheckRegistry(UserSettings.Config.ExtensionRegistryFolder, release.ExtensionId, release.Version);
+                }
+
                 return;
             case ExtensionPublishing.RegistryState.Tracked:
                 ImGui.TextWrapped($"{release.ExtensionId} is tracked: update its extension.json instead of the registry.");
@@ -295,6 +326,7 @@ internal sealed class ShareProjectDialog : ModalDialog
     }
 
     private string _versionAtOpen = string.Empty;
+    private string _selectedVersion = string.Empty;
     private string _majorVersion = string.Empty;
     private string _minorVersion = string.Empty;
     private string _patchVersion = string.Empty;
