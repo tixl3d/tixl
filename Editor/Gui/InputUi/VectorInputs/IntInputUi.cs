@@ -140,16 +140,18 @@ internal sealed class IntInputUi : IntVectorInputValueUi<int>
     private void DrawEditEntriesButton(Symbol symbol, Type mappedEnum)
     {
         FormInputs.SetCursorToParameterEdit();
+
+        // A shared enum lives in another file that other operators use too, so it isn't offered as editable here
+        if (mappedEnum.DeclaringType != symbol.InstanceType)
+        {
+            CustomComponents.StylizedText($"{mappedEnum.Name} is shared with other operators; edit it in its source file.",
+                                          Fonts.FontSmall, UiColors.TextMuted);
+            return;
+        }
+
         if (ImGui.Button("Edit Entries..."))
         {
-            if (mappedEnum.DeclaringType != symbol.InstanceType)
-            {
-                Log.Warning($"Can't edit enum {mappedEnum.FullName}: only enums declared inside {symbol.Name} can be edited.");
-            }
-            else
-            {
-                _editEnumEntriesDialog.ShowNextFrame(symbol, mappedEnum);
-            }
+            _editEnumEntriesDialog.ShowNextFrame(symbol, mappedEnum);
         }
 
         CustomComponents.TooltipForLastItem($"Edit the entries of {mappedEnum.Name}, the enum this parameter is shown with.");

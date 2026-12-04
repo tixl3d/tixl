@@ -121,7 +121,7 @@ Connect the [CubeGeometry] to a [GeometryToMesh] and hover the connection.
 With the [CubeGeometry] selected, click the eye icon next to the gizmo toggle in the output toolbar.
 
 **Expected:**
-- A popup lists Wireframe, Points, Point indices, Selection, Hover and Normals, each with its icon and a check mark
+- A popup lists Wireframe, Points, Point indices, Selection and Hover, each with its icon and a check mark
   when on.
 - Turning Wireframe off hides the edges, Points the point dots; Point indices shows the vertex indices.
 - A second output window keeps its own choices, and they survive a restart.

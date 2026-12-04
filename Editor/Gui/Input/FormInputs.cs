@@ -579,11 +579,12 @@ internal static class FormInputs
 
     private const float FolderRowHeight = 26;
 
-    public static bool AddSegmentedButtonWithLabel<T>(ref T selectedValue, string label, string? tooltip = null)
+    /// <param name="isItemDisabled">Segments that only show a state and can't be picked.</param>
+    public static bool AddSegmentedButtonWithLabel<T>(ref T selectedValue, string label, string? tooltip = null, Func<T, bool>? isItemDisabled = null)
         where T : struct, Enum
     {
         DrawInputLabel(label);
-        var modified = CustomComponents.SegmentedButton(ref selectedValue);
+        var modified = CustomComponents.SegmentedButton(ref selectedValue, isItemDisabled);
         AppendTooltip(tooltip);
         return modified;
     }
