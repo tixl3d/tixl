@@ -134,11 +134,17 @@ internal sealed class PreviewSidebar
         if (!hasNoPreview)
         {
             var buttonSize = new Vector2(ImGui.GetFrameHeight());
-            ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), _width - buttonSize.X - ControlsPadding * scale));
+            var buttonX = MathF.Max(ImGui.GetCursorPosX(), _width - buttonSize.X - ControlsPadding * scale);
+            ImGui.SameLine(buttonX);
+            var maskSize = new Vector2(MathF.Max(buttonSize.X, _width - buttonX), buttonSize.Y);
+            ImGui.BeginChild("viewListIcon", maskSize, ImGuiChildFlags.None, ImGuiWindowFlags.NoScrollbar);
+            CustomComponents.DrawOpaqueChildBackground(UiColors.BackgroundPopup.Rgba);
+            
             if (CustomComponents.IconButton(Icon.ViewList, buttonSize, isMaximized ? CustomComponents.ButtonStates.Activated : CustomComponents.ButtonStates.Default))
                 _state.IsMaximized = !isMaximized;
 
             CustomComponents.TooltipForLastItem(isMaximized ? "Show the render next to the table again." : "Use the whole view for the table.");
+            ImGui.EndChild();
         }
 
         ImGui.SetCursorPosX(ControlsPadding * scale);
