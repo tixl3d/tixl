@@ -47,9 +47,19 @@ internal static class ExtensionsSettingsPanel
         ExtensionCatalog.LoadIfNeeded();
         RebuildRowsIfNeeded();
 
+        // A download that finished while the panel was hidden must not restart TiXL the next time it is opened;
+        // the staged changes then show as "Restart to Apply" instead.
+        var frame = ImGui.GetFrameCount();
+        if (frame - _lastDrawnFrame > 1)
+            _restartRequested = false;
+        _lastDrawnFrame = frame;
+
         if (_restartRequested)
         {
             _restartRequested = false;
+
+            // The restart exits without saving, so unsaved changes would be lost.
+            T3Ui.Save(false);
             _restartFailed = !EditorRestart.TryRestart();
         }
 
@@ -409,4 +419,5 @@ internal static class ExtensionsSettingsPanel
     private static bool _hasStagedChanges;
     private static volatile bool _restartRequested;
     private static bool _restartFailed;
+    private static int _lastDrawnFrame = -2;
 }
