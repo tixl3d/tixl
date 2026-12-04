@@ -204,7 +204,8 @@ public static class TableList
             
             // Values
             var endRow = Math.Min(list.NumElements, firstRow + Math.Min(rowCount, MaxDrawnRows));
-            for (var objectIndex = firstRow; objectIndex < endRow; objectIndex++)
+            // The "-" button shrinks the list mid-loop, so the bound is checked against the live count too.
+            for (var objectIndex = firstRow; objectIndex < endRow && objectIndex < list.NumElements; objectIndex++)
             {
                 var cursorScreenPos = ImGui.GetCursorScreenPos();
 
