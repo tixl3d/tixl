@@ -50,7 +50,7 @@ public sealed class GradientInputUi : InputValueUi<Gradient>
         var wrapsToNextLine = gradientWidth < MinInlineGradientWidth * T3Ui.UiScaleFactor;
         ImGui.SetCursorScreenPos(new Vector2(origin.X + availableWidth - iconWidth, origin.Y));
         var opensPopup = ImGui.GetIO().KeyCtrl;
-        if (CustomComponents.IconButton(opensPopup ? Icon.PopUp : Icon.Settings2, new Vector2(iconWidth, ImGui.GetFrameHeight())))
+        if (CustomComponents.IconButton("##gradientOptions", opensPopup ? Icon.PopUp : Icon.Settings2, new Vector2(iconWidth, ImGui.GetFrameHeight())))
         {
             if (opensPopup)
             {

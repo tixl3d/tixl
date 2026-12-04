@@ -157,6 +157,18 @@ internal static partial class CustomComponents
     /// </summary>
     public static bool IconButton(Icon icon, Vector2 size, ButtonStates state = ButtonStates.Default)
     {
+        ImGui.PushID((int)icon);
+        var clicked = IconButton("##iconBtn", icon, size, state);
+        ImGui.PopID();
+        return clicked;
+    }
+
+    /// <summary>
+    /// An <see cref="IconButton(Icon, Vector2, ButtonStates)"/> whose ImGui id doesn't depend on the icon, for a
+    /// button that swaps its icon (e.g. while a modifier key is held) and must keep a click that spans the swap.
+    /// </summary>
+    public static bool IconButton(string id, Icon icon, Vector2 size, ButtonStates state = ButtonStates.Default)
+    {
         if (size == Vector2.Zero)
             size = new Vector2(ImGui.GetFrameHeight());
 
@@ -165,9 +177,7 @@ internal static partial class CustomComponents
         PushToolIconStyle(GetRestingIconBackground(isActivated),
                           showHover: state != ButtonStates.Disabled);
 
-        ImGui.PushID((int)icon);
-        var clicked = ImGui.Button("##iconBtn", size);
-        ImGui.PopID();
+        var clicked = ImGui.Button(id, size);
 
         var isHovered = ImGui.IsItemHovered() && state == ButtonStates.Default;
         

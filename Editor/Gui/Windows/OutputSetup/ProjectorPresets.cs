@@ -90,7 +90,7 @@ internal static class ProjectorPresets
                                                         Save();
                                                     }
                                                 },
-                                                "##presetMenu");
+                                                id: "presetMenu");
             ImGui.PopID();
         }
 

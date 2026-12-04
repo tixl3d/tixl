@@ -254,7 +254,7 @@ internal sealed class BenchmarkWindow : Window
         if (others == 0)
             return;
 
-        if (!ImGui.CollapsingHeader($"Compare ({_comparedPaths.Count} of {others})"))
+        if (!ImGui.CollapsingHeader($"Compare ({_comparedPaths.Count} of {others})###benchmarkCompare"))
             return;
 
         // Same order as the overlays, so each checkbox shows its curve's colour.
