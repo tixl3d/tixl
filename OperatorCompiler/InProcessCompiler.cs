@@ -43,7 +43,9 @@ public static class InProcessCompiler
             return new CompileResult(CompileOutcome.NeedsSdk, [], 0, [$"the compiler support files are missing in {support.ReferencePackDirectory}"],
                                      stopwatch.ElapsedMilliseconds);
 
-        if (project.DirectoryToClearBeforeBuild != null && Directory.Exists(project.DirectoryToClearBeforeBuild))
+        if (project.DirectoryToClearBeforeBuild != null
+            && EvaluatedProject.IsStrictlyInside(project.DirectoryToClearBeforeBuild, project.ProjectDirectory)
+            && Directory.Exists(project.DirectoryToClearBeforeBuild))
             Directory.Delete(project.DirectoryToClearBeforeBuild, recursive: true);
 
         var compilation = CreateCompilation(project, support, out var parseOptions, out var missingReferences);

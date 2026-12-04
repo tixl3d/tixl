@@ -366,7 +366,16 @@ internal sealed partial class EvaluatedProject
                     break;
                 }
 
-                DirectoryToClearBeforeBuild = ResolvePath(Expand(removeDir.Attribute("Directories")?.Value ?? ""));
+                // Unknown properties expand to "", which would resolve to the project folder itself
+                var directories = Expand(removeDir.Attribute("Directories")?.Value ?? "").Trim();
+                var directoryToClear = directories.Length > 0 && !directories.Contains(';') ? ResolvePath(directories) : null;
+                if (directoryToClear == null || !IsStrictlyInside(directoryToClear, ProjectDirectory))
+                {
+                    Unsupported($"ClearBuildOutput target removing '{directories}', which is not a folder inside the project");
+                    break;
+                }
+
+                DirectoryToClearBeforeBuild = directoryToClear;
                 break;
             }
             default:
@@ -412,6 +421,14 @@ internal sealed partial class EvaluatedProject
     {
         path = path.Replace('\\', '/');
         return Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(ProjectDirectory, path));
+    }
+
+    internal static bool IsStrictlyInside(string path, string folder)
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return full.Length > root.Length && full.StartsWith(root, comparison);
     }
 
     private void Unsupported(string reason)
