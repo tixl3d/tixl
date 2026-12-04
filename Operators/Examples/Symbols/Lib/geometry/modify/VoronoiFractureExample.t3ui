@@ -9,7 +9,7 @@
       "SymbolName": "Lib.image.fx.blur.Bloom",
       "Position": {
         "X": 668.9785,
-        "Y": 439.04297
+        "Y": 474.04297
       }
     },
     {
@@ -17,7 +17,7 @@
       "SymbolName": "Lib.geometry.modify.ExtrudeCurves",
       "Position": {
         "X": 0.0,
-        "Y": 105.0
+        "Y": 70.0
       }
     },
     {
@@ -25,15 +25,7 @@
       "SymbolName": "Lib.geometry.modify.VoronoiFracture",
       "Position": {
         "X": 140.0,
-        "Y": 105.0
-      }
-    },
-    {
-      "ChildId": "2e02be94-6cb7-4dca-b0bd-55f7690bdc60",
-      "SymbolName": "Lib.numbers.bool.process.DelayBoolean",
-      "Position": {
-        "X": 48.48551,
-        "Y": 329.7326
+        "Y": 70.0
       }
     },
     {
@@ -41,7 +33,7 @@
       "SymbolName": "Lib.render.postfx.MotionBlur",
       "Position": {
         "X": 668.9785,
-        "Y": 369.04297
+        "Y": 404.04297
       }
     },
     {
@@ -49,31 +41,31 @@
       "SymbolName": "Lib.render.basic.RenderScene",
       "Position": {
         "X": 668.9785,
-        "Y": 334.04297
+        "Y": 369.04297
       }
     },
     {
       "ChildId": "3a995747-7c88-43c6-8d39-e60df25cd837",
       "SymbolName": "Lib.particle.force.FieldVolumeForce",
       "Position": {
-        "X": 227.33685,
-        "Y": 492.30078
+        "X": 281.751,
+        "Y": 491.1903
       }
     },
     {
       "ChildId": "441892f0-2a2e-4a85-a70e-21ffb3d7adb1",
       "SymbolName": "Lib.particle.force.ReconstructiveForce",
       "Position": {
-        "X": 227.33685,
-        "Y": 457.30078
+        "X": 281.751,
+        "Y": 456.1903
       }
     },
     {
       "ChildId": "5806388a-5324-41d0-afc0-8ff28386a155",
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "Position": {
-        "X": -52.663147,
-        "Y": 527.3008
+        "X": 1.7510071,
+        "Y": 526.1903
       }
     },
     {
@@ -88,8 +80,8 @@
       "ChildId": "5fdbdb18-c07a-4ffa-8b71-ce5fcb629717",
       "SymbolName": "Lib.particle.ParticleSystem",
       "Position": {
-        "X": 367.33685,
-        "Y": 352.30078
+        "X": 421.751,
+        "Y": 351.1903
       }
     },
     {
@@ -104,8 +96,16 @@
       "ChildId": "7737cc5e-d141-45fd-a242-ec095160f8a5",
       "SymbolName": "Lib.flow.Once",
       "Position": {
-        "X": 87.33685,
-        "Y": 387.30078
+        "X": 62.13562,
+        "Y": 336.151
+      }
+    },
+    {
+      "ChildId": "975297b2-2679-4137-8f93-e7371674a597",
+      "SymbolName": "Lib.numbers.bool.process.DelayBoolean",
+      "Position": {
+        "X": 62.13562,
+        "Y": 371.151
       }
     },
     {
@@ -121,15 +121,15 @@
       "SymbolName": "Lib.geometry.generate.StringToCurves",
       "Position": {
         "X": 0.0,
-        "Y": 0.0
+        "Y": -35.0
       }
     },
     {
       "ChildId": "ac7439c7-4d98-443c-9a73-0a2e1fbe0ed2",
       "SymbolName": "Lib.field.generate.sdf.SphereSDF",
       "Position": {
-        "X": 87.33685,
-        "Y": 492.30078
+        "X": 141.751,
+        "Y": 491.1903
       }
     },
     {
@@ -145,7 +145,7 @@
       "SymbolName": "Lib.render.postfx.ScreenSpaceLighting",
       "Position": {
         "X": 668.9785,
-        "Y": 404.04297
+        "Y": 439.04297
       }
     },
     {
@@ -153,7 +153,7 @@
       "SymbolName": "Lib.geometry.modify.OffsetCurves",
       "Position": {
         "X": 0.0,
-        "Y": 35.0
+        "Y": 0.0
       }
     },
     {
@@ -161,7 +161,7 @@
       "SymbolName": "Lib.image.color.ToneMapping",
       "Position": {
         "X": 668.9785,
-        "Y": 474.04297
+        "Y": 509.04297
       }
     },
     {
@@ -169,15 +169,23 @@
       "SymbolName": "Lib.render.camera.OrbitCamera",
       "Position": {
         "X": 668.9785,
-        "Y": 299.04297
+        "Y": 334.04297
       }
     },
     {
       "ChildId": "e6b45f9b-265d-4860-a7c2-99c776cc9887",
       "SymbolName": "Lib.numbers.anim.animators.AnimVec3",
       "Position": {
-        "X": -52.663147,
-        "Y": 492.30078
+        "X": -232.56319,
+        "Y": 300.18533
+      }
+    },
+    {
+      "ChildId": "ecaa2bd2-1079-463b-811c-f9369cee85a6",
+      "SymbolName": "Lib.geometry.parts.SeparateLooseParts",
+      "Position": {
+        "X": 140.0,
+        "Y": 140.0
       }
     },
     {
@@ -185,7 +193,7 @@
       "SymbolName": "Lib.geometry.generate.ScatterPointsInVolume",
       "Position": {
         "X": 0.0,
-        "Y": 140.0
+        "Y": 105.0
       }
     },
     {
@@ -201,7 +209,7 @@
       "SymbolName": "Lib.geometry.modify.MergeCurves",
       "Position": {
         "X": 0.0,
-        "Y": 70.0
+        "Y": 35.0
       }
     }
   ],

@@ -88,6 +88,10 @@ Feed the beveled cube into a `[VoronoiFracture]`, its `Points` from a
   a dash in every row of the parts table's open-edges column; the volume equals
   the beveled cube's. This holds up to hundreds of seeds.
 - Changing the scatter `Seed` produces a different, deterministic fracture.
+- Degenerate chunks are dropped: no part has fewer than four points or zero volume, so the old flat triangle chunks are
+  gone.
+- A chunk at a zero-width hole bridge of the input can stay open at that corner (a non-planar four-edge loop) instead of
+  being closed with a folded patch; all other chunks stay closed.
 - With many seeds (hundreds) and a large Distance, fully interior fragments
   (all faces cut, no original surface) are present in the exploded cloud — the
   solid's inside is not hollow.
@@ -126,6 +130,9 @@ across it and pin the fracture's output.
   input (a plane cuts such a shape in several separate loops, and each has to
   become its own cap).
 - No chunk shows a huge flat face spanning the whole model.
+- No chunk reaches outside the input's silhouette. In a front view, turning on the
+  geometry view's wireframe must show every cut face inside the outline, with no
+  triangles bridging the empty space between letters.
 - Isolating single chunks with `[FilterGeoPartsByIndex]` shows closed pieces.
 
 ## Step: Sweeping the seed orientation
@@ -319,6 +326,23 @@ Insert a `[TriangulateGeometry]` directly after `[CubeGeometry]`.
 **Expected:**
 - The rendered result is visually unchanged — triangulating before beveling adds
   no visible seams (flat edges between coplanar triangles produce no bevels).
+- Mode is a dropdown with `Delaunay` (default) and `Fan`; on the cube's convex
+  quads both give the same two triangles per face, so nothing changes.
+
+## Step: Concave caps triangulated
+
+**Action:**
+Connect `[StringToCurves]` (text `O`) -> `[MergeCurves]` -> `[Extrude]` ->
+`[TriangulateGeometry]` -> `[GeometryToMesh]` -> `[DrawMesh]` and look at the
+output. Then set Mode of `[TriangulateGeometry]` to `Fan`.
+
+**Expected:**
+- With Mode `Delaunay` the caps render filled and flat, including the hole, with
+  no dark slivers or faces folded across the outline or the hole.
+- With Mode `Fan` the cap folds over itself and shows dark slivers, and the hole
+  may be partly covered.
+- The Stats of `[TriangulateGeometry]` show one primitive per triangle and the
+  IsSide primitive attribute has one value per triangle.
 
 ## Step: Text as lines
 
@@ -538,9 +562,15 @@ and set `Depth` to 0.
   the slits.
 - The two bridge edges per hole carry the `IsBridge` edge attribute and no walls are built there; a shape without
   holes has no `IsBridge` attribute and 0 boundary edges.
+- Set `Segments` to 3 and `GainAndBias` to 0.2 / 0.8: each wall quad is split into three rings along Z, and the two
+  intermediate rings sit near the back cap instead of evenly spaced. Polygon count grows by two per wall and Volume
+  stays the same. Caps stay N-gons so they can be beveled or inset; on a holed shape the keyhole bridge slit shows as
+  open edges with more than one segment. Back at 1 / 0.5 / 0.5 the output matches the unsegmented version.
+- The bridge slits stay a modeling artifact of `[Extrude]`; `[VoronoiFracture]` resolves them into real holes (one per
+  spliced hole) before clipping, so cells at a hole bridge no longer inherit the slit.
 - A concave outline renders without folds: `[GeometryToMesh]` triangulates concave N-gons with a constrained Delaunay
-  triangulation instead of a fan, so a cap like the merged outline keeps its notch. Compare with `[TriangulateGeometry]`
-  on the same geometry, which still fans and folds there.
+  triangulation instead of a fan, so a cap like the merged outline keeps its notch. `[TriangulateGeometry]` with its
+  default Mode `Delaunay` gives the same result when inserted before `[GeometryToMesh]`; Mode `Fan` folds there.
 
 ## Step: Weld duplicated points
 
@@ -555,6 +585,10 @@ Load an .obj whose positions are listed once per face, e.g. one exported by [Wri
   shrink because the faces now share edges through the welded points. The status reports how many points were merged.
 - With the output of [FillCurves] as input, the status says no points to merge: the fill already shares its points.
 - A Tolerance larger than the spacing of the mesh collapses thin faces; 0 merges only exactly coincident points.
+- With multiple parts the vertices are welded within each part only: `[VoronoiFracture]` -> `[MergeVertices]` keeps the
+  part count and does not raise Non-manifold edges, because the chunks share the coincident positions along their cut
+  boundaries but not their points. Turning Keep Parts Separate off welds those shared positions too, dropping the point
+  count and raising Non-manifold edges at the fused boundaries.
 
 ## Step: Merge duplicate mesh vertices
 
@@ -567,6 +601,10 @@ Duplicate Vertices off and once with it on, and count the `v` lines of both file
 - With it on, the exported vertex count equals the Points count of [FillCurves]; the faces, UVs and normals are
   unchanged and the render looks the same.
 - Corners whose position, normal, UVs or color differ, e.g. at a UV seam, stay separate vertices.
+- `[VoronoiFracture]` -> `[GeometryToMesh]` -> `[WriteObj]` writes one `o part_NNN` and `g part_NNN` per chunk and one
+  position per unique corner position *within* that chunk. Blender imports the chunks as separate objects; they are
+  welded inside each object and no position is shared between objects, so joining and separating by loose parts
+  reproduces the same chunks.
 
 ## Step: Lattice caps
 

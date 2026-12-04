@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "593590aa-b2c6-42d7-b9c5-ce205ee4266d"/*TriangulateGeometry*/,
-  "Description": "Converts all N-gon faces of a geometry into triangles (fan triangulation for convex faces), remapping corner attributes and part ranges.\n\nWorks on polygons; curve primitives pass through unchanged and come after all parts.\n\nRendering triangulates implicitly in [GeometryToMesh] - use this op when downstream geometry operations need triangles explicitly.",
+  "Description": "Converts all N-gon faces of a geometry into triangles, remapping corner attributes and part ranges.\n\nBy default each face is triangulated with a constrained Delaunay triangulation, so concave faces keep their shape. Fan mode splits every face from its first corner: cheaper, but it folds over concave faces.\n\nWorks on polygons; curve primitives pass through unchanged and come after all parts.\n\nRendering triangulates implicitly in [GeometryToMesh] - use this op when downstream geometry operations need triangles explicitly.",
   "InputUis": [
     {
       "InputId": "424f42c4-18f0-412a-a725-230700d5f1a6"/*Geometry*/,
@@ -10,6 +10,14 @@
         "X": 0.0,
         "Y": 0.0
       }
+    },
+    {
+      "InputId": "aaa472be-a2a9-4694-a0f2-fc7d33501205"/*Mode*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Delaunay keeps concave faces inside their outline, Fan is cheaper but folds over them."
     }
   ],
   "SymbolChildUis": [],

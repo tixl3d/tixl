@@ -44,7 +44,7 @@ Animating **Width** is cheap on simple shapes — the geometry rebuilds in real 
 
 - [TransformGeometry] scales, rotates and translates geometry while it is still in CPU form. Use it before a bevel: beveling happens after the transform and adapts to stretched shapes.
 - [CenterGeometry] moves geometry so a pivot inside its bounding box lands on the origin. Pivot `(0,-0.5,0)` puts the bottom on the ground plane — useful for imported files that aren't centered.
-- [TriangulateGeometry] converts all faces into triangles. Rendering does this automatically, so you only need it when a later operation expects triangles.
+- [TriangulateGeometry] converts all faces into triangles, by default with a constrained Delaunay triangulation that keeps concave faces intact (Mode: Delaunay), or with a cheaper fan that folds over them (Mode: Fan). Rendering does this automatically, so you only need it when a later operation expects triangles.
 - [GetGeometryStats] reports counts, bounds, volume and whether the shape is watertight. The output window renders geometry and curve outputs directly, and its **Stats** view shows these numbers.
 
 ## Importing geometry
@@ -95,6 +95,12 @@ Many operators produce geometry with several parts: one per glyph, OBJ group or 
 
 - [ScatterPointsInVolume] places a fixed number of points inside a box or a closed geometry. The same **Seed** always gives the same points.
 - [VoronoiFracture] cuts the geometry into one cell per seed point. Cut faces are marked, so they can be styled separately from the outer surface.
+
+**How VoronoiFracture works**
+
+- **Cell.** Each seed owns the region that is closer to it than to any other seed. The cell starts as the padded bounding box and is clipped by the bisector planes between the seed and its neighbours, nearest first. Once the next plane is farther away than the cell's bounding radius no remaining neighbour can touch it, so the clipping stops early.
+- **Part.** The input surface polygons are clipped by the same planes. On every cell plane that actually cuts the cell, the cut outline is triangulated (CDT) and sampled against the solid; the parts of that face inside the solid become flat cap faces and are marked as cuts. One cell becomes one part with its own welded points, the seed as pivot and interpolated surface attributes.
+- **Errors and edge cases.** An open input surface keeps its opening. If a cap face cannot be triangulated it is left open instead of being filled with invented surface. Chunks with fewer than four points or no volume are dropped. `FillInterior` decides whether cells that don't touch the surface are included; cells that do touch it are always included.
 - [SeparateLooseParts] splits geometry into one part per unconnected piece.
 - [ExplodeGeometry] moves parts away from the center (**Distance**) and shrinks them (**Shrink**).
 - [FilterGeoPartsByIndex] and [FilterGeoPartsInBox] keep only some parts — the quickest way to inspect a single chunk.

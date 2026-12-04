@@ -13,6 +13,10 @@
     {
       "Id": "acac7f65-8ef8-447c-8176-777c6f43011f"/*Selection*/,
       "DefaultValue": ""
+    },
+    {
+      "Id": "3464b4dd-4960-4a11-866e-a00c9735ecd7"/*KeepPartsSeparate*/,
+      "DefaultValue": true
     }
   ],
   "Children": [],

@@ -9,6 +9,7 @@ namespace Lib.geometry.generate;
 /// (values clamped to 0..1), so dense and sparse regions can be sculpted.
 /// </summary>
 [Guid("9a51e3c7-4d08-4b62-bf35-1c7a8e9d0f46")]
+[ExportDependencies("CDT.Core.dll")]
 internal sealed class ScatterPointsInVolume : Instance<ScatterPointsInVolume>, ITransformable
 {
     [Output(Guid = "5c0b7d29-8ae4-4f13-96d7-e2a94c6b8503")]

@@ -4,11 +4,13 @@ using System.Collections.Generic;
 namespace Lib.geometry.modify;
 
 /// <summary>
-/// Converts all N-gon faces into triangles (fan triangulation, assuming convex faces),
-/// remapping corner attributes and part face-ranges. Rendering does this implicitly in
-/// [GeometryToMesh]; use this op when downstream geometry ops need triangles.
+/// Converts all N-gon faces into triangles, remapping corner attributes and part face-ranges. By default each face
+/// gets a constrained Delaunay triangulation, so concave faces keep their shape; fan mode is cheaper but folds over
+/// concave faces. Rendering does this implicitly in [GeometryToMesh]; use this op when downstream geometry ops need
+/// triangles.
 /// </summary>
 [Guid("593590aa-b2c6-42d7-b9c5-ce205ee4266d")]
+[ExportDependencies("CDT.Core.dll")]
 internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
 {
     [Output(Guid = "1a99482e-f4c2-4420-a3f5-393d398cc7bd")]
@@ -29,51 +31,59 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
             return;
         }
 
-        var triangleCount = source.GetTriangleCount();
-        var cornerCount = triangleCount * 3;
-
-        if (_output.PrimitiveVertexOffsets.Length != triangleCount + 1)
-            _output.PrimitiveVertexOffsets = new int[triangleCount + 1];
-            _output.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
-        if (_output.VertexPoints.Length != cornerCount)
-            _output.VertexPoints = new int[cornerCount];
-        if (_cornerRemap.Length != cornerCount)
-            _cornerRemap = new int[cornerCount];
-        if (_triangleFaces.Length != triangleCount)
-            _triangleFaces = new int[triangleCount];
-
-        _output.Positions = source.Positions; // shared - points are unchanged
-
-        var offsets = source.PrimitiveVertexOffsets;
+        var mode = (Modes)System.Math.Clamp(Mode.GetValue(context), 0, 1);
+        var positions = source.Positions;
         var cornerPoints = source.VertexPoints;
+        var offsets = source.PrimitiveVertexOffsets;
         var faceTriangleStarts = _faceTriangleStarts;
         if (faceTriangleStarts.Length != source.PrimitiveCount)
             faceTriangleStarts = _faceTriangleStarts = new int[source.PrimitiveCount];
 
-        var triangleIndex = 0;
+        // Triangulate before sizing the output: Delaunay faces can produce a different triangle count than the fan
+        _cornerRemap.Clear();
+        _triangleFaces.Clear();
         for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
         {
-            faceTriangleStarts[faceIndex] = triangleIndex;
+            faceTriangleStarts[faceIndex] = _triangleFaces.Count;
             var start = offsets[faceIndex];
-            var end = offsets[faceIndex + 1];
-            for (var i = 1; i < end - start - 1; i++)
+            var cornerCount = offsets[faceIndex + 1] - start;
+            if (cornerCount < 3)
+                continue;
+
+            // A triangle has only one triangulation, so it skips CDT and its allocation
+            if (mode == Modes.Delaunay && cornerCount > 3
+                                       && _triangulator.TryDelaunay(positions, cornerPoints, start, start + cornerCount))
             {
-                var outCorner = triangleIndex * 3;
-                _output.PrimitiveVertexOffsets[triangleIndex] = outCorner;
-                _output.VertexPoints[outCorner] = cornerPoints[start];
-                _output.VertexPoints[outCorner + 1] = cornerPoints[start + i];
-                _output.VertexPoints[outCorner + 2] = cornerPoints[start + i + 1];
-                _cornerRemap[outCorner] = start;
-                _cornerRemap[outCorner + 1] = start + i;
-                _cornerRemap[outCorner + 2] = start + i + 1;
-                _triangleFaces[triangleIndex] = faceIndex;
-                triangleIndex++;
+                AppendTriangles(faceIndex, start);
+                continue;
             }
+
+            _triangulator.Fan(cornerCount);
+            AppendTriangles(faceIndex, start);
         }
 
-        _output.PrimitiveVertexOffsets[triangleCount] = cornerCount;
+        var triangleCount = _triangleFaces.Count;
+        var outputCornerCount = _cornerRemap.Count;
 
-        // Corner attributes remap through the fan, primitive attributes copy to each triangle of their face; other domains share buffers
+        if (_output.PrimitiveVertexOffsets.Length != triangleCount + 1)
+            _output.PrimitiveVertexOffsets = new int[triangleCount + 1];
+        _output.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
+        if (_output.VertexPoints.Length != outputCornerCount)
+            _output.VertexPoints = new int[outputCornerCount];
+
+        _output.Positions = positions; // shared - points are unchanged
+        for (var triangle = 0; triangle < triangleCount; triangle++)
+        {
+            _output.PrimitiveVertexOffsets[triangle] = triangle * 3;
+        }
+
+        _output.PrimitiveVertexOffsets[triangleCount] = outputCornerCount;
+        for (var corner = 0; corner < outputCornerCount; corner++)
+        {
+            _output.VertexPoints[corner] = cornerPoints[_cornerRemap[corner]];
+        }
+
+        // Corner attributes remap through the triangles, primitive attributes copy to each triangle of their face; other domains share buffers
         _output.Attributes.Clear();
         foreach (var attribute in source.Attributes)
         {
@@ -92,19 +102,19 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
             switch (attribute)
             {
                 case GeometryAttribute<Vector2> v2:
-                    Remap(v2.Values, _output.Attributes.GetOrCreate<Vector2>(attribute.Name, attribute.Domain, cornerCount).Values);
+                    Remap(v2.Values, _output.Attributes.GetOrCreate<Vector2>(attribute.Name, attribute.Domain, outputCornerCount).Values);
                     break;
                 case GeometryAttribute<Vector3> v3:
-                    Remap(v3.Values, _output.Attributes.GetOrCreate<Vector3>(attribute.Name, attribute.Domain, cornerCount).Values);
+                    Remap(v3.Values, _output.Attributes.GetOrCreate<Vector3>(attribute.Name, attribute.Domain, outputCornerCount).Values);
                     break;
                 case GeometryAttribute<Vector4> v4:
-                    Remap(v4.Values, _output.Attributes.GetOrCreate<Vector4>(attribute.Name, attribute.Domain, cornerCount).Values);
+                    Remap(v4.Values, _output.Attributes.GetOrCreate<Vector4>(attribute.Name, attribute.Domain, outputCornerCount).Values);
                     break;
                 case GeometryAttribute<float> f1:
-                    Remap(f1.Values, _output.Attributes.GetOrCreate<float>(attribute.Name, attribute.Domain, cornerCount).Values);
+                    Remap(f1.Values, _output.Attributes.GetOrCreate<float>(attribute.Name, attribute.Domain, outputCornerCount).Values);
                     break;
                 case GeometryAttribute<int> i1:
-                    Remap(i1.Values, _output.Attributes.GetOrCreate<int>(attribute.Name, attribute.Domain, cornerCount).Values);
+                    Remap(i1.Values, _output.Attributes.GetOrCreate<int>(attribute.Name, attribute.Domain, outputCornerCount).Values);
                     break;
             }
         }
@@ -142,6 +152,17 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
         Result.Value = _curves.Combine(_output, original);
     }
 
+    private void AppendTriangles(int faceIndex, int sourceStart)
+    {
+        foreach (var triangle in _triangulator.Triangles)
+        {
+            _cornerRemap.Add(sourceStart + triangle.X);
+            _cornerRemap.Add(sourceStart + triangle.Y);
+            _cornerRemap.Add(sourceStart + triangle.Z);
+            _triangleFaces.Add(faceIndex);
+        }
+    }
+
     private void RemapPrimitives(GeometryAttribute attribute, int triangleCount)
     {
         switch (attribute)
@@ -174,7 +195,7 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
 
     private void Remap<T>(T[] source, T[] target) where T : unmanaged
     {
-        for (var i = 0; i < _cornerRemap.Length; i++)
+        for (var i = 0; i < _cornerRemap.Count; i++)
         {
             target[i] = source[_cornerRemap[i]];
         }
@@ -182,15 +203,25 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
 
     private readonly Geometry _output = new();
     private readonly List<GeometryAttribute> _sharedAttributes = [];
-    private int[] _cornerRemap = [];
-    private int[] _triangleFaces = [];
+    private readonly List<int> _cornerRemap = [];
+    private readonly List<int> _triangleFaces = [];
+    private readonly PolygonTriangulator _triangulator = new();
     private int[] _faceTriangleStarts = [];
     private PrimitivePart[] _outputParts = [];
 
     [Input(Guid = "424f42c4-18f0-412a-a725-230700d5f1a6")]
     public readonly InputSlot<Geometry> Geometry = new();
 
+    [Input(Guid = "aaa472be-a2a9-4694-a0f2-fc7d33501205", MappedType = typeof(Modes))]
+    public readonly InputSlot<int> Mode = new((int)Modes.Delaunay);
+
     /** The op works on the polygons; the curves are appended to its result unchanged. */
     private readonly GeometryPolygonFilter _polygons = new();
     private readonly GeometryCurvePassThrough _curves = new();
+
+    private enum Modes
+    {
+        Delaunay,
+        Fan,
+    }
 }
