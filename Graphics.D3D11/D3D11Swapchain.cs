@@ -81,6 +81,12 @@ internal sealed class D3D11Swapchain : GpuSwapchain
 
     public override void Present(int syncInterval) => _swapChain.Present(syncInterval, DXGI.PresentFlags.None);
 
+    public override void SetMaximumFrameLatency(int frames)
+    {
+        if (_swapChain2 != null)
+            _swapChain2.MaximumFrameLatency = Math.Clamp(frames, 1, MaxFrameLatency);
+    }
+
     public override void WaitForFrameLatency()
     {
         if (_latencyWaitable != nint.Zero)
@@ -189,6 +195,9 @@ internal sealed class D3D11Swapchain : GpuSwapchain
 
     /** IUnknown's three methods precede it. */
     private const int GetFrameStatisticsMediaVtableIndex = 3;
+
+    /** DXGI's limit for IDXGISwapChain2::SetMaximumFrameLatency. */
+    private const int MaxFrameLatency = 16;
 
     private readonly D3D11Backend _backend;
     private readonly DXGI.SwapChain1 _swapChain;

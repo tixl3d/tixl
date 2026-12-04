@@ -81,6 +81,9 @@ public sealed class SwapChain : IDisposable
 
     public void WaitForFrameLatency() => _swapchain.WaitForFrameLatency();
 
+    /// <inheritdoc cref="GpuSwapchain.SetMaximumFrameLatency"/>
+    public void SetMaximumFrameLatency(int frames) => _swapchain.SetMaximumFrameLatency(frames);
+
     /// <inheritdoc cref="GpuSwapchain.ReadShownFrames"/>
     public int ReadShownFrames(Span<ShownFrame> frames) => _swapchain.ReadShownFrames(frames);
 

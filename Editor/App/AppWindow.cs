@@ -8,6 +8,7 @@ using T3.Graphics;
 using T3.Core.DataTypes.Vector;
 using T3.Core.Resource;
 using T3.Editor.Gui.Styling;
+using T3.Editor.Gui.UiHelpers;
 using T3.Editor.SystemUi;
 using T3.SdlPlatform;
 using static SDL.SDL3;
@@ -341,9 +342,22 @@ internal sealed unsafe class AppWindow
     /// </summary>
     public void WaitForFrameLatency()
     {
-        if (UseFrameLatencyWaitable)
-            _swapChain?.WaitForFrameLatency();
+        if (!UseFrameLatencyWaitable || _swapChain == null)
+            return;
+
+        // Applied here so a change in the settings takes effect on the next frame, without a new swap chain
+        var frameLatency = UserSettings.Config.FrameLatency;
+        if (frameLatency != _appliedFrameLatency)
+        {
+            _swapChain.SetMaximumFrameLatency(frameLatency);
+            _appliedFrameLatency = frameLatency;
+        }
+
+        _swapChain.WaitForFrameLatency();
     }
+
+    /** The swap chain starts at one frame, the lowest latency. */
+    private int _appliedFrameLatency = 1;
 
     internal void Release()
     {

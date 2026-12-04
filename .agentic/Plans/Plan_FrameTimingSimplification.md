@@ -8,7 +8,8 @@ and reverted (§2a).
 
 The user decided open question 2 is a user choice: *frame duration* (better overall look, sims catch up after a drop)
 or *locked frame duration* (even particle paths, lag on a drop). Implemented as **Lock Animation Step** in the
-Performance window (`UserSettings.Config.UseLockedFrameDuration`, default off; the Player always uses off for now).
+Performance window (`UserSettings.Config.UseLockedFrameDuration`, default on; the Player doesn't read editor settings
+and always uses the default, on, via `Playback.UseLockedFrameDuration`).
 
 - `FrameTiming`: averaging window, `FramePeriodSec` and `FrameRateRelativeTo60` deleted; new `LockedFrameDurationSec`
   (refresh × refreshes per frame; raw interval without vsync).

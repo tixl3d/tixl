@@ -38,6 +38,14 @@ public abstract class GpuSwapchain(SwapchainDescription description, string? lab
     public abstract void WaitForFrameLatency();
 
     /// <summary>
+    /// How many frames the CPU may queue ahead of the display; takes effect from the next frame. Only a waitable
+    /// D3D11 swapchain can change it; Vulkan keeps its fixed number of frames in flight.
+    /// </summary>
+    public virtual void SetMaximumFrameLatency(int frames)
+    {
+    }
+
+    /// <summary>
     /// Writes the presents the display has reported as shown since the previous call, oldest first, and returns how
     /// many. A present that never reached the screen is left out. Returns 0 where the backend can't tell, which
     /// includes D3D11 and Vulkan drivers without VK_EXT_present_timing. Call once per frame.

@@ -73,6 +73,7 @@ internal sealed class PerformanceWindow : Window
                                           a heavy scene) the frame rate drops to half.
                                           Smooth keeps one more frame in flight, like the Vulkan backend: one refresh more delay,
                                           but a late frame no longer costs a whole refresh.
+                                          Applies to the D3D11 backend; Vulkan always keeps its frames in flight.
                                           """);
 
         FormInputs.AddVerticalSpace();
