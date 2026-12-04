@@ -135,7 +135,8 @@ internal sealed class TriangulateGeometry : Instance<TriangulateGeometry>
             for (var i = 0; i < source.Parts.Length; i++)
             {
                 var part = source.Parts[i];
-                var firstTriangle = faceTriangleStarts[part.PrimitiveStart];
+                // A trailing part without polygons (e.g. curves from [CombineGeometry]) starts at PrimitiveCount
+                var firstTriangle = part.PrimitiveStart < source.PrimitiveCount ? faceTriangleStarts[part.PrimitiveStart] : triangleCount;
                 var endFace = part.PrimitiveStart + part.PrimitiveCount;
                 var endTriangle = endFace < source.PrimitiveCount ? faceTriangleStarts[endFace] : triangleCount;
                 _outputParts[i] = part with { PrimitiveStart = firstTriangle, PrimitiveCount = endTriangle - firstTriangle };
