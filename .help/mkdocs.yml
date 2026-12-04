@@ -14,6 +14,11 @@ site_dir: site
 use_directory_urls: true
 strict: true
 
+# Links starting with `/` are resolved against docs_dir and checked like relative ones.
+validation:
+  links:
+    absolute_links: relative_to_docs
+
 # Section-level README.md files act as section landing pages (via the awesome-pages plugin).
 # The contributor-facing README.md lives one level up at .help/README.md, outside docs_dir,
 # so it isn't published — no conflict with the site's index.md.

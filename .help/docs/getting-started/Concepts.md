@@ -112,5 +112,5 @@ TiXL uses realtime rendering, and a library called [Dear ImGui](https://github.c
 
 See also:
 
-- [Optimizing Rendering Performance](/using/OptimizingRenderingPerformance)
-- [Real-time Rendering for Artists](/using/RealtimeRendering)
+- [Optimizing Rendering Performance](../using/OptimizingRenderingPerformance.md)
+- [Real-time Rendering for Artists](../using/RealtimeRendering.md)
