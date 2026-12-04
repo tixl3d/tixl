@@ -31,9 +31,10 @@ The status describes the current development version. Please report anything tha
 | Image and image-sequence export | Works | Works | Works |
 | Video export | Works | Works | Partial |
 
-Windows renders with DirectX 11; Linux and macOS render with Vulkan (on macOS through MoltenVK, which
-translates Vulkan to Metal). Shaders are compiled with the Slang compiler on Linux and macOS, which comes with
-TiXL.
+All three systems render with Vulkan (on macOS through MoltenVK, which translates Vulkan to Metal), and
+compile shaders with the Slang compiler, which comes with TiXL. On Windows, the editor and exported executables
+can fall back to DirectX 11: start them with the environment variable `TIXL_BACKEND=d3d11`, e.g. if a show
+machine's Vulkan driver misbehaves.
 
 On all three systems TiXL brings its own .NET runtime and compiles operators itself, so you don't install .NET.
 Projects that use NuGet packages, embedded resources or custom build steps still need the **.NET 10 SDK**. TiXL

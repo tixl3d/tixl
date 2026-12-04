@@ -17,6 +17,7 @@ using T3.Core.Operator.Slots;
 using T3.Core.Settings;
 using T3.Core.Resource;
 using T3.Core.Resource.Assets;
+using T3.Core.Resource.ShaderCompiling;
 using T3.Core.SystemUi;
 using T3.Editor.Compilation;
 using T3.Editor.Gui;
@@ -202,6 +203,8 @@ internal static partial class PlayerExporter
         var playerDirectory = Path.Combine(FileLocations.StartFolder, "Player");
         if (!TryCopyDirectory(playerDirectory, exportDir, out reason, report, shouldExcludeFile: dependencyFilter.ShouldExcludeFile))
             return false;
+
+        ExportShaderCompiler(exportDir, report);
 
         var title = string.IsNullOrWhiteSpace(exportConfig.Title) ? symbol.Name : exportConfig.Title.Trim();
         var author = string.IsNullOrWhiteSpace(exportConfig.Author)
@@ -592,6 +595,59 @@ internal static partial class PlayerExporter
             Log.Info($"Including {providerPackage.DisplayName} for stream \"{stream.Name}\" ({stream.Kind}).");
         }
     }
+
+    /// <summary>
+    /// The player renders with Vulkan and compiles every shader the shipped cache lacks with slangc, which a
+    /// Windows machine doesn't have. Ships the subset of the Slang release the installer bundles
+    /// (Installer/Windows/build-release.ps1) into the slang/bin folder the player looks in. Linux and macOS
+    /// get slangc from the system or the app bundle.
+    /// </summary>
+    private static void ExportShaderCompiler(string exportDir, CopyReport report)
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        var compiler = SlangShaderCompiler.FindCompiler();
+        var sourceBinFolder = compiler == null ? null : Path.GetDirectoryName(compiler);
+        if (sourceBinFolder == null)
+        {
+            Log.Warning($"slangc {SlangShaderCompiler.PinnedVersion} was not found, so the export can't include it. "
+                        + "The player can only run shaders from its precompiled cache.");
+            return;
+        }
+
+        var targetFolder = Path.Combine(exportDir, "slang");
+        var targetBinFolder = Path.Combine(targetFolder, "bin");
+        try
+        {
+            Directory.CreateDirectory(targetBinFolder);
+            foreach (var fileName in _slangRuntimeFiles)
+            {
+                var sourcePath = Path.Combine(sourceBinFolder, fileName);
+                if (!File.Exists(sourcePath))
+                {
+                    Log.Warning($"Slang file {sourcePath} is missing; exported shaders may fail to compile.");
+                    continue;
+                }
+
+                File.Copy(sourcePath, Path.Combine(targetBinFolder, fileName), overwrite: true);
+                report.Copy(sourcePath);
+            }
+
+            var licensePath = Path.Combine(sourceBinFolder, "..", "LICENSE");
+            if (File.Exists(licensePath))
+                File.Copy(licensePath, Path.Combine(targetFolder, "LICENSE"), overwrite: true);
+        }
+        catch (Exception e)
+        {
+            // The precompiled cache still covers every shader the editor ran for this graph.
+            Log.Warning($"Could not include the shader compiler in the export: {e.Message}");
+        }
+    }
+
+    /** What slangc needs for HLSL to SPIR-V on Windows; the rest of a release (slang-llvm alone is 80 MB) serves other targets. */
+    private static readonly string[] _slangRuntimeFiles =
+        ["slangc.exe", "slang.dll", "slang-compiler.dll", "slang-glslang.dll", "slang-glsl-module.dll"];
 
     /** A child is named as it reads in its parent; a project root has no parent and goes by its symbol. */
     private static string ExportName(Instance exportedInstance)
