@@ -121,6 +121,18 @@ public sealed class EditSymbolDescriptionDialog : ModalDialog
         ImGui.TextUnformatted("Smart Title");
 
         var symbol = symbolUi.Symbol;
+
+        // Like "Use as Title": a read-only package can't save the change, so it would vanish on the next start
+        if (symbol.SymbolPackage.IsReadOnly)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Text, UiColors.TextMuted.Rgba);
+            ImGui.TextUnformatted(_smartTitleText.Length > 0 ? _smartTitleText : "None");
+            ImGui.PopStyleColor();
+            FormInputs.AddHint("Operators of read-only packages keep the smart title they ship with.");
+            FormInputs.AddVerticalSpace();
+            return;
+        }
+
         var changed = CustomComponents.DrawInputFieldWithPlaceholder("e.g. * {Factor}", ref _smartTitleText, 400 * T3Ui.UiScaleFactor);
         _smartTitleText ??= string.Empty; // The clear button sets null
 

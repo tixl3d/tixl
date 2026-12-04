@@ -53,6 +53,9 @@ internal sealed class GraphNode
         }
     }
         
+    /** Kept per node, so the title is only formatted again when its values change. */
+    private readonly SmartTitle.NodeTitle _nodeTitle = new();
+
     public void Draw(ImDrawListPtr drawList, float opacity, bool isSelected, SymbolUi.Child childUi, Instance instance, bool preventInteraction)
     {
         var symbolUi = instance.GetSymbolUi();
@@ -392,12 +395,21 @@ internal sealed class GraphNode
                     var isRenamed = !string.IsNullOrEmpty(childUi.SymbolChild.Name);
                     var fade = MathUtils.SmootherStep(0.2f, 0.6f, _view.Scale.X);
                         
-                    drawList.AddText(font,
-                                     font.FontSize * ( useSmallFont ?  _view.Scale.X : 1) ,
-                                     _usableScreenRect.Min + LabelPos,
-                                     ColorVariations.OperatorLabel.Apply(typeColor).Fade(fade),
-                                     isRenamed ? $"\"{childUi.SymbolChild.ReadableName}\"" : childUi.SymbolChild.ReadableName);
-                        
+                    var fontSize = font.FontSize * (useSmallFont ? _view.Scale.X : 1);
+                    var labelPos = _usableScreenRect.Min + LabelPos;
+                    var labelColor = ColorVariations.OperatorLabel.Apply(typeColor).Fade(fade);
+                    var label = isRenamed ? $"\"{childUi.SymbolChild.ReadableName}\"" : childUi.SymbolChild.ReadableName;
+                    drawList.AddText(font, fontSize, labelPos, labelColor, label);
+
+                    // The smart title or loaded file name, after the name: these nodes are one line high
+                    var subtitle = _nodeTitle.GetText(symbolUi, childUi.SymbolChild, instance);
+                    if (subtitle != null)
+                    {
+                        var labelWidth = font.CalcTextSizeA(fontSize, float.MaxValue, 0, label).X;
+                        var subtitlePos = new Vector2(MathF.Round(labelPos.X + labelWidth + fontSize * 0.5f), labelPos.Y);
+                        drawList.AddText(Fonts.FontNormal, fontSize, subtitlePos, labelColor.Fade(0.6f), subtitle);
+                    }
+
                     drawList.PopClipRect();
                 }
 

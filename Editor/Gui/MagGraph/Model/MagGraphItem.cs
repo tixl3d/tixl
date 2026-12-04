@@ -43,7 +43,7 @@ internal sealed class MagGraphItem : ISelectableCanvasObject, IValueSnapAttracto
     public OpUiBinding? OpUiBinding;
     public MeasuredTextWidth MeasuredLabel;
     public MeasuredTextWidth MeasuredSmartTitle;
-    private SmartTitle.Cache? _smartTitleCache;
+    private SmartTitle.NodeTitle? _nodeTitle;
     
     public ImRect Area => ImRect.RectWithSize(PosOnCanvas, Size);
     public ImRect VerticalStackArea;
@@ -110,33 +110,13 @@ internal sealed class MagGraphItem : ISelectableCanvasObject, IValueSnapAttracto
     {
         get
         {
-            if (Variant != Variants.Operator
-                || SymbolChild == null
-                || SymbolChild.HasCustomName)
+            if (Variant != Variants.Operator || SymbolChild == null)
                 return null;
 
-            if (SymbolUi?.SmartTitle is { } smartTitle)
-            {
-                _smartTitleCache ??= new SmartTitle.Cache();
-                return _smartTitleCache.GetText(smartTitle, SymbolChild, Instance);
-            }
-
-            if (Instance is not IDescriptiveFilename describedFile)
-                return null;
-
-            var path = describedFile.SourcePathSlot.GetCurrentValue();
-            if (!string.Equals(path, _titledFilePath))
-            {
-                _titledFilePath = path;
-                _titledFileName = string.IsNullOrEmpty(path) ? null : Path.GetFileName(path);
-            }
-
-            return _titledFileName;
+            _nodeTitle ??= new SmartTitle.NodeTitle();
+            return _nodeTitle.GetText(SymbolUi, SymbolChild, Instance);
         }
     }
-
-    private string? _titledFilePath;
-    private string? _titledFileName;
 
     // public bool IsSelected(NodeSelection nodeSelection)
     // {
