@@ -14,14 +14,30 @@ namespace T3.Editor.Gui.OutputUi;
 /// Lists a CPU list's values in an editable table. Lists of <see cref="Point"/> are rendered as points, with the table
 /// or a count in a sidebar (see <see cref="PreviewSidebar"/>); hovering a row marks its point on the render.
 /// </summary>
+/// <remarks>
+/// The hovered row, change tinting and measured layout are kept per view; the sidebar's segment is shared by all.
+/// </remarks>
 internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
 {
-    public StructuredListOutputUi()
+    /** What one view of the output shows and has measured. */
+    private sealed class View
     {
-        _sidebar = new PreviewSidebar(_sidebarState);
+        public readonly PreviewSidebar Sidebar = new(_sidebarState);
+        public readonly PreviewPointGeometry HoveredPoint = new();
+        public readonly string?[] Counts = new string?[Segments.Length];
+        public bool IsPresentingPoints;
+        public int HoveredRow = -1;
+
+        /** The list drawn last and the one before it, to tint the values that changed. */
+        public StructuredList? ShownList;
+        public StructuredList? PreviousList;
+
+        public string Summary = string.Empty;
+        public int SummaryCount = -1;
     }
 
-    public override Type PresentedType => _isPresentingPoints ? typeof(Command) : Type;
+    /** What the view drawn last presents, which is what the caller asks about right after drawing. */
+    public override Type PresentedType => _lastView is { IsPresentingPoints: true } ? typeof(Command) : Type;
 
     public override IOutputUi Clone()
     {
@@ -33,25 +49,26 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
                    };
     }
 
-    protected override void Recompute(ISlot slot, EvaluationContext context)
+    protected override void Recompute(ISlot slot, EvaluationContext context, string viewId)
     {
-        _isPresentingPoints = false;
+        var view = GetView(viewId);
+        view.IsPresentingPoints = false;
 
         // The list is pulled through the preview, so it needn't be evaluated on its own first.
         if (slot is Slot<StructuredList> listSlot
-            && _sidebar.ShowsPreview
+            && view.Sidebar.ShowsPreview
             && IsPointList(listSlot.Value)
             && !PreviewLayout.IsCompactView())
         {
-            _sidebar.BeginView(context);
+            view.Sidebar.BeginView(context);
             var previousOverlay = context.PreviewOverlay;
             var overlay = previousOverlay;
-            overlay.Hovered = GetHoveredPoint(listSlot.Value);
+            overlay.Hovered = GetHoveredPoint(view, listSlot.Value);
             context.PreviewOverlay = overlay;
-            _isPresentingPoints = _pointsPreview.Render(listSlot, context);
+            view.IsPresentingPoints = _pointsPreview.Render(listSlot, context);
             context.PreviewOverlay = previousOverlay;
-            _sidebar.EndView(context);
-            if (_isPresentingPoints)
+            view.Sidebar.EndView(context);
+            if (view.IsPresentingPoints)
                 return;
         }
 
@@ -66,52 +83,67 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
             return;
         }
 
+        var view = GetView(viewId);
         var list = typedSlot.Value;
         if (list == null)
         {
-            _isPresentingPoints = false;
+            view.IsPresentingPoints = false;
             ImGui.TextUnformatted("NULL?");
             return;
         }
 
         if (!IsPointList(list) || PreviewLayout.IsCompactView())
         {
-            _isPresentingPoints = false;
-            DrawTable(typedSlot, list);
+            view.IsPresentingPoints = false;
+            DrawTable(view, typedSlot, list);
             return;
         }
 
-        UpdateSummary(list.NumElements);
-        if (_isPresentingPoints)
+        UpdateSummary(view, list.NumElements);
+        if (view.IsPresentingPoints)
         {
-            DrawRendered(viewId);
+            DrawRendered(view, viewId);
         }
 
-        if (!_sidebar.Begin(Segments, _counts))
+        var sidebar = view.Sidebar;
+        if (!sidebar.Begin(Segments, view.Counts))
         {
-            _hoveredRow = -1;
-            PreviewLayout.DrawSummary(_summary);
+            view.HoveredRow = -1;
+            PreviewLayout.DrawSummary(view.Summary);
             return;
         }
 
-        if (_sidebar.Selected == TableSegment)
+        if (sidebar.Selected == TableSegment)
         {
-            DrawTable(typedSlot, list);
-            _hoveredRow = TableList.LastHoveredRow;
+            DrawTable(view, typedSlot, list);
+            view.HoveredRow = TableList.LastHoveredRow;
         }
         else
         {
-            _hoveredRow = -1;
-            ImGui.TextUnformatted(_summary);
+            view.HoveredRow = -1;
+            ImGui.TextUnformatted(view.Summary);
         }
 
-        _sidebar.End();
+        sidebar.End();
+    }
+
+    /** Allocates only the first time a view shows this output; the set of view ids is small and fixed. */
+    private View GetView(string viewId)
+    {
+        if (!_views.TryGetValue(viewId, out var view))
+        {
+            view = new View();
+            _views[viewId] = view;
+        }
+
+        _lastView = view;
+        return view;
     }
 
     /** Into the rectangle right of the sidebar while it is open, otherwise onto the output canvas as usual. */
-    private void DrawRendered(string viewId)
+    private void DrawRendered(View view, string viewId)
     {
-        if (_sidebar.TryGetViewRect(out var viewRect))
+        if (view.Sidebar.TryGetViewRect(out var viewRect))
         {
             _pointsPreview.DrawRenderedInRect(viewRect);
             return;
@@ -119,13 +151,13 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
         _pointsPreview.DrawRendered(viewId);
     }
 
-    private void DrawTable(Slot<StructuredList> slot, StructuredList list)
+    private static void DrawTable(View view, Slot<StructuredList> slot, StructuredList list)
     {
         // Ops like [ReadPointsFromGpu] output a new list per read; an unchanged reference means nothing changed.
-        _previousList = list != _shownList ? _shownList : null;
-        _shownList = list;
+        view.PreviousList = list != view.ShownList ? view.ShownList : null;
+        view.ShownList = list;
 
-        var modified = TableList.Draw(list, _previousList);
+        var modified = TableList.Draw(list, view.PreviousList);
         if (modified)
             slot.DirtyFlag.Invalidate();
     }
@@ -136,14 +168,24 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
     }
 
     /** Rebuilt only when the count changes, so drawing stays allocation-free. */
-    private void UpdateSummary(int count)
+    private static void UpdateSummary(View view, int count)
     {
-        if (count == _summaryCount)
+        if (count == view.SummaryCount)
             return;
 
-        _summaryCount = count;
-        _summary = count == 1 ? "1 point" : $"{count:N0} points";
-        _counts[TableSegment] = PreviewSidebar.FormatCount(count);
+        view.SummaryCount = count;
+        view.Summary = count == 1 ? "1 point" : $"{count:N0} points";
+        view.Counts[TableSegment] = PreviewSidebar.FormatCount(count);
+    }
+
+    /** The hovered table row's point, for the preview to highlight. */
+    private static Geometry? GetHoveredPoint(View view, StructuredList? list)
+    {
+        var row = view.HoveredRow;
+        if (view.Sidebar.Selected != TableSegment || list is not StructuredList<Point> points || row < 0 || row >= points.NumElements)
+            return null;
+
+        return view.HoveredPoint.Get(true, points.TypedElements[row].Position);
     }
 
     private static readonly Guid PreviewSymbolId = Guid.Parse("0c3eb144-a156-4d72-bc7e-afdf13ba61f7");
@@ -158,29 +200,12 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
             new(Icon.Info, "Point count."),
         ];
 
-    /** Shared by all point list outputs, so switching ops keeps the layout. */
+    /** Shared by all point list outputs and views, so switching ops keeps the layout. */
     private static readonly PreviewSidebar.State _sidebarState = new();
 
+    /** Shared by the views: each renders it and draws the result before the next view renders. */
     private readonly CommandPreview<StructuredList> _pointsPreview = new(PreviewSymbolId, PreviewInputId, "_OutputPreviewCPoints");
-    private readonly PreviewSidebar _sidebar;
-    private readonly PreviewPointGeometry _hoveredPoint = new();
 
-    /** The hovered table row's point, for the preview to highlight. */
-    private Geometry? GetHoveredPoint(StructuredList? list)
-    {
-        var row = _hoveredRow;
-        if (_sidebar.Selected != TableSegment || list is not StructuredList<Point> points || row < 0 || row >= points.NumElements)
-            return null;
-
-        return _hoveredPoint.Get(true, points.TypedElements[row].Position);
-    }
-    private readonly string?[] _counts = new string?[Segments.Length];
-    private bool _isPresentingPoints;
-    private int _hoveredRow = -1;
-
-    private StructuredList? _shownList;
-    private StructuredList? _previousList;
-
-    private string _summary = string.Empty;
-    private int _summaryCount = -1;
+    private readonly Dictionary<string, View> _views = new();
+    private View? _lastView;
 }

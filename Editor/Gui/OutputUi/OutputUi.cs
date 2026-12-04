@@ -27,7 +27,7 @@ internal abstract class OutputUi<T> : IOutputUi
             TransformGizmoHandling.SetDrawList(drawList);
             if (recompute)
             {
-                Recompute(slot, context);
+                Recompute(slot, context, viewId);
             }
         }
         
@@ -38,6 +38,12 @@ internal abstract class OutputUi<T> : IOutputUi
         drawList.ChannelsMerge();
         TransformGizmoHandling.RestoreDrawList();
     }
+
+    /// <summary>
+    /// For outputs that keep state per view: one output UI serves every window, thumbnail and tooltip that shows
+    /// the output, each with its own <paramref name="viewId"/>.
+    /// </summary>
+    protected virtual void Recompute(ISlot slot, EvaluationContext context, string viewId) => Recompute(slot, context);
 
     protected virtual void Recompute(ISlot slot, EvaluationContext context)
     {

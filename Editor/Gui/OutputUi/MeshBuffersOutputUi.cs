@@ -17,17 +17,33 @@ namespace T3.Editor.Gui.OutputUi;
 /// lists a readback of the vertices (<see cref="PbrVertex"/>) or the triangles' vertex indices, or the counts. Hovering a
 /// vertex row marks it on the render. Views too small for the controls, like connection tooltips, only show the summary.
 /// </summary>
+/// <remarks>The tables, readbacks and measured layout are kept per view; the sidebar's segment is shared by all.</remarks>
 internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
 {
-    public MeshBuffersOutputUi()
+    /** What one view of the output shows and has measured. */
+    private sealed class View
     {
-        _sidebar = new PreviewSidebar(_sidebarState);
-        _vertexTable.ElementType = typeof(PbrVertex);
-        _triangleTable.ElementType = typeof(Int3);
-        _triangleTable.ShowsIntegers = true;
+        public View()
+        {
+            VertexTable.ElementType = typeof(PbrVertex);
+            TriangleTable.ElementType = typeof(Int3);
+            TriangleTable.ShowsIntegers = true;
+        }
+
+        public readonly PreviewSidebar Sidebar = new(_sidebarState);
+        public readonly PreviewPointGeometry HoveredPoint = new();
+        public readonly BufferTableView VertexTable = new();
+        public readonly BufferTableView TriangleTable = new();
+        public readonly string?[] Counts = new string?[Segments.Length];
+        public bool IsPresentingMesh;
+
+        public string Summary = string.Empty;
+        public int SummaryVertexCount = -1;
+        public int SummaryTriangleCount = -1;
     }
 
-    public override Type PresentedType => _isPresentingMesh ? typeof(Command) : Type;
+    /** What the view drawn last presents, which is what the caller asks about right after drawing. */
+    public override Type PresentedType => _lastView is { IsPresentingMesh: true } ? typeof(Command) : Type;
 
     public override IOutputUi Clone()
     {
@@ -39,9 +55,10 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
                    };
     }
 
-    protected override void Recompute(ISlot slot, EvaluationContext context)
+    protected override void Recompute(ISlot slot, EvaluationContext context, string viewId)
     {
-        _isPresentingMesh = false;
+        var view = GetView(viewId);
+        view.IsPresentingMesh = false;
         if (slot is not Slot<MeshBuffers> meshSlot || PreviewLayout.IsCompactView())
         {
             EvaluateWithoutGizmos(slot, context);
@@ -49,30 +66,31 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
         }
 
         // The mesh is pulled through the visualizer, so it needn't be evaluated on its own first.
-        if (_sidebar.ShowsPreview)
+        var sidebar = view.Sidebar;
+        if (sidebar.ShowsPreview)
         {
-            _sidebar.BeginView(context);
+            sidebar.BeginView(context);
             var previousOverlay = context.PreviewOverlay;
             var overlay = previousOverlay;
-            var hasHovered = _vertexTable.TryGetHoveredPosition(out var hovered) && _sidebar.Selected == VerticesSegment;
-            overlay.Hovered = _hoveredPoint.Get(hasHovered, hovered);
+            var hasHovered = view.VertexTable.TryGetHoveredPosition(out var hovered) && sidebar.Selected == VerticesSegment;
+            overlay.Hovered = view.HoveredPoint.Get(hasHovered, hovered);
             context.PreviewOverlay = overlay;
-            _isPresentingMesh = _preview.Render(meshSlot, context);
+            view.IsPresentingMesh = _preview.Render(meshSlot, context);
             context.PreviewOverlay = previousOverlay;
-            _sidebar.EndView(context);
+            sidebar.EndView(context);
         }
 
-        if (!_isPresentingMesh)
+        if (!view.IsPresentingMesh)
             EvaluateWithoutGizmos(slot, context);
 
         var mesh = meshSlot.Value;
         if (mesh == null)
             return;
 
-        if (_sidebar.Selected == VerticesSegment && IsDefined(mesh.VertexBuffer))
-            _vertexTable.UpdateReadback(mesh.VertexBuffer);
-        else if (_sidebar.Selected == TrianglesSegment && IsDefined(mesh.IndicesBuffer))
-            _triangleTable.UpdateReadback(mesh.IndicesBuffer);
+        if (sidebar.Selected == VerticesSegment && IsDefined(mesh.VertexBuffer))
+            view.VertexTable.UpdateReadback(mesh.VertexBuffer);
+        else if (sidebar.Selected == TrianglesSegment && IsDefined(mesh.IndicesBuffer))
+            view.TriangleTable.UpdateReadback(mesh.IndicesBuffer);
     }
 
     protected override void DrawTypedValue(ISlot slot, string viewId)
@@ -83,55 +101,70 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
             return;
         }
 
+        var view = GetView(viewId);
         var mesh = meshSlot.Value;
         var isDefined = mesh != null && IsDefined(mesh.VertexBuffer) && IsDefined(mesh.IndicesBuffer);
         if (isDefined)
-            UpdateSummary(mesh!);
+            UpdateSummary(view, mesh!);
 
         if (PreviewLayout.IsCompactView() || !isDefined)
         {
-            _isPresentingMesh = false;
+            view.IsPresentingMesh = false;
             CustomComponents.StylizedText(nameof(MeshBuffers), Fonts.FontSmall, UiColors.TextMuted);
-            ImGui.TextUnformatted(isDefined ? _summary : "Undefined");
+            ImGui.TextUnformatted(isDefined ? view.Summary : "Undefined");
             return;
         }
 
-        if (_isPresentingMesh)
+        if (view.IsPresentingMesh)
         {
-            DrawRendered(viewId);
+            DrawRendered(view, viewId);
         }
 
-        if (!_sidebar.Begin(Segments, _counts))
+        var sidebar = view.Sidebar;
+        if (!sidebar.Begin(Segments, view.Counts))
         {
-            _vertexTable.ClearHover();
-            PreviewLayout.DrawSummary(_summary);
+            view.VertexTable.ClearHover();
+            PreviewLayout.DrawSummary(view.Summary);
             return;
         }
 
-        switch (_sidebar.Selected)
+        switch (sidebar.Selected)
         {
             case VerticesSegment:
-                _vertexTable.DrawRangeControls(mesh!.VertexBuffer.ElementCount);
-                _vertexTable.DrawTable();
+                view.VertexTable.DrawRangeControls(mesh!.VertexBuffer.ElementCount);
+                view.VertexTable.DrawTable();
                 break;
             case TrianglesSegment:
-                _vertexTable.ClearHover();
-                _triangleTable.DrawRangeControls(mesh!.IndicesBuffer.ElementCount);
-                _triangleTable.DrawTable();
+                view.VertexTable.ClearHover();
+                view.TriangleTable.DrawRangeControls(mesh!.IndicesBuffer.ElementCount);
+                view.TriangleTable.DrawTable();
                 break;
             default:
-                _vertexTable.ClearHover();
-                ImGui.TextUnformatted(_summary);
+                view.VertexTable.ClearHover();
+                ImGui.TextUnformatted(view.Summary);
                 break;
         }
 
-        _sidebar.End();
+        sidebar.End();
+    }
+
+    /** Allocates only the first time a view shows this output; the set of view ids is small and fixed. */
+    private View GetView(string viewId)
+    {
+        if (!_views.TryGetValue(viewId, out var view))
+        {
+            view = new View();
+            _views[viewId] = view;
+        }
+
+        _lastView = view;
+        return view;
     }
 
     /** Into the rectangle right of the sidebar while it is open, otherwise onto the output canvas as usual. */
-    private void DrawRendered(string viewId)
+    private void DrawRendered(View view, string viewId)
     {
-        if (_sidebar.TryGetViewRect(out var viewRect))
+        if (view.Sidebar.TryGetViewRect(out var viewRect))
         {
             _preview.DrawRenderedInRect(viewRect);
             return;
@@ -145,18 +178,18 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
     }
 
     /** Rebuilt only when the counts change, so drawing stays allocation-free. */
-    private void UpdateSummary(MeshBuffers mesh)
+    private static void UpdateSummary(View view, MeshBuffers mesh)
     {
         var vertexCount = mesh.VertexBuffer.ElementCount;
         var triangleCount = mesh.IndicesBuffer.ElementCount;
-        if (vertexCount == _summaryVertexCount && triangleCount == _summaryTriangleCount)
+        if (vertexCount == view.SummaryVertexCount && triangleCount == view.SummaryTriangleCount)
             return;
 
-        _summaryVertexCount = vertexCount;
-        _summaryTriangleCount = triangleCount;
-        _summary = $"{vertexCount:N0} vertices, {triangleCount:N0} triangles";
-        _counts[VerticesSegment] = PreviewSidebar.FormatCount(vertexCount);
-        _counts[TrianglesSegment] = PreviewSidebar.FormatCount(triangleCount);
+        view.SummaryVertexCount = vertexCount;
+        view.SummaryTriangleCount = triangleCount;
+        view.Summary = $"{vertexCount:N0} vertices, {triangleCount:N0} triangles";
+        view.Counts[VerticesSegment] = PreviewSidebar.FormatCount(vertexCount);
+        view.Counts[TrianglesSegment] = PreviewSidebar.FormatCount(triangleCount);
     }
 
     private const int VerticesSegment = 1;
@@ -173,18 +206,12 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
     private static readonly Guid PreviewSymbolId = Guid.Parse("ca23d69c-9dbf-421a-9c75-205c3eab3101");
     private static readonly Guid PreviewInputId = Guid.Parse("f13f5753-d17d-4234-a605-a99fab1a57b5");
 
-    /** Shared by all mesh outputs, so switching ops keeps the layout. */
+    /** Shared by all mesh outputs and views, so switching ops keeps the layout. */
     private static readonly PreviewSidebar.State _sidebarState = new();
 
+    /** Shared by the views: each renders it and draws the result before the next view renders. */
     private readonly CommandPreview<MeshBuffers> _preview = new(PreviewSymbolId, PreviewInputId, "_OutputPreviewMesh");
-    private readonly PreviewSidebar _sidebar;
-    private readonly PreviewPointGeometry _hoveredPoint = new();
-    private readonly BufferTableView _vertexTable = new();
-    private readonly BufferTableView _triangleTable = new();
-    private readonly string?[] _counts = new string?[Segments.Length];
-    private bool _isPresentingMesh;
 
-    private string _summary = string.Empty;
-    private int _summaryVertexCount = -1;
-    private int _summaryTriangleCount = -1;
+    private readonly Dictionary<string, View> _views = new();
+    private View? _lastView;
 }
