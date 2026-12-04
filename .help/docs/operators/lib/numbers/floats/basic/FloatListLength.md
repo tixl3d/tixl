@@ -2,8 +2,13 @@
 
 *in [Lib.numbers.floats.basic](README.md)*
 
-Needs a [FloatsToList] Operator connected.
-The amount of [Value]s connected to this Operator is counted and sent out as an integer
+Outputs the number of entries in a float list.
+
+Outputs 0 if no list is connected.
+
+AKA: count, size
+
+See also: [FloatsToList]
 
 ## Outputs
 | Name | Type |

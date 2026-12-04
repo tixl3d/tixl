@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**StringBuilderToString**](StringBuilderToString.md) — Converts the 'Builder' output of a [StringBuilder] or [BuildRandomString] to a string
+- [**StringBuilderToString**](StringBuilderToString.md) — Converts the Builder output of a [StringBuilder] or [BuildRandomString] to a string.
 
 ---
 

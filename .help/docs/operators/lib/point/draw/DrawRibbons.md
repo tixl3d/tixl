@@ -2,27 +2,27 @@
 
 *in [Lib.point.draw](README.md)*
 
-Draws a point buffer as ribbons. The lines will distance to the camera. You can override this with the ScaleWithDistance parameter. 
-We use the points W attribute as a scale factor for the line width. 
-If the W attribute of a point is NaN (Not a Number), that point is not being drawn and acts as a separator between the adjacent line segments.
+Draws a point buffer as flat ribbons oriented by the point rotations.
 
-Also see [DrawPoints], [DrawLines] and [DrawBillboards].
-For a detailed interactive Tutorial about Tools Renderpipeline see [HowToDrawThings].
+The ribbons extend along each point's local X axis (rotated by Spin and Twist), so unlike [DrawLines] they don't face the camera. Separator points split the buffer into multiple ribbons.
+
+See also: [DrawLines], [DrawTubes], [DrawPoints], [DrawBillboards]
+Also check out the [HowToUsePoints] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GPoints** (BufferWithViews Required) | Input for Points |
-| **Color** (Vector4) | Selects the color for the ribbons. |
-| **Width** (Single) | Width of the Ribbons |
-| **Spin** (Single) | Uniformly rotates the ribbon around its center |
-| **Twist** (Single) | Rotates the end point of the Ribbon and thus twists it. |
-| **TextureMode** (Int32) | Defines the mode in which the texture is mapped to the tape.  |
-| **TextureRange** (Vector2) | Modifies the Start- and Endpoint of the used texture scaling / stretching it. |
+| **GPoints** (BufferWithViews Required) | — |
+| **Color** (Vector4) | — |
+| **Width** (Single) | Half the width of the ribbons in world units. |
+| **Spin** (Single) | Rotates the ribbons around their direction, in degrees. |
+| **Twist** (Single) | Additional rotation in degrees that increases from 0 at the first point to Twist at the last point of the buffer. |
+| **TextureMode** (Int32) | How the U texture coordinate is mapped along the buffer:<br/><br/>RelativeStartEnd: From TextureRange.x to TextureRange.y.<br/>StartRepeat: Starts at TextureRange.x and repeats TextureRange.y times.<br/>Tile: Repeats the texture on every segment, offset by TextureRange.<br/>UseW: Uses the point's F1 attribute. |
+| **TextureRange** (Vector2) | Range or offset of the texture coordinates, depending on TextureMode. |
 | **EnableDepthWrite** (Boolean) | Defines whether Ribbons cover themselves or are covered by or cover other 3D elements. |
-| **BlendMod** (Int32) | Selects the Blendmode. |
-| **Culling** (CullMode) | Defines the transparency of the surface.<br/>None: All surfaces are "bothsided" or always visible from all sides<br/>Front: The normals are flipped (frontside is transparent / backside visible)<br/>Back: Default (Frontside is visible / backside is invisible) |
-| **UseWAsWeight** (Boolean) | Defines whether the "W" value of the points used has an influence on the width of the ribbon. |
+| **BlendMod** (Int32) | — |
+| **Culling** (CullMode) | None draws both sides. Front hides the front faces, Back hides the back faces. |
+| **UseWAsWeight** (Boolean) | Multiplies the width with the point's F1 attribute. |
 
 ## Outputs
 | Name | Type |

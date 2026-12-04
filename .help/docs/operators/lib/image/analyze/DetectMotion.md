@@ -2,18 +2,21 @@
 
 *in [Lib.image.analyze](README.md)*
 
-Uses motion history or difference to detect changes in an image.
-This might be useful for tracking.
+Detects changes between successive frames of an image or video, for instance to drive effects by movement.
+
+FrameDifference outputs the difference to the previous frame, MotionHistory accumulates differences over time, and OpticalFlow outputs motion vectors (see [OpticalFlow]).
+
+See also: [RemoveStaticBackground], [KeepPreviousFrame]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **VideoTexture** (Texture2D Required) | — |
-| **VideoFrameIndex** (Int32 Relevant) | For video inputs with frames different that 60fps (or the current refresh rate) you should pass in the frame count here.<br/><br/>This will prevent flickering. |
+| **VideoFrameIndex** (Int32 Relevant) | Connect the frame index of a video whose frame rate differs from the render frame rate. The previous frame is then only updated when the index changes, which prevents flickering. |
 | **Method** (Int32) | — |
-| **BackgroundFade** (Single) | — |
-| **RemapColor** (Boolean) | Enable color remap using the gradient below. |
-| **RemapGradient** (Gradient) | If enabled, can be used to increase contrast and reduce noise or key colors. |
+| **BackgroundFade** (Single) | How quickly old motion fades out. Only used by MotionHistory. |
+| **RemapColor** (Boolean) | Recolors the result by its brightness using RemapGradient. |
+| **RemapGradient** (Gradient) | Gradient used if RemapColor is enabled. Can be used to increase contrast, reduce noise or key colors. |
 
 ## Outputs
 | Name | Type |

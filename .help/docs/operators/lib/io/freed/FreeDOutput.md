@@ -4,7 +4,7 @@
 
 Sends camera tracking data over UDP using the FreeD protocol. This is essential for virtual production, augmented reality, and broadcasting, allowing real-time integration with systems like Unreal Engine, Vizrt, or Aximmetry.
 
-Also see: [FreeDInput]
+See also: [FreeDInput]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -21,7 +21,7 @@ Also see: [FreeDInput]
 | **User** (Int32) | A 16-bit integer (0 - 65,535) for sending custom user-defined data, if supported by the camera system. |
 | **SendOnChange** (Boolean) | If enabled, a FreeD packet is sent automatically on every frame. If disabled, packets are only sent when 'SendTrigger' is activated. |
 | **SendTrigger** (Boolean) | Manually sends a single FreeD packet when triggered. Useful when 'SendOnChange' is disabled. |
-| **PrintToLog** (Boolean) | Enable to print detailed activity and error messages to the T3 log console for debugging. |
+| **PrintToLog** (Boolean) | Enable to print detailed activity and error messages to the TiXL log console for debugging. |
 
 ## Outputs
 | Name | Type |

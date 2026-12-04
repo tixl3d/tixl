@@ -2,7 +2,9 @@
 
 *in [Lib.point.draw](README.md)*
 
-Similar to [DrawBillboards], this operator draws meshes instead of images.
+Draws a mesh at every point of a buffer, with the color, scale and randomization options of [DrawBillboards].
+
+See also: [DrawMeshAtPoints], [DrawPointsShaded]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

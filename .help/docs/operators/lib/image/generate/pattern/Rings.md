@@ -2,10 +2,13 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-Generates a procedural rings texture that can produce a wide variety of radial patterns. Please try the presets.
+Generates a procedural texture of concentric rings with segments, twist and random highlights that can produce a wide variety of radial patterns.
 
+Check the presets for examples.
 
-Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob]
+AKA: circles, radial, segments, target
+
+See also: [RadialGradient], [NGon], [RoundedRect], [Blob]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

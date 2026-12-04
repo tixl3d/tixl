@@ -2,12 +2,13 @@
 
 *in [Lib.image.generate.noise](README.md)*
 
-A port of @ENDESGA's SHARD NOISE shader
-It can be used for clouds/fog/metal/crystal textures and more 
-Check the link below. 
+Generates noise of sharp, crystal-like shards.
 
+A port of the SHARD NOISE shader by @ENDESGA. It can be used for clouds, fog, metal, crystal textures and more.
 
-Available Noise Ops [WorleyNoise] [FractalNoise] [ShardNoise]
+AKA: crystal, shards, facets
+
+See also: [FractalNoise], [WorleyNoise]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

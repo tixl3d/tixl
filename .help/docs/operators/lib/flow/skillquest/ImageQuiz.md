@@ -2,7 +2,11 @@
 
 *in [Lib.flow.skillQuest](README.md)*
 
-Stacking
+Compares a solution image with a reference image for skill quest challenges.
+
+Connect the solution image to YourSolution. The DoNotChange input holds the hidden reference and must stay connected.
+
+See also: [DrawQuiz], [ValueQuiz]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

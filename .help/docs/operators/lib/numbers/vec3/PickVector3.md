@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Selects one Vector3 from many, like a switch.
+Selects one of the connected Vector3 inputs by Index, like a switch.
+
+The Index wraps around the number of connections.
+
+See also: [PickVector2], [BlendVector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

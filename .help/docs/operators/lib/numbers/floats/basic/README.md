@@ -2,10 +2,10 @@
 
 ## Operators
 
-- [**ColorsToList**](ColorsToList.md)
-- [**FloatListLength**](FloatListLength.md) — Needs a [FloatsToList] Operator connected.
-- [**FloatsToList**](FloatsToList.md) — Combines connected float values into a List.
-- [**SetFloatListValue**](SetFloatListValue.md) — Manipulate a value in a float list
+- [**ColorsToList**](ColorsToList.md) — Combines connected colors into a list of Vector4 values.
+- [**FloatListLength**](FloatListLength.md) — Outputs the number of entries in a float list.
+- [**FloatsToList**](FloatsToList.md) — Combines connected float values into a list.
+- [**SetFloatListValue**](SetFloatListValue.md) — Sets, adds to or multiplies a value in a float list.
 
 ---
 

@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.data.utils](README.md)*
 
-A small helper that converts a float value from a dict to a boolean.
+Reads a value from a float dictionary and returns true if it is greater than 0.5.
+
+Useful for OSC buttons. If the key is missing, the last result is kept and a warning is shown.
+
+See also: [SelectFloatFromDict]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

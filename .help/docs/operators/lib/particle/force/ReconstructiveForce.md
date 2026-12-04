@@ -2,23 +2,27 @@
 
 *in [Lib.particle.force](README.md)*
 
-Blends the simulation particle points toward the original matching emit points.
+Pulls particles back towards their matching target points inside a spherical volume.
 
-Note: The effect is likely to produce unpredictable results if the number of emit points does not match the number of simulation points.
+Each particle is blended towards the target point with the same index (wrapping around the target count), including its rotation and color, while its velocity is damped. The effect only applies within the volume defined by VolumeCenter, VolumeScale, VolumeStretch and VolumeRotate. Results are predictable only if the number of target points matches the number of particles, e.g. when using the emit points as targets.
+
+AKA: reform, restore, attract
+
+See also: [ParticleSystem]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **TargetPoints** (BufferWithViews Required) | — |
-| **Strength** (Single) | — |
-| **DistanceMode** (Int32) | — |
+| **TargetPoints** (BufferWithViews Required) | Points the particles return to, usually the emit points. |
+| **Strength** (Single) | How strongly particles are pulled to their targets per frame (0..1). |
+| **DistanceMode** (Int32) | Which position decides whether a particle is inside the volume.<br/><br/>UsePointsPosition: the current particle position.<br/>UseTargetsPosition: the position of its target point. |
 | **VolumeCenter** (Vector3) | — |
 | **VolumeStretch** (Vector3) | — |
 | **VolumeScale** (Single) | — |
 | **VolumeRotate** (Vector3) | — |
-| **FallOff** (Single) | — |
-| **Bias** (Single) | — |
-| **GizmoVisibility** (GizmoVisibility) | — |
+| **FallOff** (Single) | Softness of the volume border. |
+| **Bias** (Single) | Currently has no effect. |
+| **GizmoVisibility** (GizmoVisibility) | Visibility of the volume gizmo. |
 
 ## Outputs
 | Name | Type |

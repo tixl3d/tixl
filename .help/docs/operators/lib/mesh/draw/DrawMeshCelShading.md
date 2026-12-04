@@ -2,20 +2,29 @@
 
 *in [Lib.mesh.draw](README.md)*
 
-This is an attempt to create a cel shader. In fact, it's more a gradient-based shading as you need to use a gradient to define what colors will be used to shade your mesh. Make sure to use at least one [PointLight] and adjust the Brightness and the light intensity. You can set the gradient interpolation to hold, but you can still use the other interpolations; then you'll have full control, for example, if you don't want hard edges between colors.
+Draws a mesh with gradient-based toon shading and dark silhouette edges.
+
+The summed brightness of the point lights is mapped onto the Shading gradient, so the gradient defines the color bands. Set the gradient interpolation to Hold for hard cel bands, or use smooth interpolation for soft transitions. Surfaces facing away from the camera beyond EdgeThresold are drawn with EdgeColor.
+
+AKA: toon, cel
+
+Tips:
+- Add at least one [PointLight] and balance its intensity with Brightness.
+
+See also: [DrawMesh], [DrawMeshHatched]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Color** (Vector4) | — |
+| **Color** (Vector4) | Multiplied with the gradient color. |
 | **EdgeColor** (Vector4) | — |
-| **Brightness** (Single) | — |
-| **EdgeThresold** (Single) | — |
-| **Shading** (Gradient) | — |
-| **Culling** (CullMode) | — |
-| **EnableZTest** (Boolean) | — |
-| **EnableZWrite** (Boolean) | — |
-| **ColorMap** (Texture2D) | — |
+| **Brightness** (Single) | Multiplies the light brightness before it is looked up in the gradient. |
+| **EdgeThresold** (Single) | Pixels whose normal faces the camera less than this value (0..1) are drawn with EdgeColor. Higher values give thicker edges. |
+| **Shading** (Gradient) | Gradient that maps the light brightness (left: dark, right: bright) to colors. |
+| **Culling** (CullMode) | Which faces are hidden.<br/><br/>None: both sides are drawn.<br/>Front: front faces are hidden, only back faces are visible.<br/>Back: back faces are hidden (default). |
+| **EnableZTest** (Boolean) | If enabled, fragments hidden behind already drawn geometry (according to the depth buffer) are discarded. |
+| **EnableZWrite** (Boolean) | If enabled, the mesh writes into the depth buffer so it can occlude itself and geometry drawn later. |
+| **ColorMap** (Texture2D) | Optional albedo texture multiplied with the gradient color. |
 | **Mesh** (MeshBuffers Required) | — |
 
 ## Outputs

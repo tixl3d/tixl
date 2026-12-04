@@ -2,18 +2,22 @@
 
 *in [Lib.numbers.float.logic](README.md)*
 
-Tests whether the incoming value has changed by a defined threshold and outputs this as a Boolean
+Tests whether the incoming value has changed by more than a threshold since the last frame and outputs the result as a boolean.
 
-Similar to [HasValueIncreased]
+Also outputs the change since the last frame (Delta) and the absolute change at the last hit (DeltaOnHit).
+
+AKA: changed, trigger, onchange
+
+See also: [HasValueIncreased], [HasValueDecreased], [IsGreater]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Value** (Single) | Value to be tested |
-| **Threshold** (Single) | If the value has changed more than is defined here, the output boolean will be set accordingly |
-| **Mode** (Int32) | Defines how the value is tested for the boolean to be 'True' |
-| **MinTimeBetweenHits** (Single) | Timing threshold |
-| **PreventContinuedChanges** (Boolean) | Can prevent unstable results in certain scenarios |
+| **Value** (Single) | — |
+| **Threshold** (Single) | Minimum change since the last frame to count as a hit. |
+| **Mode** (Int32) | Changed: any change in either direction.<br/>Increased: only increases.<br/>Decreased: only decreases. |
+| **MinTimeBetweenHits** (Single) | Minimum time in bars between two hits. |
+| **PreventContinuedChanges** (Boolean) | Off: only the first frame of a continuing change is a hit.<br/>On: every frame with a change is a hit (limited by MinTimeBetweenHits). |
 
 ## Outputs
 | Name | Type |

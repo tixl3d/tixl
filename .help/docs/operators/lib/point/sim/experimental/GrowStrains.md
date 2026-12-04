@@ -2,19 +2,15 @@
 
 *in [Lib.point.sim.experimental](README.md)*
 
-Uses CollectedSpawnPoints and lines to animate W
-as weights moving across the strain with the age of 
-the spawn point.
+Animates F1 weights along line strains, driven by the age of their spawn points.
 
-We use a look-up texture that defines the growth 
-progression as follows:
+A look-up texture defines the growth progression:
 
 - Age from left (birth) to right (death)
-- Strain-Length from bottom (root / spawn position) to top.
-- R - Width
-- G - Noise amount
-- B - Twist
-
+- Strain length from bottom (root, spawn position) to top
+- R: Width
+- G: Noise amount
+- B: Twist
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

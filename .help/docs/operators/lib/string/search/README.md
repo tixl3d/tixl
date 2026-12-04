@@ -2,9 +2,9 @@
 
 ## Operators
 
-- [**IndexOf**](IndexOf.md) — Searches the original string for a search pattern and outputs the position at which the pattern was found
-- [**SearchAndReplace**](SearchAndReplace.md) — Looks for characters or strings within another string and returns a new string with the matches replaced.
-- [**SubString**](SubString.md) — Returns a substring of the connect string.
+- [**IndexOf**](IndexOf.md) — Searches the original string for a pattern and returns the position of its first occurrence, or -1 if not found.
+- [**SearchAndReplace**](SearchAndReplace.md) — Searches for text within a string and replaces all matches.
+- [**SubString**](SubString.md) — Returns a part of the connected string.
 
 ---
 

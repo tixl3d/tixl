@@ -2,7 +2,9 @@
 
 *in [Lib.point.draw](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Draws lines between neighboring points, building up a network of connections over time.
+
+On every frame LinesPerStep points are connected to a nearby point found with a spatial hash grid of CellSize. The connections are stored in a ring buffer of StepCount steps, so older connections are replaced over time.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,10 +2,10 @@
 
 ## Operators
 
-- [**DotVec4**](DotVec4.md) — Applies a dot product to two Vec4's
-- [**PickColor**](PickColor.md) — Selects and switches between any of the connected colors
-- [**RgbaToColor**](RgbaToColor.md) — Creates a Color from 4 values (RGBA)
-- [**Vector4Components**](Vector4Components.md) — Converts a Vector4 (or RGBA Color) into three individual values.
+- [**DotVec4**](DotVec4.md) — Computes the dot product of two Vector4 values.
+- [**PickColor**](PickColor.md) — Selects one of the connected colors by Index, like a switch.
+- [**RgbaToColor**](RgbaToColor.md) — Creates a color from red, green, blue and alpha values.
+- [**Vector4Components**](Vector4Components.md) — Splits a Vector4 (or RGBA color) into its four individual values.
 
 ---
 

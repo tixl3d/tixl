@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.data.utils](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Joins several structured lists of the same type into one list.
+
+See also: [GetListItemAttribute]
 
 ## Outputs
 | Name | Type |

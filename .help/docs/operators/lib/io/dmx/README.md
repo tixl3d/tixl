@@ -13,6 +13,7 @@
 - [**PointsToDmxLights**](PointsToDmxLights.md) — Converts 3D points into DMX channel values for lighting fixtures. Supports position, rotation (pan/tilt), color and custom features, with universe packing options for multi-universe rigs.
 - [**SacnInput**](SacnInput.md) — Receives DMX data over the network using the sACN (Streaming ACN) protocol.
 - [**SacnOutput**](SacnOutput.md) — Sends DMX data over the network using the sACN (Streaming ACN / E1.31) protocol.
+- [**WledInstance**](WledInstance.md) — Discovers WLED devices on the network via mDNS/Zeroconf and exposes their E1.31/sACN sync settings as outputs.
 
 ---
 

@@ -2,9 +2,13 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-Applies fake shading to the image.
+Applies fake lighting to an image by treating its brightness as a height map.
 
-For similar effects see: [Steps] [DetectEdges] [DistortAndShade] [Displace]
+The slope of the height map is used to look up a light map, which creates an embossed, shaded look.
+
+AKA: emboss, bevel, relief, shading, normal
+
+See also: [Steps], [DetectEdges], [DistortAndShade], [Displace]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

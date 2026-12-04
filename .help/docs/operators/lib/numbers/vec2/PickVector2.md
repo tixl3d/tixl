@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-Selects one Vector2 of many, like a switch.
+Selects one of the connected Vector2 inputs by Index, like a switch.
+
+The Index wraps around the number of connections.
+
+See also: [PickVector3], [PickFloat]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

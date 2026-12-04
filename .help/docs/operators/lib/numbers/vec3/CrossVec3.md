@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Applies a cross product to two Vec3's
+Computes the cross product of two Vector3 values.
+
+The result is perpendicular to both inputs.
+
+See also: [DotVec3], [NormalizeVector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

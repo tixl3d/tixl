@@ -2,12 +2,11 @@
 
 *in [Lib.render.basic](README.md)*
 
-Creates flat 2D Text as an Object in 3D Space from bitmap fonts.
-For each character a quad mesh is generated. [TextSprites] can be used to manipulate these generated objects.
+Creates flat 2D text as an object in 3D space from bitmap fonts.
 
-Any String Operator like [AString], [RandomString], etc. can be used as string input.
+For each character a quad is generated. Any string operator can be used as text input. The fonts consist of a BmFont font definition file and the matching MSDF (multichannel signed distance field) texture.
 
-The fonts used consist of a BmFont font definition file and the matching MSDF (multichannel distance field) texture
+See also: [TextSprites], [TextOutlines]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -26,6 +25,7 @@ The fonts used consist of a BmFont font definition file and the matching MSDF (m
 | **EnableZTest** (Boolean) | Activates / deactivates whether the text covers / is covered by other elements. |
 | **Sharpness** (Single) | — |
 | **BillboardMode** (Boolean) | — |
+| **EnableZWrite** (Boolean) | — |
 
 ## Outputs
 | Name | Type |

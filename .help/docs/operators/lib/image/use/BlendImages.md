@@ -2,19 +2,18 @@
 
 *in [Lib.image.use](README.md)*
 
-Blends the connected input images with cross-fading and using a float index.
+Cross-fades between the connected images using a float index.
 
-Please note: this will lead to inconsistent behavior if used with images of varying resolution unless you set an explicit resolution.
+A BlendFraction of 1.5 shows an even mix of the second and third image. Images with different resolutions lead to inconsistent results unless an explicit Resolution is set.
 
-Also see: [PickTexture]
+AKA: crossfade, mix, fade, dissolve
 
-
-All blend ops and similar: [BlendImages] [Blend] [BlendWithMask] [Combine3Images]
+See also: [Blend], [BlendWithMask], [Combine3Images], [PickTexture]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **BlendFraction** (Single) | — |
+| **BlendFraction** (Single) | Index of the shown image. Fractional values blend between neighboring images. |
 | **Input** (Texture2D Required) | — |
 | **Resolution** (Int2) | — |
 

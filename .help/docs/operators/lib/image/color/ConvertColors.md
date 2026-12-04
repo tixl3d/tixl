@@ -2,9 +2,14 @@
 
 *in [Lib.image.color](README.md)*
 
-Converts between different color spaces. 
+Converts the colors of an image between RGB and the OKLab or LCh color spaces.
 
-Please note that for high precision (e.g. when converting back and forth between color spaces) you should change the render target format to 32bit.
+Working in these perceptual color spaces allows effects like smooth hue shifts or perceptually even brightness changes; convert back to RGB afterwards.
+
+Tips:
+- For precise round trips between color spaces, set OutputFormat to a 32-bit float format.
+
+AKA: colorspace, oklab, lch
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -12,7 +17,7 @@ Please note that for high precision (e.g. when converting back and forth between
 | **Texture2d** (Texture2D Required) | — |
 | **Mode** (Int32) | — |
 | **GenerateMipmaps** (Boolean) | — |
-| **OutputFormat** (Format) | — |
+| **OutputFormat** (Format) | Texture format of the result. Use a float format to keep negative and high-precision values. |
 
 ## Outputs
 | Name | Type |

@@ -2,15 +2,17 @@
 
 *in [Lib.numbers.floats.process](README.md)*
 
-Takes a <FloatList> and sums up the values of the given index range limits.
-This can be useful for beat detection on an FFT analysis.
-Also see [SoundInput], [DetectBpm], [DampPeakDecay].
+Sums up the values of a float list between two indices.
+
+The upper limit is exclusive. This can be useful for beat detection on an FFT analysis.
+
+See also: [AudioFrequencies], [DetectBpm], [DampPeakDecay]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **LowerLimit** (Int32) | — |
-| **UpperLimit** (Int32) | — |
+| **LowerLimit** (Int32) | Index of the first summed entry. |
+| **UpperLimit** (Int32) | Index after the last summed entry. Clamped to the list length. |
 | **Input** (List`1) | — |
 
 ## Outputs

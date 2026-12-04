@@ -2,24 +2,23 @@
 
 *in [Lib.mesh.modify](README.md)*
 
-Overwrites the existing UV coordinates with planar mapping.
+Overwrites the UV coordinates of a mesh with a planar projection.
 
-Becomes visible with [DrawMesh].
+The vertex positions are transformed by the Translate, Rotate, Scale and Stretch settings and projected along the Z axis. The result becomes visible when the mesh is drawn with a texture, e.g. with [DrawMesh].
 
-To manipulate existing UV Coordinates see [TransformMeshUVs].
+AKA: uv, projection, planar mapping
 
-
-Also see [ReprojectToUV].
+See also: [TransformMeshUVs], [ReprojectToUV]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Mesh** (MeshBuffers) | — |
 | **Translate** (Vector3) | Moves the position of the planar mapping |
-| **Rotate** (Vector3) | Rotates the planar mapping |
+| **Rotate** (Vector3) | Rotates the projection plane in degrees. |
 | **Stretch** (Vector3) | Scales the mapping of the individual axes |
 | **Scale** (Single) | Uniformly scales the mapping |
-| **ToTexCoord2** (Boolean) | — |
+| **ToTexCoord2** (Boolean) | Writes the projection to TexCoord2 instead of TexCoord. |
 
 ## Outputs
 | Name | Type |

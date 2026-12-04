@@ -2,15 +2,19 @@
 
 *in [Lib.numbers.float.basic](README.md)*
 
-Divides two float values and outputs the quotient / result as float
+Divides A by B.
 
-Also see: [Multiply] [Sum] etc.
+If B is 0, the result is NaN.
+
+AKA: divide, quotient
+
+See also: [Multiply], [Modulo]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **A** (Single Relevant) | Value to be divided / dividend |
-| **B** (Single Relevant) | Value that divides / divisor |
+| **A** (Single Relevant) | Dividend: the value to be divided. |
+| **B** (Single Relevant) | Divisor: the value A is divided by. |
 
 ## Outputs
 | Name | Type |

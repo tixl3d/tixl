@@ -2,10 +2,9 @@
 
 *in [Lib.field.analyze](README.md)*
 
-Visualizes the distance a field by drawing a plane with contour lines.
+Draws a plane that visualizes the distance of a field with contour lines.
 
-This plane can be rotated or moved through your field. This can be very useful to analyze and understand your field and inspect the Lipschitz continuity and potential problems for [RaymarchSDF].
-
+The plane can be moved and rotated through the field. This helps to understand a field, to inspect its Lipschitz continuity and to find causes of artifacts in [RaymarchField].
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -13,9 +12,9 @@ This plane can be rotated or moved through your field. This can be very useful t
 | **SdfField** (ShaderGraphNode Required) | — |
 | **Center** (Vector3) | — |
 | **Rotation** (Vector3) | — |
-| **Size** (Vector2) | — |
-| **LineColor** (Vector4) | — |
-| **Background** (Vector4) | — |
+| **Size** (Vector2) | Width and height of the plane in world units. |
+| **LineColor** (Vector4) | Color of the contour lines. |
+| **Background** (Vector4) | Color of the areas between the contour lines. |
 | **EnableZTest** (Boolean) | — |
 | **EnableZWrite** (Boolean) | — |
 

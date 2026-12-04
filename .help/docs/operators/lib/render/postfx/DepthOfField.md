@@ -2,21 +2,27 @@
 
 *in [Lib.render.postfx](README.md)*
 
-Adds a depth of field effect.
+Blurs a rendered image depending on the distance to a focus plane, simulating the depth of field of a camera lens.
 
-Hint: Use a [Locator] and its DistanceToCamera output to use automatic focus distance.
+It requires the color and depth buffer of the same [RenderTarget].
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+AKA: dof, bokeh, focus, defocus, lensblur
+
+Tips:
+- Use a [Locator] and its DistanceToCamera output for a visible focus target.
+- Temporarily increase Amount to make it easier to see which areas are in focus.
+
+See also: [MotionBlur], [ChromaticAbberation], [Glow], [Grain], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **TextureBuffer** (Texture2D Required) | — |
-| **DepthBuffer** (Texture2D Required) | — |
+| **TextureBuffer** (Texture2D Required) | Color buffer of the rendered scene, e.g. from [RenderTarget]. |
+| **DepthBuffer** (Texture2D Required) | Depth buffer of the same [RenderTarget]. |
 | **Amount** (Single) | Controls the intensity of the blur.<br/><br/>Areas that are further away from the focus point are proportionally more blurred. |
-| **FocusDistance** (Single) | Controls how far away from the camera the area is which is not affected by the blur.<br/><br/>ProTip: Use a higher "Amount" to make it easier to identify the area of your scene that are in focus. Or use a [Locator] to have a visual helper to define the FocusPoint. |
+| **FocusDistance** (Single) | Distance from the camera that stays sharp. |
 | **MaxSamples** (Int32) | Controls the fidelity of the effect.<br/>Higher numbers create smoother results at the cost of rendering speed. |
-| **NearFarRange** (Vector2) | Defines the near and far range of the scene which is affected by the effect. |
+| **NearFarRange** (Vector2) | Near and far clip planes used to linearize the depth buffer. Should match the clip planes of the camera. |
 
 ## Outputs
 | Name | Type |

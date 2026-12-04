@@ -2,20 +2,17 @@
 
 *in [Lib.flow.context](README.md)*
 
-Fetches a float variable from the context.
+Reads a string variable from the evaluation context.
 
-Use [SetStringVar] to set the variable further up the graph.
+The variable has to be set further right in the graph with [SetStringVar]. If it is not defined, FallbackDefault is returned.
 
-Important:
-If you're using this together with [Loop], don't forget to use 's' as the normalized progress variable.
-
-Example: [SetContextVariableExample]
+See also: [SetStringVar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **VariableName** (String) | The name of the variable we want to get the string value from. This is set using [SetString] |
-| **FallbackDefault** (String) | The String value that will used if there is no input |
+| **VariableName** (String) | Name of the context variable. The dropdown lists variables currently defined in the context. |
+| **FallbackDefault** (String) | Returned if the variable is not defined in the current context. |
 
 ## Outputs
 | Name | Type |

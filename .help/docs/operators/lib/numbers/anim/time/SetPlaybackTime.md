@@ -2,13 +2,11 @@
 
 *in [Lib.numbers.anim.time](README.md)*
 
-An advanced playback control that will move the current playhead to the defined time. 
+Moves the playhead to the given time.
 
+This can be useful in complex VJ setups. Setting the playback time frequently can interfere with user interactions like editing keyframes. Playback must be running for this operator to work.
 
-This can be useful in complex VJ setups. Only use this operator if you know what you're doing. 
-Setting the PlaybackTime frequently can interfere with user interactions like editing keyframes. 
-
-Note: For this operator to work, the playback must be running.
+See also: [FindKeyframes]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

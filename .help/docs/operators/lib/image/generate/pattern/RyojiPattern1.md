@@ -2,11 +2,13 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-Generates animated patterns inspired by Ryoji Ikeda. It subdivides the image into smaller and smaller segments and can produce a wide variety of effects. Please check the presets and the example.
+Generates animated patterns inspired by the work of Ryoji Ikeda by recursively subdividing the image into smaller segments.
 
-For a version with more options see: [RyojiPattern2]
+Check the presets and the example. For a version with more options see [RyojiPattern2].
 
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+AKA: ikeda, glitch, data, barcode
+
+See also: [SinForm], [ZollnerPattern], [FraserGrid], [Raster], [CheckerBoard], [RyojiPattern2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

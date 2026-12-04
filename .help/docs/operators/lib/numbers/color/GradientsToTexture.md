@@ -2,14 +2,18 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Generates a texture from a gradient
+Renders one or more gradients into a texture.
+
+Each gradient becomes one row (Horizontal) or one column (Vertical) of the texture.
+
+See also: [SampleGradient], [BuildGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Gradients** (Gradient) | Defines the color gradient |
-| **Resolution** (Int32) | Defines the size of the texture in pixels |
-| **Direction** (Int32) | Changes the direction of the texture |
+| **Gradients** (Gradient) | — |
+| **Resolution** (Int32) | Texture size in pixels along the gradient. |
+| **Direction** (Int32) | — |
 
 ## Outputs
 | Name | Type |

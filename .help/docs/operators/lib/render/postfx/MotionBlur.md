@@ -12,7 +12,9 @@ Place it after [TXAA] or [ScreenSpaceLighting], whose temporal history needs the
 
 Only what is visible on screen can smear, and rotations blur along straight lines. For exports use [RepeatFrame], which renders the scene several times per frame.
 
-Also see [DirectionalBlur], [DepthOfField]
+AKA: velocity blur, shutter
+
+See also: [RepeatFrame], [DirectionalBlur], [DepthOfField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -30,11 +32,3 @@ Also see [DirectionalBlur], [DepthOfField]
 |---|---|
 | **Output** | T3.Core.DataTypes.Texture2D |
 
-## How it works
-
-The blur is reconstructed in four passes, after McGuire et al., "A Reconstruction Filter for Plausible Motion Blur" (2012), with the jittered sampling from Jimenez, "Next Generation Post Processing in Call of Duty: Advanced Warfare" (2014):
-
-1. Each pixel's blur radius in pixels, from velocity or the camera motion, scaled by Shutter and limited by MaxBlur.
-2. The largest radius per tile. Tiles are at least 16 pixels and at least MaxBlur wide.
-3. The largest radius among each tile and its eight neighbors: every pixel whose blur can reach this one lies in that area.
-4. Each pixel samples along that dominant motion. Samples in front count where their own blur reaches the pixel; samples behind show through where the pixel's blur makes it transparent. Without motion nearby, the pass returns the pixel unchanged.

@@ -2,8 +2,8 @@
 
 ## Operators
 
-- [**Raster3dField**](Raster3dField.md) — Uses TiXL's Raymarching integration to generate a procedural raster 3D Texture that can be mapped onto meshes via [DrawMesh].
-- [**SubDivPattern3d**](SubDivPattern3d.md) — Generates a 3D pattern similar to [SubDivisionStretch].
+- [**Raster3dField**](Raster3dField.md) — Generates a 3D grid pattern as a color field.
+- [**SubDivPattern3d**](SubDivPattern3d.md) — Generates a pattern of randomly subdivided rectangles as a color field, similar to [SubdivisionStretch].
 
 ---
 

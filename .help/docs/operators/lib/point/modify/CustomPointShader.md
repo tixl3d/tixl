@@ -2,21 +2,11 @@
 
 *in [Lib.point.modify](README.md)*
 
-A very fast method of writing simple compute shaders to manipulate the connected points.
+Manipulates the points of a buffer with a short HLSL code fragment - a very fast way to write custom compute shaders.
 
-Each point has the following properties/attributes:
+Modify the prepared point `p` (Position, Rotation, Color, Scale, FX1/FX2). `idx` is the point index, `f` its normalized 0…1 position in the buffer. Helpers like SampleGradient(f), Biased(f) and quaternion functions are available. Explore the presets for examples.
 
-p.Position  // as float3
-p.Rotation // as quaternion
-p.FX1 // correspond to F1 for scaling and other effects.
-p.FX2 // correspond to F2
-p.Color // as float4
-p.Scale // as float3
-
-The following float values are initialized:
-
-i - index of the point
-f - a normalized float value of the index 0 ... 1.
+Full documentation: https://help.tixl.app/advanced/UsingCustomShaders/
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -36,8 +26,9 @@ f - a normalized float value of the index 0 ... 1.
 | **Count** (Int32) | — |
 | **ShaderResources** (ShaderResourceView) | — |
 | **ConstantBuffers** (Buffer) | — |
-| **TimeScale** (Single) | Warning if this is not enable to 0 the operator will no longer be cached. |
+| **TimeScale** (Single) | If not set to 0, the operator is updated every frame and no longer cached. |
 | **Field** (ShaderGraphNode) | — |
+| **UseSimBuffer** (Boolean) | Applies changes directly on the incoming buffer. This can be useful in combination with [PointSimulation].<br/>Check out the Flash Simulation preset example. |
 
 ## Outputs
 | Name | Type |

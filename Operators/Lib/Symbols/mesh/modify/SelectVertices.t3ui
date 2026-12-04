@@ -7,15 +7,15 @@
     {
       "InputId": "223cfd01-d3e3-402c-85af-1f493ea5f201"/*Scale*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2187.7202
+        "X": 910.4463,
+        "Y": 1789.008
       }
     },
     {
       "InputId": "6a8b0948-37ef-4013-803e-5288cbb0163a"/*Rotate*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2232.7202
+        "X": 910.4463,
+        "Y": 1649.008
       },
       "Min": -180.0,
       "Max": 180.0,
@@ -24,39 +24,39 @@
     {
       "InputId": "6c434ee8-f6e9-49cb-af39-878e4b8e490a"/*Threshold*/,
       "Position": {
-        "X": -883.1582,
-        "Y": 2597.019
+        "X": 1120.4463,
+        "Y": 2419.008
       },
       "Description": "Changes the coverage of the Zebra and Noise shapes."
     },
     {
       "InputId": "9fcdd319-5120-402b-ac8e-07aa711bdaf5"/*Center*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2097.72
+        "X": 910.4463,
+        "Y": 1579.008
       },
       "AddPadding": "True"
     },
     {
       "InputId": "a18f9440-ef80-4d7e-bf69-9e05f5825979"/*Stretch*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2142.7202
+        "X": 910.4463,
+        "Y": 1719.008
       }
     },
     {
       "InputId": "a7ed94cf-5038-4ad4-90b2-db6cb2cb142a"/*ClampResult*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2412.7205
+        "X": 980.44635,
+        "Y": 2209.008
       },
       "Description": "Clamps the resulting selection to 0..1."
     },
     {
       "InputId": "a9807f1e-bd65-4006-a42e-a1d8f67387f9"/*VolumeShape*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2322.7202
+        "X": 980.44635,
+        "Y": 2069.008
       },
       "GroupTitle": "Selection",
       "Description": "Shape of the selection volume.\n\nSphere and Box: the unit volume transformed by Center, Rotate, Scale and Stretch.\nPlane: selects everything below the XZ plane of the volume.\nZebra: repeating stripes along the Y axis of the volume.\nNoise: 3D simplex noise."
@@ -64,16 +64,16 @@
     {
       "InputId": "b0942a49-f562-4c46-9a10-3b4de8a3c5b2"/*Phase*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2547.7205
+        "X": 1120.4463,
+        "Y": 2349.008
       },
       "Description": "Shifts the Box, Zebra and Noise patterns; can be animated."
     },
     {
       "InputId": "b3230397-8052-4bd6-8ecb-747f62c1bb3d"/*FallOff*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2277.7202
+        "X": 1120.4463,
+        "Y": 1999.008
       },
       "Description": "Width of the soft transition at the border of the volume.",
       "AddPadding": "True"
@@ -81,8 +81,8 @@
     {
       "InputId": "c1223666-d19a-4fa5-96c6-3582e0a685d0"/*Strength*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2502.7205
+        "X": 1120.4463,
+        "Y": 2279.008
       },
       "GroupTitle": "Noise",
       "Description": "Scales the selection of the volume."
@@ -90,8 +90,8 @@
     {
       "InputId": "ca4fe7d8-5e78-493b-a209-3ee6be0d0a90"/*Mode*/,
       "Position": {
-        "X": -881.0754,
-        "Y": 2367.7205
+        "X": 980.44635,
+        "Y": 2139.008
       },
       "GroupTitle": "Advanced",
       "Description": "How the new selection is combined with the existing one.\n\nOverride: replaces it.\nAdd: adds the volume to it.\nSub: subtracts the volume from it.\nMultiply: multiplies it by the volume.\nInvert: selects the volume only where nothing was selected before."
@@ -100,8 +100,8 @@
       "InputId": "f1350cb5-d7c5-43ad-9e0c-4b0aa7a8c0e4"/*InputMesh*/,
       "Relevancy": "Required",
       "Position": {
-        "X": -450.06876,
-        "Y": 1449.7473
+        "X": 420.44626,
+        "Y": 1404.008
       }
     }
   ],
@@ -110,48 +110,48 @@
       "ChildId": "0565fbcc-bead-4089-800c-28ab6f2ea730",
       "SymbolName": "Lib.numbers.bool.convert.BoolToFloat",
       "Position": {
-        "X": -420.4781,
-        "Y": 2020.8527
+        "X": 1120.4463,
+        "Y": 2209.008
       }
     },
     {
       "ChildId": "071ad12b-71e8-4748-93a6-ee1fa454f7b0",
       "SymbolName": "Lib.mesh._._MeshBufferComponents",
       "Position": {
-        "X": 301.32544,
-        "Y": 1646.6719
+        "X": 560.4463,
+        "Y": 1404.008
       }
     },
     {
       "ChildId": "09da3ef6-2967-42a4-91cf-c0e8f3efd4cc",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
-        "X": 1063.4392,
-        "Y": 1950.9963
+        "X": 1400.4463,
+        "Y": 1404.008
       }
     },
     {
       "ChildId": "0bdb03f9-3f1b-4044-a1c8-10cc34158774",
       "SymbolName": "Lib.render.transform.Transform",
       "Position": {
-        "X": 1040.5486,
-        "Y": 2320.8179
+        "X": 1400.4463,
+        "Y": 1509.008
       }
     },
     {
       "ChildId": "137fb148-c010-486e-b285-645805ef065e",
       "SymbolName": "Lib.render._dx11.api.CalcDispatchCount",
       "Position": {
-        "X": 1000.4463,
-        "Y": 1485.2731
+        "X": 1330.4463,
+        "Y": 1719.008
       }
     },
     {
       "ChildId": "14a4137b-9c19-451c-bc58-92acfc1b525f",
       "SymbolName": "Lib.render._dx11.fxsetup.ExecuteBufferUpdate",
       "Position": {
-        "X": 1600.4463,
-        "Y": 1439.008
+        "X": 1750.4463,
+        "Y": 1369.008
       }
     },
     {
@@ -163,32 +163,32 @@
         "Y": 389.5396
       },
       "Position": {
-        "X": -28.199677,
-        "Y": 1597.5327
+        "X": 1330.4463,
+        "Y": 1824.008
       }
     },
     {
       "ChildId": "36f1e5cb-c204-44a7-901a-3f5c192df04e",
       "SymbolName": "Lib.render.gizmo.VisibleGizmos",
       "Position": {
-        "X": 1190.5486,
-        "Y": 2320.8179
+        "X": 1540.4463,
+        "Y": 1509.008
       }
     },
     {
       "ChildId": "481c0c70-55bb-4236-a890-bb4ddb22df0a",
       "SymbolName": "Lib.render.gizmo.DrawBoxGizmo",
       "Position": {
-        "X": 760.97595,
-        "Y": 2370.868
+        "X": 1400.4463,
+        "Y": 1474.008
       }
     },
     {
       "ChildId": "57648447-c1c5-46c8-997a-fcb4afebd5d2",
       "SymbolName": "Lib.numbers.int.basic.IntToFloat",
       "Position": {
-        "X": -420.4781,
-        "Y": 1964.8527
+        "X": 1120.4463,
+        "Y": 2139.008
       }
     },
     {
@@ -203,16 +203,16 @@
       "ChildId": "6a307b44-4599-4b85-b3d4-79a94d934b22",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
-        "X": 513.98676,
-        "Y": 1589.3789
+        "X": 770.4463,
+        "Y": 1404.008
       }
     },
     {
       "ChildId": "74a4cf76-e677-42f6-9955-cc7a21523ebd",
       "SymbolName": "Types.Values.IntValue",
       "Position": {
-        "X": 737.47766,
-        "Y": 2013.2914
+        "X": 1050.4463,
+        "Y": 1439.008
       }
     },
     {
@@ -227,64 +227,64 @@
       "ChildId": "9cf8df85-4aa9-4ee9-ad67-b89b823d00db",
       "SymbolName": "Lib.render._dx11.api.GetSRVProperties",
       "Position": {
-        "X": 683.5765,
-        "Y": 1497.2537
+        "X": 980.4463,
+        "Y": 1509.008
       }
     },
     {
       "ChildId": "a4c528fa-bcce-4d30-ac7c-710daa5c33b8",
       "SymbolName": "Lib.render._.TransformMatrix",
       "Position": {
-        "X": -616.02295,
-        "Y": 1620.8845
+        "X": 1120.4463,
+        "Y": 1824.008
       }
     },
     {
       "ChildId": "b31c7691-aa17-490b-9554-27b6f4890a2f",
       "SymbolName": "Types.Gfx.ComputeShaderStage",
       "Position": {
-        "X": 1300.4463,
-        "Y": 1439.008
+        "X": 1540.4463,
+        "Y": 1299.008
       }
     },
     {
       "ChildId": "b4db21a6-2ee7-4408-91e9-275850611186",
       "SymbolName": "Lib.numbers.int.basic.IntToFloat",
       "Position": {
-        "X": -420.4781,
-        "Y": 1908.8527
+        "X": 1120.4463,
+        "Y": 2069.008
       }
     },
     {
       "ChildId": "cde912a7-375c-430a-af4e-f814602c8e9b",
       "SymbolName": "Lib.numbers.float.basic.Multiply",
       "Position": {
-        "X": 760.97595,
-        "Y": 2426.868
+        "X": 1260.4463,
+        "Y": 1649.008
       }
     },
     {
       "ChildId": "d4f3dfa7-1489-4191-b1db-8223cb4aeb9e",
       "SymbolName": "Lib.flow.Execute",
       "Position": {
-        "X": 1450.4463,
-        "Y": 1439.008
+        "X": 1750.4463,
+        "Y": 1299.008
       }
     },
     {
       "ChildId": "e6412733-e00e-43c3-b828-44607fe4d369",
       "SymbolName": "Types.Gfx.StructuredBufferWithViews",
       "Position": {
-        "X": 887.47766,
-        "Y": 2013.2914
+        "X": 1190.4463,
+        "Y": 1404.008
       }
     },
     {
       "ChildId": "f01de02e-6397-4f98-b74d-470188231d01",
       "SymbolName": "Types.Gfx.ComputeShader",
       "Position": {
-        "X": 683.5765,
-        "Y": 1454.2537
+        "X": 1120.4463,
+        "Y": 1299.008
       }
     }
   ],

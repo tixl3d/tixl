@@ -2,9 +2,11 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-Renders a polygon shape similar to [Blob] or [RoundedRect].
+Renders a regular polygon shape with optionally rounded or curved edges.
 
-Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob]
+AKA: polygon, triangle, hexagon, star, shape
+
+See also: [NGonGradient], [Blob], [RoundedRect], [Rings], [RadialGradient], [LinearGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -12,17 +14,17 @@ Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blo
 | **Image** (Texture2D) | — |
 | **Fill** (Vector4) | — |
 | **Background** (Vector4) | — |
-| **Sides** (Single) | Defines the amount of sides |
-| **Radius** (Single) | Defines the radius |
-| **Curvature** (Single) | Defines if the outer line is convex or concave and can also invert the shape |
+| **Sides** (Single) | — |
+| **Radius** (Single) | — |
+| **Curvature** (Single) | Bends the edges outward (convex) or inward (concave). Extreme values can invert the shape. |
 | **Blades** (Single) | Offsets every second edge to create sharp corners |
-| **Feather** (Single) | Defines how sharp the outer edge of the object is rendered |
-| **Round** (Single) | Smoothes the whole shape |
-| **FeatherBias** (Single) | Defines the bias for the feather |
+| **Feather** (Single) | Width of the soft outer edge. 0 gives a hard edge. |
+| **Round** (Single) | Rounds the whole shape. |
+| **FeatherBias** (Single) | Weights the feathering toward the inner or outer side of the edge. |
 | **Position** (Vector2) | X/Y position, in relative units. |
 | **Rotate** (Single) | Rotates the object around its center |
 | **Resolution** (Int2) | Output resolution in pixels. Set to 0 for dynamic resolution. |
-| **BlendMode** (Int32) | Blend mode between the generated blob graphic and the background image, if one is provided. |
+| **BlendMode** (Int32) | Blend mode used to combine the shape with the connected Image. Ignored without an Image. |
 
 ## Outputs
 | Name | Type |

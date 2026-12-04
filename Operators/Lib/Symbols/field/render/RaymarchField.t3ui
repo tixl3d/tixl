@@ -218,6 +218,14 @@
       }
     },
     {
+      "ChildId": "5be35d2d-832e-4cf0-ac5d-48c656dc25a5",
+      "SymbolName": "Lib.render.shading._.GetShadowParameters",
+      "Position": {
+        "X": 852.9934,
+        "Y": 1103.5422
+      }
+    },
+    {
       "ChildId": "6fab49c8-3846-4d35-817f-40c2dc58be67",
       "SymbolName": "Lib.render.shading._.GetPbrParameters",
       "Position": {

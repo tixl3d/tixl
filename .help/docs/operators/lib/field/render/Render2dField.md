@@ -2,7 +2,9 @@
 
 *in [Lib.field.render](README.md)*
 
-Renders a 2d color field into a texture.
+Draws a 2D color field as a full-screen quad into the current render target.
+
+The field is sampled at the normalized screen coordinates (0..1). Only ColorField is used; the remaining parameters currently have no effect.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -20,7 +22,7 @@ Renders a 2d color field into a texture.
 | **Fog** (Single) | — |
 | **LightPos** (Vector3) | — |
 | **DistToColor** (Single) | — |
-| **ColorField** (ShaderGraphNode) | — |
+| **ColorField** (ShaderGraphNode) | The color field to draw. |
 
 ## Outputs
 | Name | Type |

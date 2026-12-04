@@ -4,12 +4,11 @@
 
 Generates a wide range of patterns of dots and lines.
 
-Connecting a texture to the Image input will allow the pattern to be influenced differently at different parts of the texture.
+The RGB channels of a connected Image can modulate dot size, line width and line ratio in different parts of the image.
 
-AKA: polkadot, pattern, grid, crosshair
+AKA: polkadot, dots, grid, crosshair, halftone
 
-
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+See also: [SinForm], [ZollnerPattern], [FraserGrid], [CheckerBoard], [RyojiPattern1], [RyojiPattern2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

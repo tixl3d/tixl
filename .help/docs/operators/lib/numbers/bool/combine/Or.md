@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.bool.combine](README.md)*
 
-Returns true if one of its inputs is true. Consider using [Any] if you want to test more than two booleans.
+Returns true if at least one input is true.
+
+See also: [Any], [And]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

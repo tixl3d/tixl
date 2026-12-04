@@ -2,11 +2,11 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-Simulates an imaging error of optical camera lenses that manifests itself as blurring or discoloration at the outer edges.
+Simulates the chromatic aberration of camera lenses, which blurs and splits colors towards the outer edges of the image.
 
-Also see [ChromaticDistortion]
+AKA: aberration, fringe, rgbsplit, lens
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+See also: [ChromaticDistortion], [MotionBlur], [DepthOfField], [Glow], [Grain], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

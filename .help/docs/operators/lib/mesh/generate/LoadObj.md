@@ -2,27 +2,24 @@
 
 *in [Lib.mesh.generate](README.md)*
 
-Loads a mesh from an obj. file by generating Vertex and Index buffers which can be rendered with [DrawMesh], [DrawMeshUnlit] and [DrawMeshHatched] among others.
-All surfaces must have valid UVs, otherwise they will appear black.
+Loads a mesh from a Wavefront .obj file.
 
-For a more comfortable import of 3d meshes (which also allows the import of already linked materials) use [LoadGltfScene] in combination with [DrawScene].
+The result can be rendered with [DrawMesh], [DrawMeshUnlit], [DrawMeshHatched] and others, or used as a source for points with [MeshVerticesToPoints] or [PointsOnMesh]. All surfaces must have valid UVs, otherwise they appear black. For importing meshes together with their materials use [LoadGltfScene] with [DrawScene].
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToDrawThings].
+AKA: import, model, wavefront
 
-It can also become the source for a particle system with [MeshVerticesToPoints] or [PointsOnMesh].
+See also: [CubeMesh], [CylinderMesh], [QuadMesh], [SphereMesh], [TorusMesh]
 
-To generate meshes procedurally with many adjustment options see [CubeMesh], [CylinderMesh], [QuadMesh], [SphereMesh] or [TorusMesh] etc.
-
-
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Path** (String) | Use "..." to select a Wavefront .obj file to import |
-| **UseGPUCaching** (Boolean) | Toggle GPU Caching |
-| **ClearGPUCache** (Boolean) | Enable and disable to clear GPU cache |
-| **SortVertices** (Int32) | Check to sort vertices |
-| **ScaleFactor** (Single) | Uniformly scales the loaded mesh |
+| **Path** (String) | Path to the Wavefront .obj file. |
+| **UseGPUCaching** (Boolean) | Shares the loaded mesh between all LoadObj operators using the same file. A cached mesh ignores later changes of ScaleFactor and SortVertices. |
+| **ClearGPUCache** (Boolean) | While enabled, the shared mesh cache is cleared on every update. |
+| **SortVertices** (Int32) | Sorts the vertex order along an axis, which affects the order of points created with [MeshVerticesToPoints]. Ignore keeps the file order. |
+| **ScaleFactor** (Single) | — |
 
 ## Outputs
 | Name | Type |

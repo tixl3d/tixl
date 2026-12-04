@@ -2,13 +2,19 @@
 
 *in [Lib.numbers.anim.time](README.md)*
 
-Triggers a bool if time was scrubbed back in the timeline by the user or by looping. Also known as: DidTimeChange.
+Returns true when the selected time jumped forward or backward by more than Threshold since the last frame.
+
+This can detect scrubbing back in the timeline or looping. The DeltaTime output returns the time difference to the last frame.
+
+AKA: DidTimeChange, rewind
+
+See also: [HasValueChanged]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Threshold** (Single) | — |
-| **Mode** (Int32) | — |
+| **Threshold** (Single) | Minimal time change in the selected time unit to count as a change. |
+| **Mode** (Int32) | - DidRewind: Time decreased.<br/>- DidAdvanced: Time increased.<br/>- DidChange: Time increased or decreased.<br/>- DidAdvancedWithMotionBlur: Like DidAdvanced, but ignores the additional motion blur render passes. |
 | **WhichTime** (Int32) | — |
 
 ## Outputs

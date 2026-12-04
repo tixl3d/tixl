@@ -6,16 +6,16 @@
     {
       "InputId": "342ae171-066e-47c7-871c-9b26e5ed3360"/*OverrideTime*/,
       "Position": {
-        "X": -160.29565,
-        "Y": 218.8483
+        "X": 51.70996,
+        "Y": 179.98062
       },
       "Description": "If connected, the clip is sampled at this time in seconds instead of the playback time."
     },
     {
       "InputId": "443aae80-dff3-49bf-bfa9-82f33ccaaa2d"/*Path*/,
       "Position": {
-        "X": -416.61496,
-        "Y": -2.4053345
+        "X": 129.02649,
+        "Y": -215.20361
       },
       "GroupTitle": "Gltf Scene",
       "Description": "Path to a .glb or .gltf file.",
@@ -25,8 +25,8 @@
     {
       "InputId": "b9ee9f01-0c73-45c7-a72d-5ce28cb56e3c"/*ClipIndex*/,
       "Position": {
-        "X": -112.02832,
-        "Y": 137.56836
+        "X": 51.70996,
+        "Y": 144.98062
       },
       "Description": "Index of the animation clip. Wraps around the number of clips."
     }
@@ -36,8 +36,8 @@
       "ChildId": "4a78396b-a8a8-437d-8aea-88b67a13ae24",
       "SymbolName": "Lib.render.scene.LoadGltfScene",
       "Position": {
-        "X": -276.61496,
-        "Y": -2.4053345
+        "X": 269.0265,
+        "Y": -215.20361
       }
     },
     {

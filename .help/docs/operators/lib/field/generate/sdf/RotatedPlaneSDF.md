@@ -2,14 +2,15 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-A plane defined by center and normal vector.
-This is similar to [PlaneSDF] but allows finer control.
+Generates an infinite plane defined by a point and a normal vector as an SDF.
+
+Similar to [PlaneSDF], but the normal can point in any direction. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | — |
-| **Normal** (Vector3) | — |
+| **Center** (Vector3) | Point on the plane. |
+| **Normal** (Vector3) | Direction the plane faces. It is normalized; everything behind the plane is inside. |
 
 ## Outputs
 | Name | Type |

@@ -2,32 +2,31 @@
 
 *in [Lib.field.render](README.md)*
 
-Renders the connected shader graph SDF.
+Renders an SDF field by raymarching it into the current render target.
 
-It uses the following [SetMaterial], [SetFog] and [PointLight] override. 
-It will correctly initialize the depth buffer so the output can be blended with other geometry like meshes.
+The field is shaded with the PBR material from [SetMaterial] (or colors from [SetSDFMaterial]), and uses the current [SetFog] and [PointLight] settings. With WriteDepth it writes to the depth buffer, so the result intersects correctly with meshes and other geometry.
 
-Please check out the examples.
+AKA: DrawField, DrawSDF, RaymarchSDF, raytrace
 
-Also known as DrawField, DrawSDF, DrawRaymarchField, RaymarchSDF
+See also: [VisualizeFieldDistance], [RaymarchPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **SdfField** (ShaderGraphNode Required) | — |
-| **Color** (Vector4) | A color multiplier. You could also use [SetSDFMaterial] or [SetMaterial] for this. |
+| **Color** (Vector4) | Color multiplier. Alternatively use [SetSDFMaterial] or [SetMaterial]. |
 | **AmbientOcclusion** (Vector4) | Will apply an ambient occlusion color depending on the AO Distance parameter.<br/>You can use the alpha channel to control the intensity.<br/>Also try light colors to add some kind of inner glow effect. |
 | **AoDistance** (Single) | Controls the distance and intensity of the Ambient Occlusion. |
-| **TextureScale** (Single) | Scale texture defined by the [SetMaterial]. |
-| **UVMapping** (Int32) | Provides various options to generate UVs for the field. |
+| **TextureScale** (Single) | Scales the texture defined by [SetMaterial]. |
+| **UVMapping** (Int32) | Defines how texture coordinates for [SetMaterial] are generated: global or local triplanar, or a planar projection in local space. |
 | **NormalSamplingD** (Single) | Defines the look-up distance when calculating the surface normal. This controls how sharp objects appear.<br/>Too small values will cause artifacts. Larger values will apply some sort of smoothing effect. |
 | **MaxSteps** (Single) | The number of raymarching steps. This has a major impact on the quality and performance. Normal values are between 50 and 150.<br/> |
 | **MinDistance** (Single) | The distance threshold when the raymarching is marked as completed. |
 | **MaxDistance** (Single) | A threshold after which the raymarching is aborted. |
 | **StepSize** (Single) | An initial scaling factor. Lowering this can be useful to reduce artifacts caused by invalid Lipschitz continuities (e.g. by applying noise). |
-| **DistToColor** (Single) | A minor factor that can help to reduce edge artifacts for compositing into the scene. |
-| **WriteDepth** (Boolean) | — |
-| **SpecularAA** (Single) | — |
+| **DistToColor** (Single) | Blends the edges of the surface into the background to reduce artifacts when compositing. |
+| **WriteDepth** (Boolean) | Writes the surface depth so the result can intersect with other geometry. |
+| **SpecularAA** (Single) | Increases roughness where normals change quickly to reduce flickering highlights. |
 
 ## Outputs
 | Name | Type |

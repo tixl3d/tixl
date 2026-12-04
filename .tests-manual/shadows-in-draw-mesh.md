@@ -70,6 +70,17 @@ that uses a texture with transparent parts.
 - The transform gizmo is drawn once, not a second time from the light's view.
 - The cut-out parts don't cast shadows (draws with alpha cut-off keep their pixel shader in the shadow pass).
 
+## Step: Raymarched fields
+
+**Action:**
+Add a [RaymarchField] with a [SphereSDF] above the plane, inside the same [SetShadow]. Try a [SpotLight], then a
+[DirectionalLight]. Then put a [Transform] above the [RaymarchField] and move it.
+
+**Expected:**
+- The raymarched sphere casts a shadow onto the plane and receives the shadow of the mesh sphere.
+- The directional shadow of the raymarched sphere has the sphere's shape and size, as for the mesh sphere.
+- With the [Transform], shadows and lighting move with the field. With WriteDepth off, the field casts no shadow.
+
 ## Step: Obsolete DrawMeshWithShadow and examples
 
 **Action:**

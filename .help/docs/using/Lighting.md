@@ -126,9 +126,9 @@ the effect's parameters.
 ## Shadows
 
 Put a [SetShadow] between the draws and a light, for example [DrawMesh] → [SetShadow] → [SpotLight]. It renders a
-shadow map from that light, and every [DrawMesh] inside it receives the shadow. All draws inside it cast shadows, but
-the other draw operators don't receive them. Without a [SetShadow], [DrawMesh] skips the shadow lookup and costs
-nothing extra.
+shadow map from that light, and every [DrawMesh] and [RaymarchField] inside it receives the shadow. All draws inside it
+cast shadows ([RaymarchField] only with WriteDepth on), but the other draw operators don't receive them. Without a
+[SetShadow], [DrawMesh] and [RaymarchField] skip the shadow lookup and cost nothing extra.
 
 In its default **FromLight** mode the shadow follows the light picked in SourceLight: "1st Light" is the light operator
 closest above [SetShadow], "2nd Light" the next one further up. Picking a light by name instead keeps the shadow on

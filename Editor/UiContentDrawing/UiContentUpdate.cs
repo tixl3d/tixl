@@ -19,9 +19,8 @@ internal static class UiContentUpdate
 {
     public static void SetupResourcesAndFontsWithScaling()
     {
-        // Prevent scale factor from being "actually" 0.0
-        if (UserSettings.Config.UiScaleFactor < 0.1f)
-            UserSettings.Config.UiScaleFactor = 0.1f;
+        // Also catches values set without the settings slider, e.g. by importing a previous version's settings.
+        UserSettings.ClampUiScaleFactor();
 
         // See https://stackoverflow.com/a/5977638
         // Read every frame: the display scale changes when the window is dragged onto a display with another scale.

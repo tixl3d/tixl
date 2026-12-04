@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.vec4](README.md)*
 
-Selects and switches between any of the connected colors
+Selects one of the connected colors by Index, like a switch.
 
-Useful combinations: [AColor], [SampleGradient]
+The Index wraps around the number of connections.
+
+See also: [SampleGradient], [PickVector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,26 +2,20 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural torus field which can be capped (with rounded edges).
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
-Also known as Cube SDF.
+Generates a torus that can be cut open to an arc, with rounded ends, as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [ChainLinkSDF], [FractalSDF].
-
-To use a mesh made of polygons refer to [TorusMesh].
+See also: [TorusSDF], [ChainLinkSDF], [TorusMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Fill** (Single) | Defines which part of the torus is capped.<br/>0.930 = the torus is completely capped<br/>3.218 = the torus is uncapped |
-| **Radius** (Single) | Defines the size of the ring |
-| **Thickness** (Single) | Defines the thickness of the ring |
-| **Axis** (Int32) | — |
+| **Center** (Vector3) | — |
+| **Fill** (Single) | Opening angle of the arc. Around 0.93 the ring disappears completely, around 3.22 it is closed. Values in between show an arc. |
+| **Radius** (Single) | Radius of the ring. |
+| **Thickness** (Single) | Radius of the ring's cross section. |
+| **Axis** (Int32) | Axis around which the ring is oriented. |
 
 ## Outputs
 | Name | Type |

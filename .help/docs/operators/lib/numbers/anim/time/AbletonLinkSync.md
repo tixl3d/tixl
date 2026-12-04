@@ -2,14 +2,13 @@
 
 *in [Lib.numbers.anim.time](README.md)*
 
-An experimental implementation of the Ableton Link synchronization.
+Synchronizes with Ableton Link sessions (experimental).
 
-This operator uses the library provided by Ableton to identify available Ableton Link sources and automatically connects to them.
-All instances of this operator share the same connection. To align the timing information provided by Link with Tooll's time units, we also provide various output timing formats.
+It uses the Ableton Link library to find available Link peers and connects to them automatically. All instances share the same connection. Several output formats map Link timing to TiXL time units.
 
-This operator can be combined with [SetPlaybackTime] or [SetBpm]. 
+If the connection is cancelled by the host or a client, a reconnect may need to be triggered.
 
-Note: if the connection is cancelled by the host or client, it might be necessary to trigger reconnect.
+See also: [SetPlaybackTime], [SetBpm]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,12 +2,11 @@
 
 *in [Lib.image.fx.glitch](README.md)*
 
-Takes the incoming image and applies an image effect that glitches and displaces parts of the image to mimic lossy signals, broken video files, codec glitches etc.
+Glitches and displaces rectangular parts of the incoming image to mimic lossy signals, broken video files and codec glitches.
 
-Vaguely similar Op: [SortPixelGlitch]
+AKA: datamosh, corrupt, glitch
 
-
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAbberation] [Glow] [Grain] [Blur]
+See also: [SortPixelGlitch], [GlitchQuick], [RgbTV], [MotionBlur], [DepthOfField], [ChromaticAbberation], [Glow], [Grain], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -15,9 +14,9 @@ Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAbberati
 | **Image** (Texture2D Required) | — |
 | **Rows** (Int32) | Defines how many glitch bars are generated vertically |
 | **Columns** (Int32) | Defines how many glitch bars are generated horizontally |
-| **Size** (Single) | Scales the size of the glitch elements<br/>High value can make this effect take a lot of resources |
+| **Size** (Single) | Scales the size of the glitch elements.<br/>High values can make this effect take a lot of resources. |
 | **Amount** (Single) | Defines the overall intensity of the effect |
-| **Threshold** (Single) | Defines based on the method which part of the image the effect is applied to |
+| **Threshold** (Single) | Defines which part of the image the effect is applied to, depending on Mode. |
 | **Stretch** (Vector2) | Scales the glitching bars<br/>X = width<br/>Y = height |
 | **Offset** (Vector2) | Randomly offsets the bars<br/>X = horizontally<br/>Y = vertically |
 | **Scatter** (Vector2) | Randomly scatters the position of the glitch elements |

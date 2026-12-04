@@ -63,7 +63,10 @@ foreach ($dep in $deps) {
 Write-Host "Bundling slangc $slangVersion..." -ForegroundColor Cyan
 $slangStaging = Join-Path ([System.IO.Path]::GetTempPath()) "tixl-slang-$slangVersion"
 if (Test-Path $slangStaging) { Remove-Item -Recurse -Force $slangStaging }
-Expand-Archive -Path (Join-Path $downloadsDir $slangZip) -DestinationPath $slangStaging
+# Not Expand-Archive: Windows PowerShell started from PowerShell 7 (iscc's Exec, run from a pwsh prompt) inherits its
+# PSModulePath and loads PowerShell 7's archive module, which calls a ZipFile overload .NET Framework lacks.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $downloadsDir $slangZip), $slangStaging)
 $slangTarget = "$root/Editor/bin/Release/net10.0/slang"
 if (Test-Path $slangTarget) { Remove-Item -Recurse -Force $slangTarget }
 New-Item -ItemType Directory -Force -Path "$slangTarget/bin" | Out-Null

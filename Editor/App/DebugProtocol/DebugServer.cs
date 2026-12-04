@@ -598,6 +598,19 @@ internal static class DebugServer
                 HandleGetBenchmarkHistory(request, context);
                 break;
 
+            case "exportOperatorDocs":
+            {
+                // Same as Development Tools > Documentation > Export as WIKI: writes the operator pages and index.json.
+                var result = Gui.UiHelpers.Wiki.ExportWikiDocumentation.ExportWiki();
+                context.SendOk(new JObject
+                                   {
+                                       ["exported"] = result.ExportedCount,
+                                       ["failed"] = result.FailedCount,
+                                       ["folder"] = result.Folder,
+                                   });
+                break;
+            }
+
             case "setFrameLatency":
             {
                 // 1 or 2 frames in flight; without a value it only reports.
@@ -2945,7 +2958,8 @@ internal static class DebugServer
             "stopAudioRecording", "startRender", "getRenderStatus", "cancelRender", "connect", "deleteOp",
             "pin", "setBypass", "outputSetup", "resetView", "reload", "stallMainThread", "setVSync",
             "releaseGpuResources", "setTargetFrameRate", "setFrameLatency", "layoutSelection",
-            "deleteSelection", "moveOperators", "undo", "redo", "setTime", "setPlayback", "runBenchmark", "getBenchmarkStatus", "getBenchmarkHistory"
+            "deleteSelection", "moveOperators", "undo", "redo", "setTime", "setPlayback", "runBenchmark", "getBenchmarkStatus", "getBenchmarkHistory",
+            "exportOperatorDocs"
         ];
 
     private static readonly List<string> _recentMessages = new(RecentMessageCapacity);

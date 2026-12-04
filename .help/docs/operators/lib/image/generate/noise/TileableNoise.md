@@ -2,24 +2,28 @@
 
 *in [Lib.image.generate.noise](README.md)*
 
-Generates a procedural fractal noise image effect also known as pink noise or fractional noise that can be used to create visual patterns that look like cloud, smoke, dust and scratches on film and similar
+Generates fractal Perlin noise that repeats seamlessly at the image borders.
 
-Available Noise Ops [WorleyNoise] [FractalNoise] [ShardNoise]
+Useful for textures that are repeated on surfaces or scrolled endlessly.
+
+AKA: perlin, seamless, tileable, clouds, fbm
+
+See also: [FractalNoise], [MakeTileableImage], [WorleyNoise]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **ColorA** (Vector4) | — |
 | **ColorB** (Vector4) | — |
-| **Detail** (Int32) | The base period of the repeated noise |
-| **Octaves** (Int32) | The complexity of the perline noise.<br/>I.e. the number of iterations the noise is computed. |
-| **Gain** (Single) | The gain factor for each iteration step. |
-| **Lacunarity** (Single) | The scale factor for each iteration step. |
-| **RandomPhase** (Single) | The 3rd coordinate of the 3d noise. Can be usedf for animations. |
+| **Detail** (Int32) | The base period of the repeated noise. |
+| **Octaves** (Int32) | Number of noise layers that are combined. |
+| **Gain** (Single) | Amplitude factor applied for each successive octave. |
+| **Lacunarity** (Single) | Frequency factor applied for each successive octave. |
+| **RandomPhase** (Single) | The third coordinate of the 3D noise. Can be used for animations. |
 | **Offset** (Vector2) | — |
 | **Contrast** (Single) | — |
 | **GainAndBias** (Vector2) | — |
-| **Scale** (Single) | An additional scale factor that WILL ADD SEAMS. |
+| **Scale** (Single) | An additional scale factor. Values other than 1 break the seamless tiling. |
 | **Resolution** (Int2) | — |
 | **GenerateMips** (Boolean) | — |
 | **OutputFormat** (Format) | — |

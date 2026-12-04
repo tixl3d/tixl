@@ -2,22 +2,17 @@
 
 *in [Lib.field.space](README.md)*
 
-Infinitely repeats the incoming field in every direction.
-Similar node: [RepeatFieldLimit]
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Repeats the incoming field infinitely along all three axes.
 
-Other nodes: [RepeatWithMirror], [PolarRepeat], [TwistField].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
+See also: [RepeatAxis], [RepeatFieldLimit], [RepeatFieldAtPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **Size** (Vector3) | — |
+| **Size** (Vector3) | Distance between the repetitions for each axis. |
 
 ## Outputs
 | Name | Type |

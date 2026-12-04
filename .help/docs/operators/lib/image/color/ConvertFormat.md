@@ -2,11 +2,11 @@
 
 *in [Lib.image.color](README.md)*
 
-Converts a texture into another format. This can be useful to speed up video file rendering or to fix unsupported texture formats for [PlayVideo].
+Copies a texture into another texture format.
 
-For fast video exporting use [B8G8R8A8_UNorm].
+This can be used to speed up video rendering or to fix texture formats that are not supported by other operators like [PlayVideo]. For fast video export use the B8G8R8A8_UNorm format.
 
-Please note: The ScaleImage is only experimental and will crop from the upper left corner.
+AKA: format, pixelformat
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -14,8 +14,8 @@ Please note: The ScaleImage is only experimental and will crop from the upper le
 | **Texture2d** (Texture2D Required) | — |
 | **Format** (Format) | — |
 | **GenerateMipMaps** (Boolean) | — |
-| **ScaleFactor** (Single) | — |
-| **Enable** (Boolean) | — |
+| **ScaleFactor** (Single) | Experimental: scales the size of the resulting texture. The image is not resampled but cropped from the upper left corner. |
+| **Enable** (Boolean) | If disabled, the input texture is passed through unchanged. |
 
 ## Outputs
 | Name | Type |

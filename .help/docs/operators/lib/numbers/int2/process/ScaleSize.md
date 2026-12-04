@@ -2,18 +2,18 @@
 
 *in [Lib.numbers.int2.process](README.md)*
 
-Uniformly scales/multiplies an int2 which is used for defining resolutions
+Scales an Int2 resolution by a uniform factor and an optional per-axis Stretch.
 
-For a similar operator with more settings see [ScaleResolution]
+Results are truncated to whole pixels and are not clamped.
 
-Also see [MakeResolution], [int2] etc.
+See also: [ScaleResolution], [MakeResolution], [Int2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **InputSize** (Int2) | Defines X and Y / Width and height of the resolution to be scaled |
-| **Stretch** (Vector2) | — |
-| **Scale** (Single) | Scale factor that is used to multiply the resolution |
+| **InputSize** (Int2) | — |
+| **Stretch** (Vector2) | Additional factor for width (X) and height (Y). |
+| **Scale** (Single) | — |
 
 ## Outputs
 | Name | Type |

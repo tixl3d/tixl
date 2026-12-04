@@ -2,15 +2,13 @@
 
 *in [Lib.point.transform](README.md)*
 
-An advanced op that transforms points into a curved space defined by another set of points.
+Transforms points into a curved space defined by another set of points.
 
-To understand what this op does, imagine a set of points within a "source space" of a certain extent and orientation. This operator bends the content of that space along a wire defined by a set of target points.
-After that, the source axis will be located on the line.
+Imagine a set of points within a "source space" of a certain extent and orientation. This operator bends the content of that space along a wire defined by a set of target points. After that, the source axis will be located on the line.
 
-This op requires a careful setup of the orientation of target points! Use [VisualizePoints] to make sure that the target points face with the z-axis along the line (i.e., "forward" or "tangential").
-You can use the [ResampleLinePoints] operator to recompute the orientation.
+This op requires a careful setup of the orientation of target points! Use [VisualizePoints] to make sure that the target points face with the z-axis along the line (i.e., "forward" or "tangential"). [ResampleLinePoints] can recompute the orientation.
 
-Similar to [MoveMeshToLinePoints]
+See also: [MoveMeshToPointLine]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

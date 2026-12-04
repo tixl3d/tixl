@@ -2,16 +2,13 @@
 
 *in [Lib.image.generate.noise](README.md)*
 
-Also called Voronoi noise and cellular noise.
-It allows creating nice textures, from organic to science fiction spaceship hull. 
+Generates cellular noise based on the distances to randomly placed feature points.
 
-It has various methods like:
-* Manhattan Worley
-* Chebyshev Worley
+The methods use different distance metrics (Euclidean, Manhattan, Chebyshev) and either the distance to the nearest point (F1) or the difference between the second-nearest and nearest point (F2-F1), which creates cell borders. It can be used for organic textures as well as technical surfaces. Combine it with [Steps] or [DetectEdges].
 
-Combine it with [Steps] or / and [DetectEdges] for example. 
+AKA: voronoi, cellular, cells
 
-Available Noise Ops [WorleyNoise] [FractalNoise] [ShardNoise]
+See also: [FractalNoise], [ShardNoise], [VoronoiCells]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -24,7 +21,7 @@ Available Noise Ops [WorleyNoise] [FractalNoise] [ShardNoise]
 | **Stretch** (Vector2) | — |
 | **Offset** (Vector2) | — |
 | **Phase** (Single) | — |
-| **Randomness** (Single) | — |
+| **Randomness** (Single) | Scales the random offsets of the feature points. 0 places them on a regular grid. |
 | **Clamping** (Vector2) | — |
 | **GainAndBias** (Vector2) | — |
 | **Method** (Int32) | — |

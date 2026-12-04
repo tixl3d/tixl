@@ -2,13 +2,15 @@
 
 *in [Lib.numbers.bool.logic](README.md)*
 
-Returns a boolean that gets reset to false on the next frame.
+Outputs true for a single frame, then automatically resets to false.
+
+AKA: bang, button, pulse, momentary, oneshot
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **BoolValue** (Boolean) | — |
-| **OnlyOnDown** (Boolean) | — |
+| **OnlyOnDown** (Boolean) | If disabled, the value stays true until the button is released. |
 | **ColorInGraph** (Vector4) | — |
 
 ## Outputs

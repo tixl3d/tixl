@@ -2,9 +2,9 @@
 
 ## Operators
 
-- [**EaseVec3**](EaseVec3.md) — [Ease] [SpringVec3] [DampVec3]
-- [**EaseVec3Keys**](EaseVec3Keys.md) — [EaseKeys] [EaseVec2Keys]
-- [**SpringVec3**](SpringVec3.md) — This is the vector 3 version of [Spring]
+- [**EaseVec3**](EaseVec3.md) — Eases toward the incoming Vector3 over Duration whenever it changes.
+- [**EaseVec3Keys**](EaseVec3Keys.md) — Applies an easing function between the keyframes of the animated Value input.
+- [**SpringVec3**](SpringVec3.md) — Follows the incoming Vector3 with a springy motion that can overshoot.
 
 ---
 

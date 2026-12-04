@@ -2,12 +2,12 @@
 
 ## Operators
 
-- [**JoinStringList**](JoinStringList.md) — Joins the members of a string with a separator.
-- [**KeepStrings**](KeepStrings.md) — Collects the input string to a list.
-- [**PickStringFromList**](PickStringFromList.md) — Can switch between different strings if the 'Fragments' output of a [SplitString] operator is used as an input
-- [**SplitString**](SplitString.md) — Splits a string by the provided separation character. Returns a List<string> that can be parsed with [PickFromStringList].
-- [**StringLength**](StringLength.md) — Counts the characters in a string and outputs the amount as a float
-- [**ZipStringList**](ZipStringList.md) — Zip two lists of strings, if the list sizes are differents, additional values of the longest are ignored
+- [**JoinStringList**](JoinStringList.md) — Joins the members of a string list with a separator.
+- [**KeepStrings**](KeepStrings.md) — Collects incoming strings into a list each time InsertTrigger is true.
+- [**PickStringFromList**](PickStringFromList.md) — Picks a string from a string list by index, e.g. from the Fragments output of [SplitString].
+- [**SplitString**](SplitString.md) — Splits a string at a separator character and returns a string list.
+- [**StringLength**](StringLength.md) — Returns the number of characters in a string as an int.
+- [**ZipStringList**](ZipStringList.md) — Interleaves two string lists (a1, b1, a2, b2, ...).
 
 ---
 

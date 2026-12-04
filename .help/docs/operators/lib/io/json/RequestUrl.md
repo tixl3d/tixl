@@ -4,11 +4,9 @@
 
 Loads a URL and outputs the source text as a string.
 
-Hint: The string contains what you see when you open the URL with a browser and select 'View Page Source'
+The string contains the same text a browser shows with "View Page Source".
 
-Useful combinations: [PickStringPart]
-
-Also see [LoadImageFromUrl] [GetAttributeFromJsonString]
+See also: [PickStringPart], [LoadImageFromUrl], [GetAttributeFromJsonString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

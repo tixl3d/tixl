@@ -2,11 +2,11 @@
 
 *in [Lib.image.fx.feedback](README.md)*
 
-Creates an afterglow effect for moving images just like the newer version [AfterGlow2]
+Creates an afterglow effect that leaves fading trails behind moving images. The newer [AfterGlow2] is recommended.
 
-Other Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAberration] [Glow] [Grain] [Blur]
+AKA: trails, echo, persistence
 
-All Feedback Ops: [FluidFeedback] [AdvancedFeedback] [AdvancedFeedback2]
+See also: [AfterGlow2], [FluidFeedback], [AdvancedFeedback], [AdvancedFeedback2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

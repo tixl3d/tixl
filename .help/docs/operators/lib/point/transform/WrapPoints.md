@@ -2,13 +2,17 @@
 
 *in [Lib.point.transform](README.md)*
 
-Wraps points within a boundary volume.
+Wraps point positions into a box: points leaving one side reappear on the opposite side.
+
+AKA: repeat, modulo, tile
+
+See also: [WrapPointPosition], [BoundPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Points** (BufferWithViews) | — |
-| **Position** (Vector3) | — |
+| **Position** (Vector3) | Center of the box. |
 | **Size** (Vector3) | — |
 
 ## Outputs

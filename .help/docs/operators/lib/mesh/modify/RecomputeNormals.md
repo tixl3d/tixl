@@ -2,13 +2,17 @@
 
 *in [Lib.mesh.modify](README.md)*
 
-Recalculates the normals (smoothing groups) of the surfaces of a mesh. For example, if these are changed by [DeformMesh] and similar operators
+Recomputes smooth vertex normals and tangents from the faces of a mesh.
+
+Useful after deformations like [DeformMesh] or [DisplaceMesh] that move vertices without updating their normals. Normals are averaged over all faces sharing a vertex, so split vertices (e.g. from [SplitMeshVertices]) result in flat shading.
+
+See also: [FlipNormals], [SplitMeshVertices]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **InputMesh** (MeshBuffers Required) | Mesh Input |
-| **RecomputeIndices** (Boolean) | Defines whether the indices should also be recalculated |
+| **InputMesh** (MeshBuffers Required) | — |
+| **RecomputeIndices** (Boolean) | Currently has no effect. |
 
 ## Outputs
 | Name | Type |

@@ -118,7 +118,12 @@
       "SymbolId": "d61d7192-9ca3-494e-91e2-10a530ee9375",
       "SymbolName": "Lib.render.gizmo.VisibleGizmos",
       "InputValues": [],
-      "Outputs": []
+      "Outputs": [
+        {
+          "Id": "6c29ce06-0512-4815-bc83-ab2e095c0455"/*VisibleGizmos*/,
+          "IsDisabled": true
+        }
+      ]
     },
     {
       "Id": "481c0c70-55bb-4236-a890-bb4ddb22df0a"/*DrawBoxGizmo*/,

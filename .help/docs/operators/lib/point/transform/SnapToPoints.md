@@ -2,7 +2,9 @@
 
 *in [Lib.point.transform](README.md)*
 
-Generate a new point buffer with points snapped to other points if the distance is below a threshold.
+Moves each point of PointsA towards the point with the same index in PointsB if their distance is below a threshold.
+
+See also: [BlendPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

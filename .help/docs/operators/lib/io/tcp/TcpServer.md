@@ -20,7 +20,7 @@ AKA: tcp, network, socket, server
 | **LocalIpAddress** (String) | The local IP address for the server to listen on. A dropdown shows available addresses. Using '0.0.0.0' will make the server listen on all available network interfaces. |
 | **Message** (String) | The message to be broadcast to all connected clients. |
 | **Port** (Int32) | The port number for the server to listen on. |
-| **PrintToLog** (Boolean) | If enabled, prints status information, connection events, sent/received data, and errors to the T3 log. Useful for debugging. |
+| **PrintToLog** (Boolean) | If enabled, prints status information, connection events, sent/received data, and errors to the TiXL log. Useful for debugging. |
 | **SendOnChange** (Boolean) | If enabled, the `Message` is sent automatically to all clients whenever its content changes. |
 | **SendTrigger** (Boolean) | A trigger to manually send the `Message` to all connected clients. The message is sent when this value changes from 0 to 1. |
 

@@ -30,7 +30,7 @@ Tips:
 | **Pan** (Single) | Target horizontal rotation (normalized -1..1). |
 | **Tilt** (Single) | Target vertical rotation (normalized -1..1). |
 | **Zoom** (Single) | Target zoom level (normalized 0..1). |
-| **PrintToLog** (Boolean) | Enables detailed logging to the T3 console for debugging connection or PTZ issues. |
+| **PrintToLog** (Boolean) | Enables detailed logging to the TiXL console for debugging connection or PTZ issues. |
 
 ## Outputs
 | Name | Type |

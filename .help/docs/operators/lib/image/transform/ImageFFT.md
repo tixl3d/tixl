@@ -2,17 +2,19 @@
 
 *in [Lib.image.transform](README.md)*
 
-Discrete Fourier Transform on 2d image. 
-RG, BA channels of the texture store two complex values
-texture size is expected to be pow2
+Computes the discrete Fourier transform of an image or its inverse.
+
+The RG and BA channels of the texture each store one complex value (real, imaginary). The texture size is expected to be a power of two.
+
+AKA: fourier, fft, frequency, spectrum
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
-| **Inverse** (Boolean) | Inverse transform |
-| **Direction** (Int32) | — |
-| **Normalization** (Int32) | Ortho will scale output by 1/sqrt(N)<br/>Backward will only scale inverse transform by 1/N<br/>Forward will only scale direct (forward) transform by 1/N |
+| **Inverse** (Boolean) | Computes the inverse transform from frequency space back to image space. |
+| **Direction** (Int32) | Transforms rows (Horizontal), columns (Vertical) or both. |
+| **Normalization** (Int32) | Ortho: scales both transforms by 1/sqrt(N).<br/>Backward: scales only the inverse transform by 1/N.<br/>Forward: scales only the forward transform by 1/N. |
 
 ## Outputs
 | Name | Type |

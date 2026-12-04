@@ -2,20 +2,25 @@
 
 *in [Lib.render.transform](README.md)*
 
-Moves, scales and rotates the sub graph. 
-Transform ops can be chained to add local pivots.
+Moves, rotates and scales the connected subgraph.
 
-Also see [HowToDraw3d] playground.
+Transform operators can be chained to build hierarchies and local pivots.
+
+AKA: xform, move, translate, rotate, scale
+
+See also: [Group], [RotateTowards], [RotateAroundAxis], [Shear]
+
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Command** (Command Required) | — |
-| **Translation** (Vector3) | Moves the incoming subgraph<br/><br/>X (-left / +right), <br/>Y (-down / +up), <br/>Z (-forward / +backwards)<br/> |
-| **Rotation** (Vector3) | Rotates the incoming subgraph around the following axes:<br/><br/>X: Horizontal axis<br/>Y: Vertical axis<br/>Z: Forward axis<br/> |
-| **Scale** (Vector3) | Scales the incoming subgraph in the following directions:<br/><br/>X: Width<br/>Y: Height<br/>Z: Depth<br/> |
-| **UniformScale** (Single) | Uniformly scales the incoming subgraph |
-| **Pivot** (Vector3) | Moves the pivot (center point) of the incoming subgraph:<br/><br/>X (-left / +right) <br/>Y (-down / +up) <br/>Z (-forward / +backwards)<br/><br/>The pivot point determines the location of the incoming subgraph gizmo. Transforming its location can make it easier to perform transformations around the position you want.<br/> |
+| **Command** (Command Required) | The subgraph to transform. |
+| **Translation** (Vector3) | Moves the subgraph. |
+| **Rotation** (Vector3) | Rotation in degrees around the x-axis (horizontal), y-axis (vertical) and z-axis (forward). |
+| **Scale** (Vector3) | Scales the subgraph along the individual axes. |
+| **UniformScale** (Single) | Uniformly scales the subgraph. |
+| **Pivot** (Vector3) | Center point for rotation and scaling. |
 
 ## Outputs
 | Name | Type |

@@ -2,14 +2,17 @@
 
 *in [Lib.numbers.floats.process](README.md)*
 
-Compares the current input value to the current damped value. If the input value is great, it is immediately used and no damping applied.
-If the input value is small, it is decaying slowly, similar to the peak indicators of equalizer visualizations.
+Follows rising values immediately and lets falling values decay slowly.
+
+This is similar to the peak indicators of equalizer visualizations.
+
+See also: [Damp], [DampFloatList]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Single) | — |
-| **Decay** (Single) | — |
+| **Decay** (Single) | Share of the remaining distance the value falls per frame at 60 fps. Higher values decay faster. |
 
 ## Outputs
 | Name | Type |

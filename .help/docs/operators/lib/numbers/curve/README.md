@@ -2,8 +2,8 @@
 
 ## Operators
 
-- [**CurvesToTexture**](CurvesToTexture.md) — Tip: Hold Shift for snapping. Press F to extend the view to the selection.
-- [**SampleCurve**](SampleCurve.md) — Creates a window in the 'graph' in which a curve editor with a single curve is created.
+- [**CurvesToTexture**](CurvesToTexture.md) — Samples one or more curves into a float texture that shaders can read as lookup tables.
+- [**SampleCurve**](SampleCurve.md) — Samples an editable curve at position U and outputs the value.
 
 ---
 

@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Converts a Vector3 into three individual values
+Splits a Vector3 into its X, Y and Z values.
 
-Opposite of [Vector3]
+For the opposite see [Vector3].
 
 ## Outputs
 | Name | Type |

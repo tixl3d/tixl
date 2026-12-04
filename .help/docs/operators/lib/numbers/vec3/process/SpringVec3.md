@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.vec3.process](README.md)*
 
-This is the vector 3 version of [Spring] 
+Follows the incoming Vector3 with a springy motion that can overshoot.
 
-Similar op: [SpringVec2] [DampVec3]
+This is the Vector3 version of [Spring].
+
+See also: [SpringVec2], [DampVec3], [EaseVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -12,7 +14,7 @@ Similar op: [SpringVec2] [DampVec3]
 | **Value** (Vector3 Required) | — |
 | **Tension** (Single) | — |
 | **Strength** (Single) | — |
-| **UseAppRunTime** (Boolean) | — |
+| **UseAppRunTime** (Boolean) | Use the application run time instead of the playback time. |
 
 ## Outputs
 | Name | Type |

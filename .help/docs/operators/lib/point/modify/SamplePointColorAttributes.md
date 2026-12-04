@@ -2,7 +2,9 @@
 
 *in [Lib.point.modify](README.md)*
 
-Use a texture to color the points. Same as [SamplePointAttributes] but for colors only
+Colors points by sampling an image at their positions.
+
+Variation of [AttributesFromImageChannels] for colors only.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

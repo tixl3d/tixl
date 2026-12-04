@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Defines a value that is multiplied onto the incoming Vec3
+Multiplies two Vector3 values component-wise and by a uniform factor.
+
+See also: [ScaleVector2], [NormalizeVector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.int2.process](README.md)*
 
-Converts an int2 to 4 single integers
+Splits an Int2 into Width and Height, and also outputs their product (Length) and Width / Height (AspectRatio).
 
-For the opposite see [Int2]
+For the opposite see [Int2].
+
+See also: [Vector2Components]
 
 ## Outputs
 | Name | Type |

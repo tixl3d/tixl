@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-Converts a Vector2 into two individual values
+Splits a Vector2 into its X and Y values.
 
-Opposite of [Vector2]
+For the opposite see [Vector2].
 
 ## Outputs
 | Name | Type |

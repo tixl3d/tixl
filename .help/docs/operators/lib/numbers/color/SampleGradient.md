@@ -2,22 +2,24 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Defines a gradient that can then be sampled into a color or used further by [GradientsToTexture] or other operators.
-Left-clicking the Gradient in the graph- or in the parameters window adds a color sample.
-Dragging a color sample to the lower border removes it.
+Defines a gradient and samples a color from it.
 
-The first output returns the sampled color.
-The second output the gradient structure.
+The first output returns the color at SamplePos, the second output the gradient itself, which can be used by [GradientsToTexture] or other operators.
 
-Right-click in the parameter window gradient to adjust interpolation mode or save presets.
+Tips:
+- Left-click on the gradient in the graph or parameter window to add a color step.
+- Drag a color step to the lower border to remove it.
+- Right-click the gradient in the parameter window to change the interpolation mode or save presets.
+
+See also: [BuildGradient], [DefineGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **SamplePos** (Single Relevant) | Defines which color is given out |
-| **Gradient** (Gradient) | Defines the color gradient<br/><br/>Left-click adds a new color sample<br/>Dragging the color sample down deletes it |
+| **SamplePos** (Single Relevant) | Normalized position (0…1) on the gradient. |
+| **Gradient** (Gradient) | — |
 | **OverrideInterpolation** (Boolean) | — |
-| **Interpolation** (Int32) | Defines how the color is interpolated between the different samples on the gradient |
+| **Interpolation** (Int32) | Interpolation between the color steps. Only used if OverrideInterpolation is enabled. |
 
 ## Outputs
 | Name | Type |

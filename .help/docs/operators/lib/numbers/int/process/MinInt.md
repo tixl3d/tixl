@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.int.process](README.md)*
 
-Outputs the minimum integer of the connected inputs.
+Outputs the smallest of the connected integers.
 
-To find a minimum float value, use [Clamp].
+If nothing is connected, the output is the largest possible int (2147483647).
+
+See also: [MaxInt], [ClampInt]
 
 ## Outputs
 | Name | Type |

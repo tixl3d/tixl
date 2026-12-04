@@ -4,7 +4,9 @@
 
 Multiplies two floats.
 
-Also see [Div] [Sum] etc.
+AKA: mul, times, product
+
+See also: [Div], [Sum]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,7 +2,9 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-Work in progress for a new edge detect like effect.
+Work in progress. Simulates physarum-like agents that move across an effect texture and leave colored trails, creating an edge-detect-like look.
+
+See also: [DetectEdges]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

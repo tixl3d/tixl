@@ -2,7 +2,13 @@
 
 *in [Lib.image.fx.feedback](README.md)*
 
-A port of 'simple detailed fluid' from 'https://www.shadertoy.com/view/sl3Szs' by Lomateron.
+Simulates a simple 2D fluid of colored mass in a compute shader. A port of "simple detailed fluid" (https://www.shadertoy.com/view/sl3Szs) by Lomateron.
+
+An optional FxTexture can push the simulation. [SimpleLiquid2] is the newer version with more controls.
+
+AKA: fluid, liquid, simulation
+
+See also: [SimpleLiquid2], [FluidFeedback]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

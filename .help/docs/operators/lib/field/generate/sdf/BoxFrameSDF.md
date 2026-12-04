@@ -2,22 +2,19 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural Box Frame field which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
-Can be used with [RepeatFieldLimit] to generate a chain.
+Generates the edges of a box as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators. Use [RepeatFieldLimit] to build chains or lattices.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [OctahedronSDF], [PyramidSDF].
+See also: [BoxSDF], [OctahedronSDF], [PyramidSDF]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Position in space |
-| **Size** (Vector3) | Defines the size of the box<br/>x = width<br/>y = height<br/>z = depth |
-| **UniformScale** (Single) | Scales uniformly in all directions |
-| **Thickness** (Single) | Defines how thick is the frame |
+| **Center** (Vector3) | — |
+| **Size** (Vector3) | Width, height and depth of the box. |
+| **UniformScale** (Single) | Multiplies Size. |
+| **Thickness** (Single) | Thickness of the frame bars. |
 
 ## Outputs
 | Name | Type |

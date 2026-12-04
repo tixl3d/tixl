@@ -2,12 +2,11 @@
 
 *in [Lib.flow](README.md)*
 
-Performs a sequence of drawing operations and then restores the graphics context. You can use it for grouping or activating and deactivating parts of your graphs.
+Executes the connected commands and then restores the graphics context. It can be used for grouping or activating and deactivating parts of graphs.
 
-Since [Execute] itself does nothing, you can also use it to name things by inserting it into the graph and setting the instance name by pressing Enter.
+Since [Execute] itself does nothing, it can also be used to label parts of a graph by inserting it and setting its instance name.
 
-An alternative to [Execute] is [Group], which can also have a translation and multiple input connections.
-
+See also: [Group] (which also has a transform)
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

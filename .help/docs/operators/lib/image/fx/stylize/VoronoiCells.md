@@ -2,20 +2,22 @@
 
 *in [Lib.image.fx.stylize](README.md)*
 
-Creates a Voronoi cell pattern based on an incoming image.
+Creates a Voronoi cell pattern where each cell is filled with the color of the incoming image at its location.
 
-For similar effects or interesting combinations see: [MosaicTiling] [VoronoiCells] [SubdivisionStretch] [HoneyCombTiles] [TriangleGridTransition] [Dither] [AsciiRender]
+AKA: voronoi, cells, worley, stainedglass, crystallize
+
+See also: [MosiacTiling], [SubdivisionStretch], [HoneyCombTiles], [Dither], [AsciiRender]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
-| **EdgeColor** (Vector4) | Defines the color of the edges |
-| **Background** (Vector4) | — |
-| **Scale** (Single) | Defines the scaling of the effect / the amount of Voronoi cells visible |
-| **EdgeWidth** (Single) | Defines the thickness of the edges |
-| **Resolution** (Int2) | Defines the resolution of the output image |
-| **Phase** (Single) | — |
+| **EdgeColor** (Vector4) | Color of the edges. |
+| **Background** (Vector4) | Multiplied with the cell colors. |
+| **Scale** (Single) | Size of the effect. Controls the number of visible cells. |
+| **EdgeWidth** (Single) | Thickness of the edges. |
+| **Resolution** (Int2) | Overrides the output resolution. |
+| **Phase** (Single) | Moves the cell centers. Animate it for wobbling cells. |
 
 ## Outputs
 | Name | Type |

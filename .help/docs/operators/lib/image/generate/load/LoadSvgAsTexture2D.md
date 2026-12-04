@@ -2,20 +2,23 @@
 
 *in [Lib.image.generate.load](README.md)*
 
-Loads a SVG file as a Texture2D.
-Note: This is a rasterization of a SVG (Scalable Vector Graphics).
-You shall not animate its parameters. 
+Rasterizes an SVG vector file into a texture.
 
+The SVG is converted into pixels when loaded, so animating its parameters is slow.
+
+AKA: svg, vector, illustrator
+
+See also: [LoadImage]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Path** (String) | — |
-| **Resolution** (Int2) | If width or height is zero, the image is scaled preserving the aspect ratio, if both are zero it'll use requested resolution height and keep aspect ratio.  |
-| **UseViewBox** (Boolean) | — |
-| **Scale** (Single) | Works on viewbox resolution |
-| **SplitToLayers** (Boolean) | Attempt to access the different layers of your vector design |
-| **SelectLayerRange** (Int2) | 0,1 means layers at index 0 and 1 (first two layers)<br/>1,5 means layers at indices 1,2,3,4,5 |
+| **Resolution** (Int2) | Output resolution. If width or height is 0, the image is scaled preserving the aspect ratio. If both are 0, the requested resolution height is used. Ignored if UseViewBox is enabled. |
+| **UseViewBox** (Boolean) | Uses the view box size of the SVG (multiplied by Scale) as resolution instead of Resolution. |
+| **Scale** (Single) | Scale factor applied to the view box size of the SVG. Only used if UseViewBox is enabled. |
+| **SplitToLayers** (Boolean) | Renders only the layers within SelectLayerRange. |
+| **SelectLayerRange** (Int2) | First and last layer index to render if SplitToLayers is enabled.<br/>E.g. 0,1 renders the first two layers; 1,5 renders the layers 1 to 5. |
 
 ## Outputs
 | Name | Type |

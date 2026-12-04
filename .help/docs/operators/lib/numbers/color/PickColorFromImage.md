@@ -2,14 +2,18 @@
 
 *in [Lib.numbers.color](README.md)*
 
-Gets the color of a certain position in the texture
+Returns the color of a texture at the given position.
+
+The texture is copied back from the GPU to the CPU, which can be slow for large images.
+
+See also: [SampleGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputImage** (Texture2D Required) | — |
-| **Position** (Vector2) | Defines the point of the image whose color is output on the X and Y axis.<br/>X: 0 Left / 1 Right<br/>Y: 0 Top / 1 Bottom |
-| **AlwaysUpdate** (Boolean) | If activated, the incoming image is constantly updated. Helpful if the image is not static but changes over time (video / animation etc.) |
+| **Position** (Vector2) | Normalized position in the image.<br/>X: 0 left … 1 right<br/>Y: 0 top … 1 bottom |
+| **AlwaysUpdate** (Boolean) | If enabled, the image is read back every frame. Needed for images that change over time (video, animation). |
 
 ## Outputs
 | Name | Type |

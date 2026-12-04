@@ -1,14 +1,18 @@
 #nullable enable
+using System.Diagnostics.CodeAnalysis;
 using ImGuiNET;
 using T3.Core.Operator;
 using T3.Core.DataTypes.Vector;
 using T3.Core.Operator.Interfaces;
+using T3.Core.Operator.Slots;
 using T3.Core.Resource.ShaderCompiling;
 using T3.Core.Utils;
 using T3.Editor.Gui.Input;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Gui.UiHelpers;
+using T3.Editor.Gui.Windows;
 using T3.Editor.UiModel.InputsAndTypes;
+using T3.Editor.UiModel.ProjectHandling;
 
 namespace T3.Editor.Gui.InputUi.SimpleInputUis;
 
@@ -18,69 +22,134 @@ namespace T3.Editor.Gui.InputUi.SimpleInputUis;
 /// template it can also show the source that was actually compiled, read-only and with its own line numbers, because
 /// a problem outside the snippet can only be found there.
 /// </summary>
+/// <remarks>
+/// Pinning turns the popup into a floating window that stays open when clicking elsewhere and keeps editing its
+/// operator when the selection changes, so the graph and the output can be used next to it.
+/// </remarks>
 [HelpUiID("CodeEditorPopup")]
-internal static class CodeEditorPopup
+internal sealed class CodeEditorPopup
 {
+    /** Edits a pinned operator's input. Stores the instance path, so it survives reloads and selection changes. */
+    private sealed class PinnedEditor(CodeEditorPopup editor, IReadOnlyList<Guid> instancePath, ProjectView? projectView, Guid inputId,
+                                      string inputName, string language, string operatorName, Vector2 position, string windowId)
+    {
+        public readonly CodeEditorPopup Editor = editor;
+        public readonly IReadOnlyList<Guid> InstancePath = instancePath;
+        public readonly Guid InputId = inputId;
+        public readonly string InputName = inputName;
+        public readonly string Language = language;
+        public readonly string OperatorName = operatorName;
+        public readonly string WindowId = windowId;
+
+        /** Where the window was last drawn, so a newly pinned editor can avoid covering it. */
+        public Vector2 Position = position;
+
+        public bool IsPlacementPending = true;
+        public bool IsFocusRequested;
+
+        /** Falls back to the focused project, so the pin survives closing and reopening the project. */
+        public bool TryResolveInput([NotNullWhen(true)] out Instance? instance, [NotNullWhen(true)] out InputSlot<string>? inputSlot)
+        {
+            instance = null;
+            if (_projectView is { GraphView.Destroyed: false })
+                instance = _projectView.Structure.GetInstanceFromIdPath(InstancePath);
+
+            if (instance == null && ProjectView.Focused is { } focused)
+            {
+                instance = focused.Structure.GetInstanceFromIdPath(InstancePath);
+                if (instance != null)
+                    _projectView = focused;
+            }
+
+            inputSlot = null;
+            if (instance == null)
+                return false;
+
+            foreach (var slot in instance.Inputs)
+            {
+                if (slot.Id != InputId)
+                    continue;
+
+                inputSlot = slot as InputSlot<string>;
+                break;
+            }
+
+            return inputSlot != null;
+        }
+
+        private ProjectView? _projectView = projectView;
+    }
+
+    private readonly record struct ReopenRequest(CodeEditorPopup Editor, Vector2 Position);
+
+    /// <param name="TargetLine">The line to jump to, counted in the code or in the compiled source; 0 when it can't be shown.</param>
+    private readonly record struct Problem(bool IsError, string Label, string Text, int TargetLine, bool IsInCompiledSource, string? Note);
+
     /// <summary>Must be called in the same ImGui ID scope as <see cref="Draw"/>.</summary>
     public static void Open(Instance instance, Guid inputId, Vector2 position)
     {
+        foreach (var pinned in _pinnedEditors)
+        {
+            if (pinned.InputId != inputId || !instance.InstancePath.SequenceEqual(pinned.InstancePath))
+                continue;
+
+            pinned.IsFocusRequested = true;
+            return;
+        }
+
         ImGui.OpenPopup(PopupId);
         ImGui.SetNextWindowPos(position);
-        _instanceId = instance.SymbolChildId;
-        _inputId = inputId;
-        _showCompiledSource = false;
-        _pendingCursorLine = 0;
-        _scrollToLine = 0;
-        _hasUnfinishedEdit = false;
+        _popup.Reset(instance.SymbolChildId, inputId);
     }
 
     /// <param name="status">The problem shown below the inline field; listed when the compiler's own list isn't available.</param>
     public static InputEditStateFlags Draw(Instance instance, Guid inputId, string inputName, string language, ref string value,
                                            InputStatus? status)
     {
-        if (instance.SymbolChildId != _instanceId || inputId != _inputId)
+        if (_reopenRequest is { } request && request.Editor._instanceId == instance.SymbolChildId && request.Editor._inputId == inputId)
+        {
+            _reopenRequest = null;
+            _popup = request.Editor;
+            ImGui.OpenPopup(PopupId);
+            ImGui.SetNextWindowPos(request.Position);
+        }
+
+        var editor = _popup;
+        if (instance.SymbolChildId != editor._instanceId || inputId != editor._inputId)
             return InputEditStateFlags.Nothing;
 
-        var scale = T3Ui.UiScaleFactor;
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8, 8) * scale);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8, 8) * T3Ui.UiScaleFactor);
         // NoMove: a press in the corner resizes instead of moving; the header moves the popup explicitly.
         var isOpen = ImGui.BeginPopup(PopupId, ImGuiWindowFlags.NoMove);
         ImGui.PopStyleVar();
         if (!isOpen)
         {
             // Closing removes the field before it can report the end of an edit, which would leave it out of undo.
-            if (!_hasUnfinishedEdit)
+            if (!editor._hasUnfinishedEdit)
                 return InputEditStateFlags.Nothing;
 
-            _hasUnfinishedEdit = false;
+            editor._hasUnfinishedEdit = false;
             return InputEditStateFlags.Finished;
         }
 
-        var hasCompiledSource = CodeInputStatus.TryGetCompiledSource(instance, inputId, out var compiledSource, out var firstLine,
-                                                                     out var diagnostics);
-        if (!hasCompiledSource)
-            _showCompiledSource = false;
+        var editResult = editor.DrawContent(instance, inputId, inputName, language, null, ref value, status, isReadOnly: false,
+                                            out var isPinToggled);
+        var shouldClose = ImGui.IsKeyPressed(ImGuiKey.Escape, false);
+        if (isPinToggled)
+        {
+            _pinnedEditors.Add(new PinnedEditor(editor, instance.InstancePath, ProjectView.Focused, inputId, inputName, language,
+                                                instance.SymbolChild?.ReadableName ?? instance.Symbol.Name,
+                                                FindFreePinPosition(ImGui.GetWindowPos()), $"##pinnedCodeEditor{_pinnedWindowCount++}"));
+            _popup = new CodeEditorPopup { _size = editor._size };
+            shouldClose = true;
+        }
 
-        var snippetLineCount = CountLines(value);
-        UpdateProblems(diagnostics, status, firstLine, snippetLineCount);
-
-        var width = MathF.Round(_size.X * scale);
-        DrawHeader(width, inputName, language, hasCompiledSource);
-        FormInputs.AddVerticalSpace(4);
-
-        DrawUtils.ClaimEscapeFromTextInputs();
-        var editResult = DrawCode(width, MathF.Round(_size.Y * scale), ref value, compiledSource, firstLine, snippetLineCount);
-        FormInputs.AddVerticalSpace(4);
-        DrawProblems(width);
-
-        CustomComponents.DrawPopupResizeGrip(ref _size, MinSize, ref _isResizing);
-
-        if (ImGui.IsKeyPressed(ImGuiKey.Escape, false))
+        if (shouldClose)
         {
             ImGui.CloseCurrentPopup();
-            if (_hasUnfinishedEdit)
+            if (editor._hasUnfinishedEdit)
             {
-                _hasUnfinishedEdit = false;
+                editor._hasUnfinishedEdit = false;
                 editResult |= InputEditStateFlags.Finished;
             }
         }
@@ -89,7 +158,153 @@ internal static class CodeEditorPopup
         return editResult;
     }
 
-    private static void DrawHeader(float width, string inputName, string language, bool hasCompiledSource)
+    /// <summary>
+    /// Draws the pinned editors as floating windows. Call once per frame after the windows, so an unpinned editor can
+    /// return to its popup when the parameter window draws that operator in the next frame.
+    /// </summary>
+    public static void DrawPinned()
+    {
+        _reopenRequest = null;
+        for (var index = _pinnedEditors.Count - 1; index >= 0; index--)
+        {
+            if (!DrawPinnedEditor(_pinnedEditors[index]))
+                _pinnedEditors.RemoveAt(index);
+        }
+    }
+
+    /// <returns>False when the editor was unpinned.</returns>
+    private static bool DrawPinnedEditor(PinnedEditor pinned)
+    {
+        // An operator that can't be found, e.g. after deleting it, keeps its pin and returns with an undo.
+        if (!pinned.TryResolveInput(out var instance, out var inputSlot))
+            return true;
+
+        var editor = pinned.Editor;
+        var input = inputSlot.Input;
+        if (input.IsDefault)
+            input.Value.Assign(input.DefaultValue);
+
+        if (pinned.IsPlacementPending)
+        {
+            ImGui.SetNextWindowPos(pinned.Position);
+            pinned.IsPlacementPending = false;
+        }
+
+        if (pinned.IsFocusRequested)
+        {
+            ImGui.SetNextWindowFocus();
+            pinned.IsFocusRequested = false;
+        }
+
+        var style = ImGui.GetStyle();
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, style.Colors[(int)ImGuiCol.PopupBg]);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8, 8) * T3Ui.UiScaleFactor);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, style.PopupRounding);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, style.PopupBorderSize);
+        var isVisible = ImGui.Begin(pinned.WindowId, PinnedWindowFlags);
+        ImGui.PopStyleVar(3);
+        ImGui.PopStyleColor();
+
+        var isStillPinned = true;
+        if (isVisible)
+        {
+            pinned.Position = ImGui.GetWindowPos();
+            var hasStatus = CodeInputStatus.TryGet(instance, pinned.InputId, out var status);
+            ref var value = ref inputSlot.TypedInputValue.Value;
+            value ??= string.Empty;
+
+            var editState = editor.DrawContent(instance, pinned.InputId, pinned.InputName, pinned.Language, pinned.OperatorName,
+                                               ref value, hasStatus ? status : null, inputSlot.HasInputConnections, out var isPinToggled);
+
+            if (ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows) && ImGui.IsKeyPressed(ImGuiKey.Escape, false))
+            {
+                // Leaves the field like a click elsewhere would; its edit then finishes in the next frame.
+                ImGui.SetWindowFocus(null!);
+            }
+
+            if (isPinToggled)
+            {
+                if (editor._hasUnfinishedEdit)
+                {
+                    editor._hasUnfinishedEdit = false;
+                    editState |= InputEditStateFlags.Finished;
+                }
+
+                _reopenRequest = new ReopenRequest(editor, ImGui.GetWindowPos());
+                isStillPinned = false;
+            }
+
+            if (editState != InputEditStateFlags.Nothing)
+                ParameterWindow.HandleInputEditState(instance, inputSlot, editState);
+        }
+
+        ImGui.End();
+        return isStillPinned;
+    }
+
+    /** Steps down and right past pinned editors at the same place, since popups of different operators open at the same row. */
+    private static Vector2 FindFreePinPosition(Vector2 position)
+    {
+        var step = MathF.Round(ImGui.GetFrameHeight());
+        var isTaken = true;
+        while (isTaken)
+        {
+            isTaken = false;
+            foreach (var pinned in _pinnedEditors)
+            {
+                if (Vector2.DistanceSquared(pinned.Position, position) >= step * step / 4)
+                    continue;
+
+                position += new Vector2(step);
+                isTaken = true;
+                break;
+            }
+        }
+
+        return position;
+    }
+
+    private void Reset(Guid instanceId, Guid inputId)
+    {
+        _instanceId = instanceId;
+        _inputId = inputId;
+        _showCompiledSource = false;
+        _pendingCursorLine = 0;
+        _scrollToLine = 0;
+        _hasUnfinishedEdit = false;
+    }
+
+    /// <param name="operatorName">Shown in the header while pinned, because the editor no longer follows the selection.</param>
+    private InputEditStateFlags DrawContent(Instance instance, Guid inputId, string inputName, string language, string? operatorName,
+                                            ref string value, InputStatus? status, bool isReadOnly, out bool isPinToggled)
+    {
+        var hasCompiledSource = CodeInputStatus.TryGetCompiledSource(instance, inputId, out var compiledSource, out var firstLine,
+                                                                     out var diagnostics);
+        if (!hasCompiledSource)
+            _showCompiledSource = false;
+
+        var snippetLineCount = CountLines(value);
+        UpdateProblems(diagnostics, status, firstLine, snippetLineCount);
+
+        var scale = T3Ui.UiScaleFactor;
+        var width = MathF.Round(_size.X * scale);
+        isPinToggled = DrawHeader(width, inputName, language, operatorName, hasCompiledSource);
+        FormInputs.AddVerticalSpace(4);
+
+        // A pinned editor only claims the key while its field is active, so Esc keeps working elsewhere.
+        if (operatorName == null || (ImGui.IsAnyItemActive() && ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows)))
+            DrawUtils.ClaimEscapeFromTextInputs();
+
+        var editResult = DrawCode(width, MathF.Round(_size.Y * scale), ref value, compiledSource, firstLine, snippetLineCount, isReadOnly);
+        FormInputs.AddVerticalSpace(4);
+        DrawProblems(width);
+
+        CustomComponents.DrawPopupResizeGrip(ref _size, MinSize, ref _isResizing);
+        return editResult;
+    }
+
+    /// <returns>True when the pin was clicked.</returns>
+    private bool DrawHeader(float width, string inputName, string language, string? operatorName, bool hasCompiledSource)
     {
         var rowStart = ImGui.GetCursorScreenPos();
         var iconSize = new Vector2(ImGui.GetFrameHeight());
@@ -106,18 +321,38 @@ internal static class CodeEditorPopup
             ImGui.PopStyleColor();
         }
 
+        if (operatorName != null)
+        {
+            ImGui.SameLine();
+            ImGui.PushStyleColor(ImGuiCol.Text, UiColors.TextMuted.Rgba);
+            ImGui.TextUnformatted(operatorName);
+            ImGui.PopStyleColor();
+        }
+
+        var isPinned = operatorName != null;
+        var pinLeft = rowStart.X + width - iconSize.X;
+        ImGui.SameLine();
+        ImGui.SetCursorScreenPos(new Vector2(pinLeft, rowStart.Y));
+        var isPinToggled = CustomComponents.IconButton(Icon.Pin, iconSize,
+                                                       isPinned ? CustomComponents.ButtonStates.Activated : CustomComponents.ButtonStates.Default);
+        CustomComponents.TooltipForLastItem(isPinned ? "Unpin" : "Pin",
+                                            isPinned
+                                                ? "Closes the editor, or turns it back into a popup if its operator is shown in the parameters."
+                                                : "Keeps the editor open when clicking elsewhere and when selecting other operators.");
+
         if (hasCompiledSource)
-            DrawCompiledSourceToggle(rowStart, width, iconSize.Y);
+            DrawCompiledSourceToggle(rowStart, pinLeft - rowStart.X - MathF.Round(4 * T3Ui.UiScaleFactor), iconSize.Y);
 
         CustomComponents.HandlePopupHeaderDrag(rowStart.Y + iconSize.Y, ref _isMoving);
+        return isPinToggled;
     }
 
-    private static void DrawCompiledSourceToggle(Vector2 rowStart, float width, float height)
+    private void DrawCompiledSourceToggle(Vector2 rowStart, float width, float height)
     {
         const string label = "Compiled source";
         var buttonWidth = MathF.Round(ImGui.CalcTextSize(label).X + ImGui.GetStyle().FramePadding.X * 2);
         ImGui.SameLine();
-        ImGui.SetCursorScreenPos(new Vector2(rowStart.X + width - buttonWidth, rowStart.Y));
+        ImGui.SetCursorScreenPos(new Vector2(MathF.Round(rowStart.X + width - buttonWidth), rowStart.Y));
         if (CustomComponents.ToggleButton(ref _showCompiledSource, label, new Vector2(buttonWidth, height)))
         {
             _pendingCursorLine = 0;
@@ -129,8 +364,8 @@ internal static class CodeEditorPopup
                                             + "Problems outside your code, e.g. in the template, are only found here.");
     }
 
-    private static InputEditStateFlags DrawCode(float width, float height, ref string value, string compiledSource, int firstLine,
-                                                int snippetLineCount)
+    private InputEditStateFlags DrawCode(float width, float height, ref string value, string compiledSource, int firstLine,
+                                         int snippetLineCount, bool isReadOnly)
     {
         var editResult = InputEditStateFlags.Nothing;
         var showsCompiled = _showCompiledSource;
@@ -200,7 +435,11 @@ internal static class CodeEditorPopup
             if (_pendingCursorLine > 0)
                 ImGui.SetKeyboardFocusHere();
 
-            if (ImGui.InputTextMultiline("##code", ref value, MaxCodeLength, fieldSize, ImGuiInputTextFlags.CallbackAlways, _textCallback))
+            var flags = isReadOnly ? ImGuiInputTextFlags.CallbackAlways | ImGuiInputTextFlags.ReadOnly : ImGuiInputTextFlags.CallbackAlways;
+            _drawnEditor = this;
+            var isChanged = ImGui.InputTextMultiline("##code", ref value, MaxCodeLength, fieldSize, flags, _textCallback);
+            _drawnEditor = null;
+            if (isChanged)
             {
                 editResult |= InputEditStateFlags.Modified;
                 _hasUnfinishedEdit = true;
@@ -241,7 +480,7 @@ internal static class CodeEditorPopup
         }
     }
 
-    private static void DrawProblems(float width)
+    private void DrawProblems(float width)
     {
         ImGui.PushFont(Fonts.FontSmall);
         var rowHeight = ImGui.GetTextLineHeightWithSpacing();
@@ -287,14 +526,14 @@ internal static class CodeEditorPopup
         ImGui.PopFont();
     }
 
-    private static void JumpTo(Problem problem)
+    private void JumpTo(Problem problem)
     {
         _showCompiledSource = problem.IsInCompiledSource;
         _scrollToLine = problem.TargetLine;
         _pendingCursorLine = problem.IsInCompiledSource ? 0 : problem.TargetLine;
     }
 
-    private static Color? FindMark(int lineNumber, bool showsCompiled)
+    private Color? FindMark(int lineNumber, bool showsCompiled)
     {
         Color? mark = null;
         foreach (var problem in _problems)
@@ -315,7 +554,7 @@ internal static class CodeEditorPopup
     /// Rebuilt only when what it's made from changed, so the labels are not formatted every frame. A line in the
     /// compiled source maps to the code when it falls into it; otherwise it can only be shown in the compiled source.
     /// </summary>
-    private static void UpdateProblems(IReadOnlyList<ShaderCompileFailures.Diagnostic> diagnostics, InputStatus? status, int firstLine,
+    private void UpdateProblems(IReadOnlyList<ShaderCompileFailures.Diagnostic> diagnostics, InputStatus? status, int firstLine,
                                        int snippetLineCount)
     {
         var statusMessage = status?.Message;
@@ -371,12 +610,16 @@ internal static class CodeEditorPopup
 
     private static unsafe int OnTextCallback(ImGuiInputTextCallbackData* rawData)
     {
+        var editor = _drawnEditor;
+        if (editor == null)
+            return 0;
+
         var data = new ImGuiInputTextCallbackDataPtr(rawData);
         var buffer = (byte*)data.Buf;
-        if (_pendingCursorLine > 0)
+        if (editor._pendingCursorLine > 0)
         {
             var offset = 0;
-            for (var line = 1; offset < data.BufTextLen && line < _pendingCursorLine; offset++)
+            for (var line = 1; offset < data.BufTextLen && line < editor._pendingCursorLine; offset++)
             {
                 if (buffer[offset] == '\n')
                     line++;
@@ -385,7 +628,7 @@ internal static class CodeEditorPopup
             data.CursorPos = offset;
             data.SelectionStart = offset;
             data.SelectionEnd = offset;
-            _pendingCursorLine = 0;
+            editor._pendingCursorLine = 0;
         }
 
         var cursorLine = 0;
@@ -396,7 +639,7 @@ internal static class CodeEditorPopup
                 cursorLine++;
         }
 
-        _cursorLine = cursorLine;
+        editor._cursorLine = cursorLine;
         return 0;
     }
 
@@ -421,35 +664,49 @@ internal static class CodeEditorPopup
         return _numberLabels[number];
     }
 
-    /// <param name="TargetLine">The line to jump to, counted in the code or in the compiled source; 0 when it can't be shown.</param>
-    private readonly record struct Problem(bool IsError, string Label, string Text, int TargetLine, bool IsInCompiledSource, string? Note);
-
     private const string PopupId = "##codeEditor";
     private const uint MaxCodeLength = 32000;
     private const int MaxVisibleProblemRows = 4;
 
+    private const ImGuiWindowFlags PinnedWindowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove
+                                                       | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
+                                                       | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings
+                                                       | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.AlwaysAutoResize;
+
     /** Unscaled size of the code area. */
     private static readonly Vector2 MinSize = new(280, 120);
 
-    private static Vector2 _size = new(560, 320);
-    private static bool _isResizing;
-    private static bool _isMoving;
-    private static bool _showCompiledSource;
-    private static Guid _instanceId;
-    private static Guid _inputId;
-    private static bool _hasUnfinishedEdit;
+    private static CodeEditorPopup _popup = new();
+    private static readonly List<PinnedEditor> _pinnedEditors = [];
 
-    private static int _pendingCursorLine;
-    private static int _scrollToLine;
-    private static int _cursorLine;
-    private static int _followedCursorLine = -1;
+    /** Gives each pinned window its own ImGui id, so their fields and sizes don't mix. */
+    private static int _pinnedWindowCount;
 
-    private static readonly List<Problem> _problems = [];
-    private static IReadOnlyList<ShaderCompileFailures.Diagnostic>? _problemsDiagnostics;
-    private static string? _problemsStatusMessage;
-    private static int _problemsFirstLine;
-    private static int _problemsSnippetLineCount;
+    /** An unpinned editor waiting for the parameter window to draw its input, which can only open the popup there. */
+    private static ReopenRequest? _reopenRequest;
+
+    /** The editor whose field is being drawn, for the text callback, which can't capture it without allocating. */
+    private static CodeEditorPopup? _drawnEditor;
 
     private static readonly List<string> _numberLabels = [];
     private static readonly unsafe ImGuiInputTextCallback _textCallback = OnTextCallback;
+
+    private Vector2 _size = new(560, 320);
+    private bool _isResizing;
+    private bool _isMoving;
+    private bool _showCompiledSource;
+    private Guid _instanceId;
+    private Guid _inputId;
+    private bool _hasUnfinishedEdit;
+
+    private int _pendingCursorLine;
+    private int _scrollToLine;
+    private int _cursorLine;
+    private int _followedCursorLine = -1;
+
+    private readonly List<Problem> _problems = [];
+    private IReadOnlyList<ShaderCompileFailures.Diagnostic>? _problemsDiagnostics;
+    private string? _problemsStatusMessage;
+    private int _problemsFirstLine;
+    private int _problemsSnippetLineCount;
 }

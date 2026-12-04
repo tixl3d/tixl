@@ -47,6 +47,23 @@ right end of the ShaderCode row.
 - `Esc` closes the popup and keeps what you typed.
 - The grip at the top left moves the popup, the corner resizes it.
 
+## Step: Pinned code editor
+
+**Action:**
+Open the code editor popup and click the pin icon at its top right. Then pan the graph, orbit the camera in the
+output window and select another operator.
+
+**Expected:**
+- The editor stays where it was and shows the operator's name in its header.
+- Panning the graph and orbiting the camera work while it is open; clicking outside does not close it.
+- Selecting another operator does not change the edited code. Typing still updates the pinned operator, and one
+  `Ctrl+Z` undoes the edit.
+- `Esc` leaves the code field without closing the editor.
+- Clicking the code icon of the pinned operator's row brings the pinned editor to the front instead of opening a second one.
+- Unpinning closes the editor, or turns it back into a popup when its operator is shown in the Parameter Window.
+- Pinning the code editor of a second operator keeps the first one open; the new window opens slightly offset instead
+  of covering it. Typing in either one changes only its own operator.
+
 ## Step: Compiled source
 
 **Action:**

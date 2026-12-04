@@ -2,24 +2,21 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural box field with rounded edges which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
-Also known as Cube SDF.
+Generates a box with optionally rounded edges as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
+AKA: cube
 
-Similar nodes: [CylinderSDF], [ChainLinkSDF], [FractalSDF], [OctahedronSDF].
-
-To use a Mesh made of polygons refer to [CubeMesh].
+See also: [CylinderSDF], [BoxFrameSDF], [OctahedronSDF], [CubeMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Size** (Vector3) | Defines the size of the box<br/>x = width<br/>y = height<br/>z = depth |
-| **UniformScale** (Single) | Scales the box uniformly in all directions |
-| **EdgeRadius** (Single) | Defines how much the edge is rounded / beveled |
+| **Center** (Vector3) | — |
+| **Size** (Vector3) | Width, height and depth of the box. |
+| **UniformScale** (Single) | Multiplies Size. |
+| **EdgeRadius** (Single) | Radius of the rounded edges. |
 
 ## Outputs
 | Name | Type |

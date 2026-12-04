@@ -2,7 +2,7 @@
 
 *in [Lib.point.transform](README.md)*
 
-Transform some points
+Transforms only some of the points, selected by a repeating pattern of taken and skipped points.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -19,10 +19,10 @@ Transform some points
 | **WIsWeight** (Boolean) | — |
 | **Start** (Single) | — |
 | **LengthFactor** (Single) | — |
-| **Take** (Int32) | — |
-| **Skip** (Int32) | — |
+| **Take** (Int32) | Number of consecutive points that are transformed. |
+| **Skip** (Int32) | Number of consecutive points that are left unchanged after each taken group. |
 | **Scatter** (Single) | — |
-| **OnlyKeepTake** (Boolean) | — |
+| **OnlyKeepTake** (Boolean) | Only outputs the taken points. |
 | **TestParam** (Single) | — |
 
 ## Outputs

@@ -2,21 +2,21 @@
 
 ## Operators
 
-- [**AsciiRender**](AsciiRender.md) — Draws the incoming image as shaded ASCII characters, similar to 'The Matrix'.
-- [**ChromaticAbberation**](ChromaticAbberation.md) — Simulates an imaging error of optical camera lenses that manifests itself as blurring or discoloration at the outer edges.
-- [**ColorPhysarum**](ColorPhysarum.md) — Work in progress for a new edge detect like effect.
-- [**DetectEdges**](DetectEdges.md) — Detects edges in the incoming image.
-- [**Dither**](Dither.md) — Applies Floyd-Steinberg dithering to an image to convert it to black and white colors.
-- [**FakeLight**](FakeLight.md) — Applies fake shading to the image.
-- [**Glow**](Glow.md) — Adds a glow effect to the incoming image. It uses multiple resolution passes and is reasonably fast.
-- [**HoneyCombTiles**](HoneyCombTiles.md) — Creates a hexagonal pattern based on an incoming image.
-- [**LightRaysFx**](LightRaysFx.md) — Based on "Simpler God Rays" by akufishi
-- [**MosiacTiling**](MosiacTiling.md) — Subdivides the incoming image into recursive tiles.
-- [**Pixelate**](Pixelate.md) — TilesAmount parameter works only if Divisor = 0. If Divisor is greater than 0, it will divide the resolution of your image and try to keep the tiles close to a square shape.
-- [**ScreenCloseUp**](ScreenCloseUp.md) — Uses the incoming 2D image and puts it on a virtual LCD/screen in a 3D scene that looks as if it is being filmed by a real camera (including depth of field etc)
-- [**StarGlowStreaks**](StarGlowStreaks.md) — Renders streaks onto the incoming image. You can use the threshold to limit the range that is used for streaks. Also, check out the presets.
-- [**Steps**](Steps.md) — A versatile effect that uses the value of the input image to draw 'steps'. These can be shaded and animated.
-- [**VoronoiCells**](VoronoiCells.md) — Creates a Voronoi cell pattern based on an incoming image.
+- [**AsciiRender**](AsciiRender.md) — Draws the incoming image as text characters, picking a character for each cell by its brightness, similar to "The Matrix".
+- [**ChromaticAbberation**](ChromaticAbberation.md) — Simulates the chromatic aberration of camera lenses, which blurs and splits colors towards the outer edges of the image.
+- [**ColorPhysarum**](ColorPhysarum.md) — Work in progress. Simulates physarum-like agents that move across an effect texture and leave colored trails, creating an edge-detect-like look.
+- [**DetectEdges**](DetectEdges.md) — Detects edges in the incoming image by comparing each pixel with its neighbors.
+- [**Dither**](Dither.md) — Converts an image to two colors using ordered (Bayer) or random dithering.
+- [**FakeLight**](FakeLight.md) — Applies fake lighting to an image by treating its brightness as a height map.
+- [**Glow**](Glow.md) — Adds a glow to the incoming image using several blurred passes at reduced resolutions.
+- [**HoneyCombTiles**](HoneyCombTiles.md) — Creates a hexagonal tile pattern based on an incoming image.
+- [**LightRaysFx**](LightRaysFx.md) — Adds volumetric light rays (god rays) that streak radially from a point through bright areas of the image.
+- [**MosiacTiling**](MosiacTiling.md) — Subdivides the incoming image into recursive square tiles, with smaller tiles where the image has more detail.
+- [**Pixelate**](Pixelate.md) — Reduces the image to a grid of uniform tiles, each filled with the color at its center.
+- [**ScreenCloseUp**](ScreenCloseUp.md) — Puts the incoming image on a virtual LCD screen in a 3D scene that looks as if it is filmed by a real camera, including depth of field.
+- [**StarGlowStreaks**](StarGlowStreaks.md) — Renders star-shaped glow streaks from bright areas of the incoming image.
+- [**Steps**](Steps.md) — Quantizes the brightness of the input image into a number of steps that are colored with gradients. The steps can be shaded and animated.
+- [**VoronoiCells**](VoronoiCells.md) — Creates a Voronoi cell pattern where each cell is filled with the color of the incoming image at its location.
 
 ---
 

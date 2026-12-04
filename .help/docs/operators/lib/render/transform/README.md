@@ -2,14 +2,15 @@
 
 ## Operators
 
-- [**Group**](Group.md) — Groups a sequence of incoming draw commands.
-- [**RotateAroundAxis**](RotateAroundAxis.md) — Applies a rotation to the transform matrix.
-- [**RotateTowards**](RotateTowards.md) — Rotates the incoming scene / objects towards a specified target.
-- [**Shear**](Shear.md) — Applies a shearing transformation to the transform matrix.
-- [**SliceViewPort**](SliceViewPort.md) — Modifies the Viewport and projection matrix to help drawing grid cells.
-- [**SpreadIntoGrid**](SpreadIntoGrid.md) — Spatially distributes the incoming graph elements into a grid
-- [**SpreadLayout**](SpreadLayout.md) — Spatially distributes the incoming graph elements.
-- [**Transform**](Transform.md) — Moves, scales and rotates the sub graph.
+- [**Group**](Group.md) — Groups several draw commands and applies a transform and color to all of them.
+- [**RepeatTransform**](RepeatTransform.md) — Draws the connected subgraph several times, transforming each copy further than the previous one.
+- [**RotateAroundAxis**](RotateAroundAxis.md) — Rotates the connected subgraph around an arbitrary axis through the origin.
+- [**RotateTowards**](RotateTowards.md) — Rotates the connected subgraph so that its positive z-axis points towards the camera or a target position.
+- [**Shear**](Shear.md) — Applies a shearing transformation to the connected subgraph, slanting it like an italic font.
+- [**SliceViewPort**](SliceViewPort.md) — Limits rendering of the connected subgraph to one cell of a grid by adjusting the viewport and projection matrix.
+- [**SpreadIntoGrid**](SpreadIntoGrid.md) — Distributes the connected draw commands into a grid, centered around the origin.
+- [**SpreadLayout**](SpreadLayout.md) — Distributes the connected draw commands along a line and applies a common transform and color to them.
+- [**Transform**](Transform.md) — Moves, rotates and scales the connected subgraph.
 
 ---
 

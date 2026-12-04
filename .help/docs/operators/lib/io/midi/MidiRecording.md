@@ -7,5 +7,5 @@ An experimental implementation to record MIDI input signals.
 ## Outputs
 | Name | Type |
 |---|---|
-| **DataSet** | System.Single |
+| **DataSet** | T3.Core.DataTypes.DataSet.DataSet |
 

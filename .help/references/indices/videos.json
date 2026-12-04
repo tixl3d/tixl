@@ -338,6 +338,16 @@
       "url": "https://www.youtube.com/watch?v=fFpMpa7qTB4"
     },
     {
+      "id": "fMkOIUdJNaQ",
+      "type": "meetup",
+      "date": "2026-10-19",
+      "title": "\"TiXL Meetup 2026-10-19 — The Vulkan Build on Mac, MIDI Aliases, Documentation and SkillQuest Authoring\"",
+      "duration": "2:22:08",
+      "summary": "A shorter meet-up opening on the cross-platform 4.4 preview — Vulkan and SDL instead of DirectX and WinForms, run live on a MacBook Air — with a MIDI device-alias feature, practical answers on throttling and frame-rate-independent particle emission, and a look under the hood at frame timing, slang/SPIR-V and the visual test suite. The second half is a long discussion of documentation and how to contribute, followed by a walkthrough of authoring SkillQuest levels: tour points, snapshot-protected solutions, linking levels from operator docs, and sharing a project as a package.",
+      "focusesOn": [],
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ"
+    },
+    {
       "id": "GF0wWpNWkVs",
       "type": "meetup",
       "date": "2026-02-24",
@@ -644,6 +654,16 @@
       "summary": "Silent demo clip of the SoftTransformPoints effect — no narration, so no operator mentions could be transcribed.",
       "focusesOn": [],
       "url": "https://www.youtube.com/watch?v=U892v26VxTg"
+    },
+    {
+      "id": "uYM4_JwIMfc",
+      "type": "meetup",
+      "date": "2026-11-30",
+      "title": "\"TiXL Meetup 2026-11-30 — Reworked Geometry Ops, Context-Driven Lights & Reflections, and Extensions\"",
+      "duration": "3:34:28",
+      "summary": "A v4.4-preview meet-up that opens with the reworked CPU geometry operators — domains, attributes, curve booleans, extrusion, Voronoi fracture and mesh chunks — then shows the new render stack where lights, shadows, materials and screen-space reflections are inferred from the evaluation context, how raymarched fields carry materials and UVs, and a long Q&A on masks, feedback on video, scene switching performance and custom pixel shaders. The last hour covers the new extension system (smaller installer, optional NDI/MediaPipe, hosting your own registry entry) and community demos of physics, laser output and synchronized multi-machine playback.",
+      "focusesOn": [],
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc"
     },
     {
       "id": "VNC-zr-JOjQ",

@@ -2,9 +2,9 @@
 
 *in [Lib.render.basic](README.md)*
 
-Creates a Plane that is transparent except for a realtime rendered Shadowmap.
+Creates a plane that is transparent except for a realtime rendered shadow map.
 
-See [ShadowPlaneExample] on how to use it.
+All point lights are treated as directional lights.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

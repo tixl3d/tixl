@@ -466,7 +466,7 @@
         "scalar field"
       ],
       "classes": [
-        "MeshGeometry",
+        "Geometry",
         "GeometryToMesh"
       ],
       "docFile": "references/topics/ui/GeometryOps.md",

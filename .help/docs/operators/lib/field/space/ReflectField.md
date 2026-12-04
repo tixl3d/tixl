@@ -2,22 +2,18 @@
 
 *in [Lib.field.space](README.md)*
 
-Folds / kinks / reflects the incoming field through a plane.
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Mirrors the incoming field at a plane, so the part in front of the plane is copied to the back side.
 
-Similar nodes: [BendField], [PolarRepeat], [TwistField].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
+See also: [RepeatAxis], [RepeatPolar], [BendField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **PlaneNormal** (Vector3) | Defines the rotation of the plane which reflects the incoming field |
-| **Offset** (Single) | Moves / transforms the position of the reflection plane |
+| **PlaneNormal** (Vector3) | Orientation of the mirror plane. It is normalized. |
+| **Offset** (Single) | Moves the mirror plane along its normal. |
 
 ## Outputs
 | Name | Type |

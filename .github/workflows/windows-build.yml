@@ -1,14 +1,16 @@
 name: Windows Build
 
-# Preview installer for the Vulkan-based cross-platform branch. A version tag (v4.4.0.0) or a manual run builds
-# it. It is always kept as a workflow artifact, and a tag also attaches it to that tag's release as a
-# pre-release, so it never replaces the stable Windows release GitHub shows as "Latest".
+# Preview installer for the Vulkan-based cross-platform branch. A version tag (v4.4.0.0), a manual run or the
+# nightly (nightly-build.yml calls this workflow) builds it. It is always kept as a workflow artifact, and a tag
+# also attaches it to that tag's release as a pre-release, so it never replaces the stable Windows release GitHub
+# shows as "Latest".
 #
 # Tag builds are Authenticode-signed with Azure Artifact Signing. The IDs for that live as variables in the
 # windows-signing environment, which only v* tags may use; the job signs in through OIDC, so there is no secret.
 # Every other run, or a tag without the variables, builds unsigned.
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     tags:
       - 'v*'

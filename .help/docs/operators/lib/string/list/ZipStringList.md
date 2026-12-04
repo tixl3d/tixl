@@ -2,7 +2,9 @@
 
 *in [Lib.string.list](README.md)*
 
-Zip two lists of strings, if the list sizes are differents, additional values of the longest are ignored
+Interleaves two string lists (a1, b1, a2, b2, ...).
+
+If the lists have different sizes, the additional entries of the longer list are ignored.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

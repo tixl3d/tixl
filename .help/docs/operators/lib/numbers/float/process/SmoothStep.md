@@ -2,15 +2,19 @@
 
 *in [Lib.numbers.float.process](README.md)*
 
-Smoothes an incoming animated value
+Remaps a value between Min and Max to a smooth 0 to 1 transition.
 
-For an alternative with more options see [Damp]
+Outputs 0 for values below Min, 1 for values above Max, and an S-shaped smootherstep curve in between.
+
+AKA: smootherstep, fade, ease
+
+See also: [Remap], [Sigmoid], [Damp]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Min** (Single) | Defines the degree to which falling/lower values are drawn smoothly |
-| **Max** (Single) | Defines the degree to which rising/high values are drawn smoothly |
+| **Min** (Single) | Input value where the output is 0. |
+| **Max** (Single) | Input value where the output is 1. |
 | **Value** (Single) | — |
 
 ## Outputs

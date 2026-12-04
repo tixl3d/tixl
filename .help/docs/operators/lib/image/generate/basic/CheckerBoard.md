@@ -2,10 +2,11 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-Generates a modular chessboard pattern
+Generates a checkerboard pattern of two colors.
 
+AKA: chessboard, checker, grid
 
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+See also: [Raster], [SinForm], [ZollnerPattern], [FraserGrid], [RyojiPattern1], [RyojiPattern2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

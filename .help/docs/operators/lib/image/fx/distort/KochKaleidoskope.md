@@ -2,12 +2,13 @@
 
 *in [Lib.image.fx.distort](README.md)*
 
-This effect is based on Koch snowflake fractal curve.
-Angle starts working with Steps set to 2 and above.
+Creates a kaleidoscope effect based on the Koch snowflake fractal curve.
 
-For a much simpler version see: [MirrorRepeat] or [TransformImage]
+Angle only has an effect when Steps is set to 2 or higher.
 
-Similar effects or interesting combinations: [MosaicTiling] [VoronoiCells] [SubdivisionStretch]
+AKA: kaleidoscope, fractal, snowflake, mirror
+
+See also: [MirrorRepeat], [RadialRepeat], [TransformImage], [MosiacTiling], [VoronoiCells], [SubdivisionStretch]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -15,8 +16,8 @@ Similar effects or interesting combinations: [MosaicTiling] [VoronoiCells] [Subd
 | **Image** (Texture2D) | — |
 | **Offset** (Vector2) | — |
 | **Angle** (Single) | — |
-| **Steps** (Int32) | — |
-| **Rotate** (Single) | — |
+| **Steps** (Int32) | Number of fractal folding iterations. |
+| **Rotate** (Single) | Rotates the source image in degrees. |
 | **Scale** (Single) | — |
 | **Center** (Vector2) | — |
 | **ShadeSteps** (Single) | — |

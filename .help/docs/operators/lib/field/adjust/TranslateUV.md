@@ -2,9 +2,9 @@
 
 *in [Lib.field.adjust](README.md)*
 
-Moves the UV coordinates of the incoming SDF field along the X, Y, and Z axes.
+Moves the texture coordinates of the incoming SDF along the X, Y and Z axes without moving the shape.
 
-To scale the UV coordinates, use ‘Texture Scale’ in [RaymarchField].
+This shifts textures applied with [SetMaterial] and the local mapping modes of [RaymarchField]. To scale the coordinates use TextureScale in [RaymarchField].
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

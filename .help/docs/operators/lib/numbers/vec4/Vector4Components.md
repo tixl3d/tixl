@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.vec4](README.md)*
 
-Converts a Vector4 (or RGBA Color) into three individual values.
+Splits a Vector4 (or RGBA color) into its four individual values.
 
-Opposite of [RgbaToColor]
+For the opposite see [RgbaToColor] or [Vector4].
 
 ## Outputs
 | Name | Type |

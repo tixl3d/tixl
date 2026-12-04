@@ -2,18 +2,24 @@
 
 *in [Lib.mesh.modify](README.md)*
 
-Generates a new set of transformed vertices for a mesh.
+Translates, rotates and scales the vertices of a mesh.
+
+Unlike [Transform], which only changes how a mesh is drawn, this creates new vertex data, so subsequent mesh operators work with the transformed positions. Normals and tangents are transformed as well.
+
+AKA: move, rotate, scale
+
+See also: [TransformMeshUVs], [DeformMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Mesh** (MeshBuffers Required) | — |
-| **Translation** (Vector3) | Moves the incoming mesh<br/><br/>X (-left / +right), <br/>Y (-down / +up), <br/>Z (-forward / +backwards)<br/> |
-| **Rotation** (Vector3) | Rotates the incoming mesh around the following axes:<br/><br/>X: Horizontal axis<br/>Y: Vertical axis<br/>Z: Forward axis<br/> |
-| **Scale** (Vector3) | Scales the incoming subgraph in the following directions:<br/><br/>X: Width<br/>Y: Height<br/>Z: Depth<br/> |
-| **UniformScale** (Single) | Uniformly scales the incoming mesh |
-| **UseVertexSelection** (Boolean) | Defines whether only selected vertices should be affected by the manipulation |
-| **Pivot** (Vector3) | Moves the pivot (center point) of the incoming subgraph:<br/><br/>X (-left / +right) <br/>Y (-down / +up) <br/>Z (-forward / +backwards)<br/><br/>The pivot point determines the location of the incoming subgraph gizmo. Transforming its location can make it easier to perform transformations around the position you want.<br/> |
+| **Translation** (Vector3) | Moves the mesh. |
+| **Rotation** (Vector3) | Rotation in degrees around the X, Y and Z axes. |
+| **Scale** (Vector3) | Scales the mesh along X, Y and Z. |
+| **UniformScale** (Single) | Scales the mesh uniformly. |
+| **UseVertexSelection** (Boolean) | Weights the transformation by the vertex selection, e.g. from [SelectVertices]. |
+| **Pivot** (Vector3) | Center of rotation and scaling. |
 
 ## Outputs
 | Name | Type |

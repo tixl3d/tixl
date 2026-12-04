@@ -9,13 +9,13 @@ Its parameters are grouped into different sections for various aspects of variat
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GPoints** (BufferWithViews Required) | Input for GPoints |
+| **GPoints** (BufferWithViews Required) | — |
 | **Scale** (Single) | The overall scale of the drawn sprites. |
 | **Stretch** (Vector2) | Non-uniformly scales the billboards<br/>X = Width<br/>Y = Length |
 | **UseWForScale** (Boolean) | Defines whether the "W"-attribute of the Points used has an influence on the size of the rendered Billboards |
 | **UsePointScale** (Boolean) | If enabled, the points' stretch attribute will be applied to the drawn billboards. |
 | **Offset** (Vector3) | Moves the Billboards' local point space. |
-| **Orientation** (Int32) | Defines how a billboard is aligned towards the camera:<br/><br/>If using point rotation, the orientation to the camera will be ignored. |
+| **Orientation** (Int32) | Defines how the billboards are aligned:<br/><br/>Billboard: Faces the camera.<br/>RotatedBillboard: Faces the camera and is rotated on screen to follow the point's Y axis.<br/>PointRotation: Uses the point orientation and ignores the camera. |
 | **RotateZ** (Single) | Rotates a billboard around its own axis without affecting the Orientation. |
 | **RotationAxis** (Vector3) | Defines how strongly the rotation influences the individual axis. |
 | **Randomize** (Single) | Multiplier for controlling the following random values |
@@ -38,7 +38,7 @@ Its parameters are grouped into different sections for various aspects of variat
 | **FxTexture** (Texture2D) | The FX texture is an additional method of styling the sprites. It's applied in screen space. <br/>As an example: You could connect a [Blob] image to fade out the sprites at the edges of the screen. |
 | **FxTextureMode** (Int32) | Switches how the FX-Texture is used. |
 | **FxTextureAmount** (Vector4) | — |
-| **BlendMode** (Int32) | Selects the Blendmode |
+| **BlendMode** (Int32) | — |
 | **EnableDepthWrite** (Boolean) | Defines whether Billboards cover themselves or are covered by or cover other 3D elements. |
 | **AlphaCut** (Single) | Bias value that can be used to influence how partially transparent pixels behave. It can be used to fine-tune the boundary to full transparency if an alpha mask is used |
 | **TooCloseFadeOut** (Boolean) | Points too close to the camera will fade out |

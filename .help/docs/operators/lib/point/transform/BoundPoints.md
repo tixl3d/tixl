@@ -2,16 +2,19 @@
 
 *in [Lib.point.transform](README.md)*
 
-Constraints points within a boundary volume
-It's the opposite of [BoundingBoxPoints]
+Clamps point positions into a box, so points outside are moved onto its nearest surface.
+
+AKA: clamp, constrain, limit
+
+See also: [WrapPoints], [BoundingBoxPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Points** (BufferWithViews) | — |
-| **Position** (Vector3) | — |
+| **Position** (Vector3) | Center of the box. |
 | **Size** (Vector3) | — |
-| **UniformScale** (Single) | — |
+| **UniformScale** (Single) | Multiplies the Size. |
 
 ## Outputs
 | Name | Type |

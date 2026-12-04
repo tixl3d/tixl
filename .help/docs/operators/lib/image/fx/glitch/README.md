@@ -2,10 +2,11 @@
 
 ## Operators
 
-- [**GlitchDisplace**](GlitchDisplace.md) — Takes the incoming image and applies an image effect that glitches and displaces parts of the image to mimic lossy signals, broken video files, codec glitches etc.
-- [**RgbTV**](RgbTV.md) — Creates a vintage TV-glitch effect.
-- [**SortPixelGlitch**](SortPixelGlitch.md) — An interesting image glitch effect.
-- [**SubdivisionStretch**](SubdivisionStretch.md) — A powerful image generation effect that splits an image into smaller and smaller fragments. The splits occur horizontal or vertical within the given split range.
+- [**GlitchDisplace**](GlitchDisplace.md) — Glitches and displaces rectangular parts of the incoming image to mimic lossy signals, broken video files and codec glitches.
+- [**GlitchQuick**](GlitchQuick.md) — A quick image glitch effect that combines [SortPixelGlitch], [GlitchDisplace], [Displace] and [Grain].
+- [**RgbTV**](RgbTV.md) — Creates a vintage CRT TV effect with RGB pixel pattern, noise, distortion and glitches.
+- [**SortPixelGlitch**](SortPixelGlitch.md) — Creates glitch streaks by smearing pixels along rows or columns, starting at areas that pass a brightness threshold.
+- [**SubdivisionStretch**](SubdivisionStretch.md) — Recursively splits an image into smaller and smaller rectangular cells. The splits occur horizontally or vertically within the given split range.
 
 ---
 

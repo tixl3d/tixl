@@ -2,26 +2,24 @@
 
 *in [Lib.mesh.generate](README.md)*
 
-Generates a procedural three-dimensional tessellated mesh which can be rendered with [DrawMesh], [DrawMeshUnlit] and [DrawMeshHatched] among others.
-Also known as: Plane, Quad
+Generates a flat subdivided rectangle mesh.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToDrawThings].
+It can be rendered with [DrawMesh], [DrawMeshUnlit], [DrawMeshHatched] and others, or used as a source for points with [MeshVerticesToPoints] or [PointsOnMesh]. To import meshes from other programs use [LoadObj].
 
-It can also become the source for a particle system with [MeshVerticesToPoints] or [PointsOnMesh].
-To import static 3D meshes from other programs refer to [LoadObj].
+AKA: plane, quad, rectangle, grid
 
-Also consider using [CylinderMesh].
+See also: [NGonMesh], [CubeMesh]
 
-
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Segments** (Int2) | Defines the tessellation<br/>X: Left to Right <br/>Y: Top to Bottom |
-| **Stretch** (Vector2) | Controls the scaling:<br/>X: Width<br/>Y: Height |
+| **Segments** (Int2) | Number of subdivisions along X and Y. |
+| **Stretch** (Vector2) | Size along X (width) and Y (height). |
 | **Scale** (Single) | — |
 | **Pivot** (Vector2) | Offsets the position of the pivot point (center).<br/><br/>This is helpful to change the point around which the Mesh rotates / along which it is scaled. |
-| **Center** (Vector3) | Transforms the position of the pivot |
+| **Center** (Vector3) | Moves the mesh. |
 | **Rotation** (Vector3) | Rotates the Mesh |
 
 ## Outputs

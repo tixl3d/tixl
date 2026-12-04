@@ -4,24 +4,22 @@
 
 Remaps a list of float values from an input range to an output range.
 
-This operator is useful for scaling or normalizing lists of numbers. For example, you can use it to map sensor readings from their raw range to a 0-1 range for use in animations.
-
-Tips:
-- Use the `Mode` to control how the remapping is applied (e.g., clamping, looping).
-- `GainAndBias` provides an alternative way to adjust the mapping curve.
+This operator is useful for scaling or normalizing lists of numbers. For example, it can map sensor readings from their raw range to a 0 to 1 range for use in animations.
 
 AKA: scale, normalize, range, map
+
+See also: [Remap]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GainAndBias** (Vector2) | An alternative control for remapping. Bias shifts the center of the range, while Gain controls the steepness of the mapping curve. |
-| **FloatList** (List`1) | The list of float values to be remapped. |
-| **Mode** (Int32) | Specifies how values outside the input range are handled. Options include clamping, looping, and mirroring. |
-| **RangeInMax** (Single) | The maximum value of the input range. |
-| **RangeInMin** (Single) | The minimum value of the input range. |
-| **RangeOutMax** (Single) | The maximum value of the output range. |
-| **RangeOutMin** (Single) | The minimum value of the output range. |
+| **GainAndBias** (Vector2) | X: gain, Y: bias. Shapes the curve for values inside the input range. 0.5, 0.5 keeps it linear. |
+| **FloatList** (List`1) | — |
+| **Mode** (Int32) | Normal: values outside the input range extrapolate.<br/>Clamped: results are limited to the output range.<br/>Modulo: results wrap around within the output range. |
+| **RangeInMax** (Single) | — |
+| **RangeInMin** (Single) | — |
+| **RangeOutMax** (Single) | — |
+| **RangeOutMin** (Single) | — |
 
 ## Outputs
 | Name | Type |

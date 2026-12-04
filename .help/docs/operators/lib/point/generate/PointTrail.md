@@ -2,20 +2,21 @@
 
 *in [Lib.point.generate](README.md)*
 
-Same as [PointTrail] with added internal features for [DrawBillboards]
-Keeps previous copies of points in a cycling buffer that can be used to draw trails and other effects.
+Keeps previous copies of points in a cycling buffer and outputs them sorted as trails, e.g. for drawing motion trails.
 
-Can be used with [DrawPoints] [DrawLines] [DrawBillboards] and similar
+Compared to [PointTrailFast], the result is reordered every frame so each trail is a continuous line. It can also write the position within the trail into F1, F2 or Scale (e.g. to fade or taper the trail) and add separators between trails.
+
+Use with [DrawLines], [DrawPoints], [DrawBillboards] or similar.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **GPoints** (BufferWithViews Required) | Point input |
-| **TrailLength** (Int32) | Defines the length of the trail by the amount of points added |
-| **WriteTrailOrderTo** (Int32) | — |
-| **IsEnabled** (Boolean) | Enables / disables the trail |
-| **Reset** (Boolean) | Resets the trail when clicked |
-| **WriteLineSeparators** (Boolean) | — |
+| **GPoints** (BufferWithViews Required) | — |
+| **TrailLength** (Int32) | Number of copies kept for each point. |
+| **WriteTrailOrderTo** (Int32) | Writes the normalized position within the trail (0...1) into the selected attribute. |
+| **IsEnabled** (Boolean) | — |
+| **Reset** (Boolean) | — |
+| **WriteLineSeparators** (Boolean) | Turns the last point of each trail into a separator so trails of different points are not connected when drawn as lines. |
 
 ## Outputs
 | Name | Type |

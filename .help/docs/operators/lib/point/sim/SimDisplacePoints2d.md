@@ -2,8 +2,9 @@
 
 *in [Lib.point.sim](README.md)*
 
-Applies a displacement to the current point position.
-This operator modifies the incoming buffer and thus can be used for simulations with [KeepPoints].
+Displaces points of a simulation buffer by sampling a 2D texture.
+
+This operator modifies the incoming buffer in place, so the displacement accumulates over time when used with [PointSimulation].
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

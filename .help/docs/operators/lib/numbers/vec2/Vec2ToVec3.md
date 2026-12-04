@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-Converts a vec2 and a single to a vec3
+Combines a Vector2 and a float into a Vector3.
+
+See also: [Vector2Components], [Vector3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

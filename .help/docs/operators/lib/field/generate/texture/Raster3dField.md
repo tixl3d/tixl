@@ -2,18 +2,21 @@
 
 *in [Lib.field.generate.texture](README.md)*
 
-Uses TiXL's Raymarching integration to generate a procedural raster 3D Texture that can be mapped onto meshes via [DrawMesh].
-Connects into the 'FragmentField' input of [DrawMesh].
+Generates a 3D grid pattern as a color field.
+
+Space is divided into cells of the given Scale. Each cell gets a cube of ColorB with the size LineWidth (relative to the cell), the rest of the cell is ColorA, which forms the grid lines. Connect it to the ColorField of [SetSDFMaterial] or to the FragmentField input of [DrawMesh].
+
+See also: [SubDivPattern3d]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **ColorA** (Vector4) | — |
-| **ColorB** (Vector4) | — |
-| **Offset** (Vector3) | — |
-| **Scale** (Vector3) | — |
-| **LineWidth** (Single) | — |
-| **Feather** (Single) | — |
+| **ColorA** (Vector4) | Color of the grid lines. |
+| **ColorB** (Vector4) | Color of the cell interiors. |
+| **Offset** (Vector3) | Offset of the grid in cell units. |
+| **Scale** (Vector3) | Size of the grid cells in world units. |
+| **LineWidth** (Single) | Size of the ColorB cube relative to the cell. 1 fills the whole cell, smaller values make the ColorA lines thicker. |
+| **Feather** (Single) | Softness of the transition. |
 
 ## Outputs
 | Name | Type |

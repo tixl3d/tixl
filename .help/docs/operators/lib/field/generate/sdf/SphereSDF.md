@@ -2,21 +2,17 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural sphere field which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Generates a sphere as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline for signed distance fields, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [ChainLinkSDF], [FractalSDF].
-
-To use a Mesh made of polygons refer to [SphereMesh].
+See also: [BoxSDF], [TorusSDF], [SphereMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Radius** (Single) | Defines the size / radius of the sphere field |
+| **Center** (Vector3) | — |
+| **Radius** (Single) | — |
 
 ## Outputs
 | Name | Type |

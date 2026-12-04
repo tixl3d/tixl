@@ -2,13 +2,9 @@
 
 *in [Lib.io.file](README.md)*
 
-Reads a file on the local disk and outputs the content as a string
+Reads a file on the local disk and outputs the content as a string.
 
-Opposite of: [WriteToFile]
-
-Useful combination: [PickStringPart]
-
-Also see: [RequestUrl] which adds online capabilities and [GetAttributeFromJsonString]
+See also: [WriteToFile] (opposite), [PickStringPart], [RequestUrl] (online), [GetAttributeFromJsonString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

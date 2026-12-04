@@ -2,24 +2,20 @@
 
 *in [Lib.field.space](README.md)*
 
-Mirrors and rotates the incoming field in the desired number around a central axis.
+Repeats the incoming field radially around an axis.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-Similar nodes: [ReflectField], [RepeatWithMirror], [TwistField].
-
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+See also: [RepeatAxis], [ReflectField], [TwistField]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **Axis** (Int32) | Defines the axis along which the field is aligned<br/>(If changing this value has no effect, any other value must be changed to bring the change into effect) |
-| **Repetitions** (Single) | Defines how often the incoming object is repeated |
-| **Offset** (Single) | Rotates the field around its own axis |
-| **Mirror** (Boolean) | — |
+| **Axis** (Int32) | Axis around which the field is repeated. |
+| **Repetitions** (Single) | Number of copies around the axis. |
+| **Offset** (Single) | Rotates the copies around the axis. |
+| **Mirror** (Boolean) | Mirrors every other copy. |
 
 ## Outputs
 | Name | Type |

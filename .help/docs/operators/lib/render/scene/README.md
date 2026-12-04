@@ -2,8 +2,8 @@
 
 ## Operators
 
-- [**DrawScene**](DrawScene.md) — Draw the connected SceneSetup.
-- [**LoadGltfScene**](LoadGltfScene.md) — Experimental op for loading complex scene setups using the glTF Format. Scenes have to be connected to a [DrawScene]-Op to be rendered.
+- [**DrawScene**](DrawScene.md) — Draws a scene setup with all its meshes, transforms and materials.
+- [**LoadGltfScene**](LoadGltfScene.md) — Loads a scene with meshes, materials, transforms, skeletons and animations from a glTF file.
 
 ---
 

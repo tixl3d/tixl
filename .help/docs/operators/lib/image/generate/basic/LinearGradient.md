@@ -2,26 +2,29 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-Renders a linear color ramp defined by a gradient. This can be very useful in combination with [Steps].
+Renders a linear color ramp defined by a gradient.
 
+This is useful in combination with [Steps].
 
-Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob]
+AKA: ramp, gradient
+
+See also: [RadialGradient], [BoxGradient], [NGonGradient], [Rings]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
 | **Gradient** (Gradient) | — |
-| **Width** (Single) | — |
-| **SizeMode** (Int32) | — |
+| **Width** (Single) | Length of the gradient. Negative values flip it. |
+| **SizeMode** (Int32) | Defines whether Width and Center are measured relative to the image height or width. |
 | **Offset** (Single) | — |
-| **OffsetMode** (Int32) | Renders a linear color ramp defined by a gradient. This can be very useful in combination with [Steps].<br/><br/><br/>Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob] |
+| **OffsetMode** (Int32) | — |
 | **PingPong** (Boolean) | — |
 | **Repeat** (Boolean) | — |
 | **Rotate** (Single) | — |
 | **Center** (Vector2) | — |
-| **GainAndBias** (Vector2) | — |
-| **BlendMode** (Int32) | — |
+| **GainAndBias** (Vector2) | Applies gain (X) and bias (Y) to the gradient position. |
+| **BlendMode** (Int32) | Blend mode used to combine the gradient with the connected Image. Ignored without an Image. |
 | **Resolution** (Int2) | — |
 | **GenerateMips** (Boolean) | — |
 | **TextureFormat** (Format) | — |

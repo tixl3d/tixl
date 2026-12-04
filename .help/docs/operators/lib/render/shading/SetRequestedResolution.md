@@ -2,18 +2,18 @@
 
 *in [Lib.render.shading](README.md)*
 
-Set the requested resolution (similar to the Resolution drop-down of the output windows).
+Sets the requested resolution for the operators connected to the Texture input, similar to the resolution dropdown of the output window.
 
-Please be sure to understand how Tooll handles resolutions before using this operator. Check the tutorial linked below.
+Image operators with a resolution of 0 use the requested resolution, so this can be used to render a whole image subgraph at a different resolution.
 
-Also see: [RequestedResolution]
+See also: [RequestedResolution], [SetRequestedResolutionCmd]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Texture** (Texture2D) | — |
-| **Resolution** (Int2) | Enforces a new resolution if both of these are greater than 1. |
-| **ScaleResolution** (Single) | An optional scaling factor that is applied to either the original or the new requested resolution. |
+| **Texture** (Texture2D) | The image subgraph that is evaluated with the new resolution. |
+| **Resolution** (Int2) | New resolution. Ignored unless both components are greater than 0. |
+| **ScaleResolution** (Single) | Factor applied to either the new or the incoming requested resolution. |
 
 ## Outputs
 | Name | Type |

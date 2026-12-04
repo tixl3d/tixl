@@ -2,25 +2,19 @@
 
 *in [Lib.field.space](README.md)*
 
-Infinitely mirrors and repeats the incoming field along the defined axis.
-Similar node: [RepeatFieldLimit], [RepeatField3]
+Repeats the incoming field infinitely along one axis.
 
-It can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+It needs an incoming field like [BoxSDF] or [TorusSDF]. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance].
 
-Other nodes: [RepeatWithMirror], [PolarRepeat], [TwistField].
-
-It needs an incoming field like [BoxSDF], [ChainLinkSDF], [FractalSDF] as an input.
-
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
-
+See also: [RepeatFieldLimit], [RepeatField3], [RepeatPolar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputField** (ShaderGraphNode) | — |
-| **Size** (Single) | Defines the size of the gaps between the repetition |
-| **Axis** (Int32) | Defines along which axis the field is to be repeated |
-| **Mirror** (Boolean) | — |
+| **Size** (Single) | Distance between the repetitions. |
+| **Axis** (Int32) | — |
+| **Mirror** (Boolean) | Mirrors every other repetition, which avoids seams for shapes that are not symmetric. |
 
 ## Outputs
 | Name | Type |

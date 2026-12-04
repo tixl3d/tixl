@@ -2,7 +2,9 @@
 
 *in [Lib.point.modify](README.md)*
 
-A variation of [SamplePointAttributes] that uses the point index instead of texture mapping.
+Modifies point attributes from the channels of an image sampled along the point index instead of the point position.
+
+Variation of [AttributesFromImageChannels]: the first point samples the left edge of the image and the last point the right edge.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

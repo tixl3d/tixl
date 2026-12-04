@@ -2,24 +2,21 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural torus field which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
-Also known as: Donut SDF
+Generates a torus as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat], and more.
+AKA: donut, ring
 
-Similar nodes: [BoxSDF], [ChainLinkSDF], [FractalSDF].
-
-To use a Mesh made of polygons refer to [TorusMesh].
+See also: [CappedTorusSDF], [ChainLinkSDF], [TorusMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Radius** (Single) | Defines the main radius of the Torus |
-| **Thickness** (Single) | Defines the thickness of the Torus |
-| **Axis** (Int32) | Defines the axis along which the field is aligned |
+| **Center** (Vector3) | — |
+| **Radius** (Single) | Radius of the ring. |
+| **Thickness** (Single) | Radius of the ring's cross section. |
+| **Axis** (Int32) | Axis around which the ring is oriented. |
 
 ## Outputs
 | Name | Type |

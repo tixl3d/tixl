@@ -11,7 +11,7 @@
 
 ## Operators
 
-- [**MunchingSquares2**](MunchingSquares2.md)
+- [**MunchingSquares2**](MunchingSquares2.md) — Generates a "munching squares" bit pattern by combining the integer X and Y cell coordinates with bitwise operations.
 
 ---
 

@@ -2,14 +2,16 @@
 
 *in [Lib.field.render](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Samples a field at each point position and writes the distance into F1 or F2 of the points.
+
+See also: [RaymarchPoints], [ApplyVectorField], [SelectPointsWithSDF]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Points** (BufferWithViews Required) | — |
 | **Field** (ShaderGraphNode Required) | — |
-| **WriteTo** (Int32) | — |
+| **WriteTo** (Int32) | 0: nothing, 1: F1, 2: F2. |
 
 ## Outputs
 | Name | Type |

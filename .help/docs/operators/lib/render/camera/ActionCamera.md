@@ -2,29 +2,29 @@
 
 *in [Lib.render.camera](README.md)*
 
-Allows to interactive control a camera starting from a giving reference camera.
+Interactively flies a camera like in a game, starting from a connected reference camera.
 
-Also know as: FlyThrough, GameControlled camera, walk through, POV, Point of View.
+The movement and rotation inputs are velocities: they are integrated over time each frame, so connecting them to a game controller, MIDI or keyboard input steers the camera continuously. A value of 0 stops the motion.
 
-Also see [BlendCameras].
+AKA: flythrough, walkthrough, fps, pov, navigation
 
-
+See also: [BlendCameras], [Camera], [OrbitCamera]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **ReferenceCamera** (Object Required) | A link to a camera that defines the original starting point. |
-| **BlendToReferenceCamera** (Single) | Allow to smoothly transition back to the reference camera. |
-| **TriggerReset** (Boolean) | Jump back to the reference camera. Same as Blending with 1. |
-| **Speed** (Single) | Allows to adjust the movement speed. |
+| **ReferenceCamera** (Object Required) | Reference output of a camera (e.g. [Camera]) that defines the starting point. Required. |
+| **BlendToReferenceCamera** (Single) | Smoothly pulls the camera back towards the reference camera. 0 keeps the current flight position, 1 jumps to the reference. |
+| **TriggerReset** (Boolean) | Jumps back to the reference camera. |
+| **Speed** (Single) | Multiplier for Forward, Sideways, UpDown and Roll. |
 | **Forward** (Single) | — |
-| **Sideways** (Single) | Currently computed by forward and world space up. |
-| **UpDown** (Single) | Move along the world space up vector. |
-| **RotationSpeed** (Single) | Allows to adjust speed of rotation. |
-| **Yaw** (Single) | Rotate around y-axis |
-| **Pitch** (Single) | Rotate around side vector (Forward cross World up) |
-| **Roll** (Single) | Additional roll parameter applied after movement. Does not have an affecto to movement. |
-| **FOV** (Single) | — |
+| **Sideways** (Single) | Movement speed perpendicular to the view direction and the world up axis. |
+| **UpDown** (Single) | Movement speed along the world up axis. |
+| **RotationSpeed** (Single) | Multiplier for Yaw and Pitch. |
+| **Yaw** (Single) | Rotation speed around the world y-axis. |
+| **Pitch** (Single) | Rotation speed around the side axis. |
+| **Roll** (Single) | Roll speed. The roll accumulates over time and does not affect the movement direction. |
+| **FOV** (Single) | Rate of change of the field of view per second. The field of view is clamped to a valid range. |
 
 ## Outputs
 | Name | Type |

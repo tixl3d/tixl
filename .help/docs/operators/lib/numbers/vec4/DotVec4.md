@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec4](README.md)*
 
-Applies a dot product to two Vec4's
+Computes the dot product of two Vector4 values.
+
+See also: [DotVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

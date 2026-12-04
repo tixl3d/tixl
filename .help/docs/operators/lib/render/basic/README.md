@@ -2,14 +2,16 @@
 
 ## Operators
 
+- [**AnimatedText**](AnimatedText.md) — Draws text whose characters or words build in and out one after another.
 - [**DrawScreenQuad**](DrawScreenQuad.md) — Renders a rectangle that is locked to the camera view and automatically adjusts to the right image aspect ratio.
-- [**DrawScreenQuadAdvanced**](DrawScreenQuadAdvanced.md) — Just like DrawScreecQuad but with Depth and Normal buffer support for special FX.
+- [**DrawScreenQuadAdvanced**](DrawScreenQuadAdvanced.md) — Renders a rectangle locked to the camera view like [DrawScreenQuad], with an additional depth buffer input for special effects.
 - [**DustParticles**](DustParticles.md) — Creates a volume around the camera in which points that behave like dust or snow are spawned and repeated / wrapped infinitely.
 - [**FadingSlideShow**](FadingSlideShow.md) — Blends smoothly between image files read from a directory.
 - [**Layer2d**](Layer2d.md) — Creates a 2D plane in 3D space onto which the incoming image is rendered.
-- [**ShadowPlane**](ShadowPlane.md) — Creates a Plane that is transparent except for a realtime rendered Shadowmap.
-- [**Text**](Text.md) — Creates flat 2D Text as an Object in 3D Space from bitmap fonts.
-- [**TextOutlines**](TextOutlines.md) — Creates outlined text to use in combination with [Text]
+- [**RenderScene**](RenderScene.md) — Renders a shaded scene into an image that also carries its depth, normals, velocity and camera.
+- [**ShadowPlane**](ShadowPlane.md) — Creates a plane that is transparent except for a realtime rendered shadow map.
+- [**Text**](Text.md) — Creates flat 2D text as an object in 3D space from bitmap fonts.
+- [**TextOutlines**](TextOutlines.md) — Creates outlined text from bitmap fonts.
 
 ---
 

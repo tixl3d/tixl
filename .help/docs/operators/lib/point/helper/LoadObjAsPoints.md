@@ -2,20 +2,21 @@
 
 *in [Lib.point.helper](README.md)*
 
-Loads an OBJ point cloud file. These files can be generated with Blender or MeshLab and can contain color information.
+Loads the vertices of an OBJ file as a CPU point list.
 
-You can use selected operators like [DrawBillboards] that can use the point rotation attribute (XYZW) as RGBA. This is a hack.
+OBJ point clouds can be created with Blender or MeshLab and may contain vertex colors. Depending on Mode, the colors are written to the point color or to F1, and lines or wireframe edges can be loaded as line points with separators.
 
-You can also use the [LineVertices] mode to import OBJ files with line definitions and draw them as lines like so:
-[LoadObjAsPoints]->[PrepareSvgLineTransition]->[ListToBuffer]->[DrawLinesBuildup]
+Tips:
+- Draw imported line definitions as animated strokes with [LoadObjAsPoints] -> [PrepareSvgLineTransition] -> [UploadToGpu] -> [DrawLinesBuildup].
 
+See also: [LoadObj]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Path** (String) | — |
-| **Mode** (Int32) | — |
-| **Sorting** (Int32) | — |
+| **Mode** (Int32) | What is loaded:<br/><br/>AllVertices: Not implemented.<br/>LinesVertices: The line elements of the file, separated by separators.<br/>Vertices_WithColor: All vertices with their color. The color is also written into the rotation, which some legacy operators use as RGBA.<br/>Vertices_ColorAsGrayScale: All vertices with their color converted to gray.<br/>Vertices_GrayscaleAsW: All vertices with the gray value written to F1.<br/>WireframeLines: The edges of all faces as lines. |
+| **Sorting** (Int32) | Sorts the vertices along an axis before creating the points. |
 
 ## Outputs
 | Name | Type |

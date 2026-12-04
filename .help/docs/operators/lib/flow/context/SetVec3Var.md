@@ -2,7 +2,11 @@
 
 *in [Lib.flow.context](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Sets a vec3 variable in the evaluation context that can be read by [GetVec3Var] in the connected subgraph.
+
+If SubGraph is connected, the variable is set while the subgraph is executed and a previous value is restored afterwards. Without a connected subgraph the variable stays set for everything evaluated later.
+
+See also: [GetVec3Var]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

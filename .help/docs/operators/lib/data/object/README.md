@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**PickObject**](PickObject.md) — Pick on of the connected objects. This can be useful for switching between camera references.
+- [**PickObject**](PickObject.md) — Picks one of the connected objects by index.
 
 ---
 

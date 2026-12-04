@@ -2,9 +2,11 @@
 
 *in [Lib.image.fx.glitch](README.md)*
 
-Creates a vintage TV-glitch effect.
+Creates a vintage CRT TV effect with RGB pixel pattern, noise, distortion and glitches.
 
-Useful Ops for a PostFX Pipeline: [MotionBlur] [DepthOfField] [ChromaticAbberation] [Glow] [Grain] [Blur]
+AKA: crt, vhs, retro, scanlines, monitor
+
+See also: [GlitchDisplace], [ScreenCloseUp], [MotionBlur], [DepthOfField], [ChromaticAbberation], [Glow], [Grain], [Blur]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

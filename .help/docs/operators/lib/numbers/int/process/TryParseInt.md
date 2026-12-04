@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.int.process](README.md)*
 
-Tries to parse a string to an integer; if failing, the default value is used instead.
+Parses a string into an integer. If parsing fails, Default is used instead.
+
+See also: [IntToString]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -35,7 +35,10 @@ that already has an analysis is skipped (idempotent).
 
 ## Step 2 — refresh the vocabularies
 
-Bracketing only helps if names resolve. Dump both the operator leaf names and the UI-topic
+Bracketing only helps if names resolve, and the operator list comes from the exported
+`.help/docs/operators/index.json` — operators added since its last export are missing. If an editor with the
+debug bridge is running, call `exportOperatorDocs` first (see `.agentic/DEBUG_PROTOCOL.md`); otherwise check
+the file's date and tell the user if it predates recent operator work. Then dump both the operator leaf names and the UI-topic
 vocabulary (preferred term + synonyms) to scratch files the extractors read (once per batch):
 
 ```bash

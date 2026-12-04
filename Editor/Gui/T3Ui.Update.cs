@@ -7,6 +7,7 @@ using T3.Editor.App;
 using T3.Editor.Gui.Dialog;
 using T3.Editor.Compilation;
 using T3.Editor.Gui.Input;
+using T3.Editor.Gui.InputUi.SimpleInputUis;
 using T3.Editor.Gui.Interaction;
 using T3.Editor.Gui.Interaction.Keyboard;
 using T3.Editor.Gui.Interaction.Midi;
@@ -111,6 +112,7 @@ public static partial class T3Ui
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1);
         WindowManager.Draw();
         ImGui.PopStyleVar();
+        CodeEditorPopup.DrawPinned();
 
         // Complete frame
         SingleValueEdit.StartNextFrame();

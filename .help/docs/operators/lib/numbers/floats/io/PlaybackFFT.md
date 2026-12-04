@@ -2,9 +2,11 @@
 
 *in [Lib.numbers.floats.io](README.md)*
 
-Returns the bass audio FFT buffer during soundtrack playback.
+Returns the audio analysis of the soundtrack as a float list.
 
-Check [AudioFrequencies] if you're using an external audio device  
+Check [AudioFrequencies] if you're using an external audio device.
+
+See also: [AudioReaction], [ValuesToTexture]
 
 ## Outputs
 | Name | Type |

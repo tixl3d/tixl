@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.data.utils](README.md)*
 
-Fetches a float from a list item attribute via Reflection. This is slow.
+Returns a float field of a structured list item via reflection.
+
+This is slow.
+
+See also: [GetPointDataFromList]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -10,7 +14,7 @@ Fetches a float from a list item attribute via Reflection. This is slow.
 | **DataList** (StructuredList Required) | — |
 | **ItemIndex** (Int32) | — |
 | **FieldIndex** (Int32) | — |
-| **OrFieldName** (String) | — |
+| **OrFieldName** (String) | Alternative field name. The first field matching either FieldIndex or this name is used. |
 
 ## Outputs
 | Name | Type |

@@ -2,7 +2,11 @@
 
 *in [Lib.image.use](README.md)*
 
-A helper that swaps texture buffers. This can be useful for implementing buffer buffering in compute shader effects.
+Swaps two textures if EnableSwap is true.
+
+This can be used to implement double buffering (ping-pong) for feedback or compute shader effects.
+
+AKA: pingpong, doublebuffer, swap
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

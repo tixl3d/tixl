@@ -2,15 +2,13 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-Generates a rounded rectangle.
+Generates a rectangle with rounded corners and an optional stroke.
 
-Can be customized to create a variety of shapes, similarly to [Blob].
+It can be customized to create a variety of shapes like squares, pills or circles, similar to [Blob].
 
-AKA: rectangle, square, ellipse, circle, rings, blob, vignette
+AKA: rectangle, square, pill, frame, vignette
 
-Tips:
-
-Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blob]
+See also: [Blob], [NGon], [BoxGradient], [Rings], [RadialGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -28,7 +26,7 @@ Similar Ops: [NGon] [RoundedRect] [Rings] [RadialGradient] [LinearGradient] [Blo
 | **Feather** (Single) | Feather edges to reduce pixel artifacts.<br/>Can also be used to blur the shape.<br/>Set to a negative value to create a vignette. |
 | **FeatherBias** (Single) | Weights the feathering towards one edge or the other of the blurred region. |
 | **Resolution** (Int2) | Output resolution in pixels. Set to 0 for dynamic resolution. |
-| **GenerateMips** (Boolean) | Generate mipmaps (scaled-down versions of this image for use in situations where many small copies are shown on screen.)<br/>Will increase memory usage. |
+| **GenerateMips** (Boolean) | Generates mipmaps (scaled-down versions of the image that improve quality when it is displayed small). Increases memory usage. |
 
 ## Outputs
 | Name | Type |

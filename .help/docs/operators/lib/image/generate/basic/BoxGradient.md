@@ -2,11 +2,13 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-A box gradient using the signed distance field "Box - Exact" described in the "2D distance functions" article on Inigo Quilez's website. 
+Generates a gradient based on the distance to a rectangle with optionally rounded corners.
 
-Based on [RadialGradient]
+The distance is computed with the exact box signed distance function described in Inigo Quilez's "2D distance functions" article.
 
-2D, SDF, sdBox, [RoundedRect]
+AKA: sdf, sdbox, rectangle, frame
+
+See also: [RadialGradient], [RoundedRect], [LinearGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -16,7 +18,7 @@ Based on [RadialGradient]
 | **Center** (Vector2) | — |
 | **Size** (Vector2) | — |
 | **UniformScale** (Single) | — |
-| **CornersRadius** (Vector4) | top left, top right, bottom right, bottom left |
+| **CornersRadius** (Vector4) | Corner radii in the order top left, top right, bottom right, bottom left. |
 | **Gradient** (Gradient) | — |
 | **GradientWidth** (Single) | — |
 | **Offset** (Single) | — |

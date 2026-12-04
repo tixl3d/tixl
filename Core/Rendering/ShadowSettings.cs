@@ -24,7 +24,7 @@ public static class ShadowSettings
         }
     }
 
-    /// <summary>Layout of <c>cbuffer ShadowParams</c> in <c>mesh-Draw.hlsl</c>.</summary>
+    /// <summary>Layout of <c>cbuffer ShadowParams</c> in the shaders that include <c>shared/shadow-receive.hlsl</c>.</summary>
     [StructLayout(LayoutKind.Explicit, Size = Stride)]
     public struct ShadowParameters
     {

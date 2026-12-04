@@ -2,8 +2,11 @@
 
 *in [Lib.point.transform](README.md)*
 
-Align the orientation of points so that z- poitns forward.
-Try to use the current point orientation to avoid relying on up-vector discontinuities.
+Aligns the orientation of line points so that their z-axis points along the line.
+
+The current point orientation is used as reference to avoid discontinuities of an up vector.
+
+See also: [OrientPoints], [ResampleLinePoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

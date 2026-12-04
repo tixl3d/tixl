@@ -2,14 +2,14 @@
 
 *in [Lib.numbers.bool.convert](README.md)*
 
-Allows the conversion of a Boolean value into a float value with predefined values
+Converts a boolean into one of two float values.
 
-Also see [Boolean] / [Value]
+See also: [BoolToInt], [Boolean], [Value]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **BoolValue** (Boolean Relevant) | Input / definition of the boolean to be converted |
+| **BoolValue** (Boolean Relevant) | — |
 | **ForFalse** (Single) | Defines which float value is output for 'False' or 0 |
 | **ForTrue** (Single) | Defines which float value is output for 'True' or 1 |
 

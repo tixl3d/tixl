@@ -2,7 +2,9 @@
 
 *in [Lib.render.basic](README.md)*
 
-Creates outlined text to use in combination with [Text] 
+Creates outlined text from bitmap fonts.
+
+It uses the same fonts and layout parameters as [Text] and can be combined with it.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

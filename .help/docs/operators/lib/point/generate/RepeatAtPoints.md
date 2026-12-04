@@ -2,13 +2,13 @@
 
 *in [Lib.point.generate](README.md)*
 
-Repeats a list of GPU points at positions provided by another list of points. The orientation of the target points can be applied, so this operator can be used to create point instantiation.
+Repeats a buffer of GPU points at the positions provided by another buffer of points.
 
-If the ApplyTargetScaleW parameter is activated, the W attribute of the target points is used as a scale factor.
+The orientation of the target points can be applied, so this operator can be used for point instancing.
 
-Also known as: Copy, Replicate, Instance
+AKA: copy, replicate, instance, copytopoints
 
-Useful combinations: [CommonPointSets] [DrawLines] [DrawPoints]
+See also: [CommonPointSets], [DrawLines], [DrawPoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

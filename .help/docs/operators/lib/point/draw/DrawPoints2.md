@@ -2,19 +2,9 @@
 
 *in [Lib.point.draw](README.md)*
 
-A new version of [DrawPoints] that uses a Radius parameter instead of Size.
+Draws a point buffer as camera-facing sprites using a Radius parameter.
 
-It draws a point buffer with the set camera, transform, and fog. The points are drawn as camera-facing billboards, ignoring the point orientation. The W attribute of the points is used for scaling. This can be controlled with the UseWForSize parameter.
-
-You can connect a texture to override the round shape.
-
-There are many Operators allowing you to create and manipulate point buffers in countless ways. Please have a look at the examples listed below.
-
-For additional effects, you can experiment with different blend modes or disable depth testing. Note, however, that the points are drawn in the order they are defined in the buffer and not sorted by distance to the camera. This can introduce unwanted artifacts with transparent blending.
-
-Although drawing points is fast, drawing very large points can lead to high fill rates and can drastically impact render performance.
-
-Also see: [HowToDrawThings], [HowToUsePoints]
+Note: This variant was not updated to the current point shader. Its parameters no longer match the shader layout, so points are discarded and FadeNearest and UseWForSize have no effect. Use [DrawPoints] instead.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-Adds two Vec2 variables together
+Adds two Vector2 values.
+
+See also: [ScaleVector2], [AddVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

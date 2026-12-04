@@ -2,21 +2,21 @@
 
 *in [Lib.numbers.floats.process](README.md)*
 
-A simple procedural method to define a gradient established by Inigo Quelez.
+Defines a gradient with the procedural cosine palette by Inigo Quilez.
 
-It's fun for playing around but takes some experimentation to get it under control. It can be very useful to find ABCD combinations for shaders.
+Each color channel is computed as A + B * cos(2π * (C * t + D)). It takes some experimentation to get under control, but can be very useful to find ABCD combinations for shaders.
 
-Watch the linked video for iq's excellent explanation.
+See also: [SampleGradient]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **A_Brightness** (Vector4) | — |
-| **B_Contrast** (Vector4) | — |
-| **C_Frequency** (Vector4) | — |
-| **D_Phase** (Vector4) | — |
-| **Phase** (Single) | — |
-| **NumOfSteps** (Int32) | — |
+| **A_Brightness** (Vector4) | A: base value per channel (RGBA). |
+| **B_Contrast** (Vector4) | B: amplitude of the cosine per channel. |
+| **C_Frequency** (Vector4) | C: number of cosine cycles across the gradient per channel. |
+| **D_Phase** (Vector4) | D: phase offset per channel. |
+| **Phase** (Single) | Shifts the whole gradient. |
+| **NumOfSteps** (Int32) | Number of gradient steps, 1 to 256. |
 | **Interpolation** (Int32) | — |
 
 ## Outputs

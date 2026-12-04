@@ -2,9 +2,9 @@
 
 *in [Lib.point.transform](README.md)*
 
-FABRIK inverse kinematic on the GPU. While this operator is still experimental, it works pretty good. Suggestions and help needed.
-Use [Once] to initialize.
+Applies FABRIK inverse kinematics on the GPU so chains of points reach towards target points.
 
+Experimental. Use [Once] to initialize.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -14,7 +14,7 @@ Use [Once] to initialize.
 | **MaxIterations** (Int32) | — |
 | **Reset** (Boolean) | Initialize the ik chain |
 | **Targets** (BufferWithViews) | — |
-| **Influence** (Single) | Targets influence |
+| **Influence** (Single) | Influence of the targets. |
 | **PointsPerChain** (Int32) | Set this value for multiple inverse kinematic chains. |
 | **AngleConstraint** (Int32) | — |
 | **MaxBendAngle** (Single) | — |

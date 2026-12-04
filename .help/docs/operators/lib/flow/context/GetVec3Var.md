@@ -2,13 +2,17 @@
 
 *in [Lib.flow.context](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Reads a vec3 variable from the evaluation context.
+
+The variable has to be set further right in the graph with [SetVec3Var]. If it is not defined, FallbackDefault is returned.
+
+See also: [SetVec3Var]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **VariableName** (String) | — |
-| **FallbackDefault** (Vector3) | — |
+| **VariableName** (String) | Name of the context variable. The dropdown lists variables currently defined in the context. |
+| **FallbackDefault** (Vector3) | Returned if the variable is not defined in the current context. |
 
 ## Outputs
 | Name | Type |

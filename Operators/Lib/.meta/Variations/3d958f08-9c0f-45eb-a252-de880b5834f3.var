@@ -305,6 +305,110 @@
           "c75e3d1b-f46a-4daf-a6fd-0ddcda60b9f9": true
         }
       }
+    },
+    {
+      "Id": "165d9590-a20c-42df-a7f2-d96da8909edf",
+      "IsPreset": true,
+      "ActivationIndex": 12,
+      "Title": "Spherize",
+      "PosOnCanvas": {
+        "X": 326.0,
+        "Y": 490.20224
+      },
+      "ParameterSetsForChildIds": {
+        "00000000-0000-0000-0000-000000000000": {
+          "01898885-4140-4435-bb44-a7a6f6f32657": {
+            "X": 0.9403472,
+            "Y": 0.3517165,
+            "Z": 0.29669756
+          },
+          "a5c7863e-9c26-4109-9851-3244086b0ccc": 1.36,
+          "e5a7649f-684e-4938-8ae3-7289f5b9ff45": 1.0,
+          "b909844f-cff7-4907-9bc8-e9c2281582bf": 3.0,
+          "362e446c-b471-40fc-a21f-ddc25dafd01b": {
+            "X": 0.120000005,
+            "Y": 0.47
+          },
+          "377151fc-49a7-4407-bf85-74c4a7d5188d": {
+            "Gradient": {
+              "Interpolation": "Hold",
+              "Steps": [
+                {
+                  "Id": "f55c72a6-1234-45e5-85b7-93430a0eb95d",
+                  "NormalizedPosition": 0.0,
+                  "Color": {
+                    "R": 1.0,
+                    "G": 0.026838362,
+                    "B": 0.0,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "274a61e8-31c8-49d6-af5e-d40697266e9b",
+                  "NormalizedPosition": 0.16666667,
+                  "Color": {
+                    "R": 1.0,
+                    "G": 0.68462133,
+                    "B": 0.0,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "b46321f6-1d19-45f0-ba35-c77e9e44bf39",
+                  "NormalizedPosition": 0.33333334,
+                  "Color": {
+                    "R": 0.90872467,
+                    "G": 1.0,
+                    "B": 0.0,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "9881c24c-4725-47bc-a891-50efc7924013",
+                  "NormalizedPosition": 0.5,
+                  "Color": {
+                    "R": 0.0,
+                    "G": 0.8660287,
+                    "B": 0.25858644,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "3fc81710-191e-4f90-a196-1e61e7cb2abb",
+                  "NormalizedPosition": 0.6666667,
+                  "Color": {
+                    "R": 0.0,
+                    "G": 0.5007764,
+                    "B": 0.98564595,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "bd3eaa68-5667-471d-a242-618dfe82c2fa",
+                  "NormalizedPosition": 0.8333333,
+                  "Color": {
+                    "R": 0.50655985,
+                    "G": 0.13850856,
+                    "B": 0.6650717,
+                    "A": 1.0
+                  }
+                },
+                {
+                  "Id": "17c11369-a3cc-4614-9aa9-dfc09cb74c6a",
+                  "NormalizedPosition": 1.0,
+                  "Color": {
+                    "R": 0.50655985,
+                    "G": 0.13850856,
+                    "B": 0.6650717,
+                    "A": 1.0
+                  }
+                }
+              ]
+            }
+          },
+          "e9712b03-e7aa-4fe5-b5cf-f2c5d0c0b0df": "// A: Radius\n// B: Strength 0..1\n// C: LineWidth\n// Offset: Center\n\nfloat3 pos = p.Position-Offset;\nfloat d= length(pos)/A;\n\np.Scale = (1- Biased(d)) *C;\np.Color = SampleGradient( Biased(d) );\np.Position = lerp(pos, normalize(pos) *A+Offset, B);\n"
+        }
+      }
     }
   ]
 }

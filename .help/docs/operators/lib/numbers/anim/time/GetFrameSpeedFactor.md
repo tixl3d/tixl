@@ -2,12 +2,9 @@
 
 *in [Lib.numbers.anim.time](README.md)*
 
-This is set when rendering updates not at 60fps. This can happen for...
+Returns the factor between the actual frame rate and 60 fps.
 
-- high framerate displays -> e.g. 2 for 120Hz displays
-- when rendering low fps image sequences -> e.g. 25/60 for 25fps
-   
-If possible, simulation operators like [ParticleSystem] or [FeedbackEffect] should apply this factor to their overall speed factor.
+For example it is 2 on 120 Hz displays and 25/60 when rendering a 25 fps image sequence. Simulation operators like [ParticleSystem] should apply this factor to their speed.
 
 ## Outputs
 | Name | Type |

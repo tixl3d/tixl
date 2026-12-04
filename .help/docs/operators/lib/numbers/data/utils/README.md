@@ -2,13 +2,13 @@
 
 ## Operators
 
-- [**GetListItemAttribute**](GetListItemAttribute.md) — Fetches a float from a list item attribute via Reflection. This is slow.
-- [**GetPointDataFromList**](GetPointDataFromList.md) — Returns Position, Rotation and W from a point.
-- [**JoinLists**](JoinLists.md)
-- [**SelectBoolFromFloatDict**](SelectBoolFromFloatDict.md) — A small helper that converts a float value from a dict to a boolean.
-- [**SelectFloatFromDict**](SelectFloatFromDict.md) — Parses a dictionary and converts a single value to a float.
-- [**SelectVec2FromDict**](SelectVec2FromDict.md)
-- [**SelectVec3FromDict**](SelectVec3FromDict.md)
+- [**GetListItemAttribute**](GetListItemAttribute.md) — Returns a float field of a structured list item via reflection.
+- [**GetPointDataFromList**](GetPointDataFromList.md) — Returns position, orientation and W of a point in a point list.
+- [**JoinLists**](JoinLists.md) — Joins several structured lists of the same type into one list.
+- [**SelectBoolFromFloatDict**](SelectBoolFromFloatDict.md) — Reads a value from a float dictionary and returns true if it is greater than 0.5.
+- [**SelectFloatFromDict**](SelectFloatFromDict.md) — Returns a value from a float dictionary, e.g. from OSC input.
+- [**SelectVec2FromDict**](SelectVec2FromDict.md) — Reads a Vec2 from a float dictionary, e.g. from OSC input.
+- [**SelectVec3FromDict**](SelectVec3FromDict.md) — Reads a Vec3 from a float dictionary, e.g. from OSC input.
 
 ---
 

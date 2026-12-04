@@ -2,22 +2,17 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Creates a flat surface as an SDF field.
-Generates a procedural flat surface field which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Generates an infinite flat plane as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline for signed distance fields, see [HowToRaymarchField].
+Everything below the plane (opposite to its normal) is inside. Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [ChainLinkSDF], [FractalSDF].
-
-To use a Mesh made of polygons refer to [QuadMesh].
+See also: [RotatedPlaneSDF], [QuadMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | — |
-| **Axis** (Int32) | — |
+| **Center** (Vector3) | Position on the plane. |
+| **Axis** (Int32) | Direction of the plane normal. The Neg variants flip the inside and outside. |
 
 ## Outputs
 | Name | Type |

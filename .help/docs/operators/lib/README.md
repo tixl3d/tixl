@@ -5,6 +5,7 @@
 - [Lib.data](data/README.md)
 - [Lib.field](field/README.md)
 - [Lib.flow](flow/README.md)
+- [Lib.geometry](geometry/README.md)
 - [Lib.image](image/README.md)
 - [Lib.io](io/README.md)
 - [Lib.mesh](mesh/README.md)

@@ -381,6 +381,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             // does not fall below them. The collector is the looser of the two so that a point
             // the clipper placed on the plane is still recognised as lying in it.
             _planeEpsilon = source.Extent * ClipToleranceFactor;
+            _probeDepth = _weldEpsilon * 0.1f;
             _onPlaneEpsilon = source.Extent * OnPlaneToleranceFactor;
 
             // Nearest seeds first: once a bisector is farther than the cell's bounding
@@ -527,6 +528,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             EmitPolygons(_kept, withNormals);
             EmitPolygons(_polygons, withNormals);
             RemoveDuplicateFaces();
+            SplitOpenEdgesAtTJunctions();
             FillCapHoles(withNormals, sourceIsClosed);
 
             // A chunk with fewer than four points is a triangle or an edge, and a flat chunk has no
@@ -728,6 +730,150 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             _faceOffsets.RemoveRange(writeFace + 1, _faceOffsets.Count - writeFace - 1);
             _isCap.RemoveRange(writeFace, _isCap.Count - writeFace);
             _faceSources.RemoveRange(writeFace, _faceSources.Count - writeFace);
+        }
+
+        /// <summary>
+        /// Splits open edges at the open-edge points lying on them. A cap's outline can run straight past a point where
+        /// the face across the edge is split (two collinear cuts, a source edge ending on the cut line), and the two
+        /// faces then meet in a T-junction: closed in space, but every edge along it stays open.
+        /// </summary>
+        private void SplitOpenEdgesAtTJunctions()
+        {
+            var faceCount = _faceOffsets.Count - 1;
+            _directedEdges.Clear();
+            for (var f = 0; f < faceCount; f++)
+            {
+                var start = _faceOffsets[f];
+                var end = _faceOffsets[f + 1];
+                for (var c = start; c < end; c++)
+                {
+                    _directedEdges.Add((_corners[c], _corners[c + 1 == end ? start : c + 1]));
+                }
+            }
+
+            _openEdgePoints.Clear();
+            foreach (var (a, b) in _directedEdges)
+            {
+                if (_directedEdges.Contains((b, a)))
+                    continue;
+
+                _openEdgePoints.Add(a);
+                _openEdgePoints.Add(b);
+            }
+
+            if (_openEdgePoints.Count == 0)
+                return;
+
+            _splitCorners.Clear();
+            _splitNormals.Clear();
+            _splitFaceOffsets.Clear();
+            _splitFaceOffsets.Add(0);
+            var anySplit = false;
+            var writeFace = 0;
+            for (var f = 0; f < faceCount; f++)
+            {
+                var start = _faceOffsets[f];
+                var end = _faceOffsets[f + 1];
+                var splitStart = _splitCorners.Count;
+                for (var c = start; c < end; c++)
+                {
+                    var next = c + 1 == end ? start : c + 1;
+                    var a = _corners[c];
+                    var b = _corners[next];
+                    _splitCorners.Add(a);
+                    _splitNormals.Add(_normals[c]);
+                    if (_directedEdges.Contains((b, a)))
+                        continue;
+
+                    var pa = _positions[a];
+                    var ab = _positions[b] - pa;
+                    var lengthSq = ab.LengthSquared();
+                    if (lengthSq < _weldEpsilonSq)
+                        continue;
+
+                    _pointsOnOpenEdge.Clear();
+                    foreach (var point in _openEdgePoints)
+                    {
+                        if (point == a || point == b)
+                            continue;
+
+                        var t = Vector3.Dot(_positions[point] - pa, ab) / lengthSq;
+                        if (t <= 0 || t >= 1)
+                            continue;
+
+                        if (Vector3.DistanceSquared(_positions[point], pa + ab * t) < _weldEpsilonSq)
+                            _pointsOnOpenEdge.Add((t, point));
+                    }
+
+                    if (_pointsOnOpenEdge.Count == 0)
+                        continue;
+
+                    anySplit = true;
+                    _pointsOnOpenEdge.Sort((x, y) => x.T.CompareTo(y.T));
+                    foreach (var (t, point) in _pointsOnOpenEdge)
+                    {
+                        var normal = Vector3.Lerp(_normals[c], _normals[next], t);
+                        _splitCorners.Add(point);
+                        _splitNormals.Add(normal.LengthSquared() > 1e-10f ? Vector3.Normalize(normal) : normal);
+                    }
+                }
+
+                RemoveSplitSpikes(splitStart);
+                if (_splitCorners.Count - splitStart < 3)
+                {
+                    _splitCorners.RemoveRange(splitStart, _splitCorners.Count - splitStart);
+                    _splitNormals.RemoveRange(splitStart, _splitNormals.Count - splitStart);
+                    continue;
+                }
+
+                _isCap[writeFace] = _isCap[f];
+                _faceSources[writeFace] = _faceSources[f];
+                writeFace++;
+                _splitFaceOffsets.Add(_splitCorners.Count);
+            }
+
+            if (!anySplit)
+                return;
+
+            _isCap.RemoveRange(writeFace, _isCap.Count - writeFace);
+            _faceSources.RemoveRange(writeFace, _faceSources.Count - writeFace);
+
+            _corners.Clear();
+            _corners.AddRange(_splitCorners);
+            _normals.Clear();
+            _normals.AddRange(_splitNormals);
+            _faceOffsets.Clear();
+            _faceOffsets.AddRange(_splitFaceOffsets);
+        }
+
+        /// <summary>
+        /// Splitting a sliver can put a corner on its own opposite edge, which folds the outline back on itself
+        /// (a, b, a). The spike has no area; dropped, a sliver shrinks below three corners and is removed.
+        /// </summary>
+        private void RemoveSplitSpikes(int cornerStart)
+        {
+            var index = 0;
+            while (_splitCorners.Count - cornerStart >= 3 && index < _splitCorners.Count - cornerStart)
+            {
+                var count = _splitCorners.Count - cornerStart;
+                var previous = cornerStart + (index + count - 1) % count;
+                var next = cornerStart + (index + 1) % count;
+                if (_splitCorners[previous] != _splitCorners[next])
+                {
+                    index++;
+                    continue;
+                }
+
+                // The tip and the corner repeating the base; the higher position goes first
+                var tip = cornerStart + index;
+                var first = Math.Max(tip, next);
+                var second = Math.Min(tip, next);
+                _splitCorners.RemoveAt(first);
+                _splitNormals.RemoveAt(first);
+                _splitCorners.RemoveAt(second);
+                _splitNormals.RemoveAt(second);
+                index = 0;
+            }
         }
 
         /// <summary>
@@ -1209,16 +1355,20 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 CollectPlaneSegments(polygon, planeNormal, planeOffset);
             }
 
+            // Both copies of a shared edge come from the same source vertices, so they match to float noise. The
+            // weld tolerance would also pair two consecutive short cuts (x to y, y to z with x near z) and delete
+            // both, leaving a gap in the outline through which inside and outside regions merge.
+            var matchSq = _onPlaneEpsilon * _onPlaneEpsilon;
             for (var i = _cutSegments.Count - 1; i >= 0; i--)
             {
                 var (from, to) = _cutSegments[i];
                 for (var j = i - 1; j >= 0; j--)
                 {
                     var (otherFrom, otherTo) = _cutSegments[j];
-                    var same = Vector3.DistanceSquared(from.Position, otherFrom.Position) < _weldEpsilonSq
-                               && Vector3.DistanceSquared(to.Position, otherTo.Position) < _weldEpsilonSq;
-                    var reversed = Vector3.DistanceSquared(from.Position, otherTo.Position) < _weldEpsilonSq
-                                   && Vector3.DistanceSquared(to.Position, otherFrom.Position) < _weldEpsilonSq;
+                    var same = Vector3.DistanceSquared(from.Position, otherFrom.Position) < matchSq
+                               && Vector3.DistanceSquared(to.Position, otherTo.Position) < matchSq;
+                    var reversed = Vector3.DistanceSquared(from.Position, otherTo.Position) < matchSq
+                                   && Vector3.DistanceSquared(to.Position, otherFrom.Position) < matchSq;
                     if (!same && !reversed)
                         continue;
 
@@ -2026,6 +2176,12 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private bool[] _planeCapped = [];
         private bool[] _planeCoplanar = [];
         private float _weldEpsilon;
+        /// <summary>
+        /// How far into the cell a cap region is tested against the solid. Off the plane so a surface lying in it
+        /// can't decide the test, but far below the weld tolerance: a deeper probe beside a steep surface crosses
+        /// it and keeps a sliver of empty space as cap.
+        /// </summary>
+        private float _probeDepth;
         private float _planeEpsilon;
         private float _onPlaneEpsilon;
         private float _weldEpsilonSq;
@@ -2077,6 +2233,11 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         private readonly HashSet<(int, int)> _fallbackUsedEdges = [];
         private readonly HashSet<int> _surfaceHoleEdges = [];
         private readonly HashSet<int> _holeUsed = [];
+        private readonly HashSet<int> _openEdgePoints = [];
+        private readonly List<(float T, int Point)> _pointsOnOpenEdge = [];
+        private readonly List<int> _splitCorners = [];
+        private readonly List<Vector3> _splitNormals = [];
+        private readonly List<int> _splitFaceOffsets = [];
         private readonly List<int> _holeLoop = [];
         private readonly List<int> _nextInBucket = [];
         private int[] _order = [];

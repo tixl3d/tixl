@@ -2,14 +2,14 @@
 
 *in [Lib.numbers.anim.animators](README.md)*
 
-A helper that combines 2 sin waves into a vector
+Combines two sine waves into a Vec2.
 
-Similar Operators [OscillateVec3] [AnimValue] [AnimVec2] [AnimVec3]
+See also: [OscillateVec3], [AnimValue], [AnimVec2], [AnimVec3]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **OverrideTime** (Single) | Input to override the standard time |
+| **OverrideTime** (Single) | If connected, used instead of the current time. |
 | **SpeedFactor** (Single) | Increases the speed at which the curves are drawn |
 | **Amplitude** (Vector2) | Increases the highest and lowest points of the curves |
 | **AmplitudeScale** (Single) | Uniformly scales the amplitude of all curves |

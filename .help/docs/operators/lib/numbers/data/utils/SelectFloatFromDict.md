@@ -2,7 +2,11 @@
 
 *in [Lib.numbers.data.utils](README.md)*
 
-Parses a dictionary and converts a single value to a float.
+Returns a value from a float dictionary, e.g. from OSC input.
+
+Returns 0 if the key is missing.
+
+See also: [SelectBoolFromFloatDict], [SelectVec2FromDict], [SelectVec3FromDict]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

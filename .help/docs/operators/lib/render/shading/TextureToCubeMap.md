@@ -2,17 +2,20 @@
 
 *in [Lib.render.shading](README.md)*
 
-Converts a 2d texture ([loaded with [LoadImage]) into a cube map that can then be used by [SetEnvironment] for PBR image-based lighting.
-Currently Tooll supports Equirectangular Cubemaps.
+Converts an equirectangular 2D image (e.g. an HDRI loaded with [LoadImage]) into a cube map, e.g. for [SetEnvironment].
 
-If changing values and settings in this Operator does not cause any changes in the Viewport, it may be necessary to (temporarily) activate 'UpdateLive' in the following [SetEnvironment] op.
+If changes in this operator have no visible effect, it may be necessary to temporarily enable UpdateLive in the following [SetEnvironment].
+
+AKA: cubemap, hdri, equirectangular, skybox
+
+See also: [SetEnvironment], [Equirectangle], [ConvertEquirectangle]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Image** (Texture2D Required) | — |
-| **Orientation** (Single) | Rotates the texture along the horizon.<br/><br/>If changing this value does not cause any changes in the Viewport, it may be necessary to activate 'UpdateLive' in the following [SetEnvironment] op. |
-| **Resolution** (Int32) | Defines the resolution in pixels |
+| **Image** (Texture2D Required) | Equirectangular source image. |
+| **Orientation** (Single) | Rotates the image around the vertical axis. |
+| **Resolution** (Int32) | Width and height of each cube face in pixels. |
 
 ## Outputs
 | Name | Type |

@@ -2,9 +2,11 @@
 
 *in [Lib.flow](README.md)*
 
-This operator has no function other than to point out that, unlike meshes, images and other assets, audio files are integrated via the "Playback Settings" menu.
+Does nothing. It only points out that, unlike meshes, images and other assets, audio files are added via the "Playback Settings".
 
-This menu can be opened by clicking on the gear icon in the control bar of the timeline. This gives the option to integrate a project soundtrack (for example as an mp3 file) as well as live audio devices.
+This menu is opened with the gear icon in the timeline toolbar. It allows adding a project soundtrack (for example as an mp3 file) as well as live audio input devices.
+
+See also: [AudioClip]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

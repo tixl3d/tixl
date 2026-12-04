@@ -2,24 +2,20 @@
 
 *in [Lib.field.generate.sdf](README.md)*
 
-Generates a procedural cylinder field with rounded edges which can be rendered with [RaymarchField] and visualized with [VisualizeFieldDistance].
+Generates a cylinder with optionally rounded edges as an SDF.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToRaymarchField].
+Render the result with [RaymarchField] and inspect it with [VisualizeFieldDistance]. Modify it with [TransformField], [BendField], [RepeatPolar] and other field operators.
 
-It can be modified with [BendField], [TransformField], [PolarRepeat] and more.
-
-Similar nodes: [BoxSDF], [ChainLinkSDF], [FractalSDF].
-
-To use a Mesh made of polygons refer to [CylinderMesh].
+See also: [PrismSDF], [CapsuleLineSDF], [CylinderMesh]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Center** (Vector3) | Transforms the center of the object |
-| **Radius** (Single) | Defines the thickness / radius of the cylinder |
-| **Height** (Single) | Defines the height of the cylinder |
-| **Rounding** (Single) | Defines how much the edge of the cylinder is rounded / beveled |
-| **Axis** (Int32) | Defines the axis along which the field is aligned |
+| **Center** (Vector3) | — |
+| **Radius** (Single) | Radius of the cylinder. |
+| **Height** (Single) | Total height of the cylinder. |
+| **Rounding** (Single) | Radius of the rounded edges. |
+| **Axis** (Int32) | Axis along which the cylinder is aligned. |
 
 ## Outputs
 | Name | Type |

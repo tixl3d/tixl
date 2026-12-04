@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec2](README.md)*
 
-Applies a dot product to two Vec2's
+Computes the dot product of two Vector2 values.
+
+See also: [DotVec3], [DotVec4]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

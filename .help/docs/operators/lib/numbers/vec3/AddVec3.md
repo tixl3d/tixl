@@ -2,7 +2,9 @@
 
 *in [Lib.numbers.vec3](README.md)*
 
-Adds two Vec3 variables together
+Adds two Vector3 values.
+
+See also: [SubVec3], [ScaleVector3], [AddVec2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

@@ -120,6 +120,10 @@ Parameter shapes are defined in `DebugServer.cs` — read the handler when unsur
   (`Unchanged`, `Improved`, `Regressed`, `NotComparable`; changes count above 10 % and 0.05 ms) and `testChanged`.
   `getBenchmarkHistory` (optional `label`, e.g. `linux-vulkan-debug`) lists saved runs newest first with `commit`,
   `note` and `referenceMs` per test. The run switches VSync off and restores it at the end.
+- `exportOperatorDocs` does what Development Tools → Documentation → Export as WIKI does: it rewrites the
+  operator pages and `index.json` under `.help/docs/operators/` from the loaded symbols and returns `exported`,
+  `failed` (pages or indices that could not be written; see the log) and the absolute `folder`. Run it after
+  adding or renaming operators, before refreshing the video-analysis vocabulary.
 - `stallMainThread` sleeps on the main thread to exercise the stall overlay (`StallWatchdog`).
   With an `estimateKey` it runs inside a `MainThreadActivity` scope, so the second run with the
   same key shows estimated progress. The overlay is presented by another thread, so neither

@@ -169,6 +169,30 @@
       "confidence": 52,
       "note": "Dragging a video file straight onto the graph creates the player node for it; the drop target highlights before you release.",
       "score": 0.18
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2413,
+      "duration": 67,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2413s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Video playback on macOS and Linux needs FFmpeg installed separately; the installation guide lists the required dependencies per platform.",
+      "score": 3.3
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5542,
+      "duration": 67,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5542s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 66,
+      "note": "Video doesn't advance with idle motion; drive its override time with a time source set to seconds, or it plays at the wrong speed.",
+      "score": 3.3
     }
   ],
   "op:Lib.point.generate.LinePoints": [
@@ -633,6 +657,18 @@
       "score": 0.54
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10680,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10680s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 58,
+      "note": "Attributes reach points only through F1/F2; using F1 as the amount lets a geometry selection drive a point-space transform (point space is still buggy).",
+      "score": 0.72
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 2082,
       "duration": 63,
@@ -937,6 +973,18 @@
       "score": 0.66
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9813,
+      "duration": 151,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9813s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Cut a loaded OBJ into contour curves, convert them to points and draw them as lines for a height-map look.",
+      "score": 0.72
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 777,
       "duration": 66,
@@ -1169,6 +1217,18 @@
       "score": 2.7
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2776,
+      "duration": 73,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2776s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "With the material buffer enabled it overrides reflectivity per object, including [ScreenSpaceReflections]; the same mechanism drives materials on raymarched fields.",
+      "score": 3.6
+    },
+    {
       "video": "wTLW7PXj2Co",
       "startSecond": 12870,
       "duration": 150,
@@ -1253,6 +1313,18 @@
       "confidence": 60,
       "note": "Carries a rotation/axis field you can use to override per-point orientation instead of computing it from velocity.",
       "score": 0.22
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8105,
+      "duration": 93,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8105s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 55,
+      "note": "To visualise points from [TrackMarkers], set their colour to white, repeat a small shape at each position, add info lines with coordinates and draw them as lines.",
+      "score": 3.6
     }
   ],
   "op:Lib.numbers.anim.animators.AnimValue": [
@@ -2045,6 +2117,54 @@
       "confidence": 75,
       "note": "Skip clearing the target each frame to accumulate a cheap trailing-history \"motion blur\"; reintroduce a near-transparent clear layer to slowly fade old frames instead of letting them stick forever.",
       "score": 0.54
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5260,
+      "duration": 81,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5260s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Parameters",
+      "confidence": 70,
+      "note": "Its scale modes decide how an image fits the frame — fit width, fit height, fit both, cover (never shows background), stretch, or exact 1:1 pixels.",
+      "score": 4.4
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5496,
+      "duration": 32,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5496s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "Setting a mask layer's blend mode to multiply is the simplest way to mask the layers below it.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7114,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7114s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 66,
+      "note": "Compose with layer draw commands rather than chains of image operators: every image operator keeps its own texture copy, and a hundred of them gets slow.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7173,
+      "duration": 134,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7173s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 70,
+      "note": "To switch scenes cheaply, turn each into layer draw commands and select between them: the inactive branch is cached and greys out, costing nothing.",
+      "score": 4.0
     }
   ],
   "op:Lib.image.generate.basic.RoundedRect": [
@@ -2411,6 +2531,18 @@
       "confidence": 82,
       "note": "Maps image brightness onto a gradient (reverse it to invert the picture); the deeper value is the bias/gain, cycle and over-cycle knobs plus parameter presets that turn one operator into many distinct looks.",
       "score": 1.65
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5388,
+      "duration": 108,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5388s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Remap alpha to invert a mask, then use its gain/bias to push the contrast of a soft grey mask.",
+      "score": 3.6
     }
   ],
   "op:Lib.point.modify.ResampleLinePoints": [
@@ -3133,6 +3265,30 @@
       "confidence": 75,
       "note": "A faded-out branch's per-frame CPU cost drops almost to nothing because it's no longer evaluated, but its cached buffers stay resident — the RAM it holds is not freed.",
       "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2700,
+      "duration": 76,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2700s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 72,
+      "note": "The pass asks for buffers as the request bubbles up the graph, so draw ops fill them only when needed, and the active camera is written into the context on the way back — no more wiring the camera into the effect.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2849,
+      "duration": 91,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2849s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "Lights now register themselves in the context while the scene evaluates; switching the mode from auto to camera follows the active camera so you can still navigate while viewing an image output.",
+      "score": 3.0
     }
   ],
   "ui:Graph": [
@@ -3641,6 +3797,42 @@
       "score": 1.35
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1060,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1060s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "Pressing G repeatedly re-runs the improved auto layout on the selection; it usually produces a clean arrangement, though column spacing can still be tight.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1879,
+      "duration": 88,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1879s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "On a MacBook trackpad, pinch-zoom and two-finger scroll navigate the graph natively; full screen via Fn+F11 is taken by the OS.",
+      "score": 0.18
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6789,
+      "duration": 82,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6789s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Auto layout (G) can stack a node above its consumer, which saves space but hurts readability; the feedback is that built-in inputs should always arrive from the left.",
+      "score": 1.2375
+    },
+    {
       "video": "qavgcL72F1Y",
       "startSecond": 7380,
       "duration": 210,
@@ -3651,6 +3843,42 @@
       "confidence": 78,
       "note": "You can't keyframe a node's bypass/enable directly; the simplest workaround is driving an effect's strength to its neutral value (0) rather than toggling the node.",
       "score": 1.5
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2423,
+      "duration": 60,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2423s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "With the interactive overlay on, holding Shift toggles whether the next node you add connects below or to the left, and pressing Space while inserting offers the node's presets.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7747,
+      "duration": 116,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7747s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "Hold Alt over a connection and it starts bubbling: drag it to bend it with snapping; dragging a shared line can split or keep multiple connections.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7863,
+      "duration": 88,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7863s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Connections can be cornered or rounded (or reduced to one segment), but there is no straight socket-to-socket mode yet.",
+      "score": 3.3
     },
     {
       "video": "wTLW7PXj2Co",
@@ -4179,6 +4407,18 @@
       "confidence": 80,
       "note": "Read the frame-time and allocation histograms by their bucket axis: tiny buckets are scaled up so an occasional jitter looks worse than it is; a healthy allocation count stays in the small immediately-freed range, so a spike out of bounds flags a real leak to hunt.",
       "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6824,
+      "duration": 290,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6824s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 62,
+      "note": "The benchmark under Help → Development Tools plots CPU layer layout, particle compute and full-HD fill rate on log scales against an 8 ms budget, showing how many layers or particles your machine can afford before frames drop.",
+      "score": 4.0
     }
   ],
   "ui:Timeline": [
@@ -4629,6 +4869,18 @@
       "confidence": 70,
       "note": "A requested workflow: dropping a mesh asset directly into a 3D scene (not the graph) to auto-create a placed group — \"scene bashing\" — distinct from dropping onto the graph, which just instantiates the loader.",
       "score": 1.0125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6138,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6138s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "In the default F1 layout the symbol library sits left and the asset library below; built-in packages such as the skills are read-only, so editing them needs a source checkout built from an IDE or the command line.",
+      "score": 2.7
     }
   ],
   "op:Lib.image.generate.load.LoadImage": [
@@ -4703,6 +4955,18 @@
       "confidence": 75,
       "note": "guard an optional texture input by chaining a fallback to a loaded white image so the shader keeps working when nothing is connected.",
       "score": 0.54
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5139,
+      "duration": 121,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5139s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "For a master mask over a whole video-mapping set, blend the scene with a loaded mask image using separate modes: color from the original, alpha from the mask.",
+      "score": 3.6
     }
   ],
   "op:Lib.mesh.generate.LoadObj": [
@@ -4939,6 +5203,30 @@
       "score": 0.22
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 5810,
+      "duration": 143,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=5810s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Renaming parameters or changing their order stays backward compatible with existing projects; removing parameters or changing default values is what breaks them.",
+      "score": 3.3
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 5953,
+      "duration": 152,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=5953s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "Read the naming conventions before renaming operators or reordering parameters — consistency across the library is harder than it looks.",
+      "score": 0.3375
+    },
+    {
       "video": "pvvPsp03Hik",
       "startSecond": 2035,
       "duration": 310,
@@ -4949,6 +5237,30 @@
       "confidence": 78,
       "note": "New MSDF font generator (under utilities) turns any .ttf into a usable signed-distance font written straight into the project's resources/fonts; widen the glyph range for accents/umlauts and raise resolution when you add many glyphs.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6442,
+      "duration": 50,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6442s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "For a show, combine the operators you'll actually perform with into a new symbol, so the show isn't buried in a messy playground.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10043,
+      "duration": 88,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10043s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "Until a real plane primitive exists, wrap your workaround in a symbol and reuse it; the [ExtrudeCurves] lattice option is another tessellation route.",
+      "score": 0.3375
     }
   ],
   "ui:UserProject": [
@@ -4999,6 +5311,42 @@
       "confidence": 75,
       "note": "operator packages share the same csproj structure as user projects, so NuGet-based distribution with dependency resolution is close, letting heavy niche features (FBX parsing, deferred shading) live outside the core library where they'd bloat compile times.",
       "score": 1.125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7597,
+      "duration": 167,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7597s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Sharing a project packs it with its custom symbols and assets (optionally excluding unreferenced ones) so it can be dropped into another TiXL install; exporting only a selection isn't possible yet.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7764,
+      "duration": 145,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7764s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Concept",
+      "confidence": 56,
+      "note": "The shared file is a .NET NuGet package — rename it to .zip to look inside — carrying a manifest meant for publishing later; dropping it onto an editor that already holds the project does nothing.",
+      "score": 0.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6329,
+      "duration": 113,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6329s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "A project is just a folder inside the projects folder (Settings → reveal in file manager), so it can live anywhere and be version-controlled with git; each has a main operator.",
+      "score": 3.0
     }
   ],
   "op:Lib.image.fx.feedback.AdvancedFeedback": [
@@ -5481,6 +5829,42 @@
       "confidence": 78,
       "note": "Pipe an SDF plus a color field into its material input to shade the surface by sampled distance; pair with [SDFToColor] and a [TransformField] (animated by [PerlinNoise3]) to map a fractal's distance onto a gradient. Unlike image effects, field nodes compose inside one shader path rather than each allocating a buffer.",
       "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4047,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4047s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 58,
+      "note": "Its presets now come with meaningful parameter names and ranges (detail size, offset), so you can tell what each knob does.",
+      "score": 3.3
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4405,
+      "duration": 161,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4405s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 70,
+      "note": "Marching asks the field only for distance; once a hit is found it calls the same function again with a four-component position whose fourth value requests color or material — that's how a \"distance\" function delivers surface properties.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5033,
+      "duration": 36,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5033s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 45,
+      "note": "A custom raymarcher could use these UVs for other drawing styles; not available yet.",
+      "score": 0.375
     },
     {
       "video": "wTLW7PXj2Co",
@@ -5993,6 +6377,30 @@
       "confidence": 80,
       "note": "reusing the same custom field twice in one combined tree (e.g. a cropped fractal plus a thin shell of itself) currently fails with a repeated-variable error; confirmed live as a genuine bug rather than intended behavior, with branching from one field into two combines as the minimal repro.",
       "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3600,
+      "duration": 68,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3600s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Combining fields with different materials blends the materials smoothly across the seam; emissive materials are still missing.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4566,
+      "duration": 90,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4566s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 60,
+      "note": "A second, expensive field combined in for its material is evaluated once per pixel for the material pass, not on every march step.",
+      "score": 3.0
     }
   ],
   "op:Lib.field.generate.sdf.BoxSDF": [
@@ -6079,6 +6487,18 @@
       "confidence": 72,
       "note": "A distance function over space you can feed a point shader's field slot; shape it first with [RepeatAxis] and rounding before sampling per point.",
       "score": 0.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4656,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4656s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Parameters",
+      "confidence": 62,
+      "note": "Texture mapping can be triplanar by surface direction or local triplanar using the field's local coordinates, which keeps a texture attached to the shape.",
+      "score": 0.66
     }
   ],
   "op:Lib.field.use.SDFToColor": [
@@ -6457,6 +6877,30 @@
       "confidence": 60,
       "note": "Feed a sphere distance field as the selector so moving the sphere sculpts which instances grow — a MoGraph-style field effector driving scale.",
       "score": 0.45
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 804,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=804s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "Select the fragment points with a sphere field before randomizing them so only pieces inside the sphere fly apart; group the field so you can move the effect around.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4751,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4751s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Moving a field through a transform carries its UVs along, so the texture stays on the moved sphere, and blending two fields blends their UVs too.",
+      "score": 0.72
     }
   ],
   "op:Lib.image.fx.distort.FieldToImage": [
@@ -6887,6 +7331,18 @@
       "confidence": 82,
       "note": "Use an SDF field to select/scale points by whether they fall inside a shape: a sphere's interior raises building heights with a range and gain/bias falloff, and a second selection in multiply mode can subtract a street channel through the grid.",
       "score": 1.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 804,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=804s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "Select the fragment points with a sphere field before randomizing them so only pieces inside the sphere fly apart; group the field so you can move the effect around.",
+      "score": 0.72
     }
   ],
   "op:Lib.point.generate.GridPoints": [
@@ -7335,6 +7791,30 @@
       "confidence": 60,
       "note": "depth sorting should eventually happen by default inside point drawing; the shader work exists, the open question is making the C# side fast.",
       "score": 0.375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 355,
+      "duration": 17,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=355s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 55,
+      "note": "Feeding image-sampled points in as emitters makes particles originate from the bright areas; lower the emission count and bias sampling toward white pixels to keep the shape legible.",
+      "score": 0.1152
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9416,
+      "duration": 141,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9416s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "A laser-output extension renders point, line and mesh draw ops through a laser camera calibrated like a projector, with point size affecting the drawn path.",
+      "score": 0.45
     }
   ],
   "op:Lib.point.modify.PointColorWithField": [
@@ -7523,6 +8003,18 @@
       "confidence": 82,
       "note": "Expose inner parameters as inputs on a combined symbol (Ctrl-break a param, set a default), then save named presets — TiXL auto-generates thumbnails and you can Alt-drag to blend continuously between them.",
       "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1500,
+      "duration": 126,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1500s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "In a debug build, a library operator's description can hold a \"smart title\": write a parameter name in curly braces and the node displays that parameter's current value, e.g. the attribute name it writes.",
+      "score": 0.54
     }
   ],
   "op:Lib.numbers.color.PickColorFromList": [
@@ -8097,7 +8589,7 @@
       "style": "discussion",
       "purpose": "Example",
       "confidence": 80,
-      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [PointsToCPU] to drive a flying camera.",
+      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [ReadPointsFromGpu] to drive a flying camera.",
       "score": 1.8
     },
     {
@@ -8135,6 +8627,54 @@
       "confidence": 80,
       "note": "Instead of blending positions directly, emit the points into a simulation and attract them toward the target buffer at reduced strength so motion stays speed-limited, pairing sim and target points with lines to visualize where each particle is heading, and oscillating the target for an endless transition.",
       "score": 0.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 355,
+      "duration": 17,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=355s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 55,
+      "note": "Feeding image-sampled points in as emitters makes particles originate from the bright areas; lower the emission count and bias sampling toward white pixels to keep the shape legible.",
+      "score": 0.1152
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 389,
+      "duration": 60,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=389s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 45,
+      "note": "A negative emit velocity sends particles away into depth, and fog then fades them so the source text stays readable in front.",
+      "score": 0.18
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1248,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1248s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "Driving the emit input with a boolean animation fires bursts on the beat; Ctrl-drag its rate up to emit on sixteenths.",
+      "score": 0.72
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1419,
+      "duration": 66,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1419s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "Game engines express emission per second scaled by delta time; with a fixed-size ring buffer, emitting too much at a high frame rate still starves it, so the rate has to fit the buffer.",
+      "score": 1.125
     },
     {
       "video": "rEod2FltaPA",
@@ -8255,6 +8795,18 @@
       "confidence": 75,
       "note": "Set max-particle-count to -1 to size the buffer to the emit set, then emit only on a beat boolean to spawn a fixed batch and keep it alive indefinitely.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2338,
+      "duration": 42,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2338s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 55,
+      "note": "Emitting once with a force pulling particles back to their emit positions lets them reassemble; set the max particle count to −1 to take the count from the incoming points.",
+      "score": 3.3
     },
     {
       "video": "yy1kKa-wucA",
@@ -8413,6 +8965,18 @@
       "confidence": 75,
       "note": "Emit from a derived center point and drive emit-velocity from a live input value; add a [TurbulenceForce] for organic drift. Disable Z-buffer writes on the draw if particles flying toward the camera read wrong.",
       "score": 0.72
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 372,
+      "duration": 17,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=372s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 52,
+      "note": "Adding turbulence as a particle force gives emitted points organic drift instead of straight flight.",
+      "score": 0.0864
     },
     {
       "video": "rEod2FltaPA",
@@ -8731,6 +9295,30 @@
       "score": 1.2375
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2940,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2940s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 72,
+      "note": "Shadows pick up whichever registered light you choose by index and every mesh drawer casts them automatically, which is why the separate shadow-drawing mesh operator has been retired.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3150,
+      "duration": 201,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3150s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "There is no per-object shadow exclusion or light linking yet, because the context only flows one way; a cast/receive-shadow toggle on the mesh drawer is easy and likely.",
+      "score": 1.2375
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 1988,
       "duration": 63,
@@ -8865,6 +9453,30 @@
       "score": 2.7
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6138,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6138s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "In the default F1 layout the symbol library sits left and the asset library below; built-in packages such as the skills are read-only, so editing them needs a source checkout built from an IDE or the command line.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6202,
+      "duration": 43,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6202s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "A leading underscore marks an internal namespace (like the one under render) that you may browse but don't need unless you write meta-level operators.",
+      "score": 3.0
+    },
+    {
       "video": "qavgcL72F1Y",
       "startSecond": 7200,
       "duration": 180,
@@ -8875,6 +9487,54 @@
       "confidence": 80,
       "note": "Click an operator to jump to its namespace in the library and browse siblings; namespaces like \"numbers/logic\" group the value-manipulation operators (compare, freeze/hold, LFO) you'd reach for.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 262,
+      "duration": 42,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=262s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "A good first node for trying the geometry system; with it selected, opening the library jumps to where it lives so you can find its siblings.",
+      "score": 0.18
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 427,
+      "duration": 32,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=427s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "With a geometry node selected, click the blue marker in the library to expand its namespace and see the convert, field, generate and modify groups side by side.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8574,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8574s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 56,
+      "note": "Installed example packages are browsable in the library from any project, including a loose playground archive of experiments.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11801,
+      "duration": 139,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11801s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "The built-in library is kept curated so there's one obvious operator per job; experimental or overlapping ideas belong in extensions.",
+      "score": 1.125
     }
   ],
   "ui:VariationWindow": [
@@ -9105,6 +9765,30 @@
       "confidence": 75,
       "note": "create and name presets directly from the small icon in the parameter area (no variations window needed), and pin the operator first so each preset gets a live thumbnail you can later fade or blend between.",
       "score": 1.0125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3916,
+      "duration": 41,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3916s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "The default focus layout now shows the help panel instead of the variations window, listing meet-up excerpts where the selected operator (e.g. [RenderTarget]) is discussed.",
+      "score": 0.9
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6871,
+      "duration": 153,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6871s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "Guard a puzzle against stray edits: select the solution's operators, take a snapshot and mark it as the solution; a player who changes unrelated values (such as a speed factor) gets a warning steering them back.",
+      "score": 3.6
     }
   ],
   "ui:Settings": [
@@ -9191,6 +9875,66 @@
       "confidence": 70,
       "note": "Devices can be re-scanned from the settings window without restarting the app.",
       "score": 0.036
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1157,
+      "duration": 91,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1157s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "A frame-rate setting (default: match display) can cap rendering at 30 or 60 fps — useful when streaming NDI at a fixed rate or to preview a high-refresh display as the final screen will show it.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1967,
+      "duration": 208,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1967s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 60,
+      "note": "The UI scale setting multiplies on top of the OS display scaling (Retina needs no extra factor); values above 3 are impractical, and changing it at runtime currently misaligns the mouse — Ctrl/Cmd+Q saves and exits to restart cleanly.",
+      "score": 0.66
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8367,
+      "duration": 76,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8367s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "A new Extensions section in Settings installs optional packages; with examples and demos moved there, the installer shrank to a fraction of its former size.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11319,
+      "duration": 148,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11319s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "Extensions come from a registry: a JSON file in the tixl3d/extensions repository listing each package's location, license and checksum so downloads can't be tampered with.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11641,
+      "duration": 93,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11641s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "The registry lets extensions announce new versions, check compatibility and pull in their dependencies automatically.",
+      "score": 3.0
     }
   ],
   "op:Lib.image.color.ColorGrade": [
@@ -9889,6 +10633,18 @@
       "score": 0.72
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1344,
+      "duration": 75,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1344s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Advancing the start index over an emitter's point list emits a sliding subset each frame, but because emitted points aren't ordered the result looks scattered rather than sweeping.",
+      "score": 0.66
+    },
+    {
       "video": "qavgcL72F1Y",
       "startSecond": 12390,
       "duration": 120,
@@ -9925,7 +10681,7 @@
       "score": 0.96
     }
   ],
-  "op:Lib.numbers.int.basic.IntDiv": [
+  "op:Lib.numbers.int.basic.DivInt": [
     {
       "video": "2X8LyBvB8H0",
       "startSecond": 3904,
@@ -9947,7 +10703,7 @@
       "style": "discussion",
       "purpose": "Gotcha",
       "confidence": 75,
-      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInts]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
+      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInt]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
       "score": 1.2375
     }
   ],
@@ -10059,6 +10815,18 @@
       "confidence": 85,
       "note": "Why not to drive an animated shader from a frame counter: counting frames makes renders non-reproducible, so multi-pass video exports and unit-test comparisons break — use [Time] so frames are deterministic.",
       "score": 1.65
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1282,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1282s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "A per-frame counter run through an integer modulo and compared against zero yields a flag that is true every Nth frame — a simple way to thin particle emission.",
+      "score": 0.72
     },
     {
       "video": "qavgcL72F1Y",
@@ -10235,6 +11003,30 @@
       "score": 2.7
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 4181,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=4181s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 60,
+      "note": "Typing \"float\" finds nothing because the constant float operator is called Value — a discoverability gap that a wiki page alone can't close.",
+      "score": 1.2375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 5025,
+      "duration": 21,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=5025s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "Clicking an input pin to open the browser lists only operators that can connect there — itself a form of documentation.",
+      "score": 0.216
+    },
+    {
       "video": "qavgcL72F1Y",
       "startSecond": 7230,
       "duration": 150,
@@ -10245,6 +11037,18 @@
       "confidence": 75,
       "note": "Long-press the canvas to open the operator browser and search by synonym — typing \"LFO\" finds the oscillator value op even though that's not its name; report missing synonyms so the description can be extended.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2509,
+      "duration": 61,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2509s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Search ranking weights how often an operator is used; that frequency can outrank a first-letter match, which is why a common op may appear above the one you were typing.",
+      "score": 1.2375
     }
   ],
   "op:Lib.point.io.LineTextPoints": [
@@ -10441,6 +11245,18 @@
       "confidence": 80,
       "note": "Pulls scattered particles back toward an arbitrary target point set within a spherical volume — letting them dissolve into chaos then reform into a logo/shape; ideal candidate for field support.",
       "score": 4.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2338,
+      "duration": 42,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2338s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 55,
+      "note": "Emitting once with a force pulling particles back to their emit positions lets them reassemble; set the max particle count to −1 to take the count from the incoming points.",
+      "score": 3.3
     }
   ],
   "op:Lib.image.generate.basic.RenderTarget": [
@@ -10675,6 +11491,18 @@
       "focus": true
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 321,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=321s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 60,
+      "note": "Render text to a texture, run edge detection on it and scatter points on the bright edge pixels to get emitters that trace the letter outlines.",
+      "score": 0.72
+    },
+    {
       "video": "o-Ojg_LOi4k",
       "startSecond": 9,
       "duration": 8,
@@ -10697,6 +11525,42 @@
       "confidence": 80,
       "note": "Switching the buffer's blend mode to Invert makes each overlapping shape flip what's beneath it, generating intricate moiré-like interference from a trivial setup.",
       "score": 0.972
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2570,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2570s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "It now exposes material, color, velocity, normal and depth buffers; the old pattern of hand-wiring color plus depth into an ambient-occlusion pass doesn't scale once effects need several buffers.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2634,
+      "duration": 66,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2634s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 68,
+      "note": "The first output now bundles every buffer, and the render-scene wrapper simply enables them all; MSAA is off by default because the screen-space effects rely on temporal anti-aliasing instead.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3043,
+      "duration": 107,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3043s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Performance",
+      "confidence": 64,
+      "note": "Enabling all buffers means every draw op writes normal, velocity, material and depth on top of 16-bit HDR color — a lot of bandwidth that can make a scene heavy, especially at 4K, without you noticing.",
+      "score": 1.125
     }
   ],
   "op:Lib.io.osc.OscInput": [
@@ -11089,7 +11953,7 @@
       "style": "discussion",
       "purpose": "Example",
       "confidence": 80,
-      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [PointsToCPU] to drive a flying camera.",
+      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [ReadPointsFromGpu] to drive a flying camera.",
       "score": 1.8
     }
   ],
@@ -11833,6 +12697,18 @@
       "confidence": 70,
       "note": "Wrap a point cloud in an orbiting camera with a little wobble and distance variation to get an automatic turntable shot.",
       "score": 0.24
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2483,
+      "duration": 26,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2483s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "Used to lift a mesh and get a camera to orbit a test scene without manual navigation.",
+      "score": 1.008
     }
   ],
   "op:Lib.point.draw.VisualizePoints": [
@@ -12031,7 +12907,7 @@
       "score": 3.6
     }
   ],
-  "op:Lib.numbers.int.basic.AddInts": [
+  "op:Lib.numbers.int.basic.AddInt": [
     {
       "video": "2X8LyBvB8H0",
       "startSecond": 9905,
@@ -12041,7 +12917,7 @@
       "style": "discussion",
       "purpose": "Gotcha",
       "confidence": 75,
-      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInts]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
+      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInt]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
       "score": 1.2375
     }
   ],
@@ -12055,7 +12931,7 @@
       "style": "discussion",
       "purpose": "Gotcha",
       "confidence": 75,
-      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInts]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
+      "note": "duplicate integer-add operators get resolved by convention: the plural multi-input form ([AddInt]) survives, [IntAdd] is flagged obsolete rather than deleted because operators are referenced by ID, and renames keep old projects loading.",
       "score": 1.2375
     }
   ],
@@ -12179,6 +13055,42 @@
       "confidence": 80,
       "note": "reusing the same custom field twice in one combined tree (e.g. a cropped fractal plus a thin shell of itself) currently fails with a repeated-variable error; confirmed live as a genuine bug rather than intended behavior, with branching from one field into two combines as the minimal repro.",
       "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4047,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4047s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 58,
+      "note": "Its presets now come with meaningful parameter names and ranges (detail size, offset), so you can tell what each knob does.",
+      "score": 3.3
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4119,
+      "duration": 286,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4119s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "The function you write returns only a float distance, so fractal colouring from values like recursion depth would need a second copy of the fractal; an advanced variant returning more channels is under consideration.",
+      "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6237,
+      "duration": 92,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6237s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "To bring in distance functions from Blender add-ons, have an AI translate their GLSL into the function signature this node expects.",
+      "score": 2.7
     },
     {
       "video": "wTLW7PXj2Co",
@@ -12385,6 +13297,66 @@
       "confidence": 78,
       "note": "Why soft point sprites fight the Z-buffer: a filtered edge has partial opacity, so an alpha-cutoff threshold decides which fragments write depth — too low gives noisy edges, too high makes circles hard.",
       "score": 1.5
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3434,
+      "duration": 54,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3434s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Moving a field's parameters causes ghosting in reflections: field functions carry no velocity information, so temporal accumulation can't follow the motion.",
+      "score": 0.66
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3557,
+      "duration": 21,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3557s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 48,
+      "note": "So far only color is exposed as a field input for materials; roughness and others as fields are a natural next step.",
+      "score": 0.24
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4405,
+      "duration": 161,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4405s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 70,
+      "note": "Marching asks the field only for distance; once a hit is found it calls the same function again with a four-component position whose fourth value requests color or material — that's how a \"distance\" function delivers surface properties.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4809,
+      "duration": 118,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4809s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "The field function really returns a vec4: distance plus the local position, which is what UV coordinates are derived from; later passes reuse it for color and override-material values.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9012,
+      "duration": 16,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9012s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 45,
+      "note": "A community extension converts meshes into field objects.",
+      "score": 0.165
     },
     {
       "video": "wTLW7PXj2Co",
@@ -12787,6 +13759,30 @@
       "score": 1.125
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3377,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3377s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Integer parameters can now be shown as a value, a dropdown or a switch, and the option labels can be renamed; report inconsistent ones — segmented buttons work better for axis choices.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10441,
+      "duration": 32,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10441s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 45,
+      "note": "Dropdowns near the bottom of the window open downward and get cut off.",
+      "score": 0.22
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 3106,
       "duration": 200,
@@ -12983,6 +13979,42 @@
       "confidence": 80,
       "note": "Teach mode captures device name, event type, channel and control id only while the op is being evaluated (connected to an output) and a real MIDI signal arrives; the built-in damping smooths MIDI's coarse 127-step resolution, so disable it when you need a clean per-change trigger.",
       "score": 0.88
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 501,
+      "duration": 128,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=501s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "MIDI goes through a cross-platform wrapper with one backend per OS (ALSA-style on Linux, CoreMIDI on macOS, WinMM on Windows), so device enumeration and messages behave the same everywhere.",
+      "score": 1.125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 633,
+      "duration": 215,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=633s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "Device aliases: point projects at an alias name instead of a physical device (LPD8 vs. LPD8 nano, APC Mini vs. Mk2), then on each machine rescan and assign which connected controller the alias means — projects then survive swapped controllers, connection order and OS-specific device names.",
+      "score": 3.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1023,
+      "duration": 37,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1023s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 52,
+      "note": "Controllers with an identical CC layout (such as the two APC Mini generations) can share one alias, so every input referencing it works with either.",
+      "score": 0.3375
     }
   ],
   "op:Lib.io.midi.MidiRecording": [
@@ -13153,6 +14185,18 @@
       "score": 3.6
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2940,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2940s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 72,
+      "note": "Shadows pick up whichever registered light you choose by index and every mesh drawer casts them automatically, which is why the separate shadow-drawing mesh operator has been retired.",
+      "score": 4.0
+    },
+    {
       "video": "wTLW7PXj2Co",
       "startSecond": 3600,
       "duration": 240,
@@ -13261,6 +14305,18 @@
       "confidence": 80,
       "note": "Ambient occlusion does nothing until you wire the scene's depth buffer into it — forgetting the depth connection is why the pass looks like it has no effect.",
       "score": 0.66
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2570,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2570s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "It now exposes material, color, velocity, normal and depth buffers; the old pattern of hand-wiring color plus depth into an ambient-occlusion pass doesn't scale once effects need several buffers.",
+      "score": 3.0
     }
   ],
   "op:Lib.numbers.float.adjust.Remap": [
@@ -13558,6 +14614,30 @@
       "score": 0.96
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 5186,
+      "duration": 47,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=5186s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "A bloom almost always wants tone mapping next, so its help should point onward to tone mapping and post-processing.",
+      "score": 0.3375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7523,
+      "duration": 74,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7523s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 52,
+      "note": "A tour point on an example graph can lead the reader from a bloom straight to the tone-mapping operator that should follow it.",
+      "score": 0.45
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 5259,
       "duration": 21,
@@ -13788,6 +14868,18 @@
       "confidence": 60,
       "note": "proper output-canvas compositing (Resolume-style arranging) and camera management with a view cube, orthographic/perspective switching, and a gimbal-lock fix are the stated goals for the next version.",
       "score": 0.375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3862,
+      "duration": 42,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3862s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 58,
+      "note": "Navigate the view with the cursor keys and hold P to peek at the image with and without the last effect — a quick way to judge what an effect adds.",
+      "score": 1.0125
     }
   ],
   "op:Lib.render.camera.Camera": [
@@ -14038,6 +15130,18 @@
       "confidence": 76,
       "note": "Choose it to move the geometry itself versus a downstream [Transform] that moves where the mesh is drawn; the distinction matters when later ops depend on point/object positions.",
       "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2483,
+      "duration": 26,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2483s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "Used to lift a mesh and get a camera to orbit a test scene without manual navigation.",
+      "score": 1.008
     }
   ],
   "op:Lib.image.generate.basic.Blob": [
@@ -14396,6 +15500,30 @@
       "score": 0.18
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 5186,
+      "duration": 47,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=5186s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "A bloom almost always wants tone mapping next, so its help should point onward to tone mapping and post-processing.",
+      "score": 0.3375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7523,
+      "duration": 74,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7523s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 52,
+      "note": "A tour point on an example graph can lead the reader from a bloom straight to the tone-mapping operator that should follow it.",
+      "score": 0.45
+    },
+    {
       "video": "yy1kKa-wucA",
       "startSecond": 7862,
       "duration": 121,
@@ -14590,6 +15718,18 @@
       "confidence": 70,
       "note": "A quick way to add depth cueing to a 3D scene before rendering it to texture.",
       "score": 0.108
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 389,
+      "duration": 60,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=389s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 45,
+      "note": "A negative emit velocity sends particles away into depth, and fog then fades them so the source text stays readable in front.",
+      "score": 0.18
     }
   ],
   "op:Lib.mesh.generate.CylinderMesh": [
@@ -15066,6 +16206,18 @@
       "score": 1.0
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 753,
+      "duration": 51,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=753s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "Take the chunk center points out, randomize their positions and feed them back into [DrawMeshChunks] — that replaces an explicit [ExplodeGeometry] step and lets you animate fragments freely.",
+      "score": 0.72
+    },
+    {
       "video": "wTLW7PXj2Co",
       "startSecond": 9000,
       "duration": 90,
@@ -15426,6 +16578,18 @@
       "confidence": 75,
       "note": "The per-project dependency checkbox now actually controls whether one project sees another's assets, enabling a shared \"footage/effects\" project that event-specific projects pull from without leaking private resources.",
       "score": 1.125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6492,
+      "duration": 25,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6492s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Tick \"specify settings\" for that symbol to make it a composition you can export, share and drive outputs from.",
+      "score": 2.64
     }
   ],
   "op:Lib.field.space.TwistField": [],
@@ -15525,7 +16689,7 @@
       "style": "discussion",
       "purpose": "Example",
       "confidence": 80,
-      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [PointsToCPU] to drive a flying camera.",
+      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [ReadPointsFromGpu] to drive a flying camera.",
       "score": 1.8
     },
     {
@@ -15575,6 +16739,18 @@
       "confidence": 80,
       "note": "On a fractal/complex SDF the distance field away from the surface is jagged, so the force pulls particles along non-obvious contour gradients — sample-distance controls how that gradient normal is estimated.",
       "score": 0.88
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2380,
+      "duration": 31,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2380s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 58,
+      "note": "Feeding it a random position with a small radius gives a localized kick that throws nearby particles away from the shape.",
+      "score": 3.6
     },
     {
       "video": "yy1kKa-wucA",
@@ -15673,6 +16849,18 @@
       "confidence": 65,
       "note": "Rotating/translating a noise field before sampling it (e.g. with a [PerlinNoise3] driving the rotation) animates the pattern that colors a raymarched SDF.",
       "score": 0.24
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4751,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4751s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Moving a field through a transform carries its UVs along, so the texture stays on the moved sphere, and blending two fields blends their UVs too.",
+      "score": 0.72
     }
   ],
   "op:Lib.render.basic.Text": [
@@ -15785,6 +16973,18 @@
       "score": 1.125
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 295,
+      "duration": 26,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=295s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 52,
+      "note": "A text layer is a quick seed for image-driven effects: render it, then analyse the resulting image to place points or particles.",
+      "score": 0.2016
+    },
+    {
       "video": "rEod2FltaPA",
       "startSecond": 14880,
       "duration": 90,
@@ -15849,6 +17049,18 @@
       "confidence": 75,
       "note": "Convert time to an integer and gate an execute-update flag with a changed-check so an expensive texture branch recomputes only when its content actually changes, at the cost of one frame drop per change.",
       "score": 0.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6543,
+      "duration": 72,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6543s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "It truncates everything after the decimal point rather than rounding, and because floats and integers don't convert automatically (yet) you need it whenever a float drives an index.",
+      "score": 3.0
     },
     {
       "video": "qavgcL72F1Y",
@@ -16459,20 +17671,6 @@
       "score": 0.18
     }
   ],
-  "op:Lib.particle.force.RandomJumpForce": [
-    {
-      "video": "9qHY6pMnEcA",
-      "startSecond": 558,
-      "duration": 15,
-      "url": "https://www.youtube.com/watch?v=9qHY6pMnEcA&t=558s",
-      "depth": "passing",
-      "style": "scripted",
-      "purpose": "Example",
-      "confidence": 58,
-      "note": "Makes particle ribbons jump abruptly on note triggers — a striking look, though it can clash with a calmer mood.",
-      "score": 0.48
-    }
-  ],
   "op:Lib.image.generate.noise.Grain": [
     {
       "video": "9qHY6pMnEcA",
@@ -16705,6 +17903,30 @@
       "confidence": 80,
       "note": "Its \"always evaluated\" output flag forces re-evaluation every frame wherever it's wired, which is how a downstream operator keeps reading the live playhead instead of a cached value.",
       "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2717,
+      "duration": 109,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2717s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "Already frame-rate independent: it advances by the measured time since the previous frame, so an animation driven by it keeps real-world speed even when the display frame rate is lowered.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6615,
+      "duration": 108,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6615s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "Running time through [FloatToInt] into a string picker's index cycles through a list of words — a minimal first puzzle for type conversion.",
+      "score": 3.6
     }
   ],
   "op:Lib.field.generate.vec3.ToroidalVortexField": [
@@ -16869,6 +18091,30 @@
       "confidence": 60,
       "note": "Briefly added to give a raymarched text field a surface material before moving on to blending.",
       "score": 0.144
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3488,
+      "duration": 69,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3488s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "Its override material lets you set roughness on a raymarched shape and get proper reflections; switching the [RenderScene] environment from studio to black makes the result easier to judge.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4656,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4656s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Parameters",
+      "confidence": 62,
+      "note": "Texture mapping can be triplanar by surface direction or local triplanar using the field's local coordinates, which keeps a texture attached to the shape.",
+      "score": 0.66
     }
   ],
   "op:Lib.render.gizmo.DrawCamGizmos": [
@@ -17778,6 +19024,18 @@
       "confidence": 75,
       "note": "The cheapest way to isolate a color channel: zero out the channels you don't want — a single shader op rather than the multi-buffer cost of converting to and from a buffer.",
       "score": 1.0125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5341,
+      "duration": 47,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5341s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "The \"dark to alpha\" preset turns a black-and-white mask into transparency in one step.",
+      "score": 2.7
     }
   ],
   "op:Lib.image.use.Blend": [
@@ -17828,6 +19086,30 @@
       "confidence": 84,
       "note": "Two-input compositor with separate colour and alpha blend modes plus per-input colour multipliers; mismatching the two modes (screen colour, normal alpha) is what makes opacity seem ignored.",
       "score": 4.4
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5139,
+      "duration": 121,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5139s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "For a master mask over a whole video-mapping set, blend the scene with a loaded mask image using separate modes: color from the original, alpha from the mask.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7307,
+      "duration": 64,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7307s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Blending two rendered images keeps both branches updating whenever the factor isn't exactly 0 or 1.",
+      "score": 1.2375
     }
   ],
   "op:Lib.image.analyze.GetImageBrightness": [
@@ -18154,6 +19436,18 @@
       "confidence": 55,
       "note": "Mentioned as the not-yet-shipped force that would steer particles along a field's normal vector with a rotation offset.",
       "score": 1.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 4953,
+      "duration": 80,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=4953s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 60,
+      "note": "Mirroring a field mirrors its texture as well, because UVs come from local coordinates; switch to global UV mapping to project by final position instead.",
+      "score": 0.72
     }
   ],
   "op:Lib.render.postfx.DepthOfField": [
@@ -18404,6 +19698,42 @@
       "confidence": 74,
       "note": "Use an edge-detection pass as a mask so a glitch displacement only bites at object outlines.",
       "score": 0.72
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 321,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=321s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 60,
+      "note": "Render text to a texture, run edge detection on it and scatter points on the bright edge pixels to get emitters that trace the letter outlines.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5660,
+      "duration": 18,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5660s",
+      "depth": "passing",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 50,
+      "note": "Edges extracted from a video make an interesting input for feedback.",
+      "score": 0.624
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5827,
+      "duration": 339,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5827s",
+      "depth": "in-depth",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "It averaged RGBA so alpha was ignored; adding a vec4 color-weights parameter and weighting the samples lets you detect edges on alpha only, or on a chosen hue.",
+      "score": 0.96
     },
     {
       "video": "wTLW7PXj2Co",
@@ -18864,7 +20194,7 @@
       "score": 0.8
     }
   ],
-  "op:Lib.point.helper.PointsToCPU": [
+  "op:Lib.point.helper.ReadPointsFromGpu": [
     {
       "video": "F8J8w-JK3hA",
       "startSecond": 9153,
@@ -19338,6 +20668,30 @@
       "confidence": 78,
       "note": "It already exposes a flip-vertical flag, so flipping the camera image needs no separate [TransformImage] node — drop the extra op even at low resolution, on the principle that free optimizations are always worth taking.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8198,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8198s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "Tracking a live camera needs a frame index, e.g. the update count with a modulo, which works only roughly so far.",
+      "score": 0.4125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9302,
+      "duration": 37,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9302s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 45,
+      "note": "A community extension adds a cross-platform settings window exposing all camera parameters.",
+      "score": 0.3375
     }
   ],
   "ui:SkillQuest": [
@@ -19388,6 +20742,54 @@
       "confidence": 85,
       "note": "The new home-panel learning track: a dependency-linked map of levels (basics → images/gradients → points → particles/SDF) you unlock by completing prerequisites, toggleable in settings, with each level a graph you edit to match a reference.",
       "score": 4.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3873,
+      "duration": 43,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3873s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 45,
+      "note": "The SkillQuest system was reworked significantly since it was first shown and is worth a second try.",
+      "score": 0.375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6401,
+      "duration": 106,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6401s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 60,
+      "note": "On the Home map, fully greyed levels have no text yet and light-grey ones have text but no content; most is placeholder, with a hackathon proposed to fill it.",
+      "score": 1.125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7251,
+      "duration": 75,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7251s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 50,
+      "note": "Beyond learning paths it is meant to host real puzzles and community \"dailies\", such as building something with three circles.",
+      "score": 0.375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8312,
+      "duration": 37,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8312s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "New skill quests cover analysing images, colour correction, moving things and applying materials.",
+      "score": 0.9
     }
   ],
   "ui:SkillMap": [
@@ -19414,6 +20816,30 @@
       "confidence": 80,
       "note": "Authoring tools: the Skill-Map editor wires level-unlock dependencies, and the Tour-Point editor attaches Markdown step text and blinking \"call-to-action\" highlights to specific operators/parameters; tour points round-trip to clipboard as Markdown for editing and LLM grammar passes.",
       "score": 4.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6507,
+      "duration": 36,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6507s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 56,
+      "note": "The skill-map editor under development tools rearranges the map, but level authors normally shouldn't touch it.",
+      "score": 0.9
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7909,
+      "duration": 106,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7909s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "Locked levels can already be opened; the plan is to show on hover the shortest path from levels you've solved.",
+      "score": 2.7
     }
   ],
   "ui:SkillQuestLevel": [
@@ -19428,6 +20854,102 @@
       "confidence": 82,
       "note": "Building a level: the reference output, the editable \"solution\" feeding it, and disconnected building blocks the learner wires up; a step that says \"connect X to the point's position\" via tour points — beware a multiply-blend that lets the wrong wiring still pass.",
       "score": 4.8
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6245,
+      "duration": 156,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6245s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 70,
+      "note": "The \"Edit SkillQuest\" project lists every planned level; each level is a symbol holding tour-point text plus a task and a solution, with the text authored as markdown in a separate SkillQuest repository and imported.",
+      "score": 4.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6723,
+      "duration": 66,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6723s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "Make a puzzle about one missing connection, and speed time up so the player immediately sees that something changes.",
+      "score": 1.0125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6871,
+      "duration": 153,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6871s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "Guard a puzzle against stray edits: select the solution's operators, take a snapshot and mark it as the solution; a player who changes unrelated values (such as a speed factor) gets a warning steering them back.",
+      "score": 3.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7053,
+      "duration": 91,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7053s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 66,
+      "note": "The tour-point editor under development tools edits level text live; wrap an operator name in square brackets to make it a linked reference, and attach a tour point to a selected operator so it gets focused when reached.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7144,
+      "duration": 107,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7144s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "The editor has no line wrapping, so copy the whole tour as markdown to the clipboard, write in a text editor and paste it back — the operator references survive the round-trip.",
+      "score": 2.7
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7326,
+      "duration": 145,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7326s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 60,
+      "note": "Tour points also work in your own projects (attach one to a selected operator, copy and paste between graphs), and each has a type — continue reading, info, call to action, conclusion, tip — with only some showing an action indicator.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 7471,
+      "duration": 52,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=7471s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 48,
+      "note": "The tour-point editor may only appear in debug builds, and some of its toggles don't do anything yet.",
+      "score": 0.4125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 8015,
+      "duration": 137,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=8015s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Copy a level's symbol name and paste it into an operator's documentation: it becomes a bracketed link, so the help can send readers to the matching puzzle.",
+      "score": 2.7
     }
   ],
   "op:Lib.numbers.vec3.PerlinNoise3": [
@@ -19860,6 +21382,42 @@
       "score": 4.8
     },
     {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7422,
+      "duration": 115,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7422s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "Editing its code now shows inline errors, such as an undefined or duplicated variable, right in the node.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7537,
+      "duration": 63,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7537s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "Sample both inputs and `lerp` them with a parameter you label \"blend factor\" (0–1) to write your own blend.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7600,
+      "duration": 147,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7600s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Performance",
+      "confidence": 62,
+      "note": "Fold several image steps — a gradient lookup driven by one channel, a gain/bias curve — into one shader; it's more involved but much faster than a chain of separate image ops.",
+      "score": 3.0
+    },
+    {
       "video": "wTLW7PXj2Co",
       "startSecond": 8220,
       "duration": 140,
@@ -20020,6 +21578,42 @@
       "confidence": 85,
       "note": "automatic backups save every three minutes and thin out on a binary schedule (recent versions dense, old ones sparse, capped around 16 total), so a corrupted project file no longer crashes the app: pick a backup, optionally archive the broken state for diagnosis, then restore and restart in place.",
       "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6329,
+      "duration": 113,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6329s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "A project is just a folder inside the projects folder (Settings → reveal in file manager), so it can live anywhere and be version-controlled with git; each has a main operator.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8487,
+      "duration": 72,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8487s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 58,
+      "note": "After installing an extension and restarting, its demo projects appear in the project list as a study collection.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11467,
+      "duration": 174,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11467s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "\"Share project\" on the main page exports a self-contained project with all assets into a zip (warning about operators from other projects); rename it to a NuGet package, compute its checksum and add a registry entry to host it.",
+      "score": 2.7
     }
   ],
   "ui:PlayerExporter": [
@@ -20120,6 +21714,18 @@
       "score": 3.0
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3834,
+      "duration": 39,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3834s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "The player exporter already produces working standalone builds on both Windows and Linux in the cross-platform version.",
+      "score": 0.3375
+    },
+    {
       "video": "qavgcL72F1Y",
       "startSecond": 8010,
       "duration": 390,
@@ -20208,6 +21814,18 @@
       "confidence": 88,
       "note": "Syncs to any Ableton Link source on the network (Live, Traktor, Bitwig, TouchDesigner, VVVV, DJ gear); unlike MIDI it shares bar-phase, not just BPM, so bar-based timing locks perfectly.",
       "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11940,
+      "duration": 147,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11940s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 60,
+      "note": "Anything not MIT-compatible must leave the core to be packaged for Linux distributions — even Ableton Link, which is free only for non-commercial use, moves into an optional extension.",
+      "score": 1.2375
     }
   ],
   "ui:InfinitySlider": [
@@ -20234,6 +21852,18 @@
       "confidence": 70,
       "note": "Drag-anywhere control for pushing a parameter far past its normal range without a fixed maximum.",
       "score": 0.324
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 4241,
+      "duration": 30,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=4241s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 48,
+      "note": "A right-click fixes the slider getting stuck at the screen corner — a hidden trick users rarely find on their own.",
+      "score": 0.3375
     }
   ],
   "ui:ParameterPopup": [
@@ -20312,6 +21942,18 @@
       "confidence": 80,
       "note": "Performance overhaul lets it handle a wide range of source formats and up to 4K footage reliably.",
       "score": 0.96
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8443,
+      "duration": 44,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8443s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "NDI and MediaPipe licences aren't MIT-compatible, so they now ship as optional extensions to keep a clean Flatpak installer for Linux distributions.",
+      "score": 1.2375
     }
   ],
   "op:Lib.image.fx.feedback.AdvancedFeedback2": [
@@ -20340,6 +21982,30 @@
       "confidence": 80,
       "note": "Successor to [AdvancedFeedback] shipping presets that produce fluid-like feedback looks.",
       "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5609,
+      "duration": 51,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5609s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "Nothing seems to happen when the feedback is flooded every frame by a fully opaque layer; lower the layer's opacity so only a little is written each frame.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6166,
+      "duration": 54,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6166s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 48,
+      "note": "Feeding keyed, transparent edge lines into feedback builds trailing outlines.",
+      "score": 0.24
     }
   ],
   "op:Lib.image.fx.stylize.Dither": [
@@ -20460,6 +22126,30 @@
       "confidence": 70,
       "note": "Switching between foreground and background control by clicking the white edge is now easier.",
       "score": 0.144
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 449,
+      "duration": 52,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=449s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "Focus mode, layout switching, MIDI and audio input all work on the cross-platform build, but microphone recording on Linux laptops is flaky because of driver support.",
+      "score": 0.22
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3916,
+      "duration": 41,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3916s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "The default focus layout now shows the help panel instead of the variations window, listing meet-up excerpts where the selected operator (e.g. [RenderTarget]) is discussed.",
+      "score": 0.9
     }
   ],
   "op:Lib.point.generate.SubdivideLinePoints": [
@@ -20512,7 +22202,7 @@
       "score": 0.72
     }
   ],
-  "op:Lib.point.draw.DrawLinesAlt": [
+  "op:Lib.point.draw.DrawClosedLines": [
     {
       "video": "cfUWSPJDRi4",
       "startSecond": 355,
@@ -20576,6 +22266,18 @@
       "confidence": 70,
       "note": "Drop one in after an audio-driven value to tame jittery reactivity into a smoother motion.",
       "score": 0.1296
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1485,
+      "duration": 28,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1485s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "Scale per-frame emission by the last frame duration to make it frame-rate independent, and damp that duration first so occasional frame-time spikes don't cause jittery bursts.",
+      "score": 0.9315
     },
     {
       "video": "pvvPsp03Hik",
@@ -20860,8 +22562,20 @@
       "style": "discussion",
       "purpose": "Example",
       "confidence": 80,
-      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [PointsToCPU] to drive a flying camera.",
+      "note": "Emit a single particle (count -1 takes the source buffer size of one) gated by [Once] or a reset trigger, push it with a volume force, and read its evolving position/orientation back via [ReadPointsFromGpu] to drive a flying camera.",
       "score": 1.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2290,
+      "duration": 48,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2290s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "A one-shot emit can fire before an expensive upstream computation (like a [VoronoiFracture]) has finished, so nothing spawns; delaying the trigger slightly fixes it.",
+      "score": 1.2375
     }
   ],
   "op:Lib.numbers.vec3.Vector3Gizmo": [
@@ -20888,6 +22602,18 @@
       "confidence": 75,
       "note": "Ctrl-click a position parameter to extract it as a shared input you can feed to both a light and your shader offset, add a gizmo for on-screen handles, and note that all scene lights are already available in the shader as a Lights[] structure array you can index directly.",
       "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2171,
+      "duration": 70,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2171s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 42,
+      "note": "Piping a position parameter out to a gizmo gives you an on-screen handle to drag it; it didn't appear in this attempt.",
+      "score": 0.18
     }
   ],
   "op:Lib.render.camera.CameraWithRotation": [
@@ -21020,6 +22746,18 @@
       "confidence": 88,
       "note": "Why it's \"Switch\" not \"Pick\": as a command (not data) operator it can truly disable its branch — wrapping its index past the inputs cycles them, while magic indices -1 turns everything off and -2 turns everything on, so a faded-out branch stops updating and nearly stops consuming CPU.",
       "score": 1.5
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7173,
+      "duration": 134,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7173s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 70,
+      "note": "To switch scenes cheaply, turn each into layer draw commands and select between them: the inactive branch is cached and greys out, costing nothing.",
+      "score": 4.0
     }
   ],
   "op:Lib.io.http.WebServer": [
@@ -21128,6 +22866,30 @@
       "confidence": 75,
       "note": "Crossfades from field A to field B inside a spatial range, so sliding a plane through the scene sweeps one shape into the other from one side.",
       "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3351,
+      "duration": 26,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3351s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "Added to the same group as meshes so a field and polygon objects share lights and reflections.",
+      "score": 0.2016
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3434,
+      "duration": 54,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3434s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Moving a field's parameters causes ghosting in reflections: field functions carry no velocity information, so temporal accumulation can't follow the motion.",
+      "score": 0.66
     }
   ],
   "op:Lib.render.transform.Group": [
@@ -21492,6 +23254,18 @@
       "confidence": 85,
       "note": "automatic backups save every three minutes and thin out on a binary schedule (recent versions dense, old ones sparse, capped around 16 total), so a corrupted project file no longer crashes the app: pick a backup, optionally archive the broken state for diagnosis, then restore and restart in place.",
       "score": 4.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 140,
+      "duration": 56,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=140s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Concept",
+      "confidence": 48,
+      "note": "The preview builds ship a new, community-contributed splash screen; it cannot yet be dragged onto another monitor.",
+      "score": 0.2
     }
   ],
   "ui:Player": [
@@ -21870,6 +23644,18 @@
       "score": 2.7
     },
     {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3192,
+      "duration": 114,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3192s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "Inside an image effect the shader-stage operators that once issued DirectX calls now record pipeline state, and each executed branch pushes and restores that state while the backend inserts the fences and barriers Vulkan requires.",
+      "score": 4.0
+    },
+    {
       "video": "wTLW7PXj2Co",
       "startSecond": 2670,
       "duration": 60,
@@ -21944,6 +23730,20 @@
       "confidence": 60,
       "note": "Clicking the status-bar message now opens the console window instead of destructively clearing it; clearing moved to a dedicated button inside the console.",
       "score": 0.3375
+    }
+  ],
+  "op:Lib.numbers.vec3.RemapVec3": [
+    {
+      "video": "CNvtNwG2Mls",
+      "startSecond": 11733,
+      "duration": 407,
+      "url": "https://www.youtube.com/watch?v=CNvtNwG2Mls&t=11733s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 75,
+      "note": "Created live by duplicating the Vec2 version and widening every field to three components; the bias-and-gain shaping was deliberately dropped because it only operates on 0..1 unsigned values and makes little sense applied per component of a vector.",
+      "score": 0.72
     }
   ],
   "op:Lib.numbers.vec2.RemapVec2": [
@@ -22089,6 +23889,18 @@
       "confidence": 65,
       "note": "Combine with [RunTime] and a value-keeper to read a rough per-frame or precompute time as a debug readout.",
       "score": 1.2
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1485,
+      "duration": 28,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1485s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "Scale per-frame emission by the last frame duration to make it frame-rate independent, and damp that duration first so occasional frame-time spikes don't cause jittery bursts.",
+      "score": 0.9315
     },
     {
       "video": "rEod2FltaPA",
@@ -22516,6 +24328,18 @@
       "confidence": 80,
       "note": "cost scales with the sampled image area, not the point count (doubling resolution is four times slower), so set a modest fixed resolution or downscale first, and disable the debug image draw; once sampled, generating 100k points is cheap.",
       "score": 1.125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 321,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=321s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 60,
+      "note": "Render text to a texture, run edge detection on it and scatter points on the bright edge pixels to get emitters that trace the letter outlines.",
+      "score": 0.72
     },
     {
       "video": "yy1kKa-wucA",
@@ -23592,6 +25416,42 @@
       "confidence": 55,
       "note": "A beat-reactive ceiling projection with feedback slices took about ten minutes to set up with the new flow, shown as phone footage.",
       "score": 0.45
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6517,
+      "duration": 115,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6517s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 70,
+      "note": "Make a new setup, use this node as the entry into the output flow (give it explicit sizes if needed) and drag it onto a display — the projector shows only that content, never UI; nothing appears until something is connected to it.",
+      "score": 4.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6632,
+      "duration": 40,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6632s",
+      "depth": "passing",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "In output mode a simple corner-pin keystone is available; the full feature set is covered in a dedicated video.",
+      "score": 0.9
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6691,
+      "duration": 133,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6691s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 60,
+      "note": "An output that is playing keeps rendering whatever you look at in the editor (shown by an icon) — by design for shows, so pause its update while editing to avoid rendering twice.",
+      "score": 3.0
     }
   ],
   "op:Lib.io.video.NdiOutput": [
@@ -23666,6 +25526,30 @@
       "confidence": 60,
       "note": "Planned as additional output target types alongside projectors once the screen-manager window is merged into the new panel.",
       "score": 0.345
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8443,
+      "duration": 44,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8443s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "NDI and MediaPipe licences aren't MIT-compatible, so they now ship as optional extensions to keep a clean Flatpak installer for Linux distributions.",
+      "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9159,
+      "duration": 30,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9159s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 48,
+      "note": "Open Media Transport, an open-source cross-platform protocol similar to NDI, is being added via a community extension.",
+      "score": 0.45
     }
   ],
   "op:Lib.io.video.SpoutOutput": [
@@ -24074,32 +25958,6 @@
       "score": 0.22
     }
   ],
-  "op:Lib.io.video.PlayAudioClip": [
-    {
-      "video": "F8J8w-JK3hA",
-      "startSecond": 2347,
-      "duration": 218,
-      "url": "https://www.youtube.com/watch?v=F8J8w-JK3hA&t=2347s",
-      "depth": "in-depth",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 80,
-      "note": "Playback moved from fire-and-forget commands (which kept sounding after the operator stopped being evaluated) to a proper audio graph assembled like the shader graph, so combining, fading and effect-chaining sounds now follows evaluation correctly.",
-      "score": 1.5
-    },
-    {
-      "video": "Mqi2mEyd4jQ",
-      "startSecond": 11940,
-      "duration": 180,
-      "url": "https://www.youtube.com/watch?v=Mqi2mEyd4jQ&t=11940s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Gotcha",
-      "confidence": 70,
-      "note": "Drives playback from a Time input, but you must set its time unit to seconds or it sounds wrong; multiple clips with offsets can fake a delay/echo layering.",
-      "score": 0.66
-    }
-  ],
   "op:Lib.numbers.anim.animators.AnimBoolean": [
     {
       "video": "F8J8w-JK3hA",
@@ -24124,6 +25982,18 @@
       "confidence": 75,
       "note": "A tidier on-beat trigger than wiring AnimValue by hand; drive it from the kick and feed its pulse into downstream animation. Internally identical to AnimValue but readable in the graph.",
       "score": 3.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1248,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1248s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "Driving the emit input with a boolean animation fires bursts on the beat; Ctrl-drag its rate up to emit on sixteenths.",
+      "score": 0.72
     },
     {
       "video": "rEod2FltaPA",
@@ -24354,6 +26224,18 @@
       "confidence": 75,
       "note": "Pre-warm a frame-history array at project start: fire a single trigger that resets a counter and a seconds stopwatch together so the video restarts from zero, then compare the counter against the slice count to stop writing once the buffer is full.",
       "score": 0.72
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1282,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1282s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "A per-frame counter run through an integer modulo and compared against zero yields a flag that is true every Nth frame — a simple way to thin particle emission.",
+      "score": 0.72
     }
   ],
   "op:Lib.io.file.WriteToFile": [
@@ -24370,7 +26252,7 @@
       "score": 3.3
     }
   ],
-  "op:Lib.io.audio.AudioPlayer": [
+  "op:Lib.io.audio.PlayAudioSample": [
     {
       "video": "F8J8w-JK3hA",
       "startSecond": 8250,
@@ -24797,360 +26679,6 @@
       "score": 0.3375
     }
   ],
-  "op:Lib.data.object.PickObject": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 1579,
-      "duration": 214,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=1579s",
-      "depth": "in-depth",
-      "style": "experiment",
-      "purpose": "Concept",
-      "confidence": 82,
-      "note": "How a generic object-switch is built by duplicating a pick template as a new type: it casts the connected object to an expected interface and the consumer complains if the cast fails — flexible but unchecked, so mind the type you feed it.",
-      "score": 0.8
-    }
-  ],
-  "op:Lib.numbers.vec2.Vector2Components": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 3114,
-      "duration": 73,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=3114s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 68,
-      "note": "Split a texture-size vector and divide width by height to derive an aspect ratio, then feed that into the projection so a non-square light image isn't stretched.",
-      "score": 0.72
-    }
-  ],
-  "op:Lib.numbers.floats.basic.FloatsToList": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 4772,
-      "duration": 44,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=4772s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 70,
-      "note": "Collect four scalar parameters into a list to hand them to a shader constant buffer in one connection instead of four separate floats.",
-      "score": 0.72
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 7500,
-      "duration": 240,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=7500s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Example",
-      "confidence": 62,
-      "note": "For many independent one-shots today, give each its own trigger and gather the results into a float list: the only state each one holds is when it last fired, so that list *is* the system state.",
-      "score": 1.35
-    }
-  ],
-  "tech:Hlsl": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 5735,
-      "duration": 200,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5735s",
-      "depth": "in-depth",
-      "style": "discussion",
-      "purpose": "Performance",
-      "confidence": 78,
-      "note": "Passing a loop count as a compile-time constant lets the shader compiler unroll the loop: faster execution but longer compile, and clamp the value so a runaway sample count can't freeze the GPU.",
-      "score": 1.5
-    },
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 5965,
-      "duration": 68,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5965s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Gotcha",
-      "confidence": 65,
-      "note": "Constant-buffer packing detail: vector4 fields must align to 16-byte boundaries, so insert float padding to keep colors from straddling register lines.",
-      "score": 0.66
-    },
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 6033,
-      "duration": 57,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=6033s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Gotcha",
-      "confidence": 55,
-      "note": "An `inout`/output variable reused as input should be lowercased to a local to avoid confusing it with a shader output binding.",
-      "score": 0.22
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 2677,
-      "duration": 23,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2677s",
-      "depth": "explained",
-      "style": "scripted",
-      "purpose": "Concept",
-      "confidence": 68,
-      "note": "Existing shaders survive the move because the newer API consumes an intermediate bytecode rather than a language, and a compiler front-end accepts the same high-level source the old API took.",
-      "score": 2.16
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 2700,
-      "duration": 110,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2700s",
-      "depth": "explained",
-      "style": "scripted",
-      "purpose": "Gotcha",
-      "confidence": 55,
-      "note": "Hand-written HLSL carries over to the Vulkan backend almost unchanged, but loose swizzling that DirectX tolerates (assigning a two-component vector where four are expected) is rejected — tightening it keeps the shader valid on both.",
-      "score": 3.3
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 2916,
-      "duration": 24,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2916s",
-      "depth": "explained",
-      "style": "answer",
-      "purpose": "Concept",
-      "confidence": 60,
-      "note": "What the spec-backed newer dialect adds over the one it stays source-compatible with: an actual written specification, so a compiler can be exacting, plus inheritance and meta-programming between shaders.",
-      "score": 2.28
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 2940,
-      "duration": 180,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2940s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Gotcha",
-      "confidence": 55,
-      "note": "A local `#define` that shadows an already-included function wins under DirectX but loses under the stricter slang compiler, so avoid redefining library helpers inside shader code.",
-      "score": 1.2375
-    }
-  ],
-  "op:Lib.numbers.int.process.IntsToBuffer": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 5915,
-      "duration": 29,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5915s",
-      "depth": "explained",
-      "style": "answer",
-      "purpose": "Tip",
-      "confidence": 72,
-      "note": "When you need an exact integer in a shader (not inferred from a float), pack it through an int buffer so the value arrives precisely.",
-      "score": 2.592
-    }
-  ],
-  "op:Lib.numbers.float.adjust.Clamp": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 5825,
-      "duration": 55,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5825s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Gotcha",
-      "confidence": 70,
-      "note": "Clamp a user-exposed sample/step count to a safe ceiling so an accidental huge value doesn't hang the graphics card.",
-      "score": 0.66
-    }
-  ],
-  "op:Lib.numbers.int2.process.Int2Components": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 7543,
-      "duration": 219,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=7543s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 72,
-      "note": "Build an int2 render-target size from a base resolution times an aspect ratio: float→multiply→int back, then compose x and y for a separate (lower-res) shadow pass.",
-      "score": 0.72
-    }
-  ],
-  "op:Lib.image.fx.glitch.SubdivisionStretch": [
-    {
-      "video": "GF0wWpNWkVs",
-      "startSecond": 10295,
-      "duration": 36,
-      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=10295s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 55,
-      "note": "Used to build the documentation/sample scene's text-on-render-target promo graphic.",
-      "score": 0.24
-    },
-    {
-      "video": "Lbgxw2cNAB0",
-      "startSecond": 7270,
-      "duration": 101,
-      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=7270s",
-      "depth": "passing",
-      "style": "scripted",
-      "purpose": "Example",
-      "confidence": 45,
-      "note": "Two throwaway image sources set up to test switching what goes to a bound output in a VJ setup.",
-      "score": 1.2
-    },
-    {
-      "video": "Lbgxw2cNAB0",
-      "startSecond": 9326,
-      "duration": 50,
-      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=9326s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 62,
-      "note": "Already does recursive subdivision, using random thresholds and alternating horizontal/vertical splits.",
-      "score": 1.125
-    },
-    {
-      "video": "Lbgxw2cNAB0",
-      "startSecond": 12099,
-      "duration": 224,
-      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=12099s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Comparison",
-      "confidence": 60,
-      "note": "Top-down subdivision (start from one cell, derive everything from the point index) versus bottom-up merging of a fine grid — both valid ways to build a quadtree layout.",
-      "score": 1.35
-    },
-    {
-      "video": "pvvPsp03Hik",
-      "startSecond": 24,
-      "duration": 30,
-      "url": "https://www.youtube.com/watch?v=pvvPsp03Hik&t=24s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Tip",
-      "confidence": 55,
-      "note": "Quick lazy way to render text to a file and stretch it for an intro card.",
-      "score": 0.18
-    }
-  ],
-  "ui:GeometryOps": [
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 157,
-      "duration": 85,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=157s",
-      "depth": "passing",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 55,
-      "note": "First rough builds of the CPU geometry node family land in the same release as the audio pipeline and glTF animation work, so expect them to still move around.",
-      "score": 0.375
-    },
-    {
-      "video": "InYRdFAZBm8",
-      "startSecond": 7740,
-      "duration": 60,
-      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=7740s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 65,
-      "note": "The per-element C# delegates that already drive the geometry nodes are the planned general answer to \"run this for each item\", and they are orders of magnitude faster than patching the same logic from operators.",
-      "score": 1.125
-    },
-    {
-      "video": "Lbgxw2cNAB0",
-      "startSecond": 4940,
-      "duration": 170,
-      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=4940s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Parameters",
-      "confidence": 60,
-      "note": "Trace walls on the floor plan with exact segment lengths and vertical snapping; the plan can then be converted to stage geometry with the new geometry operators and rendered.",
-      "score": 0.66
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 384,
-      "duration": 66,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=384s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Comparison",
-      "confidence": 60,
-      "note": "The new procedural box geometry converted to a mesh looks the same, but CubeMesh still adds pivot, stretch and segmentation controls; both produce UV coordinates.",
-      "score": 0.24
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 456,
-      "duration": 75,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=456s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 65,
-      "note": "Why a triangle-mesh cube can't be bevelled: each corner is stored as three split vertices (one per face normal) in flat vertex and index buffers, so the topology needed to know they're fused is gone.",
-      "score": 1.125
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 585,
-      "duration": 59,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=585s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 50,
-      "note": "Tried as seed sets for a Voronoi fracture. The geometry side has no grid-point generator yet, so a scatter-in-volume stood in.",
-      "score": 0.24
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 1074,
-      "duration": 37,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=1074s",
-      "depth": "passing",
-      "style": "experiment",
-      "purpose": "Tip",
-      "confidence": 62,
-      "note": "Put a separate-loose-parts step before the chunk conversion so each fragment's pivot is centred on the piece, which makes per-chunk rotation spin in place.",
-      "score": 0.18
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 1722,
-      "duration": 104,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=1722s",
-      "depth": "explained",
-      "style": "answer",
-      "purpose": "Concept",
-      "confidence": 55,
-      "note": "Geometry-node \"scalar field\" inputs aren't GPU fields. They are deferred CPU functions (C# compiled on the fly) that get called per vertex or part when needed, which is separate from shader-graph SDF fields.",
-      "score": 3.0
-    },
-    {
-      "video": "MveQVWb1qsM",
-      "startSecond": 2103,
-      "duration": 59,
-      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=2103s",
-      "depth": "explained",
-      "style": "experiment",
-      "purpose": "Example",
-      "confidence": 60,
-      "note": "A radial point set as Voronoi seeds slices space into cake-wedge pieces, because each region belongs to its nearest seed. Fewer points give fewer, larger shards.",
-      "score": 0.72
-    }
-  ],
   "tech:Vulkan": [
     {
       "video": "InYRdFAZBm8",
@@ -25247,6 +26775,164 @@
       "confidence": 55,
       "note": "Hand-written HLSL carries over to the Vulkan backend almost unchanged, but loose swizzling that DirectX tolerates (assigning a two-component vector where four are expected) is rejected — tightening it keeps the shader valid on both.",
       "score": 3.3
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 45,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=45s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 52,
+      "note": "The Vulkan/SDL line (4.4) is kept alongside a 4.3 release that wraps up the output setup work, with fixes cherry-picked between the two branches — so features land in both, just at different times.",
+      "score": 0.375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 237,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=237s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "In the 4.4 preview the editor renders through Vulkan and its window frame is SDL rather than Windows Forms, so one feature set runs on Windows, Linux and macOS.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2304,
+      "duration": 98,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2304s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Concept",
+      "confidence": 52,
+      "note": "A heavy community project running on a MacBook Air shows the wrapper-over-Vulkan approach carries complex scenes across platforms without per-platform changes.",
+      "score": 0.2
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2826,
+      "duration": 264,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2826s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Why frame timing is hard: Windows' flip presentation model queues frames so the true last-frame duration isn't directly observable, which causes occasional stutter; the simpler Vulkan/SDL present path proved steadier, and Linux can even drive a display directly.",
+      "score": 1.2375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3108,
+      "duration": 84,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3108s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "There's no move to GLSL: Vulkan sits behind an abstraction layer shaped like DirectX 11 (SharpDX and all DX11 calls are gone), which is why Vulkan-only features like bindless access, root constants or mesh shaders aren't exposed yet.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3192,
+      "duration": 114,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3192s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "Inside an image effect the shader-stage operators that once issued DirectX calls now record pipeline state, and each executed branch pushes and restores that state while the backend inserts the fences and barriers Vulkan requires.",
+      "score": 4.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3387,
+      "duration": 101,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3387s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "The visual test suite renders each test project into buffers and compares them against reference images made on Windows; the first run is slow because shaders go through a command-line slang compiler.",
+      "score": 0.54
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3488,
+      "duration": 112,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3488s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Some point tests are flaky on the new backend — mesh-chunk tests likely from GPU readback lag, one point field rotated — and the bar for switching is output identical to DirectX, not merely working.",
+      "score": 0.66
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3600,
+      "duration": 96,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3600s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 50,
+      "note": "Running the Vulkan path on Windows surfaces shader compiler errors early; the first 80% of a port took a week, the last 5% is a long tail of driver-specific edge cases.",
+      "score": 0.375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3696,
+      "duration": 138,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3696s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "On macOS the backend runs through MoltenVK, and a scene renders the same on an ARM MacBook with integrated graphics as on an NVIDIA desktop card.",
+      "score": 0.375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 8436,
+      "duration": 55,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=8436s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 50,
+      "note": "On macOS the cross-platform build worked out of the box, and the Vulkan path currently runs more steadily than the DirectX one on Windows.",
+      "score": 0.375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 12487,
+      "duration": 227,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=12487s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Mac compatibility can't be simulated: the Vulkan-on-Metal layer has limitations, so test on real Apple Silicon hardware (an old M1 MacBook Air runs demos at 30–40 fps, limited by fill rate).",
+      "score": 3.3
+    }
+  ],
+  "ui:WelcomeAlphaWindow": [
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 196,
+      "duration": 41,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=196s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "On an alpha build it carries running release notes; read them before testing, because they list exactly what changed and what is worth checking.",
+      "score": 2.7
     }
   ],
   "tech:Linux": [
@@ -25477,6 +27163,740 @@
       "confidence": 55,
       "note": "Audio is the part of this platform with no single layer to program against: the sound server is converging on that role, and what is actually unavailable is DRM-locked plugins rather than any capability.",
       "score": 0.4125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 237,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=237s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "In the 4.4 preview the editor renders through Vulkan and its window frame is SDL rather than Windows Forms, so one feature set runs on Windows, Linux and macOS.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 449,
+      "duration": 52,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=449s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "Focus mode, layout switching, MIDI and audio input all work on the cross-platform build, but microphone recording on Linux laptops is flaky because of driver support.",
+      "score": 0.22
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 501,
+      "duration": 128,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=501s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "MIDI goes through a cross-platform wrapper with one backend per OS (ALSA-style on Linux, CoreMIDI on macOS, WinMM on Windows), so device enumeration and messages behave the same everywhere.",
+      "score": 1.125
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1113,
+      "duration": 37,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1113s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 45,
+      "note": "The SDL window layer handles trackpads and displays with unusual DPI or refresh rates better than the old Windows Forms frame.",
+      "score": 1.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1698,
+      "duration": 74,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1698s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 60,
+      "note": "Preview releases are built automatically by GitHub build actions on every tag: a Windows build, a Flatpak, a tarball (dependencies installed by hand) and a signed macOS DMG.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2413,
+      "duration": 67,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2413s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Video playback on macOS and Linux needs FFmpeg installed separately; the installation guide lists the required dependencies per platform.",
+      "score": 3.3
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 2826,
+      "duration": 264,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=2826s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Why frame timing is hard: Windows' flip presentation model queues frames so the true last-frame duration isn't directly observable, which causes occasional stutter; the simpler Vulkan/SDL present path proved steadier, and Linux can even drive a display directly.",
+      "score": 1.2375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3834,
+      "duration": 39,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3834s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "The player exporter already produces working standalone builds on both Windows and Linux in the cross-platform version.",
+      "score": 0.3375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 4868,
+      "duration": 90,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=4868s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "The installation guide on the cross-platform branch explains running the downloaded archive and installing dependencies per distribution.",
+      "score": 0.3375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8443,
+      "duration": 44,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8443s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "NDI and MediaPipe licences aren't MIT-compatible, so they now ship as optional extensions to keep a clean Flatpak installer for Linux distributions.",
+      "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 11940,
+      "duration": 147,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=11940s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 60,
+      "note": "Anything not MIT-compatible must leave the core to be packaged for Linux distributions — even Ableton Link, which is free only for non-commercial use, moves into an optional extension.",
+      "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 12102,
+      "duration": 60,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=12102s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "Shipping MediaPipe on Linux would need custom builds, so its detection ops stay an optional extension.",
+      "score": 0.4125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 12302,
+      "duration": 185,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=12302s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "Extensions that pull in NuGet packages require the .NET SDK, and cross-platform ones must respect folder conventions that differ between distributions.",
+      "score": 3.3
+    }
+  ],
+  "op:Lib.numbers.int.basic.ModInt": [
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 1282,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=1282s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "A per-frame counter run through an integer modulo and compared against zero yields a flag that is true every Nth frame — a simple way to thin particle emission.",
+      "score": 0.72
+    }
+  ],
+  "tech:Hlsl": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 5735,
+      "duration": 200,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5735s",
+      "depth": "in-depth",
+      "style": "discussion",
+      "purpose": "Performance",
+      "confidence": 78,
+      "note": "Passing a loop count as a compile-time constant lets the shader compiler unroll the loop: faster execution but longer compile, and clamp the value so a runaway sample count can't freeze the GPU.",
+      "score": 1.5
+    },
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 5965,
+      "duration": 68,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5965s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 65,
+      "note": "Constant-buffer packing detail: vector4 fields must align to 16-byte boundaries, so insert float padding to keep colors from straddling register lines.",
+      "score": 0.66
+    },
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 6033,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=6033s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "An `inout`/output variable reused as input should be lowercased to a local to avoid confusing it with a shader output binding.",
+      "score": 0.22
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 2677,
+      "duration": 23,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2677s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 68,
+      "note": "Existing shaders survive the move because the newer API consumes an intermediate bytecode rather than a language, and a compiler front-end accepts the same high-level source the old API took.",
+      "score": 2.16
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 2700,
+      "duration": 110,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2700s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Hand-written HLSL carries over to the Vulkan backend almost unchanged, but loose swizzling that DirectX tolerates (assigning a two-component vector where four are expected) is rejected — tightening it keeps the shader valid on both.",
+      "score": 3.3
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 2916,
+      "duration": 24,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2916s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 60,
+      "note": "What the spec-backed newer dialect adds over the one it stays source-compatible with: an actual written specification, so a compiler can be exacting, plus inheritance and meta-programming between shaders.",
+      "score": 2.28
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 2940,
+      "duration": 180,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=2940s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "A local `#define` that shadows an already-included function wins under DirectX but loses under the stricter slang compiler, so avoid redefining library helpers inside shader code.",
+      "score": 1.2375
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3108,
+      "duration": 84,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3108s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "There's no move to GLSL: Vulkan sits behind an abstraction layer shaped like DirectX 11 (SharpDX and all DX11 calls are gone), which is why Vulkan-only features like bindless access, root constants or mesh shaders aren't exposed yet.",
+      "score": 3.0
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3306,
+      "duration": 81,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3306s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "The existing HLSL shaders are compiled by slang to SPIR-V for Vulkan while still compiling unchanged for DirectX 11 — and DirectX 12 is moving to SPIR-V too.",
+      "score": 3.0
+    }
+  ],
+  "op:Lib.numbers.floats.process.AnalyzeFloatList": [
+    {
+      "video": "Q2nHQ-5msGQ",
+      "startSecond": 4860,
+      "duration": 110,
+      "url": "https://www.youtube.com/watch?v=Q2nHQ-5msGQ&t=4860s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 70,
+      "note": "Feeds the quiz curve plotter: it derives the min/max range of a float list, padded a little, so the same range scales both the raster and the drawn curve consistently.",
+      "score": 3.6
+    },
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3957,
+      "duration": 40,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3957s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "It had no description at the time, so its result was hard to discover; the small arrow on the output expands to reveal the values it produces.",
+      "score": 0.4125
+    }
+  ],
+  "op:Lib.numbers.floats.process.ValuesToTexture": [
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 3997,
+      "duration": 17,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=3997s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Parameters",
+      "confidence": 50,
+      "note": "It recently gained bias and gain inputs to shape how values are mapped into the texture.",
+      "score": 0.198
+    }
+  ],
+  "op:Lib.string.logic.PickString": [
+    {
+      "video": "fMkOIUdJNaQ",
+      "startSecond": 6615,
+      "duration": 108,
+      "url": "https://www.youtube.com/watch?v=fMkOIUdJNaQ&t=6615s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "Running time through [FloatToInt] into a string picker's index cycles through a list of words — a minimal first puzzle for type conversion.",
+      "score": 3.6
+    }
+  ],
+  "op:Lib.data.object.PickObject": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 1579,
+      "duration": 214,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=1579s",
+      "depth": "in-depth",
+      "style": "experiment",
+      "purpose": "Concept",
+      "confidence": 82,
+      "note": "How a generic object-switch is built by duplicating a pick template as a new type: it casts the connected object to an expected interface and the consumer complains if the cast fails — flexible but unchecked, so mind the type you feed it.",
+      "score": 0.8
+    }
+  ],
+  "op:Lib.numbers.vec2.Vector2Components": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 3114,
+      "duration": 73,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=3114s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "Split a texture-size vector and divide width by height to derive an aspect ratio, then feed that into the projection so a non-square light image isn't stretched.",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.numbers.floats.basic.FloatsToList": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 4772,
+      "duration": 44,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=4772s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 70,
+      "note": "Collect four scalar parameters into a list to hand them to a shader constant buffer in one connection instead of four separate floats.",
+      "score": 0.72
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 7500,
+      "duration": 240,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=7500s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "For many independent one-shots today, give each its own trigger and gather the results into a float list: the only state each one holds is when it last fired, so that list *is* the system state.",
+      "score": 1.35
+    }
+  ],
+  "op:Lib.numbers.int.process.IntsToBuffer": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 5915,
+      "duration": 29,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5915s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 72,
+      "note": "When you need an exact integer in a shader (not inferred from a float), pack it through an int buffer so the value arrives precisely.",
+      "score": 2.592
+    }
+  ],
+  "op:Lib.numbers.float.adjust.Clamp": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 5825,
+      "duration": 55,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=5825s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 70,
+      "note": "Clamp a user-exposed sample/step count to a safe ceiling so an accidental huge value doesn't hang the graphics card.",
+      "score": 0.66
+    }
+  ],
+  "op:Lib.numbers.int2.process.Int2Components": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 7543,
+      "duration": 219,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=7543s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 72,
+      "note": "Build an int2 render-target size from a base resolution times an aspect ratio: float→multiply→int back, then compose x and y for a separate (lower-res) shadow pass.",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.image.fx.glitch.SubdivisionStretch": [
+    {
+      "video": "GF0wWpNWkVs",
+      "startSecond": 10295,
+      "duration": 36,
+      "url": "https://www.youtube.com/watch?v=GF0wWpNWkVs&t=10295s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 55,
+      "note": "Used to build the documentation/sample scene's text-on-render-target promo graphic.",
+      "score": 0.24
+    },
+    {
+      "video": "Lbgxw2cNAB0",
+      "startSecond": 7270,
+      "duration": 101,
+      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=7270s",
+      "depth": "passing",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "Two throwaway image sources set up to test switching what goes to a bound output in a VJ setup.",
+      "score": 1.2
+    },
+    {
+      "video": "Lbgxw2cNAB0",
+      "startSecond": 9326,
+      "duration": 50,
+      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=9326s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "Already does recursive subdivision, using random thresholds and alternating horizontal/vertical splits.",
+      "score": 1.125
+    },
+    {
+      "video": "Lbgxw2cNAB0",
+      "startSecond": 12099,
+      "duration": 224,
+      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=12099s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 60,
+      "note": "Top-down subdivision (start from one cell, derive everything from the point index) versus bottom-up merging of a fine grid — both valid ways to build a quadtree layout.",
+      "score": 1.35
+    },
+    {
+      "video": "pvvPsp03Hik",
+      "startSecond": 24,
+      "duration": 30,
+      "url": "https://www.youtube.com/watch?v=pvvPsp03Hik&t=24s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 55,
+      "note": "Quick lazy way to render text to a file and stretch it for an intro card.",
+      "score": 0.18
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7173,
+      "duration": 134,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7173s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 70,
+      "note": "To switch scenes cheaply, turn each into layer draw commands and select between them: the inactive branch is cached and greys out, costing nothing.",
+      "score": 4.0
+    }
+  ],
+  "ui:GeometryOps": [
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 157,
+      "duration": 85,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=157s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "First rough builds of the CPU geometry node family land in the same release as the audio pipeline and glTF animation work, so expect them to still move around.",
+      "score": 0.375
+    },
+    {
+      "video": "InYRdFAZBm8",
+      "startSecond": 7740,
+      "duration": 60,
+      "url": "https://www.youtube.com/watch?v=InYRdFAZBm8&t=7740s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 65,
+      "note": "The per-element C# delegates that already drive the geometry nodes are the planned general answer to \"run this for each item\", and they are orders of magnitude faster than patching the same logic from operators.",
+      "score": 1.125
+    },
+    {
+      "video": "Lbgxw2cNAB0",
+      "startSecond": 4940,
+      "duration": 170,
+      "url": "https://www.youtube.com/watch?v=Lbgxw2cNAB0&t=4940s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Parameters",
+      "confidence": 60,
+      "note": "Trace walls on the floor plan with exact segment lengths and vertical snapping; the plan can then be converted to stage geometry with the new geometry operators and rendered.",
+      "score": 0.66
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 384,
+      "duration": 66,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=384s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Comparison",
+      "confidence": 60,
+      "note": "The new procedural box geometry converted to a mesh looks the same, but CubeMesh still adds pivot, stretch and segmentation controls; both produce UV coordinates.",
+      "score": 0.24
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 456,
+      "duration": 75,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=456s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 65,
+      "note": "Why a triangle-mesh cube can't be bevelled: each corner is stored as three split vertices (one per face normal) in flat vertex and index buffers, so the topology needed to know they're fused is gone.",
+      "score": 1.125
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 585,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=585s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 50,
+      "note": "Tried as seed sets for a Voronoi fracture. The geometry side has no grid-point generator yet, so a scatter-in-volume stood in.",
+      "score": 0.24
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 1074,
+      "duration": 37,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=1074s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Put a separate-loose-parts step before the chunk conversion so each fragment's pivot is centred on the piece, which makes per-chunk rotation spin in place.",
+      "score": 0.18
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 1722,
+      "duration": 104,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=1722s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "Geometry-node \"scalar field\" inputs aren't GPU fields. They are deferred CPU functions (C# compiled on the fly) that get called per vertex or part when needed, which is separate from shader-graph SDF fields.",
+      "score": 3.0
+    },
+    {
+      "video": "MveQVWb1qsM",
+      "startSecond": 2103,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=MveQVWb1qsM&t=2103s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 60,
+      "note": "A radial point set as Voronoi seeds slices space into cake-wedge pieces, because each region belongs to its nearest seed. Fewer points give fewer, larger shards.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 199,
+      "duration": 63,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=199s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 55,
+      "note": "The geometry node family, experimental with many caveats in 4.3, was reworked over several weeks for 4.4, so earlier impressions of it are out of date.",
+      "score": 0.375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 304,
+      "duration": 98,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=304s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 74,
+      "note": "Press P on a geometry node to preview it and F to frame it; a floating toolbar then switches the view between points, vertices, edges, primitives and parts — primitives being the individual curves and parts the connected pieces, such as the letters coming out of [StringToCurves].",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 402,
+      "duration": 25,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=402s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "The point/vertex/edge/primitive breakdown deliberately follows the convention Houdini and Blender use for geometry before it becomes renderable meshes, so knowledge from those tools transfers.",
+      "score": 2.4
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 427,
+      "duration": 32,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=427s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "With a geometry node selected, click the blue marker in the library to expand its namespace and see the convert, field, generate and modify groups side by side.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 857,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=857s",
+      "depth": "in-depth",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 70,
+      "note": "Why these nodes run on the CPU: the complete topology is known, so faces can be n-gons or even non-planar and curves can be true splines that subdivide — algorithms that are impractical on the GPU.",
+      "score": 1.5
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1127,
+      "duration": 58,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1127s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "The core capability is creating named attributes freely and passing them down the chain, close to Houdini's model — which is why effects that would be painful on the GPU become easy here.",
+      "score": 1.125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2061,
+      "duration": 110,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2061s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "In custom operators (here [SelectGeometry]) you can annotate the generic A/B inputs with a comment: a label shows next to the parameter, a range like 0..1 sets the slider, and square brackets clamp it; this travels with saved presets and fixes the old \"what does A do\" problem of custom shader ops.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2251,
+      "duration": 39,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2251s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "The full fracture recipe: text from [StringToCurves], [OffsetCurves], [MergeCurves] to remove inner outlines, [ExtrudeCurves], fracture, [ScatterPointsInVolume], then feed the chunk points into a [ParticleSystem] emitting once.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10043,
+      "duration": 88,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10043s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "Until a real plane primitive exists, wrap your workaround in a symbol and reuse it; the [ExtrudeCurves] lattice option is another tessellation route.",
+      "score": 0.3375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10365,
+      "duration": 76,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10365s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 58,
+      "note": "The power comes from attributes being named freely and propagating through every node; each node that drops them weakens the whole system.",
+      "score": 1.125
     }
   ],
   "op:Lib.numbers.float.basic.Multiply": [
@@ -25633,6 +28053,42 @@
       "confidence": 75,
       "note": "The generated effect ships as a detect-edges template with configurable settings (e.g. texture mode set to Wrap); its context menu adds typed input parameters such as a Vector2 split into floats wired to the shader's parameter buffer.",
       "score": 3.3
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2061,
+      "duration": 110,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2061s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 68,
+      "note": "In custom operators (here [SelectGeometry]) you can annotate the generic A/B inputs with a comment: a label shows next to the parameter, a range like 0..1 sets the slider, and square brackets clamp it; this travels with saved presets and fixes the old \"what does A do\" problem of custom shader ops.",
+      "score": 2.7
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5827,
+      "duration": 339,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5827s",
+      "depth": "in-depth",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 64,
+      "note": "It averaged RGBA so alpha was ignored; adding a vec4 color-weights parameter and weighting the samples lets you detect edges on alpha only, or on a chosen hue.",
+      "score": 0.96
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7422,
+      "duration": 115,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7422s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Tip",
+      "confidence": 64,
+      "note": "Editing its code now shows inline errors, such as an undefined or duplicated variable, right in the node.",
+      "score": 2.7
     }
   ],
   "op:Lib.field.space.RepeatField3": [
@@ -26131,6 +28587,18 @@
       "confidence": 55,
       "note": "Project a full checkerboard/grid first to see exactly where the projector can reach before choosing what to map.",
       "score": 0.9
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3691,
+      "duration": 171,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3691s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "A floor where some tiles reflect and some don't: use its roughness/metallic/occlusion preset as the material map, then adjust base roughness and metallic — metallic tiles reflect only incoming light, not their own color.",
+      "score": 4.8
     }
   ],
   "ui:AudioInput": [
@@ -26460,6 +28928,18 @@
       "confidence": 80,
       "note": "Holds a one-frame trigger open for a set duration so a particle emitter fires across several frames instead of one; also debounces rapid double-triggers down to a single emission.",
       "score": 4.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2290,
+      "duration": 48,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2290s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 58,
+      "note": "A one-shot emit can fire before an expensive upstream computation (like a [VoronoiFracture]) has finished, so nothing spawns; delaying the trigger slightly fixes it.",
+      "score": 1.2375
     }
   ],
   "op:Lib.numbers.bool.process.DelayBoolean": [
@@ -26686,6 +29166,18 @@
       "confidence": 55,
       "note": "Re-keying and nudging exposure up cleans the mask before blending it onward.",
       "score": 0.0792
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 5678,
+      "duration": 149,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=5678s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Key the subject first so only its outer edges remain; hue usually matters more than brightness, and Alt-click colour picking doesn't work on Linux yet.",
+      "score": 0.66
     }
   ],
   "op:Lib.numbers.color.DefineGradient": [
@@ -26730,7 +29222,7 @@
       "score": 4.8
     }
   ],
-  "op:Lib.mesh.generate.ExtrudeCurves": [
+  "op:Lib.geometry.modify.ExtrudeCurves": [
     {
       "video": "Mqi2mEyd4jQ",
       "startSecond": 11010,
@@ -26742,6 +29234,42 @@
       "confidence": 65,
       "note": "For shaded lines, extruding a curve into a mesh is the expensive route; draw-ribbons is the lighter option but is flagged as currently unreliable, with spin/pin parameters affecting the result.",
       "score": 0.45
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 493,
+      "duration": 53,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=493s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 62,
+      "note": "The lattice option subdivides the inner faces of the cap, which makes the extruded solid much easier to tessellate or fracture later.",
+      "score": 3.3
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1869,
+      "duration": 33,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1869s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Parameters",
+      "confidence": 60,
+      "note": "A named attribute can act as a per-element multiplier on the depth, much like F1/F2 in point shaders; renaming the attribute upstream breaks that link immediately.",
+      "score": 0.66
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1951,
+      "duration": 102,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1951s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Only planar caps are produced, so a per-point depth attribute gets averaged instead of giving each point its own height — non-planar results would need a different approach.",
+      "score": 0.66
     },
     {
       "video": "wTLW7PXj2Co",
@@ -26858,7 +29386,7 @@
       "score": 0.72
     }
   ],
-  "op:Lib.mesh.draw.DrawMeshChunksAtPoints": [
+  "op:Lib.mesh.draw.DrawMeshChunks": [
     {
       "video": "MveQVWb1qsM",
       "startSecond": 973,
@@ -26882,6 +29410,30 @@
       "confidence": 62,
       "note": "Put a separate-loose-parts step before the chunk conversion so each fragment's pivot is centred on the piece, which makes per-chunk rotation spin in place.",
       "score": 0.18
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 609,
+      "duration": 52,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=609s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Performance",
+      "confidence": 66,
+      "note": "Convert fragments to mesh chunks rather than plain geometry: all pieces land in one mesh buffer drawn in a single call while each chunk's center point stays individually movable.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 696,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=696s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "The chunk buffer now carries its own points and indices, so the drawer no longer needs separate point and index inputs wired in; connecting points is optional.",
+      "score": 3.0
     }
   ],
   "op:Lib.render.camera.BlendCameras": [
@@ -27310,20 +29862,6 @@
       "score": 0.24
     }
   ],
-  "op:Lib.numbers.floats.process.AnalyzeFloatList": [
-    {
-      "video": "Q2nHQ-5msGQ",
-      "startSecond": 4860,
-      "duration": 110,
-      "url": "https://www.youtube.com/watch?v=Q2nHQ-5msGQ&t=4860s",
-      "depth": "explained",
-      "style": "scripted",
-      "purpose": "Example",
-      "confidence": 70,
-      "note": "Feeds the quiz curve plotter: it derives the min/max range of a float list, padded a little, so the same range scales both the raster and the drawn curve consistently.",
-      "score": 3.6
-    }
-  ],
   "op:Lib.mesh.modify.SelectVertices": [
     {
       "video": "Q2nHQ-5msGQ",
@@ -27528,20 +30066,6 @@
       "score": 3.6
     }
   ],
-  "op:Lib.particle.force.VolumeForce": [
-    {
-      "video": "rEod2FltaPA",
-      "startSecond": 10560,
-      "duration": 60,
-      "url": "https://www.youtube.com/watch?v=rEod2FltaPA&t=10560s",
-      "depth": "passing",
-      "style": null,
-      "purpose": "Comparison",
-      "confidence": 65,
-      "note": "The pre-fields predecessor of [FieldVolumeForce] with only a few hardcoded inflexible SDF shapes; kept mainly as a comparison of how much fields improved things.",
-      "score": 0.3
-    }
-  ],
   "op:Lib.point.usse.KeepPreviousPointBuffer": [
     {
       "video": "VNC-zr-JOjQ",
@@ -27592,6 +30116,712 @@
       "confidence": 70,
       "note": "Wraps a reusable strand sub-operator twice in a split view to compare instances; same op type, different instance, each deterministic so isolated strands match across views when randomization happens after combining.",
       "score": 0.72
+    }
+  ],
+  "op:Lib.geometry.generate.StringToCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 262,
+      "duration": 42,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=262s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 50,
+      "note": "A good first node for trying the geometry system; with it selected, opening the library jumps to where it lives so you can find its siblings.",
+      "score": 0.18
+    }
+  ],
+  "op:Lib.geometry.modify.OffsetCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 459,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=459s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "To turn text outlines into a solid: offset the curves to grow or shrink them, merge them so overlapping outlines become one shape, then convert to a mesh to render it.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1070,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1070s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Parameters",
+      "confidence": 60,
+      "note": "Several merge modes are available, and a round join on the offset gives fillet-like rounded corners before extrusion.",
+      "score": 1.2375
+    }
+  ],
+  "op:Lib.geometry.modify.MergeCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 459,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=459s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "To turn text outlines into a solid: offset the curves to grow or shrink them, merge them so overlapping outlines become one shape, then convert to a mesh to render it.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 910,
+      "duration": 101,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=910s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "A down arrow in a minute: a four-sided curve rotated 45° plus a three-sided one rotated 90°, combined and merged to remove the overlap, then drawn as a polyline — small custom shapes rather than huge meshes are where these nodes shine.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1014,
+      "duration": 56,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1014s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 55,
+      "note": "Effectively a 2D boolean solver for curves, something Blender has no easily accessible equivalent of.",
+      "score": 0.45
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1070,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1070s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Parameters",
+      "confidence": 60,
+      "note": "Several merge modes are available, and a round join on the offset gives fillet-like rounded corners before extrusion.",
+      "score": 1.2375
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1626,
+      "duration": 243,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1626s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Gotcha",
+      "confidence": 62,
+      "note": "Drops incoming attributes for now, so an attribute written upstream silently vanishes before the node meant to use it — not every geometry node propagates attributes yet.",
+      "score": 0.66
+    }
+  ],
+  "op:Lib.geometry.convert.GeometryToMesh": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 459,
+      "duration": 34,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=459s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "To turn text outlines into a solid: offset the curves to grow or shrink them, merge them so overlapping outlines become one shape, then convert to a mesh to render it.",
+      "score": 3.6
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10605,
+      "duration": 75,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10605s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Doesn't forward attributes yet; forwarding them by default is wanted but not straightforward.",
+      "score": 1.2375
+    }
+  ],
+  "op:Lib.geometry.modify.VoronoiFracture": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 546,
+      "duration": 63,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=546s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 72,
+      "note": "Fracturing needs seed points: scatter them inside the extruded solid itself as the volume (about 100 fragments), then explode the pieces around an automatic or movable center.",
+      "score": 4.8
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2251,
+      "duration": 39,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2251s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "The full fracture recipe: text from [StringToCurves], [OffsetCurves], [MergeCurves] to remove inner outlines, [ExtrudeCurves], fracture, [ScatterPointsInVolume], then feed the chunk points into a [ParticleSystem] emitting once.",
+      "score": 3.6
+    }
+  ],
+  "op:Lib.geometry.generate.ScatterPointsInVolume": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 546,
+      "duration": 63,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=546s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 72,
+      "note": "Fracturing needs seed points: scatter them inside the extruded solid itself as the volume (about 100 fragments), then explode the pieces around an automatic or movable center.",
+      "score": 4.8
+    }
+  ],
+  "op:Lib.geometry.transform.ExplodeGeometry": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 546,
+      "duration": 63,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=546s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 72,
+      "note": "Fracturing needs seed points: scatter them inside the extruded solid itself as the volume (about 100 fragments), then explode the pieces around an automatic or movable center.",
+      "score": 4.8
+    }
+  ],
+  "op:Lib.geometry.convert.GeometryToMeshChunks": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 609,
+      "duration": 52,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=609s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Performance",
+      "confidence": 66,
+      "note": "Convert fragments to mesh chunks rather than plain geometry: all pieces land in one mesh buffer drawn in a single call while each chunk's center point stays individually movable.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 696,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=696s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "The chunk buffer now carries its own points and indices, so the drawer no longer needs separate point and index inputs wired in; connecting points is optional.",
+      "score": 3.0
+    }
+  ],
+  "op:Lib.geometry.generate.NGonCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 910,
+      "duration": 101,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=910s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "A down arrow in a minute: a four-sided curve rotated 45° plus a three-sided one rotated 90°, combined and merged to remove the overlap, then drawn as a polyline — small custom shapes rather than huge meshes are where these nodes shine.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9736,
+      "duration": 77,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9736s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "There's no grid or plane primitive yet; filling a four-sided n-gon curve gives a plane.",
+      "score": 2.7
+    }
+  ],
+  "op:Lib.geometry.modify.CombineGeometry": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 910,
+      "duration": 101,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=910s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 68,
+      "note": "A down arrow in a minute: a four-sided curve rotated 45° plus a three-sided one rotated 90°, combined and merged to remove the overlap, then drawn as a polyline — small custom shapes rather than huge meshes are where these nodes shine.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9964,
+      "duration": 79,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9964s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 58,
+      "note": "Slicing a [FillCurves] square twice, with the slice normal turned 90° the second time, and combining the results gives a grid — convoluted, but it works.",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.geometry.attribute.CustomGeometryAttribute": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1185,
+      "duration": 99,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1185s",
+      "depth": "in-depth",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 66,
+      "note": "Write a \"piece\" attribute on the parts domain with code returning `i` (the element index) and each part gets its own number — but place it before any [MergeCurves] that fuses the parts.",
+      "score": 0.96
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1296,
+      "duration": 176,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1296s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 62,
+      "note": "Attributes aren't yet re-evaluated across domains (Blender interpolates a point attribute onto edges); selecting behaves like Blender's capture attribute and storing a custom attribute like its store attribute, and the two may be unified later.",
+      "score": 1.35
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1902,
+      "duration": 49,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1902s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "Their expressions are C#, compiled on the fly rather than HLSL, so they get proper error messages through introspection (code completion isn't there yet).",
+      "score": 1.125
+    }
+  ],
+  "op:Lib.geometry.attribute.SelectGeometry": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1296,
+      "duration": 176,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1296s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 62,
+      "note": "Attributes aren't yet re-evaluated across domains (Blender interpolates a point attribute onto edges); selecting behaves like Blender's capture attribute and storing a custom attribute like its store attribute, and the two may be unified later.",
+      "score": 1.35
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 1902,
+      "duration": 49,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=1902s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 62,
+      "note": "Their expressions are C#, compiled on the fly rather than HLSL, so they get proper error messages through introspection (code completion isn't there yet).",
+      "score": 1.125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10257,
+      "duration": 108,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10257s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Modifier nodes take a selection: a falloff-from-center selection controls where vertices get merged, and moving the center point moves the effect.",
+      "score": 0.54
+    }
+  ],
+  "op:Lib.render.basic.RenderScene": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2634,
+      "duration": 66,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2634s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 68,
+      "note": "The first output now bundles every buffer, and the render-scene wrapper simply enables them all; MSAA is off by default because the screen-space effects rely on temporal anti-aliasing instead.",
+      "score": 4.0
+    }
+  ],
+  "op:Lib.render.postfx.ScreenSpaceLighting": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2700,
+      "duration": 76,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2700s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 72,
+      "note": "The pass asks for buffers as the request bubbles up the graph, so draw ops fill them only when needed, and the active camera is written into the context on the way back — no more wiring the camera into the effect.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3971,
+      "duration": 71,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3971s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Performance",
+      "confidence": 48,
+      "note": "Its ray-count settings, not yet tuned, likely have a big effect on cost, which shows at higher resolutions on a laptop GPU.",
+      "score": 0.375
+    }
+  ],
+  "op:Lib.render.shading.SpotLight": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2849,
+      "duration": 91,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2849s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 64,
+      "note": "Lights now register themselves in the context while the scene evaluates; switching the mode from auto to camera follows the active camera so you can still navigate while viewing an image output.",
+      "score": 3.0
+    }
+  ],
+  "op:Lib.render.shading.SetShadow": [
+    {
+      "video": "VNC-zr-JOjQ",
+      "startSecond": 4759,
+      "duration": 641,
+      "url": "https://www.youtube.com/watch?v=VNC-zr-JOjQ&t=4759s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Comparison",
+      "confidence": 75,
+      "note": "The only thing approaching a directional/spotlight in TiXL, but it gives no brightness or color control; for fake screen-lighting you're better off placing plain point lights, since the PBR lights lack a true directional option.",
+      "score": 1.35
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2940,
+      "duration": 59,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2940s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 72,
+      "note": "Shadows pick up whichever registered light you choose by index and every mesh drawer casts them automatically, which is why the separate shadow-drawing mesh operator has been retired.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 2999,
+      "duration": 44,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=2999s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Parameters",
+      "confidence": 64,
+      "note": "Prefer the from-light mode over manual position/target: the [SpotLight]'s softness and cone angle then shape the cast shadow directly.",
+      "score": 3.3
+    },
+    {
+      "video": "wTLW7PXj2Co",
+      "startSecond": 3360,
+      "duration": 490,
+      "url": "https://www.youtube.com/watch?v=wTLW7PXj2Co&t=3360s",
+      "depth": "in-depth",
+      "style": "discussion",
+      "purpose": "Concept",
+      "confidence": 82,
+      "note": "A two-pass shadow setup: pass one builds a depth map by rendering the scene from the light's position as a camera, pass two puts that shadow texture into the context so the geometry, drawn again, can test against it.",
+      "score": 1.5
+    }
+  ],
+  "op:Lib.render.shading.DirectionalLight": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3578,
+      "duration": 22,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3578s",
+      "depth": "passing",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 48,
+      "note": "Adding one beside a [SpotLight] brings more colour variation into the reflections of a lit scene.",
+      "score": 0.1632
+    }
+  ],
+  "op:Lib.field.generate.sdf.PrismSDF": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3600,
+      "duration": 68,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3600s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Combining fields with different materials blends the materials smoothly across the seam; emissive materials are still missing.",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.render.postfx.ScreenSpaceReflections": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 3904,
+      "duration": 38,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=3904s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Tip",
+      "confidence": 60,
+      "note": "Tailor the scene to the technique: objects standing on the reflecting plane look great, while views that would need hidden undersides break down.",
+      "score": 1.0125
+    }
+  ],
+  "op:Lib.render.output.SendToOutput": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 6517,
+      "duration": 115,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=6517s",
+      "depth": "in-depth",
+      "style": "answer",
+      "purpose": "Example",
+      "confidence": 70,
+      "note": "Make a new setup, use this node as the entry into the output flow (give it explicit sizes if needed) and drag it onto a display — the projector shows only that content, never UI; nothing appears until something is connected to it.",
+      "score": 4.8
+    }
+  ],
+  "op:Lib.flow.BlendScenes": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7371,
+      "duration": 51,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7371s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Performance",
+      "confidence": 64,
+      "note": "It only updates the two scenes being crossfaded, and only one when the fraction is exactly on a scene — the others stay idle.",
+      "score": 3.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10844,
+      "duration": 29,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10844s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 45,
+      "note": "A community example (shared in chat) blends scenes that share cameras.",
+      "score": 0.432
+    }
+  ],
+  "op:Lib.point.track.TrackMarkers": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 7985,
+      "duration": 120,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=7985s",
+      "depth": "in-depth",
+      "style": "scripted",
+      "purpose": "Concept",
+      "confidence": 66,
+      "note": "It needs a changing frame index: in automatic seed mode it picks easy-to-track corners, then on each new index a compute shader searches within a radius for the closest match — stable, no frame delay and fast on the GPU.",
+      "score": 4.0
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8198,
+      "duration": 57,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8198s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 50,
+      "note": "Tracking a live camera needs a frame index, e.g. the update count with a modulo, which works only roughly so far.",
+      "score": 0.4125
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8255,
+      "duration": 49,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8255s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 50,
+      "note": "Tracked markers also feed a solver that removes camera shake from video; experimental, so parameters may still change.",
+      "score": 0.45
+    }
+  ],
+  "op:Lib.point.generate.PointInfoLines": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8105,
+      "duration": 93,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8105s",
+      "depth": "explained",
+      "style": "scripted",
+      "purpose": "Example",
+      "confidence": 55,
+      "note": "To visualise points from [TrackMarkers], set their colour to white, repeat a small shape at each position, add info lines with coordinates and draw them as lines.",
+      "score": 3.6
+    }
+  ],
+  "op:Lib.io.video.StabilizeVideo": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 8255,
+      "duration": 49,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=8255s",
+      "depth": "passing",
+      "style": "discussion",
+      "purpose": "Example",
+      "confidence": 50,
+      "note": "Tracked markers also feed a solver that removes camera shake from video; experimental, so parameters may still change.",
+      "score": 0.45
+    }
+  ],
+  "op:Lib.geometry.convert.FillCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9736,
+      "duration": 77,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9736s",
+      "depth": "explained",
+      "style": "answer",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "There's no grid or plane primitive yet; filling a four-sided n-gon curve gives a plane.",
+      "score": 2.7
+    }
+  ],
+  "op:Lib.geometry.convert.SliceGeometryToCurves": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9813,
+      "duration": 151,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9813s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Cut a loaded OBJ into contour curves, convert them to points and draw them as lines for a height-map look.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9964,
+      "duration": 79,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9964s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 58,
+      "note": "Slicing a [FillCurves] square twice, with the slice normal turned 90° the second time, and combining the results gives a grid — convoluted, but it works.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10473,
+      "duration": 100,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10473s",
+      "depth": "explained",
+      "style": "discussion",
+      "purpose": "Gotcha",
+      "confidence": 55,
+      "note": "Doesn't forward selections yet; since each geometry node is a black box taking and returning data, such gaps are cheap to fix one by one.",
+      "score": 1.2375
+    }
+  ],
+  "op:Lib.geometry.io.LoadObjGeometry": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9813,
+      "duration": 151,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9813s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Cut a loaded OBJ into contour curves, convert them to points and draw them as lines for a height-map look.",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.geometry.convert.CurvesToPoints": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 9813,
+      "duration": 151,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=9813s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Cut a loaded OBJ into contour curves, convert them to points and draw them as lines for a height-map look.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10680,
+      "duration": 95,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10680s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 58,
+      "note": "Attributes reach points only through F1/F2; using F1 as the amount lets a geometry selection drive a point-space transform (point space is still buggy).",
+      "score": 0.72
+    }
+  ],
+  "op:Lib.geometry.modify.MergeVertices": [
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10131,
+      "duration": 126,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10131s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Example",
+      "confidence": 62,
+      "note": "Merges by distance on geometry, which turns overlapping filled curves into one connected surface; there's no array/duplicate node yet.",
+      "score": 0.72
+    },
+    {
+      "video": "uYM4_JwIMfc",
+      "startSecond": 10257,
+      "duration": 108,
+      "url": "https://www.youtube.com/watch?v=uYM4_JwIMfc&t=10257s",
+      "depth": "explained",
+      "style": "experiment",
+      "purpose": "Tip",
+      "confidence": 62,
+      "note": "Modifier nodes take a selection: a falloff-from-center selection controls where vertices get merged, and moving the center point moves the effect.",
+      "score": 0.54
     }
   ],
   "op:Lib.particle.force.MeshVolumeForce": [
@@ -27692,32 +30922,6 @@
       "confidence": 78,
       "note": "Animate a twist on the collider mesh (it even exposes a twist pivot and gizmo) so particles crawling its surface get shaken around — a way to drive motion from collider deformation rather than real mesh velocity.",
       "score": 0.72
-    }
-  ],
-  "op:Lib.render.shading.SetShadow": [
-    {
-      "video": "VNC-zr-JOjQ",
-      "startSecond": 4759,
-      "duration": 641,
-      "url": "https://www.youtube.com/watch?v=VNC-zr-JOjQ&t=4759s",
-      "depth": "explained",
-      "style": "discussion",
-      "purpose": "Comparison",
-      "confidence": 75,
-      "note": "The only thing approaching a directional/spotlight in TiXL, but it gives no brightness or color control; for fake screen-lighting you're better off placing plain point lights, since the PBR lights lack a true directional option.",
-      "score": 1.35
-    },
-    {
-      "video": "wTLW7PXj2Co",
-      "startSecond": 3360,
-      "duration": 490,
-      "url": "https://www.youtube.com/watch?v=wTLW7PXj2Co&t=3360s",
-      "depth": "in-depth",
-      "style": "discussion",
-      "purpose": "Concept",
-      "confidence": 82,
-      "note": "A two-pass shadow setup: pass one builds a depth map by rendering the scene from the light's position as a camera, pass two puts that shadow texture into the context so the geometry, drawn again, can test against it.",
-      "score": 1.5
     }
   ],
   "op:Lib.numbers.color.PickColorFromImage": [

@@ -2,9 +2,9 @@
 
 ## Operators
 
-- [**FloatHash**](FloatHash.md) — Generates a psydorandom integer from a float value
+- [**FloatHash**](FloatHash.md) — Generates a pseudo-random integer from a float value.
 - [**PerlinNoise**](PerlinNoise.md) — Generates a continuously and randomly changing value in the predefined range based on Perlin Noise / Gradient Noise.
-- [**Random**](Random.md) — Generates a static random value based on a seed in the predefined range.
+- [**Random**](Random.md) — Generates a static pseudo-random value between Min and Max based on a seed.
 
 ---
 

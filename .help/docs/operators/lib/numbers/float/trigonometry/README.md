@@ -2,9 +2,9 @@
 
 ## Operators
 
-- [**Atan2**](Atan2.md) — Returns the arctangent of a vector.
-- [**Cos**](Cos.md) — Creates a cosine wave also known as cosinusoidal wave or cosinusoid.
-- [**Sin**](Sin.md) — Creates a sine wave also known as sinusoidal wave or sinusoid.
+- [**Atan2**](Atan2.md) — Returns the angle of a 2D vector in radians.
+- [**Cos**](Cos.md) — Computes the cosine of the input in radians.
+- [**Sin**](Sin.md) — Creates a sine wave.
 
 ---
 

@@ -2,15 +2,15 @@
 
 *in [Lib.numbers.int2.process](README.md)*
 
-Creates an int2 from two single ints
+Creates an Int2 resolution from Width and Height.
 
-Technically the same as [int2] with different naming
+Technically the same as [Int2] with different naming.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Width** (Int32) | X value defines the width |
-| **Height** (Int32) | Y value defines the height |
+| **Width** (Int32) | — |
+| **Height** (Int32) | — |
 
 ## Outputs
 | Name | Type |

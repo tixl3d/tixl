@@ -2,25 +2,30 @@
 
 *in [Lib.render.shading](README.md)*
 
-The standard point light with transform gizmo.
-This can bring light into your scene using a combination of "Color", "Intensity" and "Decay".
-Beware that [SetEnvironment] also affects the lighting in your scene, even if you are not using it, because every scene is always lit by a Default CubeMap (that can be deactivated by manually adding a [SetEnvironment]).
+Adds a point light with a transform gizmo to the connected subgraph.
 
-Currently a maximum of 8 Pointlights can be used in your scene. For example by daisychaining them right before your graph goes into the camera.
+The light illuminates geometry drawn with PBR and other shaded draw operators using Color, Intensity, Range and Decay. Up to 8 point lights can be used at the same time, e.g. by chaining several of them before the camera.
 
+Note that scenes are also lit by an environment map. Without a [SetEnvironment], a default environment is used.
+
+AKA: light, lamp, omni, bulb
+
+See also: [SetPointLight], [SetEnvironment], [Locator]
+
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Command** (Command) | — |
-| **Position** (Vector3) | Changes the position of the PointLight:<br/><br/>X (-left / +right), <br/>Y (-down / +up), <br/>Z (-forward / +backwards) |
-| **Intensity** (Single) | Increases or decreases the intensity of the light in relation to its decay.<br/> |
+| **Position** (Vector3) | World space position of the light. |
+| **Intensity** (Single) | Brightness of the light. |
 | **Color** (Vector4) | Sets the color of the light. |
-| **IsEnabled** (Boolean) | Turns the PointLight On / Off |
-| **ShowGizmo** (GizmoVisibility) | Can be used to override the "Toggle gizmos and floor grid" setting in the Output Window.<br/><br/>- Off: The gizmo will always be invisible<br/>- On: The Gizmo will always be visible<br/>- IfSelected: The Gizmo will only be visible when the PointLight Op is selected<br/>- Inherit: The visibility of the Gizmo is controlled by the "Toggle gizmos and floor grid" setting in the Output Window.<br/> |
-| **GizmoSize** (Single) | — |
-| **Decay** (Single) | Controls how far the light shines into the scene.<br/><br/>A low decay setting means the light is shining far.<br/>A high decay setting means the light reaches a short distance. |
-| **Range** (Single) | — |
+| **IsEnabled** (Boolean) | Turns the light on or off. The connected subgraph is drawn in both cases. |
+| **ShowGizmo** (GizmoVisibility) | Off = The gizmo is never visible<br/>On = The gizmo is always visible<br/>IfSelected = The gizmo is visible while the operator is selected<br/>Inherit = Follows the "Toggle gizmos and floor grid" setting of the output window |
+| **GizmoSize** (Single) | Size of the drawn gizmo. |
+| **Decay** (Single) | Exponent of the falloff beyond Range. Higher values make the light fade faster with distance. |
+| **Range** (Single) | Distance at which the light intensity has dropped to half. The intensity falls off as Intensity / ((distance / Range) ^ Decay + 1). |
 
 ## Outputs
 | Name | Type |

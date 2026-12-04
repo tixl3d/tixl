@@ -2,27 +2,29 @@
 
 *in [Lib.image.generate.pattern](README.md)*
 
-Creates an image for an optical illusion.
+Generates the pattern of the Zöllner illusion: parallel bars crossed by short hooks that make the bars appear tilted.
 
-Originally programmed for [WorksForEverybody]
+Originally programmed for [WorksForEverybody]. The RGB channels of a connected Image can modulate bar width, hook length and hook rotation.
 
-Other interesting patterns can be generated with [SinForm] [ZollnerPattern] [FraserGrid] [Raster] [CheckerBoard] [RyojiPattern2] [RyojiPattern1]
+AKA: illusion, optical, zollner
+
+See also: [FraserGrid], [Raster], [CheckerBoard], [SinForm]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Image** (Texture2D) | — |
-| **Fill** (Vector4) | Defines the color of the line |
-| **Background** (Vector4) | Defines the background color |
-| **Stretch** (Vector2) | Stretches the pattern on the x and y axis |
-| **Offset** (Vector2) | Transforms the pattern on the x and y axis |
-| **Scale** (Single) | Uniformly scales the pattern |
-| **Rotate** (Single) | Rotates the pattern |
-| **Feather** (Single) | Smoothes the edges |
-| **BarWidth** (Single) | Defines the thickness of the center bars |
+| **Fill** (Vector4) | Color of the bars and hooks. |
+| **Background** (Vector4) | — |
+| **Stretch** (Vector2) | Stretches the pattern horizontally and vertically. |
+| **Offset** (Vector2) | Moves the pattern. |
+| **Scale** (Single) | — |
+| **Rotate** (Single) | — |
+| **Feather** (Single) | Softness of the edges. |
+| **BarWidth** (Single) | Thickness of the center bars. |
 | **HookRotation** (Single) | Shifts every second space between the bars |
-| **HookLength** (Single) | Defines the length of the hooks |
-| **HookWidth** (Single) | Defines the thickness of the hooks |
+| **HookLength** (Single) | — |
+| **HookWidth** (Single) | — |
 | **RowSwift** (Single) | Shifts the picture elements with increasing intensity towards the edge |
 | **RAffects_BarWidth** (Single) | — |
 | **GAffects_HookLength** (Single) | — |

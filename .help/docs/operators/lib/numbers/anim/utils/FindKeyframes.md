@@ -2,16 +2,20 @@
 
 *in [Lib.numbers.anim.utils](README.md)*
 
-Experimental operator to access keyframe times of another operator instance. This can be useful to build interactive use cases that rely on setting the playback time.
+Returns time and value of keyframes of an animated parameter of another operator (experimental).
+
+Connect any output of the animated operator to AnimatedOp. This can be useful for interactive setups that set the playback time.
+
+See also: [SetKeyframes], [SetPlaybackTime]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Mode** (Int32) | — |
+| **Mode** (Int32) | - Index: Returns the keyframe with index IndexOrTime.<br/>- Nearest: Returns the keyframe closest to time IndexOrTime.<br/>- SampleAndDistance: Returns the curve value at time IndexOrTime and the time offset to the closest keyframe. |
 | **IndexOrTime** (Single) | — |
 | **WrapIndex** (Boolean) | — |
-| **OpIndex** (Int32) | — |
-| **CurveIndex** (Int32) | — |
+| **OpIndex** (Int32) | Selects one of the operators connected to AnimatedOp. |
+| **CurveIndex** (Int32) | Index of the animation curve across all animated parameters of the operator (a Vec3 parameter has three curves). |
 | **AnimatedOp** (Single Required) | — |
 
 ## Outputs

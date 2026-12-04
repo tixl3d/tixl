@@ -2,16 +2,16 @@
 
 ## Operators
 
-- [**AddInts**](AddInts.md) — Adds two integers
-- [**IntAdd**](IntAdd.md) — Adds two integers
-- [**IntDiv**](IntDiv.md) — Divides Integer A (Numerator) by Integer B (Denominator)
-- [**IntToFloat**](IntToFloat.md) — Converts an integer to a Float
-- [**ModInt**](ModInt.md) — Modulo for integers.
-- [**MultiplyInt**](MultiplyInt.md) — Multiplies two Integers
-- [**MultiplyInts**](MultiplyInts.md) — Multiplies all connected integer values. This can be useful to calculate the capacity or volume defined by an arbitrary number of axes.
-- [**RandomChoiceIndex**](RandomChoiceIndex.md) — Returns a random index for a given seed that can be used to pick from a list or scene.
-- [**SubInts**](SubInts.md) — Subtracts int B from int A.
-- [**SumInts**](SumInts.md) — Adds the connected integer values
+- [**AddInt**](AddInt.md) — Adds two integers.
+- [**DivInt**](DivInt.md) — Divides the Numerator by the Denominator using integer division.
+- [**IntAdd**](IntAdd.md) — Obsolete. Use [AddInt] instead.
+- [**IntToFloat**](IntToFloat.md) — Converts an integer to a float.
+- [**ModInt**](ModInt.md) — Computes the remainder of Value divided by Mod.
+- [**MultiplyInt**](MultiplyInt.md) — Multiplies two integers.
+- [**MultiplyInts**](MultiplyInts.md) — Multiplies all connected integer values.
+- [**RandomChoiceIndex**](RandomChoiceIndex.md) — Returns a pseudo-random index in the range 0 to Mod-1 for the given Value, without repeating the previous index.
+- [**SubInts**](SubInts.md) — Subtracts Input2 from Input1.
+- [**SumInts**](SumInts.md) — Adds all connected integer values.
 
 ---
 

@@ -2,20 +2,22 @@
 
 *in [Lib.numbers.float.process](README.md)*
 
-Analyzes the incoming value changes and outputs information about the peaks
+Analyzes the incoming value changes and outputs information about peaks.
 
-Output:
-1. attack level (float): Attack level
-2. foundPeak (bool): Did the incoming value just reach a peak True / False
-3. timeSincePeak (float): How much time has passed since the last peak
-4. movingSum (float): Passing on the incoming value
+Outputs:
+- AttackLevel: change of the value since the last frame.
+- FoundPeak: true for a frame when the value rose by more than Threshold.
+- TimeSincePeak: seconds since the last peak.
+- MovingSum: running sum of all changes, roughly following the input value.
+
+See also: [DetectPulse], [HasValueChanged]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Value** (Single) | — |
-| **Threshold** (Single) | Threshold value for the height of the peak from which it is recognized as a peak (e.g., to be able to filter out noise) |
-| **MinTimeBetweenPeaks** (Single) | Defines the minimum amount of time that must have passed before a peak can be registered again |
+| **Threshold** (Single) | Minimum increase within one frame to count as a peak, e.g. to filter out noise. |
+| **MinTimeBetweenPeaks** (Single) | Minimum time in seconds before another peak can be registered. |
 
 ## Outputs
 | Name | Type |

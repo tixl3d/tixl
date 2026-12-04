@@ -16,7 +16,7 @@ Tips:
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **TextureInput** (Texture2D) | — |
+| **TextureInput** (Texture2D) | Optional texture that is passed through to the texture output, e.g. the camera's video feed. |
 | **LocalIpAddress** (String) | The local network interface to use for sending VISCA commands. Useful if you have multiple network adapters. |
 | **Address** (String) | The IP address of the camera (e.g., 192.168.1.100). |
 | **Port** (Int32) | The UDP port used for VISCA over IP communication. Default is usually 52381. |

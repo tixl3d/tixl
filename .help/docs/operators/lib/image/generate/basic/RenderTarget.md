@@ -2,7 +2,13 @@
 
 *in [Lib.image.generate.basic](README.md)*
 
-The primary method of rendering 3D data into a 2D image texture. You will need this for all post-processing image effects and many other applications.
+Renders 3D content (meshes, points, lines, drawing commands) into a 2D texture.
+
+This is the primary method of converting a 3D scene into an image, which is required for all image effects and many other applications. It also outputs a depth buffer for effects like [DepthOfField] or [ColorGradeDepth].
+
+AKA: render, framebuffer, rendertexture, rtt
+
+See also: [UseTextureReference]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
@@ -13,11 +19,14 @@ The primary method of rendering 3D data into a 2D image texture. You will need t
 | **ClearColor** (Vector4) | Defines the RGBA value of the world background.<br/><br/>This setting can be transparent to composite the rendered image over another background. |
 | **Multisampling** (Int32) | Selects the quality level of the Multisample anti-aliasing (MSAA). <br/><br/>Higher values create smoother and less pixelated results but can have a high performance impact on slow GPUs (Graphics Cards).<br/><br/>For details see: https://en.wikipedia.org/wiki/Multisample_anti-aliasing |
 | **TextureFormat** (Format) | — |
-| **WithDepthBuffer** (Boolean) | You will need a depth buffer for all Z-Buffer sorting.<br/>Combining a depth buffer with MultiSampling requires internal downsampling: This basically means doubling the GPU memory consumption. |
+| **WithDepthBuffer** (Boolean) | A depth buffer is required for correct occlusion (Z-buffer sorting). Combining a depth buffer with multisampling requires internal downsampling, which roughly doubles GPU memory consumption. |
 | **WithNormalBuffer** (Boolean) | — |
+| **WithVelocityBuffer** (Boolean) | — |
+| **WithMaterialBuffer** (Boolean) | Adds a base color and a material buffer (8 bit each) for post effects that reflect or relight the scene, written by PBR draws. Also enables the normal and velocity buffers. |
+| **AttachBundle** (Boolean) | Attaches depth, normal and velocity buffers and the rendered camera to the color image, so post effects like [ScreenSpaceLighting] find them without extra connections. [RenderScene] turns this on. |
 | **GenerateMips** (Boolean) | — |
-| **TextureReference** (RenderTargetReference) | In combination with [UseRenderTarget] this can be used for feedback effects. |
-| **EnableUpdate** (Boolean) | Enables / Disables rendering. This can be very useful when connected to [Once] for caching the rendering after an initial update. |
+| **TextureReference** (RenderTargetReference) | Allows accessing the texture with [UseTextureReference] to implement feedback effects. |
+| **EnableUpdate** (Boolean) | Enables or disables rendering. Connect a [Once] to keep the image after an initial update. |
 
 ## Outputs
 | Name | Type |
@@ -25,4 +34,7 @@ The primary method of rendering 3D data into a 2D image texture. You will need t
 | **ColorBuffer** | T3.Core.DataTypes.Texture2D |
 | **DepthBuffer** | T3.Core.DataTypes.Texture2D |
 | **NormalBuffer** | T3.Core.DataTypes.Texture2D |
+| **VelocityBuffer** | T3.Core.DataTypes.Texture2D |
+| **BaseColorBuffer** | T3.Core.DataTypes.Texture2D |
+| **MaterialBuffer** | T3.Core.DataTypes.Texture2D |
 

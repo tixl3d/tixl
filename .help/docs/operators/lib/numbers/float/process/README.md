@@ -2,19 +2,19 @@
 
 ## Operators
 
-- [**Accumulator**](Accumulator.md) — Accumulates a value with the incoming rate.
-- [**BlendValues**](BlendValues.md) — Blends a number of incoming values with a float value.
+- [**Accumulator**](Accumulator.md) — Accumulates a value with the incoming increment.
+- [**BlendValues**](BlendValues.md) — Blends between a number of connected values with a float index.
 - [**Damp**](Damp.md) — Damps (i.e. smoothens or filters) an incoming float value.
 - [**DampAngle**](DampAngle.md) — Damps (i.e. smoothens or filters) an incoming float value. Avoids flips when jumping from 359 to 0 degrees.
 - [**DetectPulse**](DetectPulse.md) — Detects if rapid changes within an input signal exceed a threshold. This can be useful for detecting beats in OSC or audio signals.
-- [**Ease**](Ease.md) — Note: The input value should evolve by steps (e.g., sudden changes) to fully utilize the easing effect.
-- [**EaseKeys**](EaseKeys.md) — This operator creates smooth, ease-in-out transitions by overriding the easing of keyframes. Customize the transition style with options like cubic, exponential, or back easing, or choose a linear fallback for a simple interpolation.
-- [**FreezeValue**](FreezeValue.md) — Keeps the current input value as long as Keep is true.
-- [**HasValueDecreased**](HasValueDecreased.md) — Tests whether the incoming value has decreased by a defined threshold and outputs this as a Boolean
-- [**Lerp**](Lerp.md) — Blends between two values (lerp). Also see [BlendValues] to blend between more values and [Remap] to blend between two value ranges.
-- [**PeakLevel**](PeakLevel.md) — Analyzes the incoming value changes and outputs information about the peaks
-- [**RemapValues**](RemapValues.md) — Takes in a list of Vector2 and picks the y component of the pair where X is closest to LookupValue.
-- [**SmoothStep**](SmoothStep.md) — Smoothes an incoming animated value
+- [**Ease**](Ease.md) — Creates smooth eased transitions whenever the input value changes.
+- [**EaseKeys**](EaseKeys.md) — Overrides the interpolation between keyframes with an easing curve.
+- [**FreezeValue**](FreezeValue.md) — Holds the input value depending on the Freeze input.
+- [**HasValueDecreased**](HasValueDecreased.md) — Tests whether the incoming value has decreased by more than a threshold since the last update and outputs the result as a boolean.
+- [**Lerp**](Lerp.md) — Blends linearly between two values.
+- [**PeakLevel**](PeakLevel.md) — Analyzes the incoming value changes and outputs information about peaks.
+- [**RemapValues**](RemapValues.md) — Maps an input value to the Y component of the Vector2 pair whose X component is closest to it.
+- [**SmoothStep**](SmoothStep.md) — Remaps a value between Min and Max to a smooth 0 to 1 transition.
 - [**Spring**](Spring.md) — Adds a bounce effect to the incoming value.
 
 ---

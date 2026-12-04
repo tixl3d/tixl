@@ -2,34 +2,32 @@
 
 *in [Lib.mesh.draw](README.md)*
 
-Uses PBR rendering to draw incoming geometry and meshnodes according to the desired settings.
-For convenience Tooll adds a default reflection and two point lights attached to the camera to a RenderTarget. You can override these by adding [SetEnvironment] and [SetMaterial] operators further up (further right) in your graph.
-You can adjust various parameters to achieve wireframe or both sided rendering.
+Draws a mesh with PBR shading using the current material, lights, fog and environment.
 
-An interactive tutorial for the complete TiXL render pipeline can be found at [HowToDrawThings].
+If no [SetEnvironment] or lights are defined, the render target provides a default reflection and two point lights attached to the camera. These can be overridden with [SetEnvironment], [SetMaterial], [SetPointLight] and [SetFog] further up the graph. Inside a [SetShadow] the mesh casts and receives its shadow. Fill mode and culling allow wireframe or double-sided rendering.
 
-The most commonly used render methods are [DrawMesh], [DrawMeshUnlit], [DrawMeshHatched] and [DrawMeshAtPoints].
+See also: [DrawMeshUnlit], [DrawMeshHatched], [DrawMeshAtPoints], [SetShadow]
 
-They can then be combined with [SetMaterial], [SetFog], [SetPointLight] and many others to create the look of scenes.
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Mesh** (MeshBuffers Required) | Input for Incoming Mesh Geometry |
-| **Color** (Vector4) | Defines the shading color of the mesh.<br/>If a [SetMaterial] is used, these colors are multiplied with its settings. |
-| **AlphaCutOff** (Single) | This value controls transparency if a texture containing an alpha channel is used. |
-| **BlendMode** (Int32) | Selects the Blendmode. |
-| **FillMode** (Int32) | Toggles between colored Wireframe Rendering or default shading method. |
-| **Culling** (CullMode) | Defines the transparency of the surfaces.<br/>None: All surfaces are "bothsided" or always visible from all sides<br/>Front: The normals are flipped (frontside is transparent / backside visible)<br/>Back: Default (Frontside is visible / backside is invisible) |
-| **Shading** (Int32) | Select shading mode |
-| **SpecularAA** (Single) | This reduces specular aliasing on silhouettes and high-frequency normalmap regions. |
-| **EnableZTest** (Boolean) | If enabled discards fragments sorted out by z-buffer.<br/><br/>This defines whether the mesh covers itself or is covered by or covers other meshes. |
-| **EnableZWrite** (Boolean) | This defines whether the mesh covers itself or is covered by or covers other meshes. |
-| **Filter** (Filter) | Defines the mode for texture filtering |
-| **WrapMode** (TextureAddressMode) | Defines how the texture behaves when repeated.<br/><br/>Wrap: The texture repeats itself continuously<br/>Mirror: The texture is mirrored and repeats infinitely.<br/>Clamp: The texture is cut off at the edge<br/>Border: Unclear<br/>MirrOnce: The texture is mirrored once, then cut off |
-| **UseMaterialId** (String) | — |
-| **FragmentField** (ShaderGraphNode) | An optional shader graph with a color function. <br/><br/>It will use the world position.xyz to generate a color that is multiplied before drawing the fragment.<br/>Try [SphereField]->[SdfToColor]->.FragmentField. |
-| **ShaderDefines** (String) | Additional shader code that can be injected before rendering. <br/>Using this requirese knowledge about the internal implementation. Passing invalid code will break the rendering.<br/>This is similar to shader flags but most powerful because it also allows to define methods that are applied before rendering the fragment.<br/><br/>Options are...<br/><br/>#define USE_WORLDSPACE |
+| **Mesh** (MeshBuffers Required) | — |
+| **Color** (Vector4) | Tints the mesh. Multiplied with the material colors set by [SetMaterial]. |
+| **AlphaCutOff** (Single) | Fragments with an alpha below this value are discarded. 0 disables alpha testing. |
+| **BlendMode** (Int32) | — |
+| **FillMode** (Int32) | Solid or wireframe rendering. |
+| **Culling** (CullMode) | Which faces are hidden.<br/><br/>None: both sides are drawn.<br/>Front: front faces are hidden, only back faces are visible.<br/>Back: back faces are hidden (default). |
+| **Shading** (Int32) | Default: uses the mesh normals.<br/>Flat: computes facet normals per pixel, giving a faceted look. |
+| **SpecularAA** (Single) | Reduces specular aliasing on silhouettes and in high-frequency normal map regions. |
+| **EnableZTest** (Boolean) | If enabled, fragments hidden behind already drawn geometry (according to the depth buffer) are discarded. |
+| **EnableZWrite** (Boolean) | If enabled, the mesh writes into the depth buffer so it can occlude itself and geometry drawn later. |
+| **Filter** (Filter) | Texture filtering mode. |
+| **WrapMode** (TextureAddressMode) | How the texture is sampled outside the 0..1 UV range.<br/><br/>Wrap: repeats.<br/>Mirror: repeats mirrored.<br/>Clamp: extends the edge pixels.<br/>Border: uses the sampler border color.<br/>MirrorOnce: mirrors once, then clamps. |
+| **UseMaterialId** (String) | Selects a material by name from the materials available in the current context, instead of the active default material. |
+| **FragmentField** (ShaderGraphNode) | Optional field whose color is multiplied with each fragment, evaluated at the world position.<br/><br/>Try [SphereSDF] -> [SDFToColor] -> FragmentField. |
+| **ShaderDefines** (String) | Additional HLSL code inserted into the generated shader, e.g. #define statements or helper functions. Invalid code breaks rendering. |
 
 ## Outputs
 | Name | Type |

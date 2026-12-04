@@ -2,13 +2,17 @@
 
 *in [Lib.render.shading](README.md)*
 
-Applies the connected material definition to the context and it will be used by Draw operators further down (left) in the graph.
+Applies a material reference to the connected subgraph so that draw operators within it use it.
+
+The material is usually defined by the Reference output of a [SetMaterial], so one material can be reused in several places.
+
+See also: [SetMaterial], [DefineMaterials]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **SubTree** (Command Required) | — |
-| **MaterialReference** (PbrMaterial) | — |
+| **MaterialReference** (PbrMaterial) | Reference output of a [SetMaterial]. |
 
 ## Outputs
 | Name | Type |

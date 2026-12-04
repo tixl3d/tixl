@@ -2,10 +2,10 @@
 
 *in [Lib.render.shading](README.md)*
 
-Picks a wrap mode with an index.
+Converts an integer into a texture wrap mode, e.g. to animate or switch the wrap mode of a sampler.
 
 ## Outputs
 | Name | Type |
 |---|---|
-| **Selected** | SharpDX.Direct3D11.TextureAddressMode |
+| **Selected** | T3.Graphics.Compat.TextureAddressMode |
 

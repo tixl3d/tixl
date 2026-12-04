@@ -2,10 +2,9 @@
 
 *in [Lib.point.sim.experimental](README.md)*
 
-Simulates collisions with meshes.
+Simulates collisions of points with a mesh.
 
-Note: this is VERY expensive with large meshes (i.e., with more than 100 faces).
-
+This is very expensive with large meshes (more than about 100 faces).
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

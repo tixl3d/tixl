@@ -2,13 +2,17 @@
 
 *in [Lib.numbers.float.process](README.md)*
 
-Takes in a list of Vector2 and picks the y component of the pair where X is closest to LookupValue.
+Maps an input value to the Y component of the Vector2 pair whose X component is closest to it.
+
+Connect one or more Vector2 values as lookup pairs (X: input, Y: output).
+
+See also: [Remap], [ValueToRate]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **InputValue** (Single) | — |
-| **InputAndOutputPairs** (Vector2 Required) | — |
+| **InputAndOutputPairs** (Vector2 Required) | Lookup pairs. X is compared to InputValue, Y is output. |
 
 ## Outputs
 | Name | Type |

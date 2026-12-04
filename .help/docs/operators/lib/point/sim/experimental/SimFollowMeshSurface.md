@@ -2,7 +2,9 @@
 
 *in [Lib.point.sim.experimental](README.md)*
 
-An updated version of [FollowMeshSurface] that applies the movement on the original buffer.
+Moves the points of a simulation buffer towards and along the surface of a mesh.
+
+As the buffer is modified in place, use it with [PointSimulation]. For particles see [FollowMeshSurfaceForce].
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

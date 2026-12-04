@@ -2,17 +2,21 @@
 
 *in [Lib.point.transform](README.md)*
 
-Transforms incoming points.
+Transforms incoming points with translation, rotation, scale and shearing.
+
+AKA: move, rotate, scale, xform
 
 Tips:
-- Try to activate .WIsWeight and combine this operator with [SelectPoints].
-- Changing the Space to Point can be used to offset the points.
+- Set the StrengthFactor to F1 or F2 and combine this operator with [SelectPoints] to only transform selected points.
+- Changing the Space to Point can be used to offset the points along their own orientation.
+
+See also: [SoftTransformPoints], [TransformSomePoints]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Points** (BufferWithViews Required) | — |
-| **Space** (Int32) | Defines the space |
+| **Space** (Int32) | — |
 | **Translation** (Vector3) | Moves the incoming points<br/><br/>X (-left / +right), <br/>Y (-down / +up), <br/>Z (-forward / +backwards)<br/> |
 | **Rotation** (Vector3) | Rotates the incoming subgraph around the following axes:<br/><br/>X: Horizontal axis<br/>Y: Vertical axis<br/>Z: Forward axis<br/> |
 | **Stretch** (Vector3) | Scales the incoming subgraph in the following directions:<br/><br/>X: Width<br/>Y: Height<br/>Z: Depth<br/> |

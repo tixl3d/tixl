@@ -21,11 +21,11 @@ AKA: tcp, network, socket, client
 | **ListLength** (Int32) | The maximum number of received lines to store in the `ReceivedLines` output list. |
 | **MessageParts** (String) | A list of strings or values that will be joined together to form the message to be sent. |
 | **Port** (Int32) | The port number on the TCP server to connect to. |
-| **PrintToLog** (Boolean) | If enabled, prints status information, sent/received data, and errors to the T3 log. Useful for debugging. |
+| **PrintToLog** (Boolean) | If enabled, prints status information, sent/received data, and errors to the TiXL log. Useful for debugging. |
 | **SendOnChange** (Boolean) | If enabled, a message is sent automatically whenever the content of `MessageParts` changes. |
 | **SendTrigger** (Boolean) | A trigger to manually send the message. The message is sent when this value changes from 0 to 1. |
 | **Separator** (String) | A string used to join the `MessageParts` together before sending. |
-| **LocalIpAddress** (String) | — |
+| **LocalIpAddress** (String) | Local network interface used for the connection. A dropdown shows available addresses. 0.0.0.0 lets the system choose. |
 
 ## Outputs
 | Name | Type |

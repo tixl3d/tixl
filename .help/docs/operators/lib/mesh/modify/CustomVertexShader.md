@@ -2,14 +2,18 @@
 
 *in [Lib.mesh.modify](README.md)*
 
-Uses custom shader code to manipulate the vertices of a mesh.
+Manipulates the vertices of a mesh with a short HLSL code fragment.
+
+Modify the prepared vertex `v` (Position, Normal, TexCoord, ColorRGB, …); `vertexIndex` is the vertex index. Helpers like SampleGradient(f), Biased(f), noise and hash functions are available, and a connected Field can drive displacement or color. Explore the presets for examples.
+
+Full documentation: https://help.tixl.app/advanced/UsingCustomShaders/
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Mesh** (MeshBuffers) | — |
-| **SplitVertices** (Boolean) | — |
-| **RecomputeNormals** (Boolean) | — |
+| **SplitVertices** (Boolean) | Splits shared vertices with [SplitMeshVertices] before the code is applied. |
+| **RecomputeNormals** (Boolean) | Recomputes the normals with [RecomputeNormals] after the code is applied. |
 | **Offset** (Vector3) | — |
 | **A** (Single) | — |
 | **B** (Single) | — |
@@ -18,8 +22,8 @@ Uses custom shader code to manipulate the vertices of a mesh.
 | **GainAndBias** (Vector2) | — |
 | **Image** (Texture2D) | — |
 | **Gradient** (Gradient) | — |
-| **ShaderCode** (String) | — |
-| **AdditionalDefines** (String) | — |
+| **ShaderCode** (String) | HLSL code fragment applied to each element. |
+| **AdditionalDefines** (String) | Additional HLSL code inserted before the main function, e.g. #define statements or helper functions. |
 | **ShaderTemplate** (String) | — |
 | **ShaderGraph** (ShaderGraphNode) | — |
 

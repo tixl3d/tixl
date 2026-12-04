@@ -2,9 +2,9 @@
 
 *in [Lib.numbers.int.basic](README.md)*
 
-Adds two integers
+Obsolete. Use [AddInt] instead.
 
-Same as [AddInts]
+Adds two integers.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |

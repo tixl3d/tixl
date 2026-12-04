@@ -286,7 +286,7 @@ p.Rotation = qLookAt(fwd, up);
 - **Use the presets as starting points.** They are regular parameter snapshots; saving your own preset captures the shader code along with all parameters.
 - **Label your parameters.** A line like `// A: Falloff 0..2` at the top of the fragment renames the parameter and sets its range, which makes presets reusable for others (see [Labelling parameters](#labelling-parameters)).
 - **Compile errors** appear below the code field, with the line counted within the field.
-- **Edit in a larger window.** The icon at the right end of the ShaderCode row opens a resizable code editor with line numbers. Its footer lists every error and warning the compiler reported; click one to jump to its line. **Compiled source** shows the whole shader your code was pasted into, read-only and with its own line numbers. Use it for errors outside your code (listed as *Template line*), e.g. caused by a define. `Esc` closes the editor and keeps your changes.
+- **Edit in a larger window.** The icon at the right end of the ShaderCode row opens a resizable code editor with line numbers. Its footer lists every error and warning the compiler reported; click one to jump to its line. **Compiled source** shows the whole shader your code was pasted into, read-only and with its own line numbers. Use it for errors outside your code (listed as *Template line*), e.g. caused by a define. `Esc` closes the editor and keeps your changes. The pin icon at the top right keeps the editor open: it then stays on its operator when you select others, and you can move the graph or the camera next to it. Several editors can be pinned at once. Unpin to close one.
 
 ## See also
 

@@ -2,17 +2,18 @@
 
 *in [Lib.flow.context](README.md)*
 
-Writes a string value to the context's float variable dictionary.
-Use [GetStringVar] to read this value further down the graph.
+Sets a string variable in the evaluation context that can be read by [GetStringVar] in the connected subgraph.
 
-Example: [SetContextVariableExample]
+If SubGraph is connected, the variable is set while the subgraph is executed and a previous value is restored afterwards. Without a connected subgraph the variable stays set for everything evaluated later.
+
+See also: [GetStringVar]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **StringValue** (String) | String value of this variable |
-| **VariableName** (String) | The name to set for the variable. So it can be referenced to later in the graph. |
-| **SubGraph** (Command) | Optional sub-graph so this can be used between different command operators (Execute, etc.). |
+| **StringValue** (String) | — |
+| **VariableName** (String) | — |
+| **SubGraph** (Command) | — |
 | **ClearAfterExecution** (Boolean) | — |
 
 ## Outputs

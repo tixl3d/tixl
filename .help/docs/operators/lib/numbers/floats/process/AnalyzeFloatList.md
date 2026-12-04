@@ -2,7 +2,13 @@
 
 *in [Lib.numbers.floats.process](README.md)*
 
-*No description yet. Edit this operator's description in the TiXL editor to populate this page.*
+Computes the minimum, maximum and average of a float list.
+
+NaN and infinite entries are skipped for min and max; the AllValid output is false if the list contains any of them. An empty list outputs NaN.
+
+AKA: statistics, min, max, mean
+
+See also: [SumRange]
 
 ## Outputs
 | Name | Type |

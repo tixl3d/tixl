@@ -2,23 +2,26 @@
 
 *in [Lib.mesh.generate](README.md)*
 
-Generates a procedural three-dimensional torus mesh which can be rendered with [DrawMesh], [DrawMeshUnlit] and [DrawMeshHatched] among others.
-Also known as: Donut
+Generates a torus mesh.
 
-For a simple and interactive tutorial on the TiXL rendering pipeline, see [HowToDrawThings].
+It can be rendered with [DrawMesh], [DrawMeshUnlit], [DrawMeshHatched] and others, or used as a source for points with [MeshVerticesToPoints] or [PointsOnMesh]. To import meshes from other programs use [LoadObj].
 
-It can also become the source for a particle system with [MeshVerticesToPoints] or [PointsOnMesh].
-To import static 3D meshes from other programs refer to [LoadObj].
+AKA: donut, ring
+
+See also: [CylinderMesh]
+
+Also check out the [HowToDrawThings] tutorial.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Radius** (Single) | Ring size. |
-| **Thickness** (Single) | Ring thickness. |
-| **Segments** (Int2) | Controls the tessellation.<br/>1. Along the Radius.<br/>2. Along the Thickness. |
-| **Spin** (Vector2) | Slides the geometry.<br/>1. Along the Radius.<br/>2. Around the Thickness. |
-| **Fill** (Vector2) | Cuts and compresses / slides the geometry.<br/>X. Along the Radius.<br/>Y. Along the Thickness. |
-| **SmoothAngle** (Single) | Defines at what angle two adjacent faces share a smoothing group. |
+| **Axis** (Int32) | — |
+| **Radius** (Single) | Radius of the ring. |
+| **Thickness** (Single) | Radius of the tube. |
+| **Segments** (Int2) | X: subdivisions around the ring.<br/>Y: subdivisions around the tube. |
+| **Spin** (Vector2) | Rotates the geometry in degrees.<br/>X: around the ring.<br/>Y: around the tube. |
+| **Fill** (Vector2) | Angle of the generated part in degrees, 360 closes the shape.<br/>X: around the ring.<br/>Y: around the tube. |
+| **SmoothAngle** (Single) | If the angle between adjacent segments exceeds this value (in degrees), the torus is shaded flat instead of smooth. |
 
 ## Outputs
 | Name | Type |

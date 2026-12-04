@@ -2,21 +2,21 @@
 
 *in [Lib.render.gizmo](README.md)*
 
-A helper gizmo that can use a fragment shader to draw smooth grid lines.
+Draws an infinite-looking floor grid with smooth lines computed in a fragment shader.
 
-This is what is visible in the viewport when "show gizmo and floor grid" is activated in an output window.
+This is what is visible in the viewport when "show gizmo and floor grid" is activated in an output window. Because the grid is drawn by a shader, it is not affected by [SetFog]; use [DrawLineGrid] for line geometry instead.
 
-Also known as: Floor Grid, grid, coordinate system, graticule, 
+AKA: floor, grid, graticule
 
-If you want to apply Fog consider using [DrawLineGrid] which uses line geometry.
+See also: [DrawLineGrid]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Color** (Vector4) | Defines the color of the grid |
+| **Color** (Vector4) | — |
 | **Size** (Single) | Defines how far the grid extends into the distance |
 | **Scale** (Single) | Defines the distance between the lines in the grid |
-| **Rotation** (Vector3) | Rotates the grid around its own axis<br/><br/>Notice: The shader does not currently support all orientations and produces unpredictable results at some angles |
+| **Rotation** (Vector3) | Rotates the grid plane in degrees. The default of 90 on X aligns it to the floor.<br/><br/>The shader does not support all orientations and produces unpredictable results at some angles. |
 
 ## Outputs
 | Name | Type |

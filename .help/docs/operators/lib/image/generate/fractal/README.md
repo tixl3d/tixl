@@ -2,7 +2,7 @@
 
 ## Operators
 
-- [**MandelbrotFractal**](MandelbrotFractal.md)
+- [**MandelbrotFractal**](MandelbrotFractal.md) — Renders the Mandelbrot set colored by a gradient of the smooth iteration count.
 
 ---
 

@@ -2,18 +2,18 @@
 
 *in [Lib.numbers.int2.process](README.md)*
 
-Non-uniformly scales/multiplies an int2 which is used for defining resolutions
+Scales an Int2 resolution by separate X and Y factors.
 
-For a similar operator with fewer settings see [ScaleSize]
+Results are truncated to whole pixels.
 
-Also see [MakeResolution], [int2], etc.
+See also: [ScaleSize], [MakeResolution], [Int2]
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Resolution** (Int2) | Defines X and Y / Width and height of the resolution to be scaled |
-| **Factor** (Vector2) | Defines the scaling factor for X and Y / Width and height |
-| **ClampToValidTextureSize** (Boolean) | Can limit the output to resolutions that are valid for textures (e.g. powers of 2) |
+| **Resolution** (Int2) | — |
+| **Factor** (Vector2) | — |
+| **ClampToValidTextureSize** (Boolean) | Keeps width and height between 1 and 16384, the valid range for textures. |
 
 ## Outputs
 | Name | Type |

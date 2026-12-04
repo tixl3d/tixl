@@ -2,22 +2,24 @@
 
 *in [Lib.numbers.float.process](README.md)*
 
-Accumulates a value with the incoming rate.
+Accumulates a value with the incoming increment.
 
-Note that the increment is a rate that gets multiplied with the current frame duration: With an increment of 1 you have a full value change of 1 unit after one second.
+In PerFrame mode the increment is added once per frame. In PerSeconds mode it is a rate: with an increment of 1 the value grows by 1 unit per second of playback.
 
-Similar to [Time].
-For a variant that does not count up linearly / smooth but in steps, see [Counter]
+AKA: integrate, counter
+
+See also: [Time], [Counter] (counts in steps)
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
-| **Increment** (Single) | Defines how quickly / intensively the accumulator counts up |
-| **Accumulate** (Int32) | — |
-| **Running** (Boolean) | — |
-| **StartValue** (Single) | Defines the number with which the accumulator starts counting.<br/><br/>Notice: On-the-fly changes are only applied after the reset trigger has been used |
-| **ResetTrigger** (Boolean) | Resets the accumulator |
-| **Modulo** (Single) | Additional modulo that can be useful to make the values loop.<br/>This parameter is ignored when 0. |
+| **Increment** (Single) | Amount added per frame or per second, depending on Accumulate. |
+| **Accumulate** (Int32) | PerFrame: add the increment each frame.<br/>PerSeconds: multiply the increment with the frame duration in seconds. |
+| **Running** (Boolean) | Pauses accumulation while disabled. |
+| **StartValue** (Single) | Value the accumulator starts with and is reset to.<br/><br/>Changes are only applied after the reset trigger has been used. |
+| **ResetTrigger** (Boolean) | Resets the accumulator to StartValue. |
+| **Modulo** (Single) | Wraps the output to loop the value. Ignored when 0 or below. |
+| **Range** (Vector2) | Limits the accumulated value to X (min) and Y (max). 0, 0 means unlimited. |
 
 ## Outputs
 | Name | Type |

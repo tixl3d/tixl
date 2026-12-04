@@ -2,7 +2,11 @@
 
 *in [Lib.point.combine](README.md)*
 
-Switches between different point buffers.
+Switches between multiple connected point buffers.
+
+The Index wraps around the number of connected inputs.
+
+AKA: switch, select, pick
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
