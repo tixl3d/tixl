@@ -1,9 +1,5 @@
 {
   "by_fullpath": {
-    "Lib.data.obj.PickObject2": {
-      "url": "/operators/lib/data/obj/PickObject2/",
-      "summary": "Switches between the connected objects. This can be useful to switch between camera references."
-    },
     "Lib.data.object.PickObject": {
       "url": "/operators/lib/data/object/PickObject/",
       "summary": "Picks one of the connected objects by index."
@@ -5112,9 +5108,6 @@
     ],
     "PickObject": [
       "Lib.data.object.PickObject"
-    ],
-    "PickObject2": [
-      "Lib.data.obj.PickObject2"
     ],
     "PickPointList": [
       "Lib.point.combine.PickPointList"
