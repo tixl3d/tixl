@@ -72,6 +72,19 @@ mouse. Every fold logs one `[fold] metrics …` line at Debug level (read it wit
 rectified surface's on-screen centre path as mean distance from the window centre, path length over
 the chord (1.00 = a straight line) and the largest deviation from the chord.
 
+Snapshots (of the focused composition, so `openProject` with the symbol's `symbolId` first and `pumpFrames` once):
+`setSnapshotEnabled` (`childIds`, optional `enabled`) switches snapshot control for those ops, with all their
+parameters. `saveSnapshot` (optional `title`, `replaceExisting: true` to delete the composition's other snapshots
+first) captures the enabled ops and writes the `.var` file; it returns the snapshot's `id`, `childIds` and
+`parameterCount`. Parameters at their default are not stored. `getSnapshots` lists the snapshots and the
+`enabledChildIds`; `applySnapshot` (`snapshot`: id or title) applies one. Existing snapshots are not updated when
+ops are enabled later, so enable first, then save.
+
+SkillQuest: `syncSkillQuest` (`direction`: `import` or `export`) runs the Skill Map Editor's sync with the
+`skillquest` content repository. It reports created stubs, applied tours and skipped levels only as log lines,
+so read `getLogTail` afterwards. A level's solution is the single snapshot of its symbol: enable the ops the
+player may change, set them to the solved values, `saveSnapshot` with `replaceExisting`, then set the start values.
+
 Rendering: `startRender` (`path` absolute, `durationSecs`, optional `startSecs`, `fps`, `exportAudio`, `codec`) exports the
 pinned `Texture2D` output to a video file through the same path as the render window, without touching the
 composition's saved render settings or version number. It returns at once with the `frameCount`; the export advances

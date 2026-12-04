@@ -53,7 +53,7 @@ namespace T3.Editor.App.DebugProtocol;
 /// ui frame count, playback frame count, and the global structure version, so clients
 /// always know what state they observed.
 /// </summary>
-internal static class DebugServer
+internal static partial class DebugServer
 {
     public const int ProtocolVersion = 2;
 
@@ -368,6 +368,26 @@ internal static class DebugServer
 
             case "addOp":
                 HandleAddOp(request, context);
+                break;
+
+            case "setSnapshotEnabled":
+                HandleSetSnapshotEnabled(request, context);
+                break;
+
+            case "saveSnapshot":
+                HandleSaveSnapshot(request, context);
+                break;
+
+            case "getSnapshots":
+                HandleGetSnapshots(context);
+                break;
+
+            case "applySnapshot":
+                HandleApplySnapshot(request, context);
+                break;
+
+            case "syncSkillQuest":
+                HandleSyncSkillQuest(request, context);
                 break;
 
             case "getAudioInputs":
@@ -2959,7 +2979,7 @@ internal static class DebugServer
             "pin", "setBypass", "outputSetup", "resetView", "reload", "stallMainThread", "setVSync",
             "releaseGpuResources", "setTargetFrameRate", "setFrameLatency", "layoutSelection",
             "deleteSelection", "moveOperators", "undo", "redo", "setTime", "setPlayback", "runBenchmark", "getBenchmarkStatus", "getBenchmarkHistory",
-            "exportOperatorDocs"
+            "exportOperatorDocs", "setSnapshotEnabled", "saveSnapshot", "getSnapshots", "applySnapshot", "syncSkillQuest"
         ];
 
     private static readonly List<string> _recentMessages = new(RecentMessageCapacity);
