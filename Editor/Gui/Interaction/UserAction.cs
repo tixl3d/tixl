@@ -21,7 +21,6 @@ internal enum UserActions
     CopyToClipboard,
     PasteFromClipboard,
     PasteValues,
-    New,
     Exit,
 
     // Playback
