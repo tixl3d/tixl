@@ -68,7 +68,7 @@ Fields describe a value that varies through space. Build one, optionally reshape
 
 [DisplaceGeometry] moves each point along its normal by the field value times **Amount**. Displacement needs enough points to show detail — a plain cube only has eight corners, so subdivide or bevel first.
 
-[ColorFromField] writes a color attribute from a field. Note that the built-in mesh shaders don't display vertex colors yet.
+[ColorFromField] writes a color attribute from a field. [DrawMesh] multiplies it with the material color.
 
 ## Text and curves
 
