@@ -35,3 +35,31 @@ jobs:
     permissions:
       contents: write
       id-token: write
+
+  # Vercel's own Git deployments are off (.help/vercel.json), so this is the only thing that publishes the help site.
+  deploy-help:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check for help changes in last 25h
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # An hour of overlap, so a late-starting schedule can't drop a commit between two runs.
+          since=$(date -u -d '25 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          count=$(gh api "repos/${{ github.repository }}/commits?sha=main&path=.help&since=$since&per_page=1" --jq length)
+          echo "Help commits since $since: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Vercel Deploy Hook
+        if: steps.check.outputs.count != '0' || github.event_name == 'workflow_dispatch'
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.VERCEL_HELP_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Secret VERCEL_HELP_DEPLOY_HOOK is not set."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL" > /dev/null

@@ -3,5 +3,8 @@
   "installCommand": "python3 -m venv .venv && .venv/bin/pip install -r requirements-docs.txt",
   "buildCommand": ".venv/bin/mkdocs build",
   "outputDirectory": "site",
-  "framework": null
+  "framework": null,
+  "git": {
+    "deploymentEnabled": false
+  }
 }
