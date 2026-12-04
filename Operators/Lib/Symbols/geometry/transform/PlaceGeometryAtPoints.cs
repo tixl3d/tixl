@@ -9,7 +9,7 @@ namespace Lib.geometry.transform;
 /// points are skipped. Prototype parts are flattened into the instance.
 /// </summary>
 [Guid("8d5f3a27-b9c4-4e61-a0d2-6f7e1c8b3a95")]
-internal sealed class PlaceGeometryAtPoints : Instance<PlaceGeometryAtPoints>
+internal sealed class PlaceGeometryAtPoints : Instance<PlaceGeometryAtPoints>, IStatusProvider
 {
     [Output(Guid = "4b7e2d90-6c1a-4f58-9e3b-d2a8f5c7e014")]
     public readonly Slot<Geometry> Result = new();
@@ -30,6 +30,7 @@ internal sealed class PlaceGeometryAtPoints : Instance<PlaceGeometryAtPoints>
         var useOrientation = UseOrientation.GetValue(context);
         var useScale = UseScale.GetValue(context);
         var useColor = UseColor.GetValue(context);
+        _statusMessage = string.Empty;
 
         if (prototype == null || prototype.PrimitiveCount == 0 || points == null || points.NumElements == 0)
         {
@@ -59,6 +60,15 @@ internal sealed class PlaceGeometryAtPoints : Instance<PlaceGeometryAtPoints>
         var protoPointCount = protoPositions.Length;
         var protoFaceCount = prototype.PrimitiveCount;
         var protoCornerCount = prototype.VertexCount;
+
+        // The products overflow int or ask for gigabytes long before the copies are useful
+        var largestTotal = Math.Max((long)Math.Max(protoPointCount, protoCornerCount), protoFaceCount + 1L) * instanceCount;
+        if (largestTotal > MaxElementCount)
+        {
+            _statusMessage = $"{instanceCount:N0} copies of this prototype would exceed {MaxElementCount / 1000000}M elements.";
+            Result.Value = null;
+            return;
+        }
 
         var positions = _output.Positions;
         if (positions.Length != protoPointCount * instanceCount)
@@ -189,7 +199,16 @@ internal sealed class PlaceGeometryAtPoints : Instance<PlaceGeometryAtPoints>
         }
     }
 
+    public IStatusProvider.StatusLevel GetStatusLevel()
+        => string.IsNullOrEmpty(_statusMessage) ? IStatusProvider.StatusLevel.Success : IStatusProvider.StatusLevel.Warning;
+
+    public string GetStatusMessage() => _statusMessage;
+
+    /** Same budget as [SubdivideGeometry]. */
+    private const long MaxElementCount = 4000000;
+
     private readonly Geometry _output = new();
+    private string _statusMessage = string.Empty;
 
     [Input(Guid = "2c9e7b41-d5a3-4f80-b6e1-8a0f3d7c2e59")]
     public readonly InputSlot<Geometry> Geometry = new();

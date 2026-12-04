@@ -149,7 +149,8 @@ internal sealed class SubdivideCurves : Instance<SubdivideCurves>
             var p2 = curve.GetHandleInPosition(nextIndex);
             var p3 = curve.GetPosition(nextIndex);
 
-            var subdivisions = Math.Max(1, (int)MathF.Ceiling(ApproximateCubicLength(p0, p1, p2, p3) / maxEdgeLength));
+            // A connected MaxEdgeLength can be tiny and a broken position infinite; either would split until out of memory
+            var subdivisions = Math.Clamp((int)MathF.Ceiling(ApproximateCubicLength(p0, p1, p2, p3) / maxEdgeLength), 1, MaxSubdivisionsPerSegment);
             if (subdivisions == 1)
                 continue;
 
@@ -333,6 +334,7 @@ internal sealed class SubdivideCurves : Instance<SubdivideCurves>
     private readonly record struct Cubic(Vector3 P0, Vector3 P1, Vector3 P2, Vector3 P3);
 
     private const int LengthTableSize = 64;
+    private const int MaxSubdivisionsPerSegment = 1024;
     private static readonly string[] HandleNames = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut];
 
     [Input(Guid = "4a7e2c9f-6d15-4b83-a0e6-9c3f8b1d5e27")]

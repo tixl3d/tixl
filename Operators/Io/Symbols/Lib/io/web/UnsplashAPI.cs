@@ -66,7 +66,8 @@ public class UnsplashAPI : Instance<UnsplashAPI>
         if (photoIndex != _photoIndex && _photos.Count > 0)
         {
             _photoIndex = photoIndex;
-            var photo = _photos[Math.Abs(photoIndex) % _photos.Count];
+            // Math.Abs throws for int.MinValue
+            var photo = _photos[(int)((uint)photoIndex % (uint)_photos.Count)];
             PhotoAuthor.Value = photo.Author;
             PhotoUrl.Value = photo.Url;
         }

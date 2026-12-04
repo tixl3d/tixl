@@ -48,7 +48,29 @@ internal sealed class CustomScalarField : Instance<CustomScalarField>
         }
 
         var points = SnapshotPoints(context);
-        Result.Value = new ScalarField((in FieldSample sample) => evaluate(sample.Position, a, b, c, d, points));
+        Result.Value = new ScalarField((in FieldSample sample) => SafeEvaluate(evaluate, sample.Position, a, b, c, d, points));
+    }
+
+    /// <summary>
+    /// User code may throw (e.g. indexing Points); consumers sample the field in tight loops, sometimes on worker
+    /// threads, where an exception would crash the evaluation. A failing sample reads as 0 and is reported once.
+    /// </summary>
+    private float SafeEvaluate(SnippetFn evaluate, Vector3 position, float a, float b, float c, float d, Vector3[] points)
+    {
+        try
+        {
+            return evaluate(position, a, b, c, d, points);
+        }
+        catch (Exception e)
+        {
+            if (!_hasReportedFailure)
+            {
+                _hasReportedFailure = true;
+                Log.Warning($"CustomScalarField snippet failed: {e.Message}", this);
+            }
+
+            return 0;
+        }
     }
 
     private Vector3[] SnapshotPoints(EvaluationContext context)
@@ -104,12 +126,14 @@ internal sealed class CustomScalarField : Instance<CustomScalarField>
         }
 
         _evaluate = _compiler.Delegate;
+        _hasReportedFailure = false;
     }
 
     private delegate float SnippetFn(Vector3 p, float a, float b, float c, float d, Vector3[] points);
 
     private string? _compiledCode;
     private SnippetFn? _evaluate;
+    private volatile bool _hasReportedFailure;
     private readonly CSharpSnippetCompiler<SnippetFn> _compiler = new();
     private readonly List<string> _compileErrors = [];
 

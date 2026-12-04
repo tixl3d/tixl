@@ -683,6 +683,10 @@ internal sealed class CurveSolidBuilder
         if (Lattice > 0 && bevel > 0)
             LatticeIssue = "Lattice is ignored with a bevel.";
 
+        // Checked before the outline is split at the grid lines: a tiny cell would add millions of points per segment
+        if (_usesLattice && !HasAcceptableLatticeSize(Lattice))
+            _usesLattice = false;
+
         var hasWalls = sides && depth > 0;
         var profile = BuildProfile(depth, bevel, bevelSegments, hasWalls);
         var useInset = inset > 1e-6f && front && !hasWalls;
@@ -1413,15 +1417,13 @@ internal sealed class CurveSolidBuilder
             }
         }
 
+        if (!HasAcceptableLatticeSize(cell))
+            return false;
+
         var cellMinX = (int)MathF.Floor(min.X / cell);
         var cellMinY = (int)MathF.Floor(min.Y / cell);
         var cellMaxX = (int)MathF.Floor(max.X / cell);
         var cellMaxY = (int)MathF.Floor(max.Y / cell);
-        if ((long)(cellMaxX - cellMinX + 1) * (cellMaxY - cellMinY + 1) > MaxLatticeCells)
-        {
-            LatticeIssue = $"Lattice is ignored: more than {MaxLatticeCells} cells. Use a larger cell size.";
-            return false;
-        }
 
         var firstLoop = _loopRings.Count > 0 && _loops[0].Count > 0 ? _loopRings[0][ringIndex * _loops[0].Count] : -1;
         var z = firstLoop >= 0 ? _positions[firstLoop].Z : 0f;
@@ -1609,10 +1611,38 @@ internal sealed class CurveSolidBuilder
         if (MathF.Abs(to - from) < 1e-9f)
             return;
 
+        // Integer grid lines: a float counter stops advancing past 2^24, so the loop would never end
         var min = MathF.Min(from, to);
         var max = MathF.Max(from, to);
-        for (var line = MathF.Floor(min / cell) + 1; line * cell < max; line++)
+        for (var line = (long)MathF.Floor(min / cell) + 1; line * cell < max; line++)
             _crossings.Add((line * cell - from) / (to - from));
+    }
+
+    /// <summary>
+    /// False, with <see cref="LatticeIssue"/> set, when the grid over the outline would have more than
+    /// <see cref="MaxLatticeCells"/> cells or the outline has no finite bounds. Counted in double, so a tiny cell
+    /// can't overflow the count into an accepted value.
+    /// </summary>
+    private bool HasAcceptableLatticeSize(float cell)
+    {
+        var min = new Vector2(float.MaxValue);
+        var max = new Vector2(float.MinValue);
+        foreach (var loop in _loops)
+        {
+            foreach (var p in loop)
+            {
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+        }
+
+        var columns = Math.Floor(max.X / (double)cell) - Math.Floor(min.X / (double)cell) + 1;
+        var rows = Math.Floor(max.Y / (double)cell) - Math.Floor(min.Y / (double)cell) + 1;
+        if (columns * rows <= MaxLatticeCells)
+            return true;
+
+        LatticeIssue = $"Lattice is ignored: more than {MaxLatticeCells} cells. Use a larger cell size.";
+        return false;
     }
 
     /// <summary>
@@ -1636,15 +1666,13 @@ internal sealed class CurveSolidBuilder
             }
         }
 
+        if (!HasAcceptableLatticeSize(cell))
+            return false;
+
         var cellMinX = (int)MathF.Floor(min.X / cell);
         var cellMinY = (int)MathF.Floor(min.Y / cell);
         var cellMaxX = (int)MathF.Floor(max.X / cell);
         var cellMaxY = (int)MathF.Floor(max.Y / cell);
-        if ((long)(cellMaxX - cellMinX + 1) * (cellMaxY - cellMinY + 1) > MaxLatticeCells)
-        {
-            LatticeIssue = $"Lattice is ignored: more than {MaxLatticeCells} cells. Use a larger cell size.";
-            return false;
-        }
 
         var firstLoop = _loopRings.Count > 0 && _loops[0].Count > 0 ? _loopRings[0][ringIndex * _loops[0].Count] : -1;
         var z = firstLoop >= 0 ? _positions[firstLoop].Z : 0f;

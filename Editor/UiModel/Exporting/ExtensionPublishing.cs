@@ -160,7 +160,12 @@ internal static partial class ExtensionPublishing
         var path = Path.Combine(registryFolder, RegistryFileName);
         try
         {
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            if (JsonNode.Parse(File.ReadAllText(path)) is not JsonObject root)
+            {
+                message = $"Could not update {path}: it doesn't hold a JSON object.";
+                return false;
+            }
+
             if (root["extensions"] is not JsonArray extensions)
                 root["extensions"] = extensions = new JsonArray();
 
@@ -249,9 +254,24 @@ internal static partial class ExtensionPublishing
             if (process == null)
                 return false;
 
-            var output = process.StandardOutput.ReadToEnd();
+            // Both pipes are drained in the background, so a slow git or a full stderr pipe can't outlast the timeout
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            _ = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(GitTimeoutMs))
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                    // Exited meanwhile
+                }
+
                 return false;
+            }
+
+            var output = outputTask.GetAwaiter().GetResult();
 
             // Build output and editor state in .temp are local and never part of a package
             foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))

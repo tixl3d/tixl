@@ -246,6 +246,10 @@ public class LightStack
             Log.Warning($"Requested light index {index} exceed current count of {Count}");
             index = Count - 1;
         }
+        else if (index < 0)
+        {
+            index = 0;
+        }
 
         return useDefaultLights
                    ? _defaultLights[index]

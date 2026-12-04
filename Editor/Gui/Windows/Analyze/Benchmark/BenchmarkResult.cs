@@ -20,7 +20,7 @@ namespace T3.Editor.Gui.Windows.Analyze.Benchmark;
 /// <summary>One run of the suite on one machine, saved as JSON so runs from other machines can be compared.</summary>
 internal sealed class BenchmarkRun
 {
-    public int FormatVersion = 1;
+    public int FormatVersion = CurrentFormatVersion;
     public int SuiteVersion = BenchmarkSuite.Version;
     public string Label = string.Empty;
 
@@ -83,6 +83,13 @@ internal sealed class BenchmarkRun
                 if (run == null)
                     continue;
 
+                if (run.FormatVersion > CurrentFormatVersion)
+                {
+                    Log.Warning($"Skipping benchmark result {Path.GetFileName(path)}: it was saved by a newer TiXL.");
+                    continue;
+                }
+
+                run.Normalize();
                 run.FilePath = path;
                 runs.Add(run);
             }
@@ -98,6 +105,38 @@ internal sealed class BenchmarkRun
 
     /// <summary>A short name for legends: label and date.</summary>
     public string DisplayName => $"{Label} {StartedUtc.ToLocalTime():yyyy-MM-dd HH:mm}";
+
+    /// <summary>
+    /// Result files are copied between machines and may be edited by hand; explicit nulls in them would otherwise
+    /// reach the window, which reads every field each frame.
+    /// </summary>
+    private void Normalize()
+    {
+        Label ??= string.Empty;
+        Note ??= string.Empty;
+        System ??= new BenchmarkSystemInfo();
+        System.Adapter ??= string.Empty;
+        System.Driver ??= string.Empty;
+        System.Backend ??= string.Empty;
+        System.Os ??= string.Empty;
+        System.TixlVersion ??= string.Empty;
+        System.Commit ??= string.Empty;
+        System.BuildConfiguration ??= string.Empty;
+        System.PowerSource ??= string.Empty;
+
+        Tests ??= [];
+        Tests.RemoveAll(test => test == null);
+        foreach (var test in Tests)
+        {
+            test.Key ??= string.Empty;
+            test.Fingerprint ??= string.Empty;
+            test.StopReason ??= string.Empty;
+            test.Steps ??= [];
+            test.Steps.RemoveAll(step => step == null);
+        }
+    }
+
+    private const int CurrentFormatVersion = 1;
 }
 
 internal sealed class BenchmarkSystemInfo

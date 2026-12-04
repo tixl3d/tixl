@@ -125,8 +125,9 @@ internal sealed class GeometryElementSubset
             var point = geometry.VertexPoints[vertex];
             _vertexPoints.Add(_positions.Count);
             _positions.Add(geometry.Positions[point]);
-            _handlesIn.Add(handlesIn != null ? handlesIn.Values[point] : Vector3.Zero);
-            _handlesOut.Add(handlesOut != null ? handlesOut.Values[point] : Vector3.Zero);
+            // The table shows attributes shorter than their domain as NaN; this must not throw on them either
+            _handlesIn.Add(handlesIn != null && point < handlesIn.Values.Length ? handlesIn.Values[point] : Vector3.Zero);
+            _handlesOut.Add(handlesOut != null && point < handlesOut.Values.Length ? handlesOut.Values[point] : Vector3.Zero);
             _hasHandles |= handlesIn != null || handlesOut != null;
         }
     }

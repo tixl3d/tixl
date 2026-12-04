@@ -36,6 +36,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         var offset = Offset.GetValue(context);
         var limit = Count.GetValue(context);
         var code = Code.GetValue(context) ?? string.Empty;
+        _runtimeError = string.Empty;
         var a = A.GetValue(context);
         var b = B.GetValue(context);
         var center = Center.GetValue(context);
@@ -103,7 +104,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
             }
             else
             {
-                weight = evaluate != null ? evaluate(i, count, GeometryElements.GetPosition(source, attributeDomain, i), center, a, b) : 0;
+                weight = evaluate != null ? TryEvaluate(ref evaluate, i, count, GeometryElements.GetPosition(source, attributeDomain, i), center, a, b) : 0;
             }
 
             if (clampResult)
@@ -129,6 +130,21 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         _output.Attributes.Add(_selection);
         _output.InvalidateTopologyCaches();
         Result.Value = _output;
+    }
+
+    /** User code may throw (e.g. index out of range); after the first failure the remaining elements get weight 0. */
+    private float TryEvaluate(ref SnippetFn? evaluate, int i, int count, Vector3 position, Vector3 center, float a, float b)
+    {
+        try
+        {
+            return evaluate!(i, count, position, center, a, b);
+        }
+        catch (Exception e)
+        {
+            evaluate = null;
+            _runtimeError = $"Snippet failed: {e.Message}";
+            return 0;
+        }
     }
 
     private static AttributeDomain ToAttributeDomain(Domains domain)
@@ -254,7 +270,16 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         return status.Message.Length > 0;
     }
 
-    public string GetStatusMessage() => Mode.Value == (int)Modes.Custom && _attributeError.Length > 0 ? _attributeError : _statusMessage;
+    public string GetStatusMessage()
+    {
+        if (Mode.Value != (int)Modes.Custom)
+            return _statusMessage;
+
+        if (_attributeError.Length > 0)
+            return _attributeError;
+
+        return _runtimeError.Length > 0 ? _runtimeError : _statusMessage;
+    }
 
     private delegate float SnippetFn(int i, int count, Vector3 p, Vector3 center, float a, float b);
 
@@ -292,6 +317,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
     private int _compileErrorLine;
     private readonly GeometrySnippetAttributes _snippetAttributes = new();
     private string _statusMessage = string.Empty;
+    private string _runtimeError = string.Empty;
 
     [Input(Guid = "10342312-f3b9-4a53-9413-ab358860eed4")]
     public readonly InputSlot<Geometry> Geometry = new();

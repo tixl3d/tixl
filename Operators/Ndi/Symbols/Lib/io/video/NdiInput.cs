@@ -302,6 +302,13 @@ public sealed class NdiInput : Instance<NdiInput>, IStatusProvider, ICustomDropd
         _receiveThread = null;
         _exitThread = false;
 
+        // Never connected, e.g. without the NDI runtime: calling into it would throw DllNotFoundException
+        if (_receiveInstancePtr == IntPtr.Zero)
+        {
+            _hasPendingVideoFrame = false;
+            return;
+        }
+
         // A frame waiting for upload belongs to the receiver instance we're about to destroy.
         if (_hasPendingVideoFrame)
         {

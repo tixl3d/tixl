@@ -159,8 +159,17 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
             return;
         }
 
-        for (var i = 0; i < count; i++)
-            _values[i] = evaluate(i, count, GeometryElements.GetPosition(source, domain, i), a, b, offset);
+        // User code may throw (e.g. index out of range); a crash here would take down the whole evaluation
+        try
+        {
+            for (var i = 0; i < count; i++)
+                _values[i] = evaluate(i, count, GeometryElements.GetPosition(source, domain, i), a, b, offset);
+        }
+        catch (Exception e)
+        {
+            Array.Copy(_oldValues, _values, count);
+            _statusMessage = $"Snippet failed: {e.Message}";
+        }
     }
 
     /** Any numeric attribute as Vector4 components; missing values are zero. */

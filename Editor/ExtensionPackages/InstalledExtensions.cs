@@ -47,7 +47,15 @@ internal static class InstalledExtensions
     /** Installed extensions by name (the package folder name, e.g. "AbletonLink"). */
     public static Dictionary<string, InstalledExtension> ReadInstalled() => Read<Dictionary<string, InstalledExtension>>(InstalledPath) ?? [];
 
-    public static PendingChanges ReadPending() => Read<PendingChanges>(PendingPath) ?? PendingChanges.Empty;
+    public static PendingChanges ReadPending()
+    {
+        var pending = Read<PendingChanges>(PendingPath);
+        if (pending == null)
+            return PendingChanges.Empty;
+
+        // A hand-edited or truncated file can leave either list out
+        return new PendingChanges(pending.Install ?? [], pending.Remove ?? []);
+    }
 
     /** Folder that receives a downloaded extension before the restart moves it into place. */
     public static string StagingDirectory(string name) => Path.Combine(Directory, PendingFolderName, ValidatedName(name));
@@ -133,11 +141,27 @@ internal static class InstalledExtensions
             }
         }
 
-        File.WriteAllText(InstalledPath, JsonSerializer.Serialize(installed, _jsonOptions));
-        WritePending(PendingChanges.Empty);
-        var pendingFolder = Path.Combine(Directory, PendingFolderName);
-        if (System.IO.Directory.Exists(pendingFolder))
-            System.IO.Directory.Delete(pendingFolder, recursive: true);
+        // Runs before anything loads, so a locked file must not keep the editor from starting
+        try
+        {
+            File.WriteAllText(InstalledPath, JsonSerializer.Serialize(installed, _jsonOptions));
+            WritePending(PendingChanges.Empty);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not record the installed extensions in {Directory}: {e.Message}");
+        }
+
+        try
+        {
+            var pendingFolder = Path.Combine(Directory, PendingFolderName);
+            if (System.IO.Directory.Exists(pendingFolder))
+                System.IO.Directory.Delete(pendingFolder, recursive: true);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Could not remove the staged extension files: {e.Message}");
+        }
     }
 
     /// <summary>

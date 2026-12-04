@@ -76,8 +76,10 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         if (Async.GetValue(context))
         {
             var hash = new HashCode();
-            hash.Add(source.Version);
-            hash.Add(source.GetHashCode());
+            // Keyed on the input, not on the polygon subset: that is a new object every frame when the input has curves,
+            // which would restart the job each frame so it never finishes
+            hash.Add(original!.Version);
+            hash.Add(original.GetHashCode());
             hash.Add(fillInterior);
             hash.Add(sourceIsClosed);
             foreach (var seed in _seeds)

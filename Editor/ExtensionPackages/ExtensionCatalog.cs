@@ -206,6 +206,20 @@ internal static class ExtensionCatalog
 
     private static async Task LoadIndexAsync(bool bypassCaches)
     {
+        try
+        {
+            await LoadIndexUnguardedAsync(bypassCaches);
+        }
+        catch (Exception e)
+        {
+            // Without this the state would stay Loading, which also disables the refresh button until a restart
+            Log.Warning($"Could not load the list of extensions: {e.Message}");
+            State = new CatalogState(LoadStatus.Failed, [], $"The list of extensions could not be loaded: {e.Message}");
+        }
+    }
+
+    private static async Task LoadIndexUnguardedAsync(bool bypassCaches)
+    {
         var officialTask = LoadReleaseIndexAsync();
         var registryTask = ExtensionRegistry.LoadAsync(bypassCaches);
         var (official, officialError) = await officialTask;
@@ -243,11 +257,20 @@ internal static class ExtensionCatalog
             var index = JsonSerializer.Deserialize<IndexFile>(json, _jsonOptions)
                         ?? throw new InvalidDataException("The extension index is empty.");
 
-            var extensions = new List<Extension>(index.Extensions.Count);
-            foreach (var entry in index.Extensions)
+            var entries = index.Extensions ?? [];
+            var extensions = new List<Extension>(entries.Count);
+            foreach (var entry in entries)
             {
-                extensions.Add(new Extension(entry.Id, entry.Name, entry.Title, entry.Description, entry.Licence, entry.Platforms, entry.Size,
-                                             entry.Sha256.ToLowerInvariant(), index.TixlVersion, new Uri(indexUri, entry.File)));
+                // The rows are drawn every frame, so an incomplete entry is skipped here rather than failing there
+                if (entry is not { Id: not null, Name: not null, File: not null, Sha256: not null })
+                {
+                    Log.Warning("Skipping an incomplete entry in the extension index.");
+                    continue;
+                }
+
+                extensions.Add(new Extension(entry.Id, entry.Name, entry.Title ?? entry.Name, entry.Description ?? "", entry.Licence ?? "",
+                                             entry.Platforms ?? [], entry.Size, entry.Sha256.ToLowerInvariant(), index.TixlVersion,
+                                             new Uri(indexUri, entry.File)));
             }
 
             return (extensions, null);

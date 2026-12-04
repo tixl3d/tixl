@@ -63,7 +63,9 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
         if (Async.GetValue(context))
         {
-            var inputsVersion = HashCode.Combine(source.Version, source.GetHashCode(), settings);
+            // Keyed on the input, not on the polygon subset: that is a new object every frame when the input has curves,
+            // which would restart the job each frame so it never finishes
+            var inputsVersion = HashCode.Combine(original!.Version, original.GetHashCode(), settings);
             var result = _asyncComputation.Update(context, Result, inputsVersion,
                                                   token =>
                                                   {
