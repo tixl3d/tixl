@@ -48,7 +48,8 @@ internal sealed partial class MagGraphView
         {
             if (item.Variant != MagGraphItem.Variants.Operator
                 || IsRectVisible(item.Area)
-                || !TryGetNodeStatus(item.Instance, out var statusLevel, out _, out var badgeAlpha, out var isProblemInside)
+                || item.Instance is not { } instance
+                || !TryGetNodeStatus(instance, out var statusLevel, out _, out var badgeAlpha, out var isProblemInside)
                 || statusLevel < IStatusProvider.StatusLevel.Warning)
                 continue;
 
