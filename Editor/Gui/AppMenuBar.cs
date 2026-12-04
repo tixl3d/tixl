@@ -643,6 +643,7 @@ internal static class AppMenuBar
             WindowManager.UtilitiesWindow.DrawMenuItemToggle();
             WindowManager.GuidedFeatureTestsWindow.DrawMenuItemToggle();
             WindowManager.BenchmarkWindow.DrawMenuItemToggle();
+            WindowManager.IconViewerWindow.DrawMenuItemToggle();
 
             ImGui.EndMenu();
         }
