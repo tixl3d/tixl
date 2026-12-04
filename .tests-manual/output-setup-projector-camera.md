@@ -21,7 +21,7 @@ Select the aligned surface. In its parameters, click **Floor**, then **Ceiling**
 
 **Expected:**
 - **Rotation (°)** shows a pitch of -90, then 90, then 0; yaw and position stay.
-- Typing a pitch of 30 shows **Tilted** selected.
+- Typing a pitch of 30 shows **Tilted** selected. **Tilted** is dimmed and can't be clicked.
 - Each click is one undo step.
 
 ## Step: The camera syncs to the surface

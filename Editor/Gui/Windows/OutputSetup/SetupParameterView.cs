@@ -451,7 +451,10 @@ internal static partial class SetupParameterView
             var facing = FacingOf(degrees.Y);
             if (FormInputs.AddSegmentedButtonWithLabel(ref facing, "Facing",
                                                        "Whether the surface stands upright, lies on the ground or hangs from the ceiling. "
-                                                       + "Picking one sets the pitch and keeps the turn and position; Tilted is any other pitch.")
+                                                       + "Picking one sets the pitch and keeps the turn and position. Tilted only shows that "
+                                                       + "the pitch is something else; set it with the rotation below.",
+                                                       // Tilted is no one pitch to pick, so it only marks the state
+                                                       static f => f == SurfaceFacings.Tilted)
                 && facing != SurfaceFacings.Tilted)
             {
                 var pitch = facing switch
