@@ -93,7 +93,8 @@ jobs:
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
       # flatpak-builder sandboxes every build step, which needs a privileged container.
-      options: --privileged
+      # The volume takes the preinstalled SDK off the image's overlay filesystem, where flatpak can't update it.
+      options: --privileged -v /var/lib/flatpak
     permissions:
       contents: write
     defaults:
