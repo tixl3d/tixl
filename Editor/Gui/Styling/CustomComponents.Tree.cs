@@ -6,9 +6,12 @@ namespace T3.Editor.Gui.Styling;
 
 internal static partial class CustomComponents
 {
+    private readonly record struct OpenTreeNode(uint Id, Vector2 GuideStart);
+
     /// <summary>
     /// A tree node drawn with a chevron instead of ImGui's triangle. While it is open, a guide line runs along its
-    /// children. Call <see cref="EndTreeNode"/> exactly when this returns true.
+    /// children. Ctrl+click expands or collapses the node with all its descendants.
+    /// Call <see cref="EndTreeNode"/> exactly when this returns true.
     /// </summary>
     /// <remarks>
     /// The label is drawn as given, so it must not carry an ImGui "##" id suffix; push an id instead.
@@ -19,10 +22,28 @@ internal static partial class CustomComponents
         Color textColor = style.Colors[(int)ImGuiCol.Text];
         textColor = textColor.Fade(style.Alpha);
 
+        var isInsideRecursiveToggle = _recursiveToggleLevel >= 0;
+        if (isInsideRecursiveToggle && _recursiveToggleOpens)
+            ImGui.SetNextItemOpen(true, ImGuiCond.Always);
+
         // ImGui draws its triangle in the text color, so hide both and draw chevron and label ourselves.
         ImGui.PushStyleColor(ImGuiCol.Text, Vector4.Zero);
         var isOpen = ImGui.TreeNodeEx(label);
         ImGui.PopStyleColor();
+        var nodeId = ImGui.GetItemID();
+
+        if (!isInsideRecursiveToggle && ImGui.IsItemToggledOpen() && ImGui.GetIO().KeyCtrl)
+        {
+            _recursiveToggleLevel = _openTreeNodeCount;
+            _recursiveToggleOpens = isOpen;
+            if (!isOpen)
+            {
+                // Stay open for this frame, so the open descendants are visited and close themselves in EndTreeNode.
+                ImGui.GetStateStorage().SetInt(nodeId, 1);
+                ImGui.TreePush(label.ToString());
+                isOpen = true;
+            }
+        }
 
         var itemMin = ImGui.GetItemRectMin();
         var rowHeight = ImGui.GetItemRectSize().Y;
@@ -42,9 +63,12 @@ internal static partial class CustomComponents
 
         if (isOpen)
         {
-            if (_openTreeNodeCount < _openTreeNodeGuideStarts.Length)
-                _openTreeNodeGuideStarts[_openTreeNodeCount] = new Vector2(MathF.Floor(chevronCenterX - _guideOffset.X * T3Ui.UiScaleFactor),
-                                                                           MathF.Floor(itemMin.Y + rowHeight - _guideOffset.Y * T3Ui.UiScaleFactor));
+            if (_openTreeNodeCount < _openTreeNodes.Length)
+            {
+                _openTreeNodes[_openTreeNodeCount] = new OpenTreeNode(nodeId,
+                                                                      new Vector2(MathF.Floor(chevronCenterX - _guideOffset.X * T3Ui.UiScaleFactor),
+                                                                                  MathF.Floor(itemMin.Y + rowHeight - _guideOffset.Y * T3Ui.UiScaleFactor)));
+            }
 
             _openTreeNodeCount++;
         }
@@ -60,10 +84,22 @@ internal static partial class CustomComponents
             return;
 
         _openTreeNodeCount--;
-        if (_openTreeNodeCount >= _openTreeNodeGuideStarts.Length)
+        var level = _openTreeNodeCount;
+        var isTracked = level < _openTreeNodes.Length;
+
+        if (_recursiveToggleLevel >= 0 && level >= _recursiveToggleLevel)
+        {
+            if (!_recursiveToggleOpens && isTracked)
+                ImGui.GetStateStorage().SetInt(_openTreeNodes[level].Id, 0);
+
+            if (level == _recursiveToggleLevel)
+                _recursiveToggleLevel = -1;
+        }
+
+        if (!isTracked)
             return;
 
-        var start = _openTreeNodeGuideStarts[_openTreeNodeCount];
+        var start = _openTreeNodes[level].GuideStart;
         var endY = ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y - _guideOffset.Y * T3Ui.UiScaleFactor;
         if (endY <= start.Y)
             return;
@@ -75,8 +111,13 @@ internal static partial class CustomComponents
     /** How far guide lines sit left of the chevron's center and above the row edges, so they line up with the chevron's ink. */
     private static readonly Vector2 _guideOffset = new(1, 3);
 
-    /** Where the guide line of each open tree node starts, outermost first. Deeper nodes than this draw no guide. */
-    private static readonly Vector2[] _openTreeNodeGuideStarts = new Vector2[64];
+    /** The currently open tree nodes, outermost first. Deeper nodes than this draw no guide and don't toggle recursively. */
+    private static readonly OpenTreeNode[] _openTreeNodes = new OpenTreeNode[64];
 
     private static int _openTreeNodeCount;
+
+    /** Nesting level of the node whose subtree a ctrl+click is expanding or collapsing, or -1. */
+    private static int _recursiveToggleLevel = -1;
+
+    private static bool _recursiveToggleOpens;
 }
