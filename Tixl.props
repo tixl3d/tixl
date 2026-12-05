@@ -6,8 +6,7 @@ CsProjectFile and ProjectXML.cs
 -->
 <Project>
   <PropertyGroup>
-    <TixlVersion>4.4.0.18</TixlVersion>
-    <TixlVersionSuffix>alpha</TixlVersionSuffix>
+    <TixlVersion>4.4.0.19</TixlVersion>
     <TixlNetFrameworkVersion>net10.0</TixlNetFrameworkVersion>
     <TixlNetCoreFrameworkVersion>net10.0</TixlNetCoreFrameworkVersion>
     <TixlIsDotNetFramework>false</TixlIsDotNetFramework>
