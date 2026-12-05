@@ -154,7 +154,8 @@ internal static class AutoBackup
         if (File.Exists(pendingZipPath))
             DeleteFile(pendingZipPath);
 
-        var latestArchive = GetLatestArchiveFilePath(backupDir);
+        // Pinned snapshots use a different file set, so comparing against one would never match.
+        var latestArchive = GetLatestArchiveFilePath(backupDir, includePinned: false);
 
         // The first backup for a project is always full, so the user has at least one
         // complete copy on disk regardless of the MinimalBackup toggle. Subsequent
@@ -162,21 +163,18 @@ internal static class AutoBackup
         var isFirstBackup = latestArchive == null;
         var doMinimal = !isFirstBackup && UserSettings.Config.MinimalBackup;
 
-        // Build the new zip to a temp path first, then byte-compare against the
-        // previous backup. If identical, drop the new file and just refresh the
-        // existing archive's timestamp. This is more reliable than comparing source
-        // file mtimes — external tools (e.g. shader-tools) touch files without
-        // changing their content.
+        // Build the new zip to a temp path first and drop it if its content matches the previous
+        // backup. Zip bytes can't be compared: saves rewrite unchanged files, which changes the
+        // entry timestamps and order without changing what a restore would produce.
         if (!TryWriteBackupZip(projectFolder, pendingZipPath, doMinimal))
         {
             DeleteFile(pendingZipPath);
             return;
         }
 
-        if (latestArchive != null && FilesAreByteEqual(pendingZipPath, latestArchive))
+        if (latestArchive != null && ArchivesHaveSameContent(pendingZipPath, latestArchive))
         {
             DeleteFile(pendingZipPath);
-            TouchLatestBackupTimestamp(latestArchive);
             return;
         }
 
@@ -233,34 +231,30 @@ internal static class AutoBackup
         }
     }
 
-    private static bool FilesAreByteEqual(string pathA, string pathB)
+    /** Compares entry paths, sizes and CRCs, ignoring entry order and timestamps. */
+    private static bool ArchivesHaveSameContent(string pathA, string pathB)
     {
         try
         {
-            var infoA = new FileInfo(pathA);
-            var infoB = new FileInfo(pathB);
-            if (!infoA.Exists || !infoB.Exists)
-                return false;
-            if (infoA.Length != infoB.Length)
+            using var archiveA = ZipFile.OpenRead(pathA);
+            using var archiveB = ZipFile.OpenRead(pathB);
+            if (archiveA.Entries.Count != archiveB.Entries.Count)
                 return false;
 
-            const int bufferSize = 64 * 1024;
-            using var streamA = File.OpenRead(pathA);
-            using var streamB = File.OpenRead(pathB);
-            var bufferA = new byte[bufferSize];
-            var bufferB = new byte[bufferSize];
-
-            while (true)
+            var entriesB = new Dictionary<string, ZipArchiveEntry>(archiveB.Entries.Count, StringComparer.Ordinal);
+            foreach (var entry in archiveB.Entries)
             {
-                var readA = streamA.Read(bufferA, 0, bufferSize);
-                var readB = streamB.Read(bufferB, 0, bufferSize);
-                if (readA != readB)
-                    return false;
-                if (readA == 0)
-                    return true;
-                if (!bufferA.AsSpan(0, readA).SequenceEqual(bufferB.AsSpan(0, readB)))
+                entriesB[entry.FullName] = entry;
+            }
+
+            foreach (var entryA in archiveA.Entries)
+            {
+                if (!entriesB.TryGetValue(entryA.FullName, out var entryB)
+                    || entryA.Length != entryB.Length
+                    || entryA.Crc32 != entryB.Crc32)
                     return false;
             }
+            return true;
         }
         catch (Exception e)
         {
@@ -345,37 +339,6 @@ internal static class AutoBackup
     private static string NormalizeSeparators(string path)
     {
         return path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
-    }
-
-    private static void TouchLatestBackupTimestamp(string latestArchive)
-    {
-        try
-        {
-            var fileName = Path.GetFileName(latestArchive);
-            var match = _backupNameRegex.Match(fileName);
-            if (!match.Success)
-                return;
-
-            var index = int.Parse(match.Groups[IndexGroup].Value);
-            var minimalSuffix = match.Groups[MinimalMarkerGroup].Success ? "-minimal" : "";
-            // Preserve the "-keep-<tag>" pin marker, otherwise the dedup rename would strip
-            // it and the snapshot would become prunable.
-            var keepSuffix = match.Groups[KeepMarkerGroup].Success ? match.Groups[KeepMarkerGroup].Value : "";
-            var dir = Path.GetDirectoryName(latestArchive);
-            if (dir == null)
-                return;
-
-            var renamed = Path.Combine(dir, $"#{index:D5}-{DateTime.Now:yyyy_MM_dd-HH_mm_ss_fff}{minimalSuffix}{keepSuffix}.zip");
-            if (string.Equals(renamed, latestArchive, StringComparison.OrdinalIgnoreCase))
-                return;
-
-            File.Move(latestArchive, renamed);
-            File.SetLastWriteTime(renamed, DateTime.Now);
-        }
-        catch (Exception e)
-        {
-            Log.Debug("Failed to refresh backup timestamp: " + e.Message);
-        }
     }
 
     /// <summary>
@@ -714,7 +677,7 @@ internal static class AutoBackup
         return highestIndex;
     }
 
-    private static string? GetLatestArchiveFilePath(string backupDir)
+    private static string? GetLatestArchiveFilePath(string backupDir, bool includePinned = true)
     {
         if (!Directory.Exists(backupDir))
             return null;
@@ -725,6 +688,8 @@ internal static class AutoBackup
         {
             var match = _backupNameRegex.Match(Path.GetFileName(path));
             if (!match.Success)
+                continue;
+            if (!includePinned && match.Groups[KeepMarkerGroup].Success)
                 continue;
             var index = int.Parse(match.Groups[IndexGroup].Value);
             if (index > latestIndex)
