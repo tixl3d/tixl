@@ -360,6 +360,8 @@ In the extrude graph, set `Direction` of `[Extrude]` to `(1, 0, 0)`, then to
   only around the side's outline instead of between the quads. The far cap of
   each arm keeps the source grid, so a 2x2 side still shows four quads on top
   instead of one large N-gon. Turning `Region` off extrudes each quad on its own.
+- With `SourceCap` on and `Region` on, the base of each arm also keeps the
+  source grid instead of one large N-gon.
 - With `SourceCap` off and `Region` on, the six arms weld into one connected
   surface: the source edges are shared instead of duplicated, so the Stats show
   0 boundary edges.

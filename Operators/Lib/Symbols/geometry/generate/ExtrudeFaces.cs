@@ -4,11 +4,10 @@ using Lib.Utils;
 namespace Lib.geometry.generate;
 
 /// <summary>
-/// Extrudes every polygon of a Geometry along its own face normal, keeping the caps as N-gons and the walls as
-/// quads. With Region on, adjacent faces whose normals differ by less than NormalThreshold are extruded as one
-/// region: the walls follow the region outline, the source cap stays one N-gon, and the end cap copies the source
-/// faces so a segmented cube face keeps its grid on top. A threshold of 0 merges only faces with exactly the same
-/// normal; with Region off every face is extruded on its own. Regions whose outline has holes or pinches keep their
+/// Extrudes every polygon of a Geometry along its own face normal, keeping the walls as quads. With Region on,
+/// adjacent faces whose normals differ by less than NormalThreshold are extruded as one region: the walls follow the
+/// region outline and both caps copy the source faces, so a segmented cube face keeps its grid on both ends. A
+/// threshold of 0 merges only faces with exactly the same normal; with Region off every face is extruded on its own. Regions whose outline has holes or pinches keep their
 /// faces separate. With SourceCap off the source rings are welded by position, so adjacent extrusions meet at the
 /// source outline instead of leaving duplicate boundary edges. Curves are ignored; use [Extrude] for curve outlines.
 ///

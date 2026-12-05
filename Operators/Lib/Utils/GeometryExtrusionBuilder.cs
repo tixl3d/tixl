@@ -165,7 +165,9 @@ internal sealed class GeometryExtrusionBuilder
         // A flat cap keeps the contour's winding; the caps of a solid face away from each other
         if (sourceCap)
         {
-            if (isFlat)
+            if (capSource != null && capFaces != null)
+                AddTopologyCap(capSource, capFaces, _sourceLookup, Vector3.Zero, reverse: !isFlat);
+            else if (isFlat)
                 AddPolygon(_sourceIds, reversed: false, isCounterClockwise ? direction : -direction);
             else
                 AddPolygon(_sourceIds, reversed: isCounterClockwise, -direction);
@@ -174,7 +176,7 @@ internal sealed class GeometryExtrusionBuilder
         if (endCap && addEndRing)
         {
             if (capSource != null && capFaces != null)
-                AddTopologyEndCap(capSource, capFaces, direction, depth);
+                AddTopologyCap(capSource, capFaces, _endLookup, direction * depth, reverse: false);
             else
                 AddPolygon(_endIds, reversed: !isCounterClockwise, direction);
         }
@@ -261,15 +263,15 @@ internal sealed class GeometryExtrusionBuilder
     }
 
     /// <summary>
-    /// Adds the end cap as copies of the source faces instead of one N-gon. Boundary points come from the wall end
+    /// Adds a cap as copies of the source faces instead of one N-gon. Boundary points come from the matching wall
     /// ring so walls and cap stay connected; interior points are shared between the copied faces.
     /// </summary>
-    private void AddTopologyEndCap(Geometry source, List<int> faces, Vector3 direction, float depth)
+    private void AddTopologyCap(Geometry source, List<int> faces, Dictionary<Vector3, int> lookup, Vector3 offset,
+                                bool reverse)
     {
         var positions = source.Positions;
         var vertexPoints = source.VertexPoints;
         var offsets = source.PrimitiveVertexOffsets;
-        var offset = direction * depth;
         foreach (var face in faces)
         {
             var start = offsets[face];
@@ -279,16 +281,21 @@ internal sealed class GeometryExtrusionBuilder
                 continue;
 
             normal = Vector3.Normalize(normal);
-            for (var corner = start; corner < end; corner++)
+            if (reverse)
+                normal = -normal;
+
+            var cornerCount = end - start;
+            for (var step = 0; step < cornerCount; step++)
             {
+                var corner = reverse ? end - 1 - step : start + step;
                 var point = vertexPoints[corner];
                 var shifted = positions[point] + offset;
-                if (!_endLookup.TryGetValue(shifted, out var outputPoint))
+                if (!lookup.TryGetValue(shifted, out var outputPoint))
                 {
                     outputPoint = _positions.Count;
                     _positions.Add(shifted);
                     _pointSamples.Add(_samples.Add(corner, corner, 0));
-                    _endLookup[shifted] = outputPoint;
+                    lookup[shifted] = outputPoint;
                 }
 
                 AddCorner(outputPoint, normal);
