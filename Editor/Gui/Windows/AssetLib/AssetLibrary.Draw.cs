@@ -147,7 +147,7 @@ internal sealed partial class AssetLibrary
 
             // Draw the actual folder item
             ImGui.PushFont(isCurrentCompositionPackage ? Fonts.FontBold : Fonts.FontNormal);
-            var isOpen = ImGui.TreeNodeEx(folderName);
+            var isOpen = CustomComponents.BeginTreeNode(folderName);
             ImGui.PopFont();
             ImGui.PopStyleColor(3);
 
@@ -251,7 +251,7 @@ internal sealed partial class AssetLibrary
             {
                 DrawFolderContent(folder);
                 _state.TreeHandler.FlagLastItemWasVisible();
-                ImGui.TreePop();
+                CustomComponents.EndTreeNode();
             }
             else
             {

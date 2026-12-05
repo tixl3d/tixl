@@ -86,7 +86,7 @@ internal sealed class SymbolLibrary : Window
         if (_symbolToDelete != null)
             _deleteSymbolDialog.Draw(_symbolToDelete);
 
-        ImGui.PushStyleVar(ImGuiStyleVar.IndentSpacing, 10);
+        ImGui.PushStyleVar(ImGuiStyleVar.IndentSpacing, 10 * T3Ui.UiScaleFactor);
 
         // Show usages view if a symbol's usage is being inspected
         if (_symbolUsageReferenceFilter != null)
@@ -425,7 +425,7 @@ internal sealed class SymbolLibrary : Window
             ImGui.PushStyleColor(ImGuiCol.HeaderActive, Color.Transparent.Rgba);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, Vector2.Zero);
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, Vector2.Zero);
-            var isOpen = ImGui.TreeNode(subtree.Name);
+            var isOpen = CustomComponents.BeginTreeNode(subtree.Name);
             ImGui.PopStyleVar(2);
             ImGui.PopStyleColor(2);
 
@@ -523,7 +523,7 @@ internal sealed class SymbolLibrary : Window
 
                 DrawNodeItems(subtree);
 
-                ImGui.TreePop();
+                CustomComponents.EndTreeNode();
             }
             // else
             // {
@@ -1086,16 +1086,20 @@ internal sealed class SymbolLibrary : Window
         {
             icon.DrawAtCursor();
             CustomComponents.TooltipForLastItem(DrawTooltip);
-            ImGui.SameLine(0, 0);
+            ImGui.SameLine(0, 3 * T3Ui.UiScaleFactor);
         }
 
-        if (symbolSet.Count == 0)
+        var badgeTextOffsetY = GetBadgeTextOffset(out _);
+        ImGui.PushFont(Fonts.FontSmall);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + badgeTextOffsetY);
+
+        ImGui.TextUnformatted(symbolSet.Count == 0
+                                  ? emptySetTitle
+                                  : string.Format(setTitleFormat, symbolSet.Count));
+        ImGui.PopFont();
+
+        if (symbolSet.Count > 0)
         {
-            ImGui.TextUnformatted(emptySetTitle);
-        }
-        else
-        {
-            ImGui.TextUnformatted(string.Format(setTitleFormat, symbolSet.Count));
             CustomComponents.TooltipForLastItem(DrawTooltip);
 
             if (ImGui.IsItemClicked())
@@ -1126,13 +1130,37 @@ internal sealed class SymbolLibrary : Window
         }
     }
 
+    /// <summary>
+    /// How far below the row's text position badge text in the small font starts, so it shares the baseline of the
+    /// symbol name. Call with the row's font active.
+    /// </summary>
+    private static float GetBadgeTextOffset(out float smallLineHeight)
+    {
+        var rowAscent = GetScaledAscent();
+        ImGui.PushFont(Fonts.FontSmall);
+        var smallAscent = GetScaledAscent();
+        smallLineHeight = ImGui.GetTextLineHeight();
+        ImGui.PopFont();
+        return MathF.Round(rowAscent - smallAscent);
+
+        static float GetScaledAscent()
+        {
+            var font = ImGui.GetFont();
+            return font.Ascent * ImGui.GetFontSize() / font.FontSize;
+        }
+    }
+
     private static void DrawAssetIssuesBadge(Symbol symbol, List<SymbolAnalysis.AssetReferenceIssue> issues)
     {
         if (issues.Count == 0)
             return;
 
         ImGui.SameLine(0, 4 * T3Ui.UiScaleFactor);
-        if (CustomComponents.IconButton(Icon.FileDocument, new Vector2(ImGui.GetTextLineHeight()), UiColors.StatusAttention))
+        // Centered on the badge text line, so the icon lines up with the counts beside it.
+        var buttonSize = ImGui.GetTextLineHeight();
+        var textOffsetY = ImGui.GetStyle().FramePadding.Y + GetBadgeTextOffset(out var smallLineHeight);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + MathF.Round(textOffsetY + (smallLineHeight - buttonSize) * 0.5f));
+        if (CustomComponents.IconButton(Icon.FileDocument, new Vector2(buttonSize), UiColors.StatusAttention))
             ImGui.OpenPopup(AssetIssuesMenuId);
 
         if (!ImGui.IsPopupOpen(AssetIssuesMenuId) && ImGui.IsItemHovered())
