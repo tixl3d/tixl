@@ -352,7 +352,7 @@ internal sealed partial class SettingsWindow : Window
                 case Categories.Projects:
                 {
                     CustomComponents
-                       .HelpText("These are global settings. Also see the Project Settings window.");
+                       .HelpText("These are global settings. Also see the Composition Settings window.");
                     FormInputs.AddVerticalSpace();
 
                     var projectDirectories = UserSettings.Config.ProjectDirectories ??= new List<string>();

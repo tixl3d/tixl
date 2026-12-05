@@ -262,20 +262,87 @@ internal static partial class ProjectXml
         group.Label = OpPackItemGroupLabel;
     }
 
-    private static void AddOperatorPackageTo(this ProjectRootElement project, string name, string @namespace, Version version, bool resourcesOnly)
+    /// <summary>
+    /// The packages the project declares it depends on, from the items of the OperatorPackages group. They are
+    /// metadata for the editor and the release info, not compile references.
+    /// </summary>
+    internal static List<PackageDependency> GetOperatorPackages(this ProjectRootElement project)
     {
-        // find item group
-        var group = project.ItemGroups.FirstOrDefault(x => x.Label == OpPackItemGroupLabel);
+        var dependencies = new List<PackageDependency>();
+        var itemName = GetItemName(ItemType.OperatorPackage);
+        foreach (var group in project.ItemGroups)
+        {
+            if (group.Label != OpPackItemGroupLabel)
+                continue;
+
+            foreach (var item in group.Items)
+            {
+                if (item.ItemType != itemName || string.IsNullOrWhiteSpace(item.Include))
+                    continue;
+
+                string? versionString = null;
+                string? resourcesOnlyString = null;
+                foreach (var metadata in item.Metadata)
+                {
+                    if (metadata.Name == nameof(OperatorPackageReference.Version))
+                        versionString = metadata.Value;
+                    else if (metadata.Name == nameof(OperatorPackageReference.ResourcesOnly))
+                        resourcesOnlyString = metadata.Value;
+                }
+
+                var version = Version.TryParse(versionString, out var parsed) ? parsed : new Version(0, 0);
+                var resourcesOnly = bool.TryParse(resourcesOnlyString, out var flag) && flag;
+                dependencies.Add(new PackageDependency(item.Include.Trim(), version, resourcesOnly));
+            }
+        }
+
+        return dependencies;
+    }
+
+    /** Replaces the items of the OperatorPackages group, creating the group if the project has none. Does not save. */
+    internal static void SetOperatorPackages(this ProjectRootElement project, IReadOnlyList<PackageDependency> dependencies)
+    {
+        ProjectItemGroupElement? group = null;
+        foreach (var candidate in project.ItemGroups)
+        {
+            if (candidate.Label == OpPackItemGroupLabel)
+            {
+                group = candidate;
+                break;
+            }
+        }
+
         if (group == null)
         {
             group = project.AddItemGroup();
             group.Label = OpPackItemGroupLabel;
         }
 
-        // add item
-        var item = group.AddItem(GetItemName(ItemType.OperatorPackage), name + '.' + @namespace);
-        item.AddMetadata(nameof(OperatorPackageReference.Version), version.ToBasicVersionString(), true);
-        item.AddMetadata(nameof(OperatorPackageReference.ResourcesOnly), resourcesOnly.ToString(), true);
+        group.RemoveAllChildren();
+        var itemName = GetItemName(ItemType.OperatorPackage);
+        foreach (var dependency in dependencies)
+        {
+            var item = group.AddItem(itemName, dependency.Id);
+            item.AddMetadata(nameof(OperatorPackageReference.Version), dependency.MinVersion.ToBasicVersionString(), true);
+            item.AddMetadata(nameof(OperatorPackageReference.ResourcesOnly), dependency.ResourcesOnly.ToString(), true);
+        }
+    }
+
+    /** Removes every definition of the property. Returns true if there was one. Does not save. */
+    internal static bool RemoveProperty(this ProjectRootElement project, PropertyType propertyType)
+    {
+        var propertyName = propertyType.GetItemName();
+        var toRemove = new List<ProjectPropertyElement>();
+        foreach (var property in project.Properties)
+        {
+            if (property.Name == propertyName)
+                toRemove.Add(property);
+        }
+
+        foreach (var property in toRemove)
+            property.Parent.RemoveChild(property);
+
+        return toRemove.Count > 0;
     }
 
     /// <summary>

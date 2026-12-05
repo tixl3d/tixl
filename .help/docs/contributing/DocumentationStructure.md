@@ -50,9 +50,9 @@ One page per library operator, under [Operators](../operators/index.md).
 
 ## Embedded help and UI topics
 
-Short help texts that the editor shows in its own windows: the documentation icon in panels, the help popovers in project settings, the hover help for UI elements.
+Short help texts that the editor shows in its own windows: the documentation icon in panels, the help popovers in composition settings, the hover help for UI elements.
 
-- **Embedded help:** [`.help/embedded/`](https://github.com/tixl3d/tixl/tree/main/.help/embedded), one Markdown file per id (for example `ProjectSettings_Audio.md`). The editor loads them at runtime; release builds ship a copy next to the binaries.
+- **Embedded help:** [`.help/embedded/`](https://github.com/tixl3d/tixl/tree/main/.help/embedded), one Markdown file per id (for example `CompositionSettings_Audio.md`). The editor loads them at runtime; release builds ship a copy next to the binaries.
 - **UI topics:** [`.help/references/topics/`](https://github.com/tixl3d/tixl/tree/main/.help/references/topics). `ui-topics.md` registers each UI component or concept with a stable id, synonyms and the classes that implement it. The help text of each topic lives in `topics/ui/<Id>.md`. A script compiles them into `references/indices/topics.json`, which the editor reads.
 - **Format:** a subset of Markdown that the editor can render: headings, bold, inline code, lists and `[Operator]` or `[ui:Topic]` links. No images or tables.
 - **Current state:** about 50 UI topics are registered; many of their help texts are still drafts distilled from meet-up transcripts.

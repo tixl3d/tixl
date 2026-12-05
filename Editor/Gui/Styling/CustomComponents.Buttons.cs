@@ -484,7 +484,7 @@ internal static partial class CustomComponents
         /// <summary>Barely visible and not meant to be clicked, but its tooltip still shows.</summary>
         Disabled,
 
-        /// <summary>Rare, but currently active — e.g. "has project settings", "show gizmos", "loop mode", console auto-scroll.</summary>
+        /// <summary>Rare, but currently active — e.g. "has composition settings", "show gizmos", "loop mode", console auto-scroll.</summary>
         Activated,
 
         /// <summary>Temporarily important and easy to overlook — e.g. "audio muted", "currently rendering". A remove icon only needs this on hover.</summary>

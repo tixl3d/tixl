@@ -148,7 +148,7 @@ Export a video with a clip, a triggered sample and a tone wired into a bus. Pres
 ## Step: Reacting to an audio input
 
 **Action:**
-In the project settings, set the audio source to the external device and pick a microphone or line input. Make sound while playback runs, with a graph using `[AudioReaction]` and `[AudioWaveform]`. Compare with the last release.
+In the composition settings, set the audio source to the external device and pick a microphone or line input. Make sound while playback runs, with a graph using `[AudioReaction]` and `[AudioWaveform]`. Compare with the last release.
 
 **Expected:**
 - The level meter next to the device follows the input.

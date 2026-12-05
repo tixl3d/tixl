@@ -7,7 +7,7 @@ added: 2026-11-04
 added-in-version: 4.4
 prerequisites:
   - A project with a few animated parameters is open in the Graph Window.
-  - The Project Settings use Animation (timeline) playback, not beat tapping.
+  - The Composition Settings use Animation (timeline) playback, not beat tapping.
 related-help:
   - ../.help/references/topics/ui/Timeline.md
 ---
@@ -21,9 +21,9 @@ playback shortcuts with several graph windows.
 Look at the upper right corner of the Graph Window, then hover over each icon.
 
 **Expected:**
-- Two icons are shown: hover preview mode and Project Settings.
+- Two icons are shown: hover preview mode and Composition Settings.
 - Clicking the hover preview icon cycles through its three modes; the tooltip changes with it.
-- Clicking the Settings icon toggles Project Settings.
+- Clicking the Settings icon toggles Composition Settings.
 - With View > Graph Minimap enabled, the minimap sits below the icons instead of covering them.
 
 ## Step: Attached timeline is unchanged

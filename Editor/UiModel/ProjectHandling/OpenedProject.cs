@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using T3.Core.Operator;
 using T3.Core.Resource;
+using T3.Editor.Compilation;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.Gui.Window;
 
@@ -68,6 +69,9 @@ internal sealed class OpenedProject
                                );
 
         OpenedProjects[openedProject.Package] = openedProject;
+        if (project is EditableSymbolProject { IsBuiltIn: false } editableProject)
+            PackageDependencies.LogProblems(editableProject);
+
         return true;
     }
 

@@ -55,10 +55,10 @@ id: Settings
 synonyms: Settings Window, User Settings
 classes: SettingsWindow
 
-## Project Settings
-id: ProjectSettings
-synonyms: Composition settings
-classes: ProjectSettingsWindow
+## Composition Settings
+id: CompositionSettings
+synonyms: Project Settings
+classes: CompositionSettingsWindow
 
 ## Symbol
 id: Symbol
@@ -71,6 +71,11 @@ classes: Instance
 ## User Project
 id: UserProject
 classes: EditableSymbolProject
+
+## Package Properties
+id: PackageProperties
+synonyms: Dependencies, Package Dependencies
+classes: PackagePropertiesDialog
 
 ## Asset
 id: Asset

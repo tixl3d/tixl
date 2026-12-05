@@ -411,7 +411,7 @@ internal static class Duplicate
     /// beside the source op (package helpers like Lib.io.data.DataClipSampling). Importing the
     /// source namespace keeps those references resolving. A using of a namespace the target
     /// project can't see is itself a compile error, so it is only added when the source package
-    /// is the target or one of its references. Helpers that are internal to a foreign package
+    /// is the target. Helpers that are internal to a foreign package
     /// still fail, but with the clearer "inaccessible" diagnostic instead of "not found".
     /// </summary>
     private static SyntaxNode AddUsingForSourceNamespace(SyntaxNode root, Symbol sourceSymbol, EditableSymbolProject project, string targetCodeNamespace)
@@ -439,23 +439,11 @@ internal static class Duplicate
         return compilationUnit.AddUsings(usingDirective);
     }
 
-    private static bool CanProjectSeePackage(EditableSymbolProject project, SymbolPackage package)
-    {
-        if (ReferenceEquals(project, package))
-            return true;
-
-        if (!project.AssemblyInformation.TryGetReleaseInfo(out var releaseInfo))
-            return false;
-
-        // Reference identities are the referenced package's root namespace
-        foreach (var reference in releaseInfo.OperatorPackages)
-        {
-            if (!reference.ResourcesOnly && reference.Identity == package.RootNamespace)
-                return true;
-        }
-
-        return false;
-    }
+    /// <summary>
+    /// Code of a project compiles only against its own types and the editor assemblies: declared package
+    /// dependencies are metadata, not compile references.
+    /// </summary>
+    private static bool CanProjectSeePackage(EditableSymbolProject project, SymbolPackage package) => ReferenceEquals(project, package);
 
     private static string ReplaceGuidAttributeWith(Guid newSymbolId, string newSource)
     {

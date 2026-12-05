@@ -45,10 +45,10 @@ namespace T3.Editor.Gui.Windows.TimeLine;
 /// creates or focuses it; "Create Soundtrack" adds the op with the End &lt;= Start sentinel range,
 /// which the op sizes to the file's duration once the engine knows it.
 /// </summary>
-[HelpUiID("ProjectSettings")]
-internal sealed class ProjectSettingsWindow : Window
+[HelpUiID("CompositionSettings")]
+internal sealed class CompositionSettingsWindow : Window
 {
-    internal ProjectSettingsWindow()
+    internal CompositionSettingsWindow()
     {
         Config.Title = "Composition Settings";
     }
@@ -101,7 +101,10 @@ internal sealed class ProjectSettingsWindow : Window
                 composition.Symbol.GetSymbolUi().FlagAsModified();
             }
 
+            // The checkbox centers its label in the frame height; put the bold name on the same baseline
             ImGui.SameLine();
+            var labelTop = ImGui.GetCursorPosY() + (ImGui.GetFrameHeight() - Fonts.FontNormal.FontSize) * 0.5f;
+            ImGui.SetCursorPosY(MathF.Round(labelTop + Fonts.FontNormal.Ascent - Fonts.FontBold.Ascent));
             ImGui.PushFont(Fonts.FontBold);
             ImGui.TextUnformatted(composition.Symbol.Name);
             ImGui.PopFont();
@@ -203,7 +206,7 @@ internal sealed class ProjectSettingsWindow : Window
     }
 
     // Help button on the content-panel header: hover shows the embedded snippet for the active category
-    // (.help/embedded/ProjectSettings_*.md), click opens it in the Help window.
+    // (.help/embedded/CompositionSettings_*.md), click opens it in the Help window.
     private const string SettingsHelpUrl = "https://help.tixl.app/using/";
 
     private static void DrawHeaderHelp()
@@ -217,12 +220,12 @@ internal sealed class ProjectSettingsWindow : Window
 
         var docId = _activeCategory switch
                         {
-                            Categories.Playback   => "ProjectSettings_Timing",
-                            Categories.Audio      => "ProjectSettings_Audio",
-                            Categories.Proxies    => "ProjectSettings_Proxies",
-                            Categories.Recording  => "ProjectSettings_Recording",
-                            Categories.Executable => "ProjectSettings_Export",
-                            _                     => "ProjectSettings",
+                            Categories.Playback   => "CompositionSettings_Timing",
+                            Categories.Audio      => "CompositionSettings_Audio",
+                            Categories.Proxies    => "CompositionSettings_Proxies",
+                            Categories.Recording  => "CompositionSettings_Recording",
+                            Categories.Executable => "CompositionSettings_Export",
+                            _                     => "CompositionSettings",
                         };
         DocumentationButton.Draw(docId, SettingsHelpUrl, size);
     }
@@ -230,7 +233,7 @@ internal sealed class ProjectSettingsWindow : Window
     private static string PanelTitle(Categories category) => category switch
                                                                  {
                                                                      Categories.Playback   => "Timing",
-                                                                     Categories.Audio      => "Project Audio",
+                                                                     Categories.Audio      => "Composition Audio",
                                                                      Categories.Proxies    => "Video Proxies",
                                                                      Categories.Recording  => "Recording",
                                                                      Categories.Executable => "Export",
@@ -254,13 +257,13 @@ internal sealed class ProjectSettingsWindow : Window
             "If audio playback drifts too far from the animation it will be resynced. A normal range is between 0.02s and 0.05s.",
             defaults.AudioResyncThreshold);
 
-        // A single project-wide level: soundtrack clips and operator audio used to have separate
+        // A single composition-wide level: soundtrack clips and operator audio used to have separate
         // volume + mute controls, but since all audio is op-driven now that split only confused.
         // Both serialized fields are kept in sync so older builds read the same loudness.
         var mainVolume = audio.SoundtrackVolume;
         if (FormInputs.AddFloat("Main Volume",
                 ref mainVolume, 0f, 10f, 0.01f, true, true,
-                "Overall audio output level of the project.",
+                "Overall audio output level of the composition.",
                 defaults.SoundtrackVolume))
         {
             audio.SoundtrackVolume = mainVolume;
@@ -344,7 +347,7 @@ internal sealed class ProjectSettingsWindow : Window
             cursorScreenPos.X + inputSize.X);
 
         FormInputs.AddVerticalSpace();
-        FormInputs.AddSectionSubHeader("Project Soundtrack");
+        FormInputs.AddSectionSubHeader("Soundtrack");
 
         // Markdown (not AddHint) so the [AudioClip] reference becomes a hoverable/draggable op link.
         _soundtrackHintMarkdown.Draw(SoundtrackHint,
@@ -1010,7 +1013,7 @@ internal sealed class ProjectSettingsWindow : Window
                                                                     1000,
                                                                     0.02f,
                                                                     true, true,
-                                                                    "In T3 animation units are in bars.\nThe BPM rate controls the animation speed of your project.",
+                                                                    "In T3 animation units are in bars.\nThe BPM rate controls the animation speed of your composition.",
                                                                     120);
                 if ((bpmEditState & InputEditStateFlags.Modified) != InputEditStateFlags.Nothing)
                 {

@@ -225,6 +225,7 @@ public sealed class CompositionSettings
         if (!hasSettings)
             return;
 
+        // Serialized key predates the CompositionSettings name; renaming it would hide the settings from 4.4 editors.
         writer.WritePropertyName("ProjectSettings");
 
         writer.WriteStartObject();

@@ -1,7 +1,7 @@
 ---
 id: playback-transport-controls
 title: Transport Controls Follow Project Setup
-scope: project-settings
+scope: composition-settings
 tags: [user, essential, playback]
 added: 2026-08-09
 added-in-version: 4.3
@@ -20,7 +20,7 @@ Live/Interactive never leaves an Animation project stuck with the beat-tap contr
 ## Step: Animation mode shows the transport controls
 
 **Action:**
-Open the [ui:ProjectSettings|composition settings] (gear icon in the timeline toolbar).
+Open the [ui:CompositionSettings|composition settings] (gear icon in the timeline toolbar).
 Check "Specify settings for &lt;project&gt;" if it isn't checked. On the **Playback** page set
 **Project Setup** to **Animation**. Close the settings window and look at the timeline toolbar.
 

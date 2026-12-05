@@ -286,7 +286,7 @@ fixes below found during the run). As built:
     vector animations (e.g. a Color fade). Now scalar-only (`Curves.Length == 1`); plain insert-keyframe is
     unchanged. `.help/docs/using/Timeline.md` updated.
 - **Deliberately left at global time:** `SymbolVariationPool` (snapshot/variation blending),
-  `SnapshotControlView`, `RecordingSession`, `TimelineClipDrop`, `ProjectSettingsWindow`, `ChangeSymbol`,
+  `SnapshotControlView`, `RecordingSession`, `TimelineClipDrop`, `CompositionSettingsWindow`, `ChangeSymbol`,
   `NodeActions` — these blend or initialize values and mostly guard on non-animated inputs; snapshot-blending
   an animated parameter *inside* a remapped clip remains at global time (pre-existing semantics, revisit with
   Phase 3 if it bites).

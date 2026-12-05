@@ -30,7 +30,7 @@ into your render chain so the op is evaluated, and start playback.
 ## Step: Audio-reactive ops see the video's sound
 
 **Action:**
-Set Project Settings → Timing → Project Setup to **Animation**. Add an
+Set Composition Settings → Timing → Project Setup to **Animation**. Add an
 `[AudioReaction]` and play the video with `Volume` at 1.0.
 
 **Expected:**

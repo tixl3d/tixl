@@ -354,7 +354,7 @@ internal static class AppMenuBar
                 Windows.Output.OutputWindow.EnterSetupOnPrimaryWindow();
 
             if (MenuItem("Edit Composition Settings", isEnabled: projectView != null))
-                WindowManager.ProjectSettingsWindow.Config.Visible = true;
+                WindowManager.CompositionSettingsWindow.Config.Visible = true;
 
             if (MenuItem("Save Project Thumbnail", isEnabled: currentProject != null && RenderProcess.MainOutputTexture != null))
             {

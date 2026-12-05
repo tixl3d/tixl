@@ -163,39 +163,31 @@ internal static class ProjectPackageExporter
     #region dependency and reachability analysis
     /// <summary>
     /// Records the external operator packages used by the project's symbols (restricted to
-    /// <paramref name="keptSymbolIds"/> when set). References into other user projects are
-    /// unsupported and reported separately.
+    /// <paramref name="keptSymbolIds"/> when set), keyed by their extension id. Other user projects are only
+    /// allowed when the project declares them as dependencies; undeclared ones are reported separately.
     /// </summary>
     private static void CollectDependencies(EditableSymbolProject project, HashSet<Guid>? keptSymbolIds,
                                             Dictionary<string, Version> dependencies, List<string> crossProjectReferences)
     {
-        foreach (var symbol in project.Symbols.Values)
+        var declared = project.CsProjectFile.GetDependencies();
+        var usageCounts = new Dictionary<SymbolPackage, int>();
+        PackageDependencies.CollectUsedPackages(project, keptSymbolIds, usageCounts);
+
+        foreach (var package in usageCounts.Keys)
         {
-            if (keptSymbolIds != null && !keptSymbolIds.Contains(symbol.Id))
-                continue;
-
-            foreach (var child in symbol.Children.Values)
+            var isSharedPackage = package.IsReadOnly || package is EditableSymbolProject { IsBuiltIn: true };
+            if (!isSharedPackage && !PackageDependencies.IsDeclared(declared, package))
             {
-                var childPackage = child.Symbol.SymbolPackage;
-                if (childPackage == project)
-                    continue;
+                crossProjectReferences.Add($"{usageCounts[package]} operators from project \"{package.DisplayName}\", "
+                                           + "which is not declared as a dependency in Package Properties");
+                continue;
+            }
 
-                var isSharedPackage = childPackage.IsReadOnly || childPackage is EditableSymbolProject { IsBuiltIn: true };
-                if (!isSharedPackage)
-                {
-                    crossProjectReferences.Add($"[{symbol.Name}] uses [{child.Symbol.Name}] from project \"{childPackage.DisplayName}\"");
-                    continue;
-                }
-
-                var identity = childPackage.RootNamespace;
-                var version = childPackage.AssemblyInformation.TryGetReleaseInfo(out var releaseInfo)
-                                  ? releaseInfo.Version
-                                  : new Version(1, 0, 0);
-
-                if (!dependencies.TryGetValue(identity, out var known) || version > known)
-                {
-                    dependencies[identity] = version;
-                }
+            var identity = PackageDependencies.GetId(package);
+            var version = PackageDependencies.GetVersion(package);
+            if (!dependencies.TryGetValue(identity, out var known) || version > known)
+            {
+                dependencies[identity] = version;
             }
         }
     }

@@ -94,7 +94,7 @@ internal static class RecordingSession
 
         if (!captureAudio && !captureIo)
         {
-            Log.Warning("RecordingSession.Start: nothing to record — both Audio and IO are disabled in this project's recording settings.");
+            Log.Warning("RecordingSession.Start: nothing to record — both Audio and IO are disabled in this composition's recording settings.");
             return;
         }
 

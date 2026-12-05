@@ -14,7 +14,7 @@ internal static partial class WindowManager
         {
             // These windows live in other menus (TiXL / Help / Help > Development Tools) and shouldn't be re-listed here.
             if (window == SettingsWindow
-                || window == ProjectSettingsWindow
+                || window == CompositionSettingsWindow
                 || window == GuidedFeatureTestsWindow
                 || window == BenchmarkWindow
                 || window == IconViewerWindow

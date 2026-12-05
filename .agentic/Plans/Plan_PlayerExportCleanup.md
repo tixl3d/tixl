@@ -33,7 +33,7 @@ Read these first; the plan references them throughout.
 | Optional native DLLs | `_dependencyDefinitions` table, `PlayerExporter.cs:534` | Hand-maintained GUID→filename list; applied only to the `Player/` directory copy. |
 | Player runtime | `Editor.csproj` `CopyPlayer` ← `Player/bin/ReleasePublished/` (self-contained publish, ~300 DLLs) | Copied wholesale. `EditorResources/` copied wholesale too. |
 | Settings channel | `Core/IO/CoreSettings.cs:48` `ExportSettings` record → `exportSettings.json` | Carries `WindowMode`, title, author (= package name, `// todo`), `BuildId`, editor version, and the **editor machine's** entire `CoreSettings.Config`. `EnablePlaybackControlWithKeyboard` travels via the `.t3` instead. |
-| Project-side UI | `ProjectSettingsWindow.DrawRenderingSettings` (category "Executable") | Window mode + keyboard-control checkbox; backed by `CompositionSettings.ExportConfig`. |
+| Project-side UI | `CompositionSettingsWindow.DrawRenderingSettings` (category "Executable") | Window mode + keyboard-control checkbox; backed by `CompositionSettings.ExportConfig`. |
 | Player options | `Player/Program.cs` `Options` (+ an unused duplicate `Player/Options.cs`) | `--width/--height/--windowed/--loop/--logging/--novsync`; no display selection; `--windowed` is also string-matched by hand in `TryResolveOptions`. |
 | Player window | `SharpDX.Windows.RenderForm`, borderless "fullscreen" on the form's current screen | No monitor choice; no loading screen; `PreloadShadersAndResources` hides the window and steps the timeline in 2 s increments. |
 | Player dialogs | `BlockingWindow.Instance = new SilkWindowProvider()` | Silk.NET/GLFW + OpenGL ImGui windows — already shipped and used for message boxes. |
@@ -210,7 +210,7 @@ binaries). Open: dialog header image (waits for Phase 2's `BackgroundImage`).
 
 ### Phase 2 — Project settings & export settings unification
 
-- `ExportConfig` fields (D5), `ProjectSettingsWindow` "Executable" panel: title, author, preferred
+- `ExportConfig` fields (D5), `CompositionSettingsWindow` "Executable" panel: title, author, preferred
   resolution (with presets), fullscreen, show logs, keyboard control, background image picker.
 - `ExportSettings` record (D3), shared filename constant, exporter writes it; player reads defaults from
   it. Migration: old `exportSettings.json` without `Defaults` keeps working for one version (player falls

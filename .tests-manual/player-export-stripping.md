@@ -28,7 +28,7 @@ with `AutoPlay` on and a short audio file assigned.
 ## Step: Export with stripping (default)
 
 **Action:**
-Open `Project Settings` → `Executable` and confirm `Strip Unused Operators` is checked. Select `StripTest` and
+Open `Composition Settings` → `Executable` and confirm `Strip Unused Operators` is checked. Select `StripTest` and
 run `Export as Executable`. Open the editor's Console window and filter for `Export`.
 
 **Expected:**
@@ -60,7 +60,7 @@ Double-click `Player.exe`, press `Start`.
 ## Step: Stripping can be disabled
 
 **Action:**
-Uncheck `Strip Unused Operators` in `Project Settings` → `Executable` and export again.
+Uncheck `Strip Unused Operators` in `Composition Settings` → `Executable` and export again.
 
 **Expected:**
 - `Operators/<project>/Symbols/StripTest.t3` lists all three children again and

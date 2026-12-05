@@ -7,7 +7,7 @@ scope: timeline
 tags: [user, hardware, essential]
 prerequisites:
   - A project is open and a composition is active.
-  - The composition's Syncing mode is set to **Timeline** (Project Settings → Playback).
+  - The composition's Syncing mode is set to **Timeline** (Composition Settings → Playback).
   - At least one WASAPI input device is available on the system (mic, loopback, or line-in).
 related-help:
   - ../.help/docs/using/Recording.md
@@ -89,7 +89,7 @@ With playback stopped, press `Ctrl+Z`.
 ## Step: Recording while in ProjectSoundtrack audio mode
 
 **Action:**
-Set the composition's AudioSource to **ProjectSoundtrack** (Project Settings → Playback). Click record. Speak briefly. Stop.
+Set the composition's AudioSource to **ProjectSoundtrack** (Composition Settings → Playback). Click record. Speak briefly. Stop.
 
 **Expected:**
 - The record button works the same — pulses while active, a clip appears on the timeline.
@@ -127,7 +127,7 @@ Scroll / pan the graph canvas far away so none of the existing recording operato
 ## Step: Per-project Recording toggles
 
 **Action:**
-Open **Project Settings → Recording**. Verify the panel exposes "Capture Audio", "Capture IO", and (when IO is on) the indented "MIDI" / "OSC" sub-checkboxes. Now run three short recordings, changing the toggles between takes:
+Open **Composition Settings → Recording**. Verify the panel exposes "Capture Audio", "Capture IO", and (when IO is on) the indented "MIDI" / "OSC" sub-checkboxes. Now run three short recordings, changing the toggles between takes:
 1. Both on (defaults). Record ~2 s. Stop.
 2. Capture Audio off, Capture IO on. Record ~2 s. Stop.
 3. Capture Audio on, Capture IO off. Record ~2 s. Stop.

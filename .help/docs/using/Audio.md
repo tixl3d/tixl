@@ -1,6 +1,6 @@
 # Audio
 
-How audio works in TiXL: clips on the timeline, the routing and mixing graph, effects, audio-reactive visuals, and what ends up in your exports. Since TiXL 4.3, all of this is built from ordinary operators — there is no separate audio configuration beyond a few project settings.
+How audio works in TiXL: clips on the timeline, the routing and mixing graph, effects, audio-reactive visuals, and what ends up in your exports. Since TiXL 4.3, all of this is built from ordinary operators — there is no separate audio configuration beyond a few composition settings.
 
 ## Audio clips on the timeline
 
@@ -19,9 +19,9 @@ Splitting a clip (`Ctrl+X` at the playhead) keeps both halves playing seamlessly
 
 One clip can be designated the **main soundtrack**. It renders as the full-width image behind the timeline, drives audio-reactive operators, and defines the duration of exported executables.
 
-To designate it, right-click an audio clip and choose **Set as Main Soundtrack**, or use **Create Soundtrack** in Project Settings → Audio. Technically the designation is just the clip's **Display** parameter set to **Background Image** — so it travels with the operator, not with any hidden project state.
+To designate it, right-click an audio clip and choose **Set as Main Soundtrack**, or use **Create Soundtrack** in Composition Settings → Audio. Technically the designation is just the clip's **Display** parameter set to **Background Image** — so it travels with the operator, not with any hidden project state.
 
-The main soundtrack always spans its full source content, and its clip block is hidden from the timeline layers: the background image is its representation. To reposition it on the timeline or turn it back into a regular clip, set the operator's **Display** parameter back to **Clip** — Project Settings → Audio → **Select and focus Main Soundtrack** jumps you to the operator.
+The main soundtrack always spans its full source content, and its clip block is hidden from the timeline layers: the background image is its representation. To reposition it on the timeline or turn it back into a regular clip, set the operator's **Display** parameter back to **Clip** — Composition Settings → Audio → **Select and focus Main Soundtrack** jumps you to the operator.
 
 ## Routing and mixing
 
@@ -57,10 +57,10 @@ An [AudioLevel] tap measures the signal at the point where it sits in the chain 
 
 ## Audio-reactive visuals
 
-[AudioReaction] reacts to the project's audio analysis — beats, bass, highs — and outputs values to drive parameters. What it listens to depends on the project setup (Project Settings → Timing):
+[AudioReaction] reacts to the project's audio analysis — beats, bass, highs — and outputs values to drive parameters. What it listens to depends on the project setup (Composition Settings → Timing):
 
 - **Animation** projects analyze the **main soundtrack**, frame-accurately — also while rendering videos, so exported reactivity matches playback.
-- **Live / Interactive** projects analyze the **audio input device** configured in Project Settings → Audio, with **Gain** to adjust varying input levels and **Decay** to shape how quickly reactions fall off.
+- **Live / Interactive** projects analyze the **audio input device** configured in Composition Settings → Audio, with **Gain** to adjust varying input levels and **Decay** to shape how quickly reactions fall off.
 
 To react to one source instead of the whole mix, insert the [AudioReaction] into the graph: wire the source's **AudioReference** into its **Source** input and its **Result** onward into the bus. Wired inline like this it analyzes only what flows through it — for example a video's sound while music plays alongside. As a dead-end side branch it can't analyze timeline clips or video audio; the operator warns when it's wired that way.
 

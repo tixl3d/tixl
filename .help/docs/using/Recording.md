@@ -9,7 +9,7 @@ A single click on the toolbar's **record button** captures both audio and IO dat
 
 ## Quick start
 
-1. Set the composition's **Syncing** mode to *Timeline* (Project Settings → Playback). Recording is disabled in Tapping mode because clips need a coherent playhead position.
+1. Set the composition's **Syncing** mode to *Timeline* (Composition Settings → Playback). Recording is disabled in Tapping mode because clips need a coherent playhead position.
 2. Click the **record button** on the right end of the timeline toolbar.
 3. Perform — play notes, twist knobs, send OSC, talk into the mic, whatever you'd do in a live set.
 4. Click record again to stop.

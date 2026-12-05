@@ -166,7 +166,7 @@ Operators calling BASS directly: Reverb, Echo, Compressor, ToneGenerator, AudioL
 `ChannelAudioAnalysis`), PlaySpatialAudioSample. `AudioClip` and `PlayAudioSample` take channel ints from
 `AudioEngine`. Editor: AudioImageGenerator, AudioDeviceSelector, AudioClipsToOps. `AudioClipDurationCache` and
 `TimelineClipDrop` only need `TryProbeAudioDurationSecs` to keep its signature. Unused `using ManagedBass` lines in
-`ProjectSettingsWindow` and `Player/Program.cs` break the build once the package goes.
+`CompositionSettingsWindow` and `Player/Program.cs` break the build once the package goes.
 
 ## Native API shape
 

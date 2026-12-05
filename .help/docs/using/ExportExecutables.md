@@ -11,7 +11,7 @@ Most of the initial flow didn’t change with some exceptions:
 With v4.0.6 (2025-09-15)…
 
 * the executable will be created in the `Export` folder inside your project's package folder.
-* the export only ships the operators reachable from the exported output (plus auto-playing audio ops), the assets they reference and the optional libraries they declare. If an export misses content, disable `Strip Unused Operators` in `Project Settings` → `Executable` and export again.
+* the export only ships the operators reachable from the exported output (plus auto-playing audio ops), the assets they reference and the optional libraries they declare. If an export misses content, disable `Strip Unused Operators` in `Composition Settings` → `Executable` and export again.
 
 ## Licenses of bundled libraries
 
@@ -37,7 +37,7 @@ To export an executable you first make sure that...
 What an executable shows is decided by the [SendToOutput] operators inside the exported operator: each one puts its texture onto the project's [output setup](OutputSetup.md), and the export ships everything that feeds them. No single combined output is needed, and a project's root operator can be exported directly.
 
 1. Make sure the operator contains at least one [SendToOutput]. If it doesn't, the **Export** button in the `Executable` settings is disabled, and **Add SendToOutput** creates one for you to connect.
-2. Open the project settings (`Executable`) and click **Export**, or select the operator and choose **Export as Executable** from the menu.
+2. Open the composition settings (`Executable`) and click **Export**, or select the operator and choose **Export as Executable** from the menu.
 3. TiXL will create a new directory called "Export" (⚠ if it already exists it will remove it first) and copy all required resources, the soundtrack, the libraries and the Player.exe there.
 
 Projects exported before 4.3 used the operator's first texture output instead. To export such a project again, connect that output to a [SendToOutput].
@@ -50,7 +50,7 @@ The executable `Player.exe` is a stand alone application that handles operator l
 
 ### Startup dialog
 
-On start, the player opens a small dialog asking for the display, the resolution (the native modes of that display, or a custom size), fullscreen and whether to show log messages in a console window. The defaults come from the project's `Executable` settings (`Preferred Width` / `Height`, `Window Mode`, `Show Log Messages`); the last choice is remembered per executable. Enable `Skip Startup Dialog` in the project settings to start directly with the project defaults — useful for installations. `Title` and `Author` in the same panel set the window title and the dialog header.
+On start, the player opens a small dialog asking for the display, the resolution (the native modes of that display, or a custom size), fullscreen and whether to show log messages in a console window. The defaults come from the project's `Executable` settings (`Preferred Width` / `Height`, `Window Mode`, `Show Log Messages`); the last choice is remembered per executable. Enable `Skip Startup Dialog` in the composition settings to start directly with the project defaults — useful for installations. `Title` and `Author` in the same panel set the window title and the dialog header.
 
 The player writes its log files and the remembered startup choice to a `.temp/` folder next to the executable (falling back to the user's app-data folder when that location is read-only).
 

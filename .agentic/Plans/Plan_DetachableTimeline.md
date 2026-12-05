@@ -21,7 +21,7 @@ window), while keeping the current "timeline under the graph" behaviour for anyo
   (all playback shortcuts) and `RecordingSession.OnFrame()`.
 - `ShowTimeline` is toggled from: View menu (`AppMenuBar.cs:436`), Toggle All UI / focus mode
   (`UiConfig.cs:126,135,173`), the toolbar fold button, and the Animation/Live switch in
-  `ProjectSettingsWindow.cs:1196-1210` (beat tapping hides the timeline).
+  `CompositionSettingsWindow.cs:1196-1210` (beat tapping hides the timeline).
 - Layouts (`.Defaults/Layouts/layout*.json`) store only visible window titles plus the ImGui ini.
   `ShowTimeline` is **not** part of a layout.
 - The timeline height is persisted per project on the root symbol (`TimelineState.TimelineHeight`).
@@ -127,7 +127,7 @@ touching it.
    transport overlay on `ShowTimeline && !TimelineWindow.IsDetached`. Always draw `GraphToolCluster`.
 5. **`ShowTimeline` call sites:** keep the setting (body visibility). Add "Detach Timeline" /
    "Attach Timeline to Graph" next to the View → Timeline entry as the discoverable toggle for window
-   visibility. The `ProjectSettingsWindow` Animation/Live switch keeps setting `ShowTimeline` only.
+   visibility. The `CompositionSettingsWindow` Animation/Live switch keeps setting `ShowTimeline` only.
 6. **`TimelineHeight`:** unchanged; only used when embedded.
 7. **Edge cases to test:**
    - Two graph windows with different projects: the detached timeline follows focus, keeps each view's zoom

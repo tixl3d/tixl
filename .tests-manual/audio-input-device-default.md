@@ -1,7 +1,7 @@
 ---
 id: audio-input-device-default
 title: Portable Audio Input Device
-scope: project-settings
+scope: composition-settings
 tags: [user, essential, audio]
 added: 2026-06-15
 added-in-version: 4.2
@@ -21,7 +21,7 @@ you share keeps working on someone else's setup.
 ## Step: Switch the project to an external audio device
 
 **Action:**
-Open the [ui:ProjectSettings|project play settings] (gear icon in the timeline toolbar). Check
+Open the [ui:CompositionSettings|composition settings] (gear icon in the timeline toolbar). Check
 "Specify settings for <project>" if needed, then set **Audio Source** to
 **External Device**.
 
@@ -66,12 +66,12 @@ Open **Settings → Audio** and scroll to **Default Input Device**.
 
 **Expected:**
 - The **Device** dropdown shows the same device chosen in the play settings.
-- Changing it here is immediately reflected back in the project play settings' **Default Device** dropdown.
+- Changing it here is immediately reflected back in the composition settings' **Default Device** dropdown.
 
 ## Step: A specific device can still override per project
 
 **Action:**
-Back in the project play settings, open **Input Device** and pick a specific device by name
+Back in the composition settings, open **Input Device** and pick a specific device by name
 (anything other than **Default Audio Input**).
 
 **Expected:**

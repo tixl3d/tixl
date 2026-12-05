@@ -48,7 +48,12 @@ internal static class SymbolAnalysis
             if (!InformationForSymbolIds.TryGetValue(symbol.Id, out var infos))
                 continue;
 
-            if (!_packageDependencies.TryGetValue(symbol.SymbolPackage.Name, out var deps))
+            // Built-in packages follow the fixed table; user projects the dependencies they declare
+            _packageDependencies.TryGetValue(symbol.SymbolPackage.Name, out var deps);
+            var declared = deps == null && symbol.SymbolPackage is EditableSymbolProject { IsBuiltIn: false } project
+                               ? project.CsProjectFile.GetDependencies()
+                               : null;
+            if (deps == null && declared == null)
                 continue;
 
             foreach (var requiredSymbolId in infos.RequiredSymbolIds)
@@ -56,7 +61,13 @@ internal static class SymbolAnalysis
                 if (!SymbolRegistry.TryGetSymbol(requiredSymbolId, out var depSymbol))
                     continue;
 
-                if (!deps.Contains(depSymbol.SymbolPackage.Name))
+                var depPackage = depSymbol.SymbolPackage;
+                var isAllowed = deps != null
+                                    ? deps.Contains(depPackage.Name)
+                                    : depPackage == symbol.SymbolPackage
+                                      || PackageDependencies.IsImplicit(depPackage)
+                                      || PackageDependencies.IsDeclared(declared!, depPackage);
+                if (!isAllowed)
                 {
                     Log.Warning($"{symbol.Namespace}.{symbol.Name}  depends on {depSymbol.Namespace}.{depSymbol.Name}");
                 }

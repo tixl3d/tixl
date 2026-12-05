@@ -69,6 +69,22 @@ save. As soon as you install the extension, they work again.
 Some examples use these operators too, for example the VJ setups in *Examples by pixtur* use [AbletonLinkSync].
 Without the extension those parts of the examples stay empty.
 
+## Declaring what your project needs
+
+If your project uses operators from other packages, for example scenes from *Demos by Still and WAKE* or helpers from
+*Examples by pixtur*, declare them: right-click the project in the project list and choose **Package Properties...**.
+
+- **Dependencies** lists the declared packages with the lowest version your project works with. A checkmark means it
+  is loaded; a warning means it is missing or older than required.
+- Packages your operators use but you haven't declared are listed below with a **+** button. **Add dependency...**
+  adds any other loaded package. Lib and Types are always available and never need declaring.
+- The same dialog edits the title, description, licence and extension id that **Share Project** and the extension
+  list show. Set the extension id (`<owner>.<Name>`) once before sharing: other projects refer to yours by it.
+
+A declaration doesn't change which operators your project can use. It tells TiXL what to check: when you open the
+project, missing or outdated dependencies are logged and shown under the project's name in the list. **Share Project**
+writes them into the package, and only allows operators from another of your projects when it is declared.
+
 ## Installing from a file
 
 Without internet access, or to try an extension that was built locally, use **Install from File...** on the same

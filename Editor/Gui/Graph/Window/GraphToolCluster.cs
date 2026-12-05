@@ -39,7 +39,7 @@ internal static class GraphToolCluster
 
             DrawHoverModeToggle();
             ImGui.SameLine();
-            DrawProjectSettingsButton(projectView);
+            DrawCompositionSettingsButton(projectView);
         }
         ImGui.EndGroup();
         _lastContentWidth = ImGui.GetItemRectSize().X;
@@ -80,7 +80,7 @@ internal static class GraphToolCluster
         CustomComponents.TooltipForLastItem(hoverModeTooltip, hoverModeAdditionalTooltip);
     }
 
-    private static void DrawProjectSettingsButton(ProjectView projectView)
+    private static void DrawCompositionSettingsButton(ProjectView projectView)
     {
         var composition = projectView.CompositionInstance;
         var opHasSettings = composition != null
@@ -91,10 +91,10 @@ internal static class GraphToolCluster
                                                                      ? CustomComponents.ButtonStates.Emphasized
                                                                      : CustomComponents.ButtonStates.Default))
         {
-            WindowManager.ToggleInstanceVisibility<ProjectSettingsWindow>();
+            WindowManager.ToggleInstanceVisibility<CompositionSettingsWindow>();
         }
 
-        CustomComponents.TooltipForLastItem("Project Settings",
+        CustomComponents.TooltipForLastItem("Composition Settings",
                                             "Switch between soundtrack and VJ modes. Control BPM and other inputs.");
     }
 

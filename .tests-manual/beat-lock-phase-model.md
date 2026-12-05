@@ -1,7 +1,7 @@
 ---
 id: beat-lock-phase-model
 title: Beat Lock with Phase Model
-scope: project-settings
+scope: composition-settings
 tags: [user, audio, live]
 added: 2026-09-11
 added-in-version: 4.3
@@ -10,7 +10,7 @@ prerequisites:
   - An audio input device is available that carries music with a clear beat (a loopback / "what you hear" device playing a track at a steady tempo, e.g. 128 BPM, works best).
   - The folder `dance-phase` next to the editor executable contains `bar-phase.onnx` and `bar-phase.meta.json`.
 related-help:
-  - ../.help/embedded/ProjectSettings_Timing.md
+  - ../.help/embedded/CompositionSettings_Timing.md
   - ../.help/docs/using/LivePerformances.md
 ---
 
@@ -23,7 +23,7 @@ detection still works.
 ## Step: Selecting the phase model source
 
 **Action:**
-Open the Project Settings window, switch **Audio Source** to **External Device**, pick the
+Open the Composition Settings window, switch **Audio Source** to **External Device**, pick the
 input device that carries the music, and set **Sync Mode** to **Tapping**. Make sure
 **Enable audio beat lock** is checked.
 

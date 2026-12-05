@@ -160,7 +160,7 @@
       "duration": "0:06:42",
       "summary": "A tip walkthrough explaining why all time in Tooll runs in bars rather than seconds, how to add a soundtrack to a project and dial in its BPM rate so procedural animation stays synced.",
       "focusesOn": [
-        "ui:ProjectSettings"
+        "ui:CompositionSettings"
       ],
       "url": "https://www.youtube.com/watch?v=AMHE-paaFWE"
     },

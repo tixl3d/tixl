@@ -205,7 +205,7 @@ Proxy (persistent disk, survives restart, helps draft export) and cache (in-sess
      a `Failed` status) when the target drive is below it; the graph "Generate proxy" menu item disables with a
      free/required tooltip; an editor for the threshold lives in the proxy panel.
      ([`ProxyGenerationService.HasEnoughFreeDisk`](../../Editor/Gui/Windows/RenderExport/ProxyGenerationService.cs),
-     `GraphContextMenu`, `ProjectSettingsWindow`.)
+     `GraphContextMenu`, `CompositionSettingsWindow`.)
    - **DONE — progress feedback.** Gated 25/50/75 % encode logging, plus a live **Generation** status section in
      the proxy panel (queued / generating % / failed) on top of the existing context-menu "Generating… NN%".
    - **DONE — proxy storage management.** The proxy panel lists total `*.proxy.mov` size + count for the current
@@ -214,7 +214,7 @@ Proxy (persistent disk, survives restart, helps draft export) and cache (in-sess
      `ResourceFileWatcher.FileStateChangeCounter` (the existing monotonic file-change signal — writing/deleting a
      proxy bumps it, same pattern `AssetLibrary` uses) plus the active-project folder, so the panel stays
      allocation-free per frame. No new "UpdateVersion" counter was needed. Proxy suffix is now the shared
-     `VideoPlayback.ProxySuffix` constant. ([`ProjectSettingsWindow.DrawProxyStorage`](../../Editor/Gui/Windows/TimeLine/ProjectSettingsWindow.cs).)
+     `VideoPlayback.ProxySuffix` constant. ([`CompositionSettingsWindow.DrawProxyStorage`](../../Editor/Gui/Windows/TimeLine/CompositionSettingsWindow.cs).)
    - **TODO — remaining:** regenerate-on-settings-change, source-change invalidation (staleness), per-clip
      format/scale overrides, proxy-cache disk budget + LRU cleanup.
 
@@ -251,7 +251,7 @@ confirmation of whether it reproduces on the original (non-proxy) clip and wheth
 | Manual trigger (Phase 1 graph menu; → move to Assets Library) | `Editor/Gui/MagGraph/Interaction/GraphContextMenu.cs`, `Editor/Gui/Windows/AssetLib/*` |
 | Engine substitution + shared proxy path (DONE — Phase 2) | `VideoServices/VideoPlaybackEngine.cs`, `Core/Video/VideoPlayback.cs` |
 | Eligibility detection (DONE — Phase 3a; `EvaluateProxyNeed` facade) | `VideoServices/ProxyEligibility.cs`, `Core/Video/VideoExport.cs` |
-| Per-project proxy settings (DONE — Phase 3b) | `Core/Settings/CompositionSettings.cs` (`ProxyConfig`), `Editor/Gui/Windows/TimeLine/ProjectSettingsWindow.cs` |
+| Per-project proxy settings (DONE — Phase 3b) | `Core/Settings/CompositionSettings.cs` (`ProxyConfig`), `Editor/Gui/Windows/TimeLine/CompositionSettingsWindow.cs` |
 | Decode session — open proxy vs source (Phase 2) | `VideoServices/VideoDecoderSession.cs`, `VideoPlaybackController.cs` |
 | Cache (already codec-gated; auto-skips) | `VideoServices/VideoFrameCache.cs` |
 | Proxy config (migrated off UserSettings → per-project `CompositionSettings.ProxyConfig`) | `Core/Settings/CompositionSettings.cs` |

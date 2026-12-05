@@ -6,7 +6,7 @@ using T3.Editor.Gui.Input;
 namespace T3.Editor.Gui.Styling;
 
 /// <summary>
-/// Shared "sidebar + content panel" layout used by the Settings, Welcome, Project Settings and Render
+/// Shared "sidebar + content panel" layout used by the Settings, Welcome, Composition Settings and Render
 /// windows so they stay visually identical. The window background shows through behind the (unfilled)
 /// sidebar; the selected entry and the content panel both take <see cref="UiColors.WindowBackground"/>,
 /// so the active tab reads as one connected surface that floats above the darker chrome.

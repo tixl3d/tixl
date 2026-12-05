@@ -162,6 +162,8 @@ internal static class ProjectsPanel
 
         var padding = 3f * T3Ui.UiScaleFactor;
         var hasCorruptFiles = package.HasCorruptedSymbolFiles;
+        var editableProject = package as EditableSymbolProject;
+        var dependencyProblems = editableProject is { IsBuiltIn: false } ? PackageDependencies.GetProblems(editableProject) : null;
         if (hasCorruptFiles || isOpened)
         {
             // Magenta "needs attention" bar for a project with corrupt files; the normal active bar otherwise.
@@ -204,10 +206,25 @@ internal static class ProjectsPanel
             dl.AddText(Fonts.FontSmall, Fonts.FontSmall.FontSize, min + new Vector2(x, y),
                        UiColors.StatusAttention, GetPendingRenameLabel(pendingRename.NewName));
         }
+        else if (dependencyProblems is { Count: > 0 })
+        {
+            dl.AddText(Fonts.FontSmall, Fonts.FontSmall.FontSize, min + new Vector2(x, y),
+                       UiColors.StatusAttention, PackageDependencies.GetProblemsLabel(editableProject!));
+        }
         else
         {
             dl.AddText(Fonts.FontSmall, Fonts.FontSmall.FontSize, min + new Vector2(x, y),
                        UiColors.TextMuted, GetSavedInfoLabel(package));
+        }
+
+        if (!hasCorruptFiles && dependencyProblems is { Count: > 0 } && isHovered)
+        {
+            ImGui.BeginTooltip();
+            ImGui.TextColored(UiColors.StatusAttention, "Declared dependencies that are missing or too old:");
+            foreach (var problem in dependencyProblems)
+                ImGui.TextUnformatted(problem.Dependency.Id);
+            ImGui.TextColored(UiColors.TextMuted, "Right-click > Package Properties... to review them.");
+            ImGui.EndTooltip();
         }
 
         if (hasCorruptFiles && isHovered)
@@ -289,6 +306,11 @@ internal static class ProjectsPanel
                 if (CustomComponents.DrawMenuItem(_renameProjectId, "Rename Project...", reserveIconColumn: false))
                 {
                     T3Ui.RenameProjectDialog.ShowNextFrame(shareableProject);
+                }
+
+                if (CustomComponents.DrawMenuItem(_packagePropertiesId, "Package Properties...", reserveIconColumn: false))
+                {
+                    T3Ui.PackagePropertiesDialog.ShowNextFrame(shareableProject);
                 }
             }
 
@@ -659,6 +681,7 @@ internal static class ProjectsPanel
     private static readonly int _revealInExplorerId = nameof(_revealInExplorerId).GetHashCode();
     private static readonly int _shareProjectId = nameof(_shareProjectId).GetHashCode();
     private static readonly int _renameProjectId = nameof(_renameProjectId).GetHashCode();
+    private static readonly int _packagePropertiesId = nameof(_packagePropertiesId).GetHashCode();
     private static readonly int _restoreFromBackupId = nameof(_restoreFromBackupId).GetHashCode();
     private static readonly int _unloadProjectId = nameof(_unloadProjectId).GetHashCode();
     private static readonly int _restoreBrokenFromBackupId = nameof(_restoreBrokenFromBackupId).GetHashCode();

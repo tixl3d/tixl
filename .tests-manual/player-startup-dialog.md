@@ -13,13 +13,13 @@ related-help:
   - ../.help/docs/using/ExportExecutables.md
 ---
 
-Verifies the startup dialog of exported executables, the project settings that feed it,
+Verifies the startup dialog of exported executables, the composition settings that feed it,
 and the command-line switches that bypass it.
 
-## Step: Project settings show the executable options
+## Step: Composition settings show the executable options
 
 **Action:**
-Open `Project Settings` for the operator you will export and switch to the `Executable` category.
+Open `Composition Settings` for the operator you will export and switch to the `Executable` category.
 
 **Expected:**
 - The panel shows `Title` and `Author` text fields (placeholders: operator / package name), `Window Mode` (default Fullscreen), `Enable Playback Control`, `Preferred Width` (1920) and `Preferred Height` (1080), `Skip Startup Dialog` (off) and `Show Log Messages` (off).

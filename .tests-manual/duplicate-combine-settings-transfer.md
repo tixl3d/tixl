@@ -1,23 +1,23 @@
 ---
 id: duplicate-combine-settings-transfer
-title: Duplicate carries project settings; Combine moves snapshots
+title: Duplicate carries composition settings; Combine moves snapshots
 added: 2026-08-28
 added-in-version: 4.3
 scope: graph
 prerequisites:
-  - A writable user project with at least one composition that has project settings enabled (a main soundtrack assigned and a non-default BPM, e.g. 128).
+  - A writable user project with at least one composition that has composition settings enabled (a main soundtrack assigned and a non-default BPM, e.g. 128).
   - A short audio file (mp3/wav) available in the project's assets for the soundtrack.
 ---
 
-**Duplicate as New Type** now copies the source symbol's project settings (soundtrack, BPM, audio
+**Duplicate as New Type** now copies the source symbol's composition settings (soundtrack, BPM, audio
 mix, export and proxy configuration) and its per-symbol editor settings (timeline view, render and
 recording setup, window layout). **Combine into New Type** now moves the snapshot data of the
 selected ops into the new symbol's variation pool.
 
-## Step: Duplicate copies project settings
+## Step: Duplicate copies composition settings
 
 **Action:**
-Open a composition that has project settings enabled: open **Project Settings**, confirm a main
+Open a composition that has composition settings enabled: open **Composition Settings**, confirm a main
 soundtrack file is assigned and set **BPM** to `128`. Close the settings window. In the parent graph,
 select the composition's op, right-click → **Duplicate as New Type...**, name it `DupSettingsTest`,
 and confirm.
@@ -26,7 +26,7 @@ and confirm.
 - A `DupSettingsTest` op appears in the graph next to the original.
 
 **Action:**
-Enter the new `DupSettingsTest` op (double-click) and open **Project Settings**.
+Enter the new `DupSettingsTest` op (double-click) and open **Composition Settings**.
 
 **Expected:**
 - **BPM** shows `128` (not the 120 default).

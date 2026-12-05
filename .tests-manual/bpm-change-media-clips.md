@@ -10,7 +10,7 @@ prerequisites:
   - A short audio file (10–30s) and a short video file (10–30s, with a visually recognizable beginning) are available on disk.
 related-help:
   - ../.help/docs/using/Timeline.md
-  - ../.help/references/topics/ui/ProjectSettings.md
+  - ../.help/references/topics/ui/CompositionSettings.md
 ---
 
 All timeline placement in TiXL is in bars, but audio and video content runs in seconds. Changing
@@ -24,7 +24,7 @@ keep following the bars as before.
 **Action:**
 Drop the audio file onto the clip area and trim its start handle so playback through the clip
 starts about 2 seconds into the file (check **Source Offset** in the Parameter Window). Play across
-the clip and note which moment of the audio you hear first. Open Project Settings → Timing, set
+the clip and note which moment of the audio you hear first. Open Composition Settings → Timing, set
 **BPM** to 90, and play across the clip again.
 
 **Expected:**
@@ -105,7 +105,7 @@ Right-click the audio clip and choose **Set as Main Soundtrack**. Set **BPM** to
 
 **Action:**
 With BPM at 120, note the bar position of the video clip, of a keyframe on a non-clip op (e.g. an
-animated [Transform]) and the loop range. In Project Settings → Timing set **On BPM Change** to
+animated [Transform]) and the loop range. In Composition Settings → Timing set **On BPM Change** to
 **Keep Seconds**, then drag **BPM** to 60 and watch the timeline while dragging. Switch
 **Timeline Display** to Secs to compare.
 

@@ -62,6 +62,27 @@ internal sealed class CsProjectFile
     /** A package property such as Title or PackageLicenseExpression, or null if the project doesn't set it. */
     public string? GetPackageProperty(PropertyType propertyType) => _projectRootElement.GetPropertyOrNull(propertyType);
 
+    /** Sets a package property such as Title, or removes it when the value is empty, and saves the project file. */
+    public void SetPackageProperty(PropertyType propertyType, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            _projectRootElement.RemoveProperty(propertyType);
+        else
+            _projectRootElement.SetOrAddProperty(propertyType, value.Trim());
+
+        UpdateLastModifiedDate();
+    }
+
+    /** The packages this project declares it depends on, read from the project file. */
+    public List<PackageDependency> GetDependencies() => _projectRootElement.GetOperatorPackages();
+
+    /** Replaces the declared dependencies and saves the project file. They take effect without a recompile. */
+    public void SetDependencies(IReadOnlyList<PackageDependency> dependencies)
+    {
+        _projectRootElement.SetOperatorPackages(dependencies);
+        UpdateLastModifiedDate();
+    }
+
     public Guid PackageId
     {
         get

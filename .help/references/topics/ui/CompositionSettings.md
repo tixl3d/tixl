@@ -1,4 +1,4 @@
-The per-project settings that travel with a composition — timing, audio, video proxies, recording sources, and export behavior.
+The settings that travel with a composition — timing, audio, video proxies, recording sources, and export behavior.
 
 Settings live on a composition and are inherited by everything inside it. The checkbox at the top ("Specify settings for …") controls whether the current composition defines its own settings or inherits them from a parent.
 

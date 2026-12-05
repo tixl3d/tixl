@@ -128,10 +128,18 @@ internal sealed class ShareProjectDialog : ModalDialog
             if (hasCrossProjectReferences)
             {
                 FormInputs.SetCursorToParameterEdit();
-                ImGui.TextColored(UiColors.StatusError, "This project uses operators from other projects and can't be shared yet:");
+                ImGui.TextColored(UiColors.StatusError, "Declare the projects this one uses before sharing it:");
                 foreach (var reference in analysis.CrossProjectReferences)
                 {
+                    FormInputs.SetCursorToParameterEdit();
                     ImGui.TextColored(UiColors.TextMuted, reference);
+                }
+
+                FormInputs.SetCursorToParameterEdit();
+                if (ImGui.Button("Package Properties..."))
+                {
+                    ImGui.CloseCurrentPopup();
+                    T3Ui.PackagePropertiesDialog.ShowNextFrame(analysis.Project);
                 }
             }
 

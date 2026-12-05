@@ -278,7 +278,7 @@ Drag the output item onto "Local / Display 1". Then right-click that display ite
 ## Step: CONTENT follows the active composition
 
 **Action:**
-In `_agentTests` (or any project), open an op, tick **Composition** in its project settings and put a
+In `_agentTests` (or any project), open an op, tick **Composition** in its composition settings and put a
 [SendToOutput] inside a child op of it. Leave a second [SendToOutput] outside, at the project root.
 1. Navigate into the composition's child op.
 2. Click the send's CONTENT item.
