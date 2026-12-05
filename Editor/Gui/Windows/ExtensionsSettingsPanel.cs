@@ -3,6 +3,7 @@ using System.IO;
 using ImGuiNET;
 using T3.Core.Model;
 using T3.Core.SystemUi;
+using T3.Editor.Compilation;
 using T3.Editor.ExtensionPackages;
 using T3.Editor.Gui.Help;
 using T3.Editor.Gui.Input;
@@ -30,10 +31,16 @@ internal static class ExtensionsSettingsPanel
         public bool IsAvailable;
         public bool IsWanted;
 
-        /** Loaded from a project or a source build without an installed copy: shown checked but disabled. */
+        /** Loaded from a project without an installed copy: shown checked but disabled. */
         public bool IsLoaded;
 
-        /** Installed or staged for installation, and not staged for removal. */
+        /** An optional package in Operators/ of this source build: the checkbox picks whether it loads from source. */
+        public bool IsFromSource;
+
+        /** The checkbox shows the state but can't change it, e.g. when TIXL_DEBUG_EXTENSIONS picks the source packages. */
+        public bool IsLocked;
+
+        /** Installed or staged for installation and not staged for removal; for a source package, loaded on the next start. */
         public bool IsInstalledAfterRestart;
 
         public bool NeedsUpdate;
@@ -175,14 +182,14 @@ internal static class ExtensionsSettingsPanel
             ImGui.BeginDisabled();
 
         // A package that is already loaded wins over an installed copy, so installing it would only download it
-        if (row.IsLoaded)
+        if (row.IsLoaded || row.IsLocked)
             ImGui.BeginDisabled();
 
         var isChecked = row.IsWanted || row.IsLoaded;
         if (ImGui.Checkbox("##wanted", ref isChecked))
             row.IsWanted = isChecked;
 
-        if (row.IsLoaded)
+        if (row.IsLoaded || row.IsLocked)
             ImGui.EndDisabled();
 
         ImGui.SameLine();
@@ -261,14 +268,42 @@ internal static class ExtensionsSettingsPanel
 
     private static void StageAndRestart()
     {
-        var wanted = new List<string>();
+        // An installed copy of a source package is neither downloaded nor removed by the source switch
+        var installed = InstalledExtensions.ReadInstalled();
+        var pending = InstalledExtensions.ReadPending();
+
+        var wantedInstalls = new List<string>();
+        var wantedFromSource = new List<string>();
+        var hasInstallChanges = false;
         foreach (var row in _rows)
         {
+            if (row.IsFromSource)
+            {
+                if (row.IsWanted)
+                    wantedFromSource.Add(row.Name);
+
+                if ((installed.ContainsKey(row.Name) || pending.Install.ContainsKey(row.Name)) && !pending.Remove.Contains(row.Name))
+                    wantedInstalls.Add(row.Name);
+                continue;
+            }
+
             if (row.IsWanted)
-                wanted.Add(row.Name);
+                wantedInstalls.Add(row.Name);
+
+            if (row.IsWanted != row.IsInstalledAfterRestart || (row.IsWanted && row.NeedsUpdate))
+                hasInstallChanges = true;
         }
 
-        ExtensionCatalog.StageChangesAsync(wanted).ContinueWith(task => _restartRequested = task.Result);
+        if (!OptionalPackagesInSourceBuilds.IsSelectedByEnvironment)
+        {
+            OptionalPackagesInSourceBuilds.SaveSelection(wantedFromSource);
+            _rowsBuiltFromCatalog = null;
+        }
+
+        if (hasInstallChanges)
+            ExtensionCatalog.StageChangesAsync(wantedInstalls).ContinueWith(task => _restartRequested = task.Result);
+        else
+            _restartRequested = true;
     }
 
     private static void InstallFromFile()
@@ -304,11 +339,19 @@ internal static class ExtensionsSettingsPanel
 
         var installed = InstalledExtensions.ReadInstalled();
         var pending = InstalledExtensions.ReadPending();
-        _hasStagedChanges = !pending.IsEmpty;
+        _hasStagedChanges = !pending.IsEmpty || OptionalPackagesInSourceBuilds.HasChangesAfterRestart;
         _rows.Clear();
+        var sourcePackages = OptionalPackagesInSourceBuilds.SourcePackages;
 
         foreach (var extension in catalog.Extensions)
         {
+            if (sourcePackages.TryGetValue(extension.Name, out var isLoadedFromSource))
+            {
+                _rows.Add(CreateSourceRow(extension.Name, extension.Title, extension.Description,
+                                          $"{DisplayLicence(extension.Licence)} · built from source", isLoadedFromSource));
+                continue;
+            }
+
             installed.TryGetValue(extension.Name, out var installedExtension);
             var details = extension.IsCommunity
                               ? $"{extension.Version} · {DisplayLicence(extension.Licence)} · {FormatSize(extension.Size)}"
@@ -321,6 +364,13 @@ internal static class ExtensionsSettingsPanel
                                 needsUpdate: installedExtension != null && installedExtension.Sha256 != extension.Sha256,
                                 loadedFrom: FindLoadedSource(extension),
                                 installedVersion: installedExtension?.Version, listedVersion: extension.Version));
+        }
+
+        // Not published yet: listed so it can be loaded from source while it is being written
+        foreach (var (name, isLoaded) in sourcePackages)
+        {
+            if (!_rows.Any(r => r.Name == name))
+                _rows.Add(CreateSourceRow(name, name, "Not in the list of published extensions yet.", "built from source", isLoaded));
         }
 
         // Installed from a file, or no longer published: still listed, so it can be removed
@@ -375,9 +425,37 @@ internal static class ExtensionsSettingsPanel
                    };
     }
 
+    private static Row CreateSourceRow(string name, string title, string description, string details, bool isLoaded)
+    {
+        var loadsAfterRestart = OptionalPackagesInSourceBuilds.LoadsAfterRestart(name);
+        var isLocked = OptionalPackagesInSourceBuilds.IsSelectedByEnvironment;
+
+        string status;
+        if (isLocked)
+            status = $"{(isLoaded ? "Built from source" : "Not loaded")} · picked by {OptionalPackagesInSourceBuilds.EnvironmentVariableName}";
+        else if (isLoaded != loadsAfterRestart)
+            status = loadsAfterRestart ? "Will be built from source on restart" : "Will be skipped on restart";
+        else
+            status = isLoaded ? "Built from source in this TiXL build" : "Not loaded in this source build";
+
+        return new Row
+                   {
+                       Name = name,
+                       Title = title,
+                       Description = description,
+                       Details = details,
+                       Status = status,
+                       IsAvailable = true,
+                       IsFromSource = true,
+                       IsLocked = isLocked,
+                       IsWanted = loadsAfterRestart,
+                       IsInstalledAfterRestart = loadsAfterRestart,
+                   };
+    }
+
     /// <summary>
-    /// Where a package with this extension's id is already loaded from, or null: a project of the user (its declared
-    /// extension id) or, for an extension released with TiXL, the source package of a source build.
+    /// Where a package with this extension's id is already loaded from a project of the user (its declared extension
+    /// id), or null.
     /// </summary>
     private static string? FindLoadedSource(ExtensionCatalog.Extension extension)
     {
@@ -385,17 +463,6 @@ internal static class ExtensionsSettingsPanel
         {
             if (string.Equals(project.CsProjectFile.ExtensionId, extension.Id, StringComparison.OrdinalIgnoreCase))
                 return $"Loaded from your projects ({Path.GetFileName(project.Folder.TrimEnd('/', '\\'))})";
-        }
-
-        if (extension.IsCommunity)
-            return null;
-
-        // Released extensions are packed from Operators/<Name>, which is where a source build loads them from
-        foreach (var package in SymbolPackage.AllPackages)
-        {
-            if (!InstalledExtensions.ContainsPackageFolder(package.Folder)
-                && string.Equals(Path.GetFileName(package.Folder.TrimEnd('/', '\\')), extension.Name, StringComparison.OrdinalIgnoreCase))
-                return "Built from source in this TiXL build";
         }
 
         return null;

@@ -34,14 +34,19 @@ Official extensions live in the main repository under `Operators/<Name>/`. They 
 same commit, and the release build packs them for every TiXL version, so they never fall behind.
 
 A build from source doesn't load them by default, so they cost no startup time for anyone working on something
-else. To work on one, set the environment variable `TIXL_DEBUG_EXTENSIONS` before starting TiXL, for example in the
-run configuration of your IDE:
+else. To work on one, tick it in **Settings → Extensions** and restart: in a build from source, the checkbox of an
+extension under `Operators/` picks whether it is built from source, and nothing is downloaded. Unticking it shows your
+projects the way users without the extension see them. Extensions that aren't published yet are listed too.
+
+The environment variable `TIXL_DEBUG_EXTENSIONS` overrides that choice, for example in the run configuration of your
+IDE or for automated runs:
 
 ```
 TIXL_DEBUG_EXTENSIONS=BepuPhysics
 ```
 
-Several names are separated by `;`, and `all` loads every extension. The log names the extensions it skipped.
+Several names are separated by `;`, and `all` loads every extension. While it is set, the checkboxes show its choice
+and can't be changed. The log names the extensions it skipped.
 
 Extensions in their own repositories are planned, but need a published TiXL SDK package first.
 
@@ -72,8 +77,9 @@ Extensions in their own repositories are planned, but need a published TiXL SDK 
 
 ## Testing an extension
 
-- **In the editor:** build the solution, start TiXL with `TIXL_DEBUG_EXTENSIONS=<Name>` and use your operators in a
-  real project.
+- **In the editor:** build the solution, tick your extension in **Settings → Extensions** (or start TiXL with
+  `TIXL_DEBUG_EXTENSIONS=<Name>`) and use your operators in a real project. Untick it to check that projects using
+  them still load without it.
 - **As users get it:** build the solution in Release, then pack and install it like a user would:
   ```
   python3 Installer/pack-extensions.py <folder>

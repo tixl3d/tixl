@@ -9,8 +9,10 @@ version is `.help/docs/contributing/WritingExtensions.md`. Read `AGENT_INSTRUCTI
 - An operator package under `Operators/<Name>/` whose `.csproj` says `<TixlDistribution>Optional</TixlDistribution>`.
   Release builds don't bundle it; `Installer/pack-extensions.py` packs it into `TiXL.<Name>.<version>.nupkg` for the
   GitHub release, and the editor installs it into `<settings>/Extensions/<Name>/`.
-- A source (Debug) build skips it unless `TIXL_DEBUG_EXTENSIONS` names it (`;`-separated, or `all`). Its operators then
-  count as "expected missing": graphs keep them, the log mentions them only at debug level.
+- A source (Debug) build skips it unless it is ticked in Settings → Extensions (saved in
+  `<settings>/Extensions/source-build.json`) or `TIXL_DEBUG_EXTENSIONS` names it (`;`-separated, or `all`; overrides
+  the saved choice). Its operators then count as "expected missing": graphs keep them, the log mentions them only at
+  debug level.
 - It can contain operators (`.cs`/`.t3`/`.t3ui` in `Symbols/`), helpers (`Utils/`, `internal`), shaders and assets
   (`Assets/`), native libraries (`dependencies/`), NuGet packages and examples.
 - It can't change anything outside its folder. `Core`, `Editor`, other packages (including `Lib` and `Examples`),
