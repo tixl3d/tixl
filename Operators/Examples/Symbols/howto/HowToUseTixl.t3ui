@@ -19,8 +19,8 @@
       "SymbolName": "Lib.image.fx.stylize.AsciiRender",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 463.84412,
-        "Y": 833.6876
+        "X": 442.57318,
+        "Y": 854.7058
       }
     },
     {
@@ -38,8 +38,8 @@
       "SymbolName": "Lib.render.basic.Text",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 13.844116,
-        "Y": 833.6876
+        "X": 442.57318,
+        "Y": 749.7058
       }
     },
     {
@@ -47,8 +47,8 @@
       "SymbolName": "Lib.image.generate.basic.RenderTarget",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 163.84412,
-        "Y": 833.6876
+        "X": 442.57318,
+        "Y": 784.7058
       }
     },
     {
@@ -56,8 +56,8 @@
       "SymbolName": "Lib.image.fx.blur.Blur",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 313.84412,
-        "Y": 833.6876
+        "X": 442.57318,
+        "Y": 819.7058
       }
     },
     {
@@ -74,8 +74,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 313.84412,
-        "Y": 959.6876
+        "X": 302.57318,
+        "Y": 889.7058
       }
     },
     {
@@ -83,8 +83,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimVec2",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 313.84412,
-        "Y": 916.6876
+        "X": 302.57318,
+        "Y": 924.7058
       }
     }
   ],
@@ -92,8 +92,8 @@
     {
       "OutputId": "c301380c-8fe6-4e3d-af10-9cebd230b0e9"/*TextureOutput*/,
       "Position": {
-        "X": 613.8442,
-        "Y": 833.6876
+        "X": 442.57318,
+        "Y": 959.7058
       }
     }
   ],
@@ -101,6 +101,7 @@
     {
       "Id": "1058504f-053c-4b01-833c-4c5d8d5ea64a",
       "Title": "Creating new operators is easy:\n1. Select [DetectEdges] and...\n2. Press TAB on your keyboard.\n3. Type \"Color...\" and select \n [ColorGrade] by pressing return.",
+      "Label": "Operators...",
       "ParentSectionId": "474e3707-8497-44ea-890b-fc3f1f6b4448",
       "Color": {
         "X": 0.6,
@@ -119,7 +120,8 @@
     },
     {
       "Id": "125f20a8-465e-4758-b8c0-7601c7dc0112",
-      "Title": "This is an operator.\nIf you select it, you see its output \nin the Output-View.",
+      "Title": "If you select it, you see its output in the Output-View.",
+      "Label": "This is an operator.",
       "ParentSectionId": "474e3707-8497-44ea-890b-fc3f1f6b4448",
       "Color": {
         "X": 0.6,
@@ -138,7 +140,7 @@
     },
     {
       "Id": "14288e8d-d885-4a09-a83d-2849fea72054",
-      "Title": "This is just another simple example that is connected to the operator output.",
+      "Label": "This is just another simple example that is connected to the operator output.",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -175,7 +177,7 @@
     },
     {
       "Id": "474e3707-8497-44ea-890b-fc3f1f6b4448",
-      "Title": "1. Creating and connecting operators",
+      "Label": "1. Creating and connecting operators",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -193,7 +195,7 @@
     },
     {
       "Id": "54456a70-93a3-4455-b1e1-a2731d03de39",
-      "Title": "Adjusting parameters with the Parameter Window",
+      "Label": "Adjusting parameters with the Parameter Window",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -229,27 +231,9 @@
       }
     },
     {
-      "Id": "a3cc2028-be91-472c-985d-cb6c707383c1",
-      "Title": "Notice how the breadcrumbs in the top left corner also \nguide you back home...",
-      "ParentSectionId": "df329cf7-1e0e-496a-b91e-592a30ccbbd5",
-      "Color": {
-        "X": 0.6,
-        "Y": 0.6,
-        "Z": 0.6,
-        "W": 1.0
-      },
-      "Position": {
-        "X": -4.627075,
-        "Y": -33.081573
-      },
-      "Size": {
-        "X": 686.1906,
-        "Y": 48.96016
-      }
-    },
-    {
       "Id": "ac1fcac6-637d-474b-8a07-98c92c18ab56",
-      "Title": "Welcome - You made it!\nDouble-clicking on an operator will enter it. This is how you got here.\n\nTry to double-click on the background to get back to the [HomeCanvas].\n",
+      "Title": "Double-clicking on an operator will enter it. This is how you got here.\n\nTry to double-click on the background to get back to the project's **Home Canvas**.\n\nNotice how the breadcrumbs in the top left corner also guide you back home...\n",
+      "Label": "Welcome - You made it!",
       "ParentSectionId": "df329cf7-1e0e-496a-b91e-592a30ccbbd5",
       "Color": {
         "X": 0.6,
@@ -269,6 +253,7 @@
     {
       "Id": "d26f5d4f-5727-4d0f-989b-9fcb19c037e6",
       "Title": "You can create a connection by\ndragging the output of [LoadImage] \nto the Image input of [DetectEdges].\nThen select [DetectEdges] to see \nthe result.",
+      "Label": "Connections...",
       "ParentSectionId": "474e3707-8497-44ea-890b-fc3f1f6b4448",
       "Color": {
         "X": 0.6,
@@ -287,7 +272,8 @@
     },
     {
       "Id": "df329cf7-1e0e-496a-b91e-592a30ccbbd5",
-      "Title": "Tutorial 1 - Basic user interface\n\nYou might also want to have a look at the Tutorial Video shown in the description in the Parameter Window. \nIt will give you a nice overview of the user interface.",
+      "Title": "You might also want to have a look at the Tutorial Video shown in the description in the Parameter Window. \nIt will give you a nice overview of the user interface.",
+      "Label": "Tutorial 1 - Basic user interface",
       "Color": {
         "X": 0.46909162,
         "Y": 0.7340425,
@@ -324,7 +310,7 @@
     },
     {
       "Id": "f5ee65c5-76e7-4242-bdb2-6e6c8ab1cc2a",
-      "Title": "You can...\n\n1. Drag values horizontally to change them.\n2. Click a value to type, e.g., values like \"2.1\" or formulas like \"1.4/3\"\n3. Hover over a value to use the mouse wheel. Try holding Shift (for finer) \n  or ALT (for faster) changes.\n\n",
+      "Title": "You can...\n\n1. Drag values horizontally to change them.\n2. Click a value to type, e.g., values like \"2.1\" or formulas like \"1.4/3\"\n3. Hover over a value to use the mouse wheel. Try holding Shift (for finer) or ALT (for faster) changes.\n\n",
       "ParentSectionId": "54456a70-93a3-4455-b1e1-a2731d03de39",
       "Color": {
         "X": 0.6,
