@@ -15,6 +15,14 @@
       "DefaultValue": 0.2
     },
     {
+      "Id": "da11255e-2ecf-45ac-a727-73370683feed"/*Direction*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 1.0
+      }
+    },
+    {
       "Id": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
       "DefaultValue": 1
     },

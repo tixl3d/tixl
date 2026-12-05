@@ -344,6 +344,36 @@ output. Then set Mode of `[TriangulateGeometry]` to `Fan`.
 - The Stats of `[TriangulateGeometry]` show one primitive per triangle and the
   IsSide primitive attribute has one value per triangle.
 
+## Step: Extrude along an axis and per face
+
+**Action:**
+In the extrude graph, set `Direction` of `[Extrude]` to `(1, 0, 0)`, then to
+`(1, 1, 1)`. Then add a new chain `[CubeGeometry]` -> `[ExtrudeFaces]` (Depth
+0.5) -> `[GeometryToMesh]` -> `[DrawMesh]` and pin the output.
+
+**Expected:**
+- With `Direction` `(1, 0, 0)` the solid extrudes towards +X; with `(1, 1, 1)`
+  it extrudes diagonally. The caps stay flat and perpendicular to `Direction`.
+- The cube becomes a 3D cross: one arm grows out of every face, each 0.5 deep.
+- Set Segments on the `[CubeGeometry]` to 2 and keep `Region` on with
+  `NormalThreshold` at 0: all quads of one cube side form one arm, with walls
+  only around the side's outline instead of between the quads. The far cap of
+  each arm keeps the source grid, so a 2x2 side still shows four quads on top
+  instead of one large N-gon. Turning `Region` off extrudes each quad on its own.
+- With `SourceCap` off and `Region` on, the six arms weld into one connected
+  surface: the source edges are shared instead of duplicated, so the Stats show
+  0 boundary edges.
+- Raise `NormalThreshold` to 15: slightly bent adjacent faces now merge into one
+  region as well; try a curved or displaced mesh.
+- On the cube, 90 merges all six sides into one closed region with no boundary,
+  so the op falls back to extruding the faces one by one.
+- The arms shade correctly from outside, with no inside-out or missing walls.
+- Turning `SourceCap` off on `[ExtrudeFaces]` removes the source cap instead of
+  keeping it in place; the open source rings weld to their neighbours. Turning
+  `EndCap` off leaves the arm open at its tip instead.
+- A zero `Direction` on `[Extrude]` reports a warning and produces the flat caps
+  only.
+
 ## Step: Text as lines
 
 **Action:**
@@ -551,7 +581,7 @@ and set `Depth` to 0.
 **Expected:**
 - `[Extrude]` outputs 2 cap polygons plus one quad per outline segment (12 polygons for a 10-point outline); no
   triangles.
-- Boundary edges 0, non-manifold edges 0, and Volume = outline area × Depth; the solid runs from Z 0 to −Depth.
+- Boundary edges 0, non-manifold edges 0, and Volume = outline area × Depth; the solid runs from Z 0 to +Depth along Direction.
 - Caps stay single N-gons and walls stay quads, so a `[BevelGeometry]` after it bevels whole edges instead of triangle
   edges.
 - `Front`, `Back` and `Sides` off remove the respective faces; `Depth` 0 gives the flat caps only; a `[CubeGeometry]`

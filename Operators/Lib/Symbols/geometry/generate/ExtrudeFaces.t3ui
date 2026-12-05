@@ -1,0 +1,104 @@
+{
+  "FormatVersion": 3,
+  "Id": "64b69f74-aeb3-4775-8fa7-8e676f50a898"/*ExtrudeFaces*/,
+  "Description": "Extrudes every polygon of a Geometry along its own face normal, keeping the source caps as N-gons and the walls as quads.\n\nUnlike [ExtrudeCurves] it does not fill, resolve overlaps, bevel or triangulate. Because every face grows out of its own normal, a cube becomes a 3D cross. With Region on, adjacent faces whose normals differ by less than NormalThreshold are extruded as one region: the walls follow the region outline, the source cap stays one N-gon, and the end cap copies the source faces so a segmented cube face keeps its grid on top. Regions whose outline has holes or pinches keep their faces separate. With Region off every face is extruded on its own. Curves are ignored; use [Extrude] for closed curve outlines. SourceCap keeps the source faces as one cap at their original position; with it off the source rings are welded by position, so adjacent extrusions share their open boundary. EndCap adds the far cap and Sides the walls. Depth 0 keeps the flat caps only. With Segments > 1 the walls are split into rings along the extrusion; GainAndBias places those rings like [LinePoints].\n\nAKA: extrude faces, per-face extrusion, region extrude, 3D cross",
+  "SymbolTags": "192",
+  "InputUis": [
+    {
+      "InputId": "032ecbda-2acb-4c8a-8a9d-dd569b87779c"/*Depth*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Extrusion depth along the face normal, or along the region's average normal when faces merge. 0 keeps the flat caps only."
+    },
+    {
+      "InputId": "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5"/*NormalThreshold*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Maximum angle in degrees between adjacent face normals to extrude them as one region. 0 merges only faces with exactly the same normal; higher values also merge slightly bent faces. Only used when Region is on.",
+      "Min": 0.0,
+      "Max": 180.0,
+      "ClampMin": true,
+      "ClampMax": true
+    },
+    {
+      "InputId": "21db3864-f5b2-4b68-94c9-2a585a32d54e"/*Segments*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Number of wall segments along each extrusion. 1 keeps one quad per side; higher values add rings for deformation or smoother profiles.",
+      "Min": 1,
+      "ClampMin": true
+    },
+    {
+      "InputId": "2d7529ce-dca5-4bc4-a4df-682482ea1ff2"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "Geometry whose polygons are extruded along their face normals. Curves are ignored."
+    },
+    {
+      "InputId": "4a86f5d9-a6cd-4343-8e07-051aaa53d15f"/*EndCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 315.0
+      },
+      "Description": "Generates the cap at the end of the extrusion, Depth along the face or region normal. With Region on, it keeps the topology of the source faces."
+    },
+    {
+      "InputId": "7fde32fa-85c5-4afe-94b8-b544e1571546"/*Sides*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "Description": "Generates the quad walls between the caps, following the outline of each face or region. Only used with Depth > 0."
+    },
+    {
+      "InputId": "88bb2788-b55e-4a22-a3f6-eb83c2eaa1dc"/*GainAndBias*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Distributes the wall segments along Depth like [LinePoints] distributes its points: 0.5/0.5 is even, lower gain clusters segments towards one end and bias shifts the cluster.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "Scale": 0.001,
+      "ClampMin": true,
+      "ClampMax": true,
+      "UseVec2Control": "GainAndBias"
+    },
+    {
+      "InputId": "aba1949d-c4ad-47b7-8624-48f7a4f5be0d"/*Region*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Extrudes adjacent faces as one region. Turn off to extrude every face individually; NormalThreshold is only used while this is on.",
+      "AddPadding": "True"
+    },
+    {
+      "InputId": "cb2d2b98-f070-4817-af43-1b8174267153"/*SourceCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Keeps a cap at the source faces' original position. When off, the source rings are welded by position so adjacent extrusions share their open boundary."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "5519e1de-c1d5-41c3-ad6f-e32e0c7f689d"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

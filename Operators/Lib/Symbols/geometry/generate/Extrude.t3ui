@@ -1,13 +1,13 @@
 {
   "FormatVersion": 3,
   "Id": "29b77355-3eb3-4d56-a75d-6d129c2e684e"/*Extrude*/,
-  "Description": "Extrudes the closed curves of a Geometry straight along -Z into a solid, keeping the caps as N-gons and the walls as quads.\n\nUnlike [ExtrudeCurves] it does not fill, resolve overlaps, bevel or triangulate: every contour becomes one cap polygon, so a shape can be modelled further without its outline being split into triangles. Nested contours become holes by splicing each one into its outline at the closest pair of points, like a keyhole: the part keeps one cap N-gon, the hole is cut correctly, and the two bridge edges carry the IsBridge edge attribute and get no walls. Contours are oriented by nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved, so use [MergeCurves] first. Only closed curves are extruded; open curves and polygons are ignored. Depth 0 keeps the flat caps only. With Segments > 1 the side walls are split along Z into several rings; GainAndBias shifts where those rings sit, using the same curve as [LinePoints]. Caps stay N-gons even with segments, so they can still be beveled or inset; on a shape with holes the keyhole slit of the cap is exposed by the extra rings.\n\nAKA: extrude shape, extrude outlines, solid from curves",
+  "Description": "Extrudes the closed curves of a Geometry along a direction into a solid, keeping the caps as N-gons and the walls as quads.\n\nUnlike [ExtrudeCurves] it does not fill, resolve overlaps, bevel or triangulate: every contour becomes one cap polygon, so a shape can be modelled further without its outline being split into triangles. Nested contours become holes by splicing each one into its outline at the closest pair of points, like a keyhole: the part keeps one cap N-gon, the hole is cut correctly, and the two bridge edges carry the IsBridge edge attribute and get no walls. Contours are oriented by nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved, so use [MergeCurves] first. Only closed curves are extruded; open curves and polygons are ignored; use [ExtrudeFaces] for polygons. Direction sets the extrusion axis and its length is ignored. Depth 0 keeps the flat caps only. With Segments > 1 the side walls are split along the direction into several rings; GainAndBias shifts where those rings sit, using the same curve as [LinePoints]. Caps stay N-gons even with segments, so they can still be beveled or inset; on a shape with holes the keyhole slit of the cap is exposed by the extra rings.\n\nAKA: extrude shape, extrude outlines, solid from curves",
   "InputUis": [
     {
       "InputId": "5722145b-471e-4fa5-95c4-0308b155a096"/*Tolerance*/,
       "Position": {
         "X": 0.0,
-        "Y": 90.0
+        "Y": 135.0
       },
       "Description": "Maximum deviation when flattening curves into straight segments. Smaller values give smoother outlines and more walls.",
       "Scale": 1E-05,
@@ -17,9 +17,9 @@
       "InputId": "5be214cd-c690-406d-b5bc-32dd1e36d56f"/*Back*/,
       "Position": {
         "X": 0.0,
-        "Y": 180.0
+        "Y": 225.0
       },
-      "Description": "Generates the back cap, Depth below the front."
+      "Description": "Generates the back cap, Depth away along Direction."
     },
     {
       "InputId": "6256a7bd-bd12-4d43-a5f2-21d0c674e225"/*Depth*/,
@@ -27,13 +27,23 @@
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "Extrusion depth along -Z. 0 extrudes the flat caps only."
+      "Description": "Extrusion depth along Direction. 0 extrudes the flat caps only."
+    },
+    {
+      "InputId": "da11255e-2ecf-45ac-a727-73370683feed"/*Direction*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Direction the closed curves are extruded along; its length is ignored. The default (0, 0, 1) extrudes towards +Z.",
+      "Min": -1.0,
+      "Max": 1.0
     },
     {
       "InputId": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
       "Position": {
         "X": 0.0,
-        "Y": 270.0
+        "Y": 315.0
       },
       "Description": "Number of wall segments along the extrusion. 1 keeps one quad per side; higher values add rings for deformation or smoother profiles.",
       "Min": 1.0,
@@ -43,7 +53,7 @@
       "InputId": "7a4c1e93-5d28-4b06-9f71-3e8a2c5d0b46"/*GainAndBias*/,
       "Position": {
         "X": 0.0,
-        "Y": 315.0
+        "Y": 360.0
       },
       "Description": "Distributes the wall segments along Depth like [LinePoints] distributes its points: 0.5/0.5 is even, lower gain clusters segments towards one end and bias shifts the cluster."
     },
@@ -59,7 +69,7 @@
       "InputId": "d827b3e9-301b-4024-9ee4-7ea3f7a1a69f"/*Front*/,
       "Position": {
         "X": 0.0,
-        "Y": 135.0
+        "Y": 180.0
       },
       "Description": "Generates the front cap at the input curves' positions."
     },
@@ -67,7 +77,7 @@
       "InputId": "f3d1bfbd-349b-494a-b5a3-4ce8583c45fb"/*Sides*/,
       "Position": {
         "X": 0.0,
-        "Y": 225.0
+        "Y": 270.0
       },
       "Description": "Generates the quad walls between the caps. Only used with Depth > 0."
     }

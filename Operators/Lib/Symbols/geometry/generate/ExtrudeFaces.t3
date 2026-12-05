@@ -1,0 +1,47 @@
+{
+  "FormatVersion": 3,
+  "Id": "64b69f74-aeb3-4775-8fa7-8e676f50a898"/*ExtrudeFaces*/,
+  "Inputs": [
+    {
+      "Id": "032ecbda-2acb-4c8a-8a9d-dd569b87779c"/*Depth*/,
+      "DefaultValue": 0.2
+    },
+    {
+      "Id": "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5"/*NormalThreshold*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "21db3864-f5b2-4b68-94c9-2a585a32d54e"/*Segments*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "2d7529ce-dca5-4bc4-a4df-682482ea1ff2"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "4a86f5d9-a6cd-4343-8e07-051aaa53d15f"/*EndCap*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "7fde32fa-85c5-4afe-94b8-b544e1571546"/*Sides*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "88bb2788-b55e-4a22-a3f6-eb83c2eaa1dc"/*GainAndBias*/,
+      "DefaultValue": {
+        "X": 0.5,
+        "Y": 0.5
+      }
+    },
+    {
+      "Id": "aba1949d-c4ad-47b7-8624-48f7a4f5be0d"/*Region*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "cb2d2b98-f070-4817-af43-1b8174267153"/*SourceCap*/,
+      "DefaultValue": true
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}
