@@ -643,7 +643,7 @@ internal static class FormInputs
             var drawList = ImGui.GetWindowDrawList();
             var minPos = ImGui.GetItemRectMin();
             var maxPos = ImGui.GetItemRectMax();
-            drawList.PushClipRect(minPos, maxPos);
+            drawList.PushClipRect(minPos, maxPos, true);
             drawList.AddText(minPos + new Vector2(8, 3) * T3Ui.UiScaleFactor, UiColors.ForegroundFull.Fade(0.25f),
                 placeHolder);
             drawList.PopClipRect();
@@ -723,7 +723,7 @@ internal static class FormInputs
             var drawList = ImGui.GetWindowDrawList();
             var minPos = ImGui.GetItemRectMin();
             var maxPos = ImGui.GetItemRectMax();
-            drawList.PushClipRect(minPos, maxPos);
+            drawList.PushClipRect(minPos, maxPos, true);
             drawList.AddText(minPos + new Vector2(8, 3) * T3Ui.UiScaleFactor, UiColors.ForegroundFull.Fade(0.25f),
                 placeHolder);
             drawList.PopClipRect();
@@ -777,7 +777,7 @@ internal static class FormInputs
             var drawList = ImGui.GetWindowDrawList();
             var minPos = ImGui.GetItemRectMin();
             var maxPos = ImGui.GetItemRectMax();
-            drawList.PushClipRect(minPos, maxPos);
+            drawList.PushClipRect(minPos, maxPos, true);
             drawList.AddText(minPos + new Vector2(8, 3), UiColors.ForegroundFull.Fade(0.25f), placeHolder);
             drawList.PopClipRect();
         }
