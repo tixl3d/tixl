@@ -91,6 +91,7 @@ internal sealed class GraphWindow : Windows.Window
         {
             ProjectSession.TryLoad(project.Package, out session);
             LastOpenProject.Remember(project.Package);
+            ProjectListOrder.RecordOpened(project.Package);
         }
 
         ProjectView = UserSettings.Config.GraphStyle == UserSettings.GraphStyles.Magnetic

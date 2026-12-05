@@ -6,6 +6,10 @@ A project is a folder with a `.csproj` file that holds your operators (`Symbols/
 
 Use **Add Project...** to create a new one. The gear icon next to it opens the project settings.
 
+## Groups
+
+The projects you opened or saved last are listed first. To keep projects you rarely need out of the way, put them into groups: right-click a project → **Move to Group** → **New Group...**, type a name and press Enter. Click a group header to collapse or expand it, drag it to reorder the groups, and right-click it to rename or delete it. Deleting a group keeps its projects; they move back to the top of the list. You can also drag a project onto a group header.
+
 ## Loading
 
 Right-click a project, or click the gear icon on its row, for its options. Click a project to load and open it. Loading compiles the project and can take a moment; projects marked **(loaded)** switch instantly. To save GPU memory, only the few most recently shown projects stay loaded (see **Keep Projects Loaded** in the settings). Right-click → **Unload Project** frees one manually.

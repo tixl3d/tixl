@@ -6,6 +6,7 @@ using T3.Core.Animation;
 using T3.Core.IO;
 using T3.Core.Settings;
 using T3.Editor.Compilation;
+using T3.Editor.Gui.Hub;
 using T3.Editor.Gui.Windows;
 using T3.Editor.Gui.Windows.RenderExport;
 using T3.Editor.Gui.Windows.TimeLine;
@@ -100,6 +101,12 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
         public List<string> ProjectDirectories = [];
         public bool EnableUsbProjectDetection = true;
         public bool ReopenLastProjectOnStartup = true;
+
+        /// <summary>Sections of the project list in display order. Projects in none of them are listed first.</summary>
+        public List<ProjectGroup> ProjectGroups = [];
+
+        /// <summary>When the user last opened each project (UTC), keyed by package id. The project list shows recently used projects first.</summary>
+        public Dictionary<Guid, DateTime> ProjectOpenTimes = new();
 
         /// <summary>Projects switched away from stay loaded for a quick return; older ones are unloaded.</summary>
         public int KeepLoadedProjectCount = 3;
