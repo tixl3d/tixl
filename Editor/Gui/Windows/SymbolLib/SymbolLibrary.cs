@@ -1064,8 +1064,24 @@ internal sealed class SymbolLibrary : Window
                                                  List<Guid> symbolSet)
     {
         var activated = false;
+        if (symbolSet.Count == 0 && string.IsNullOrEmpty(emptySetTitle))
+            return activated;
+
         ImGui.PushID(icon.ToString());
-        ImGui.SameLine(x, 10);
+
+        // Badges align in columns, but a long name or deep nesting pushes them right instead of overlapping.
+        var columnX = x * T3Ui.UiScaleFactor;
+        var spacing = 10 * T3Ui.UiScaleFactor;
+        var previousItemEndX = ImGui.GetItemRectMax().X - ImGui.GetWindowPos().X + ImGui.GetScrollX();
+        if (previousItemEndX > columnX)
+        {
+            ImGui.SameLine(0, spacing);
+        }
+        else
+        {
+            ImGui.SameLine(columnX, spacing);
+        }
+
         if (symbolSet.Count > 0)
         {
             icon.DrawAtCursor();
