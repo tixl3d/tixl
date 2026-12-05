@@ -1614,13 +1614,17 @@ internal sealed partial class MagGraphView
     private const float SmartTitleFadeInEndZoom = 1f;
 
     /// <summary>
-    /// The font's size at a UI scale of 1. Node and section geometry is in canvas units and ignores the UI scale, so
-    /// text drawn inside them must ignore it too, or labels, smart titles and inputs lose their proportions.
+    /// The font's size without the user's UI scale setting, but still with the display scale. Node and section geometry
+    /// ignores that setting, so text drawn inside them must ignore it too, or labels, smart titles and inputs lose their
+    /// proportions.
     /// </summary>
     private static float GetGraphFontSize(ImFontPtr font)
     {
-        return font.FontSize / T3Ui.UiScaleFactor;
+        return font.FontSize / UserSettings.Config.UiScaleFactor;
     }
+
+    /** <see cref="T3Ui.UiScaleFactor"/> without the user's UI scale setting: the display and platform scale only. */
+    private static float GraphTextLayoutScale => T3Ui.UiScaleFactor / UserSettings.Config.UiScaleFactor;
 
     /// <summary>Draws the smart title, cut with an ellipsis where it doesn't fit the node.</summary>
     private static void DrawSmartTitle(ImDrawListPtr drawList, MagGraphItem item, string text, ImFontPtr font, float fontSize,

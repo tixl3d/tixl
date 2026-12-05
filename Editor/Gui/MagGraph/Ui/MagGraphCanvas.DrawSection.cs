@@ -1,9 +1,11 @@
 using ImGuiNET;
+using T3.Core.DataTypes.Vector;
 using T3.Core.Utils;
 using T3.Editor.Gui.MagGraph.Interaction;
 using T3.Editor.Gui.MagGraph.Model;
 using T3.Editor.Gui.MagGraph.States;
 using T3.Editor.Gui.Styling;
+using T3.Editor.Gui.Styling.Markdown;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.UiModel;
 using T3.Editor.UiModel.Commands;
@@ -96,9 +98,9 @@ internal sealed partial class MagGraphView
 
         // Collapse toggle - scaled with the title font, with a clickable minimum when zoomed out.
         // Emitted before header and resize handles so it wins their overlap zones.
-        var toggleSize = MathF.Max(titleFontSize, 13);
+        var toggleSize = MathF.Max(titleFontSize, 13 * GraphTextLayoutScale);
         {
-            var togglePos = pMin + new Vector2(4, 3);
+            var togglePos = pMin + new Vector2(4, 3) * GraphTextLayoutScale;
             ImGui.SetCursorScreenPos(togglePos);
             if (ImGui.InvisibleButton("##collapse", new Vector2(toggleSize, toggleSize)))
             {
@@ -200,44 +202,68 @@ internal sealed partial class MagGraphView
         // Label and description
         if (context.ActiveSectionId != magSection.Id || context.StateMachine.CurrentState != GraphStates.RenameSection)
         {
-            var labelHeight = 25f;
+            var labelHeight = 25f * GraphTextLayoutScale;
             {
                 if (!string.IsNullOrEmpty(section.Label))
                 {
                     var fade = MathUtils.SmootherStep(0.1f, 0.2f, canvasScale) * 0.8f * _context.GraphOpacity;
                     drawList.AddText(Fonts.FontLarge,
                                      titleFontSize,
-                                     pMin + new Vector2(toggleSize + 8, 3),
+                                     pMin + new Vector2(toggleSize + 8 * GraphTextLayoutScale, 3 * GraphTextLayoutScale),
                                      ColorVariations.OperatorLabel.Apply(section.Color.Fade(fade)),
                                      section.Label);
                     labelHeight = titleFontSize;
                 }
             }
 
-            if (!string.IsNullOrEmpty(section.Title))
+            var descriptionFade = MathUtils.SmootherStep(0.25f, 0.6f, canvasScale) * 0.8f;
+            if (!string.IsNullOrEmpty(section.Title) && descriptionFade > 0.01f)
             {
-                var font = section.Title.StartsWith("# ") ? Fonts.FontLarge : Fonts.FontNormal;
-                drawList.PushClipRect(pMin, pMax, true);
-                var labelPos = pMin + new Vector2(8, 8 + labelHeight);
+                var labelPos = pMin + new Vector2(8, 8) * GraphTextLayoutScale + new Vector2(0, labelHeight);
+                var wrapWidth = pMax.X - labelPos.X - 8 * GraphTextLayoutScale;
+                if (wrapWidth > 0)
+                {
+                    // Shrinks with the canvas when zoomed out, like node labels; held at text size when zoomed in.
+                    var textScale = GetGraphFontSize(Fonts.FontNormal) * MathF.Min(canvasScale, 1) / Fonts.FontNormal.FontSize;
 
-                var fade = MathUtils.SmootherStep(0.25f, 0.6f, canvasScale) * 0.8f;
-                var graphFontSize = GetGraphFontSize(font);
-                var fontSize = canvasScale > 1
-                                   ? graphFontSize
-                                   : canvasScale > Fonts.FontSmall.Scale / Fonts.FontNormal.Scale
-                                       ? graphFontSize
-                                       : graphFontSize * canvasScale;
-                drawList.AddText(font,
-                                 fontSize,
-                                 labelPos,
-                                 ColorVariations.OperatorLabel.Apply(section.Color.Fade(fade)),
-                                 section.Title);
-                drawList.PopClipRect();
+                    // ImGui.PopClipRect resets the window's clip rect, which also clips item hovering, to the draw
+                    // list's top rect. With the section clip still pushed, every node drawn later would stay clipped
+                    // to this section and ignore clicks, so ImGui takes over the section clip for the description.
+                    drawList.PopClipRect();
+                    ImGui.PushClipRect(pMin, pMax, true);
+                    ImGui.PushStyleVar(ImGuiStyleVar.Alpha, ImGui.GetStyle().Alpha * descriptionFade);
+                    ImGui.SetCursorScreenPos(labelPos);
+                    GetSectionDescriptionView(section).Draw(section.Title,
+                                                            onOperatorRef: static op => MarkdownOperatorLinks.HandleOperatorRef(op),
+                                                            operatorColor: MarkdownOperatorLinks.GetOperatorColor,
+                                                            wrapWidthPx: wrapWidth,
+                                                            textScale: textScale);
+                    ImGui.PopStyleVar();
+                    ImGui.PopClipRect();
+                    drawList.PushClipRect(pMin, pMax, true);
+                }
             }
         }
 
         drawList.PopClipRect();
         ImGui.PopID(); // outer per-section PushID
+    }
+
+    /** Each section keeps its own view, because a view caches the layout of the last text it drew. */
+    private static MarkdownView GetSectionDescriptionView(Section section)
+    {
+        var bodyColor = ColorVariations.OperatorLabel.Apply(section.Color);
+        if (_sectionDescriptionViews.TryGetValue(section.Id, out var entry) && entry.BodyColor.Rgba == bodyColor.Rgba)
+            return entry.View;
+
+        var view = new MarkdownView(new MarkdownView.Options
+                                        {
+                                            BodyColor = bodyColor,
+                                            // Descriptions were plain text before, where each newline started a new line.
+                                            HardLineBreaks = true,
+                                        });
+        _sectionDescriptionViews[section.Id] = (view, bodyColor);
+        return view;
     }
 
     /// <summary>
@@ -287,4 +313,6 @@ internal sealed partial class MagGraphView
         context.ActiveSectionId = magSection.Id;
         context.StateMachine.SetState(GraphStates.ResizeSection, context);
     }
+
+    private static readonly Dictionary<Guid, (MarkdownView View, Color BodyColor)> _sectionDescriptionViews = new();
 }

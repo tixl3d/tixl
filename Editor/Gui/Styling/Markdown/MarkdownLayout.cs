@@ -10,7 +10,8 @@ namespace T3.Editor.Gui.Styling.Markdown;
 /// </summary>
 internal static class MarkdownLayout
 {
-    public static void Build(ParsedDoc doc, LayoutResult result, in MarkdownView.Options opt, float wrapWidthPx)
+    /// <param name="scale">Pixel scale for indents and spacing: the UI scale times any text scale.</param>
+    public static void Build(ParsedDoc doc, LayoutResult result, in MarkdownView.Options opt, float wrapWidthPx, float scale)
     {
         result.Reset();
 
@@ -21,7 +22,6 @@ internal static class MarkdownLayout
             result.Urls.Add(doc.Source.Substring(s.Start, s.Length));
         }
 
-        var scale = T3Ui.UiScaleFactor;
         var indentPx = opt.IndentPx > 0 ? opt.IndentPx * scale : 14f * scale;
         var markerPx = 16f * scale;
 

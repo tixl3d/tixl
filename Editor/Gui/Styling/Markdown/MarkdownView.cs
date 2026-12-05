@@ -66,6 +66,9 @@ internal sealed class MarkdownView
         /// </summary>
         public bool MutedBodyText { get; set; }
 
+        /// <summary>Overrides the body text color, e.g. to tint text by the color of the element it belongs to.</summary>
+        public Color? BodyColor { get; set; }
+
         /// <summary>
         /// Mark bold, italic and code spans by color instead of font, keeping the body font throughout.
         /// For large body fonts (e.g. <see cref="Fonts.FontLarge"/>) where the bold and code fonts would
@@ -82,11 +85,13 @@ internal sealed class MarkdownView
     /// <param name="wrapWidthPx">When &gt; 0, overrides both <see cref="Options.WrapWidthPx"/> and the
     /// content-region default with a fixed wrap width. Use this inside auto-resizing windows (tooltips) where
     /// the live content region briefly fluctuates with a transient scrollbar and would otherwise reflow.</param>
+    /// <param name="textScale">Scales text and spacing relative to the UI size, e.g. to follow a canvas zoom.</param>
     public void Draw(string markdown,
                      UrlClicked? onUrl = null,
                      OperatorRefRendered? onOperatorRef = null,
                      OperatorRefColor? operatorColor = null,
-                     float wrapWidthPx = 0)
+                     float wrapWidthPx = 0,
+                     float textScale = 1)
     {
         if (string.IsNullOrEmpty(markdown))
             return;
@@ -102,35 +107,42 @@ internal sealed class MarkdownView
         if (availableWrap < 32f)
             availableWrap = 32f;
 
-        var scale = T3Ui.UiScaleFactor;
+        var scale = T3Ui.UiScaleFactor * textScale;
+
+        // The window font scale makes measuring and drawing use the scaled font size.
+        var isTextScaled = Math.Abs(textScale - 1) > 0.0001f;
+        if (isTextScaled)
+            ImGui.SetWindowFontScale(textScale);
 
         if (!ReferenceEquals(_cachedSource, markdown)
             || Math.Abs(_cachedWrap - availableWrap) > 0.5f
             || Math.Abs(_cachedScale - scale) > 0.001f)
         {
-            Rebuild(markdown, availableWrap);
+            Rebuild(markdown, availableWrap, scale);
             _cachedSource = markdown;
             _cachedWrap = availableWrap;
             _cachedScale = scale;
         }
 
-        Render(onUrl, onOperatorRef);
+        Render(onUrl, onOperatorRef, scale);
+
+        if (isTextScaled)
+            ImGui.SetWindowFontScale(1);
     }
 
-    private void Rebuild(string source, float wrapWidthPx)
+    private void Rebuild(string source, float wrapWidthPx, float scale)
     {
         MarkdownParser.Parse(source, _parsed, _options.HardLineBreaks);
-        MarkdownLayout.Build(_parsed, _layout, _options, wrapWidthPx);
+        MarkdownLayout.Build(_parsed, _layout, _options, wrapWidthPx, scale);
     }
 
-    private void Render(UrlClicked? onUrl, OperatorRefRendered? onOperatorRef)
+    private void Render(UrlClicked? onUrl, OperatorRefRendered? onOperatorRef, float scale)
     {
         // Scope item ids to this view: several views can share a window (e.g. the operator help's
         // description and parameter views), and fragment indices repeat across them.
         ImGui.PushID(GetHashCode());
 
         var origin = ImGui.GetCursorPos();
-        var scale = T3Ui.UiScaleFactor;
         var indentPx = _options.IndentPx > 0 ? _options.IndentPx * scale : 14f * scale;
         var markerPx = 16f * scale;
 
@@ -180,7 +192,7 @@ internal sealed class MarkdownView
             var centerY = (xGlyph.Y0 + xGlyph.Y1) * 0.5f * glyphScale;
             var radius = ImGui.GetFontSize() * 0.13f;
             var topLeft = ImGui.GetCursorScreenPos();
-            ImGui.GetWindowDrawList().AddCircleFilled(new Vector2(topLeft.X + radius + 2 * T3Ui.UiScaleFactor,
+            ImGui.GetWindowDrawList().AddCircleFilled(new Vector2(topLeft.X + radius + 2 * _cachedScale,
                                                                   topLeft.Y + centerY),
                                                       radius,
                                                       UiColors.TextMuted);
@@ -296,7 +308,7 @@ internal sealed class MarkdownView
             ImGui.PushFont(OpRefFont);
             fontPushed = true;
 
-            var padX = OpRefPaddingX * T3Ui.UiScaleFactor;
+            var padX = OpRefPaddingX * _cachedScale;
             opRefTopLeft = ImGui.GetCursorScreenPos();
             opRefSize = ImGui.CalcTextSize(fragment.Text) + new Vector2(2 * padX, 0);
 
@@ -312,7 +324,7 @@ internal sealed class MarkdownView
                 ImGui.GetWindowDrawList().AddRectFilled(opRefTopLeft,
                                                         opRefTopLeft + opRefSize,
                                                         background,
-                                                        3 * T3Ui.UiScaleFactor);
+                                                        3 * _cachedScale);
                 opColor = ColorVariations.OperatorLabel.Apply(opColor);
             }
 
@@ -377,11 +389,12 @@ internal sealed class MarkdownView
                   };
     }
 
-    private Color BodyColor => _options.ColorOnlyInlineStyles
-                                   ? UiColors.ForegroundFull.Fade(0.7f)
-                                   : _options.MutedBodyText
-                                       ? UiColors.TextMuted
-                                       : UiColors.Text;
+    private Color BodyColor => _options.BodyColor
+                               ?? (_options.ColorOnlyInlineStyles
+                                       ? UiColors.ForegroundFull.Fade(0.7f)
+                                       : _options.MutedBodyText
+                                           ? UiColors.TextMuted
+                                           : UiColors.Text);
 
     private ImFontPtr BodyFont
     {
