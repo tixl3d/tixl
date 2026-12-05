@@ -129,17 +129,18 @@
       "docFile": "references/topics/ui/UserProject.md",
       "ns": "ui"
     },
-    "ui:PackageProperties": {
-      "term": "Package Properties",
+    "ui:ProjectProperties": {
+      "term": "Project Properties",
       "parent": null,
       "synonyms": [
         "Dependencies",
-        "Package Dependencies"
+        "Project Dependencies",
+        "Package Properties"
       ],
       "classes": [
-        "PackagePropertiesDialog"
+        "ProjectPropertiesDialog"
       ],
-      "docFile": "references/topics/ui/PackageProperties.md",
+      "docFile": "references/topics/ui/ProjectProperties.md",
       "ns": "ui"
     },
     "ui:Asset": {

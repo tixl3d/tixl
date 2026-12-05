@@ -230,7 +230,7 @@ public static partial class T3Ui
     internal static readonly ShareProjectDialog ShareProjectDialog = new();
     internal static readonly RestoreBackupDialog RestoreBackupDialog = new();
     internal static readonly RenameProjectDialog RenameProjectDialog = new();
-    internal static readonly PackagePropertiesDialog PackagePropertiesDialog = new();
+    internal static readonly ProjectPropertiesDialog ProjectPropertiesDialog = new();
     private static readonly CouldNotLoadProjectDialog _couldNotLoadProjectDialog = new();
     private static readonly MissingOperatorsDialog _missingOperatorsDialog = new();
     private static readonly SendCrashReportsDialog _sendCrashReportsDialog = new();

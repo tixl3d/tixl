@@ -71,15 +71,18 @@ Without the extension those parts of the examples stay empty.
 
 ## Declaring what your project needs
 
-If your project uses operators from other packages, for example scenes from *Demos by Still and WAKE* or helpers from
-*Examples by pixtur*, declare them: right-click the project in the project list and choose **Package Properties...**.
+If your project uses operators from other projects or extensions, for example scenes from *Demos by Still and WAKE*
+or helpers from *Examples by pixtur*, declare them: right-click the project in the project list and choose
+**Properties...**.
 
-- **Dependencies** lists the declared packages with the lowest version your project works with. A checkmark means it
-  is loaded; a warning means it is missing or older than required.
-- Packages your operators use but you haven't declared are listed below with a **+** button. **Add dependency...**
-  adds any other loaded package. Lib and Types are always available and never need declaring.
-- The same dialog edits the title, description, licence and extension id that **Share Project** and the extension
-  list show. Set the extension id (`<owner>.<Name>`) once before sharing: other projects refer to yours by it.
+- **Dependencies** lists what you declared, with the lowest version your project works with. A checkmark means it is
+  loaded; a warning means it is missing or older than required.
+- Projects and extensions your operators use but you haven't declared are listed under *Used but not declared*, with a
+  **+** button. **Add...** declares any other loaded project or extension. Everything that ships with TiXL is always
+  available and never needs declaring.
+- The same dialog edits the title (also shown in the project list), description, licence and extension id that
+  **Share Project** and the extension list show. Set the extension id (`<owner>.<Name>`) once before sharing: other
+  projects refer to yours by it.
 
 A declaration doesn't change which operators your project can use. It tells TiXL what to check: when you open the
 project, missing or outdated dependencies are logged and shown under the project's name in the list. **Share Project**

@@ -61,7 +61,7 @@ Restart the editor.
 ## Step: Share export carries the props file
 
 **Action:**
-Run `Share Project...` on the migrated project and inspect the resulting `.nupkg` as a zip.
+Run `Share...` on the migrated project and inspect the resulting `.nupkg` as a zip.
 
 **Expected:**
 - The archive root contains `Directory.Build.props` next to the `.csproj`, so a hand-unpacked

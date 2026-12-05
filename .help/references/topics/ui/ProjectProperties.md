@@ -1,0 +1,3 @@
+What describes a project as a whole: its title, description, licence and extension id, and the other projects and extensions it depends on. Open it with a right-click on the project in the [ui:ProjectPanel|project list] → **Properties...**. The title, when set, is also the project's name in the list.
+
+Declared dependencies are checked when the project opens: missing or outdated ones are logged and shown under the project's name. Projects and extensions whose operators are used without being declared are listed with a **+** to add them. Everything that ships with TiXL is always available and never needs declaring. **Share Project** writes the dependencies into the shared file.

@@ -178,8 +178,8 @@ internal static class ProjectPackageExporter
             var isSharedPackage = package.IsReadOnly || package is EditableSymbolProject { IsBuiltIn: true };
             if (!isSharedPackage && !PackageDependencies.IsDeclared(declared, package))
             {
-                crossProjectReferences.Add($"{usageCounts[package]} operators from project \"{package.DisplayName}\", "
-                                           + "which is not declared as a dependency in Package Properties");
+                var count = usageCounts[package];
+                crossProjectReferences.Add($"{PackageDependencies.GetTitle(package)}: {count} {(count == 1 ? "symbol" : "symbols")} used, not declared");
                 continue;
             }
 

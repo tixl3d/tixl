@@ -136,10 +136,10 @@ internal sealed class ShareProjectDialog : ModalDialog
                 }
 
                 FormInputs.SetCursorToParameterEdit();
-                if (ImGui.Button("Package Properties..."))
+                if (ImGui.Button("Project Properties..."))
                 {
                     ImGui.CloseCurrentPopup();
-                    T3Ui.PackagePropertiesDialog.ShowNextFrame(analysis.Project);
+                    T3Ui.ProjectPropertiesDialog.ShowNextFrame(analysis.Project);
                 }
             }
 

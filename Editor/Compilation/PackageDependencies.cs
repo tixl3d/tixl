@@ -2,7 +2,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using T3.Core.Model;
-using T3.Core.Settings;
 using T3.Editor.ExtensionPackages;
 using T3.Editor.UiModel;
 
@@ -30,9 +29,17 @@ internal static class PackageDependencies
 
     internal readonly record struct Resolution(PackageDependency Dependency, Status Status, SymbolPackage? Package, Version? LoadedVersion);
 
-    /** Lib and Types are always loaded, so projects use them without declaring them. */
+    /// <summary>
+    /// Packages that ship with every TiXL install (Lib, Types, Examples, Io, ...) are always loaded, so projects use
+    /// them without declaring them. Optional packages, installed as extensions in releases, are not.
+    /// </summary>
     internal static bool IsImplicit(SymbolPackage package)
-        => package.Name is FileLocations.LibPackageName or FileLocations.TypesPackageName;
+    {
+        if (package is EditableSymbolProject project)
+            return project.IsBuiltIn && !OptionalPackagesInSourceBuilds.IsOptional(project.Folder);
+
+        return !InstalledExtensions.ContainsPackageFolder(package.Folder) && !OptionalPackagesInSourceBuilds.IsOptional(package.Folder);
+    }
 
     /// <summary>
     /// The id dependencies use for a loaded package: the extension id of an editable project, the registry id of an
@@ -64,7 +71,7 @@ internal static class PackageDependencies
     internal static string GetTitle(SymbolPackage package)
     {
         if (package is EditableSymbolProject project)
-            return project.CsProjectFile.GetPackageProperty(PropertyType.Title) ?? project.CsProjectFile.Name;
+            return project.CsProjectFile.Title ?? project.CsProjectFile.Name;
 
         if (TryGetInstalledExtension(package, out var installed) && !string.IsNullOrWhiteSpace(installed.Title))
             return installed.Title;
@@ -121,12 +128,13 @@ internal static class PackageDependencies
     }
 
     /// <summary>
-    /// Counts the child operators of the project's symbols per package they come from, the project itself excluded
+    /// Counts the distinct symbols of other packages that the project's symbols use as children, per package
     /// (restricted to <paramref name="keptSymbolIds"/> when set). Walks every symbol: call it on demand, not per frame.
     /// </summary>
     internal static void CollectUsedPackages(EditableSymbolProject project, HashSet<Guid>? keptSymbolIds,
-                                             Dictionary<SymbolPackage, int> usageCounts)
+                                             Dictionary<SymbolPackage, int> usedSymbolCounts)
     {
+        var countedSymbolIds = new HashSet<Guid>();
         foreach (var symbol in project.Symbols.Values)
         {
             if (keptSymbolIds != null && !keptSymbolIds.Contains(symbol.Id))
@@ -135,10 +143,10 @@ internal static class PackageDependencies
             foreach (var child in symbol.Children.Values)
             {
                 var childPackage = child.Symbol.SymbolPackage;
-                if (childPackage == project)
+                if (childPackage == project || !countedSymbolIds.Add(child.Symbol.Id))
                     continue;
 
-                usageCounts[childPackage] = usageCounts.TryGetValue(childPackage, out var count) ? count + 1 : 1;
+                usedSymbolCounts[childPackage] = usedSymbolCounts.TryGetValue(childPackage, out var count) ? count + 1 : 1;
             }
         }
     }

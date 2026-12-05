@@ -237,6 +237,21 @@ TiXL's editor is Dear ImGui plus custom widgets, rendered every frame at the out
 - On the MagGraph canvas or any zoomable surface, combine factors in this order: `value / T3Ui.UiScaleFactor * CanvasScale` — UI-scale first, then canvas zoom.
 - Threshold-cull expensive detail at low zoom. MagGraph skips labels below `CanvasScale 0.25f`, thumbnails below `0.2f`, etc.
 
+### Vertical alignment on a line or row
+
+Items that share a line drift vertically unless they are aligned on purpose, and the maintainer spots it at once.
+Check every line that mixes widgets, text, fonts or icons:
+
+- After `ImGui.SameLine()` the cursor sits at the top of the line, without frame padding. Text next to a framed
+  widget (button, input, combo) needs `ImGui.AlignTextToFramePadding()` first.
+- Widgets that center their own label in the frame height (the `FormInputs` checkbox) need text that follows them
+  placed on that label's baseline.
+- Text in a different font on the same line is aligned by **baseline**, not by top or center:
+  `top = otherTop + otherFont.Ascent - font.Ascent` (see `GraphTitleAndBreadCrumbs`).
+- In draw-list rows of fixed height, center icons with `(rowHeight - Icons.FontSize) / 2` and text with
+  `(rowHeight - font.FontSize) / 2`, then floor. For lists, reuse `FormInputs.ListRowHeight` and
+  `FormInputs.DrawListRowBackground` (Output Setup patch table, Project Properties dependencies).
+
 ### Pixel alignment
 
 **Anything with straight, axis-aligned edges is drawn on whole pixels.** Rectangles, their strokes, grids,
@@ -330,6 +345,16 @@ from the theme: wrong padding, no checkmark column, mismatched fonts).
   callback as a **static method group**, not a lambda, whenever the menu body
   reads only static state — a capturing lambda allocates a closure each frame.
   Reach for a lambda only when the menu genuinely needs per-instance locals.
+
+### User-facing terms: project, composition, package
+
+- **Project** is what users have: a folder of operators and assets in the project list. Say "project" in UI text,
+  help and tooltips.
+- **Package** and **extension** are integration details. Use them only where a project is shared or installed as an
+  extension (Share Project, Settings > Extensions, the registry), never for everyday project features.
+- **Composition** is the operator a graph is showing. Settings stored on it (BPM, soundtrack, recording, export) are
+  *Composition Settings*, not project settings. Code names follow the same split (`CompositionSettings`,
+  `EditableSymbolProject`); `SymbolPackage` stays the internal base type.
 
 ### Menu and command labels
 

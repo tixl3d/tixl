@@ -72,10 +72,10 @@ classes: Instance
 id: UserProject
 classes: EditableSymbolProject
 
-## Package Properties
-id: PackageProperties
-synonyms: Dependencies, Package Dependencies
-classes: PackagePropertiesDialog
+## Project Properties
+id: ProjectProperties
+synonyms: Dependencies, Project Dependencies, Package Properties
+classes: ProjectPropertiesDialog
 
 ## Asset
 id: Asset

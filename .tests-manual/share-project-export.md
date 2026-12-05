@@ -18,12 +18,12 @@ archive's contents.
 
 **Action:**
 In the Hub's Projects panel, right-click one of your own projects and choose
-`Share Project...`.
+`Share...`.
 
 **Expected:**
 - The "Share project" dialog opens, showing the project name.
 - A folder field is prefilled (defaults to the Desktop).
-- Built-in packages (Lib, Types, Examples) do not offer `Share Project...` in
+- Built-in packages (Lib, Types, Examples) do not offer `Share...` in
   their context menu.
 
 ## Step: Checking the opt-in reduction toggles
@@ -79,7 +79,7 @@ Unzip the archive into a new folder inside your TiXL projects directory
 
 **Action:**
 In a project that uses an operator from *another* of your own projects, open
-`Share Project...`.
+`Share...`.
 
 **Expected:**
 - The dialog shows a red note listing which operators reference the other

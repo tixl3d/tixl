@@ -172,7 +172,7 @@ internal static class ProjectsPanel
                              hasCorruptFiles ? UiColors.StatusAttention : UiColors.BackgroundActive, 2);
         }
 
-        var rootName = package.RootNamespace.Split(".")[^1];
+        var rootName = editableProject?.CsProjectFile.Title ?? package.RootNamespace.Split(".")[^1];
         if (isOpened)
             rootName += " (loaded)";
 
@@ -223,7 +223,7 @@ internal static class ProjectsPanel
             ImGui.TextColored(UiColors.StatusAttention, "Declared dependencies that are missing or too old:");
             foreach (var problem in dependencyProblems)
                 ImGui.TextUnformatted(problem.Dependency.Id);
-            ImGui.TextColored(UiColors.TextMuted, "Right-click > Package Properties... to review them.");
+            ImGui.TextColored(UiColors.TextMuted, "Right-click > Project Properties... to review them.");
             ImGui.EndTooltip();
         }
 
@@ -291,6 +291,7 @@ internal static class ProjectsPanel
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(5, 5));
         if (ImGui.BeginPopup(ProjectContextMenuId))
         {
+            CustomComponents.DrawMenuGroupLabel("Project", alignWithIconColumn: false);
             if (CustomComponents.DrawMenuItem(_revealInExplorerId, PlatformNames.RevealInFileBrowser, reserveIconColumn: false))
             {
                 CoreUi.Instance.OpenWithDefaultApplication(package.Folder);
@@ -298,19 +299,19 @@ internal static class ProjectsPanel
 
             if (package is EditableSymbolProject { IsBuiltIn: false } shareableProject)
             {
-                if (CustomComponents.DrawMenuItem(_shareProjectId, "Share Project...", reserveIconColumn: false))
+                if (CustomComponents.DrawMenuItem(_shareProjectId, "Share...", reserveIconColumn: false))
                 {
                     T3Ui.ShareProjectDialog.ShowNextFrame(shareableProject);
                 }
 
-                if (CustomComponents.DrawMenuItem(_renameProjectId, "Rename Project...", reserveIconColumn: false))
+                if (CustomComponents.DrawMenuItem(_renameProjectId, "Rename...", reserveIconColumn: false))
                 {
                     T3Ui.RenameProjectDialog.ShowNextFrame(shareableProject);
                 }
 
-                if (CustomComponents.DrawMenuItem(_packagePropertiesId, "Package Properties...", reserveIconColumn: false))
+                if (CustomComponents.DrawMenuItem(_projectPropertiesId, "Properties...", reserveIconColumn: false))
                 {
-                    T3Ui.PackagePropertiesDialog.ShowNextFrame(shareableProject);
+                    T3Ui.ProjectPropertiesDialog.ShowNextFrame(shareableProject);
                 }
             }
 
@@ -320,7 +321,7 @@ internal static class ProjectsPanel
                 ImGui.EndMenu();
             }
 
-            if (CustomComponents.DrawMenuItem(_unloadProjectId, "Unload Project", isEnabled: isOpened, reserveIconColumn: false))
+            if (CustomComponents.DrawMenuItem(_unloadProjectId, "Unload", isEnabled: isOpened, reserveIconColumn: false))
             {
                 if (OpenedProject.TryUnload(package))
                 {
@@ -681,7 +682,7 @@ internal static class ProjectsPanel
     private static readonly int _revealInExplorerId = nameof(_revealInExplorerId).GetHashCode();
     private static readonly int _shareProjectId = nameof(_shareProjectId).GetHashCode();
     private static readonly int _renameProjectId = nameof(_renameProjectId).GetHashCode();
-    private static readonly int _packagePropertiesId = nameof(_packagePropertiesId).GetHashCode();
+    private static readonly int _projectPropertiesId = nameof(_projectPropertiesId).GetHashCode();
     private static readonly int _restoreFromBackupId = nameof(_restoreFromBackupId).GetHashCode();
     private static readonly int _unloadProjectId = nameof(_unloadProjectId).GetHashCode();
     private static readonly int _restoreBrokenFromBackupId = nameof(_restoreBrokenFromBackupId).GetHashCode();

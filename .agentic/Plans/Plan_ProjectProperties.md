@@ -1,10 +1,14 @@
-# Package Properties Dialog and Package Dependencies
+# Project Properties Dialog and Project Dependencies
 
 Status (2026-12-05): Phases 0–3 implemented, uncommitted, Editor builds; not yet run in the editor (manual test
-`.tests-manual/package-properties.md`). Phase 4 not started. Deviations from the design below:
+`.tests-manual/project-properties.md`). Phase 4 not started. Deviations from the design below:
 - `Duplicate.CanProjectSeePackage` now returns true only for the package itself: `Operators` items never were compile
   references (`OperatorCompiler/EvaluatedProject.cs`), so declared dependencies must not add C# usings.
 - The "Project Setup" segmented control in the Composition Settings window keeps its label (naming decision open).
+- The dialog is "Project Properties": users see projects; package/extension wording stays in sharing contexts.
+- Everything that ships with TiXL is an implicit dependency (not only Lib and Types); optional packages
+  (`TixlDistribution=Optional`) and user projects need declaring. Usage counts distinct symbols.
+- A project's Title, when set, is its name in the Hub list.
 - The help indices were patched by hand: `analysis_to_index.py` output has drifted (~38k changed lines on a rerun).
 
 ## Goal
@@ -85,14 +89,14 @@ Open question 1 covers whether `TixlExtensionId` should also go into `OperatorPa
 Edits are written immediately on **Apply**, without a recompile: none of these properties affect compilation, and
 `OperatorPackage.json` refreshes on the next build anyway.
 
-### UI: "Package Properties…" dialog
+### UI: "Project Properties…" dialog
 
 Opened from a new item in the Hub project context menu (`ProjectsPanel.cs:276`), next to *Share Project…* and
 *Rename Project…*, for `EditableSymbolProject { IsBuiltIn: false }`. A `ModalDialog` built with `FormInputs` like
 `ShareProjectDialog` / `RenameProjectDialog`, registered in `T3Ui` the same way.
 
 ```
-Package Properties — MyProject
+Project Properties — MyProject
   Title          [ My Project                      ]
   Description    [ multi-line                      ]
   Licence        [ CC-BY-4.0                    ▼ ]   (common SPDX ids + free text)
@@ -177,9 +181,9 @@ self-closing empty group.
 
 ### Phase 2 — dialog
 
-`PackagePropertiesDialog` + Hub context-menu item. Metadata fields, dependency list with Add / Detect / remove,
-Apply writes the `.csproj`. Help topic `ui:PackageProperties` in `ui-topics.md`, a page under `.help/docs/using/`
-(sharing / extensions section), release-note line, manual test set `.tests-manual/package-properties.md`
+`ProjectPropertiesDialog` + Hub context-menu item. Metadata fields, dependency list with Add / Detect / remove,
+Apply writes the `.csproj`. Help topic `ui:ProjectProperties` in `ui-topics.md`, a page under `.help/docs/using/`
+(sharing / extensions section), release-note line, manual test set `.tests-manual/project-properties.md`
 (`added: 2026-12-05`, `added-in-version: 4.4`).
 
 ### Phase 3 — checks

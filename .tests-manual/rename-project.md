@@ -21,13 +21,13 @@ In the Hub's Projects panel, hover the `Alpha` row and click the small gear icon
 **Expected:**
 - The icon shows the tooltip "Project options".
 - The same context menu opens as with a right-click on the row, and the project is not opened.
-- The menu offers `Rename Project...` below `Share Project...`.
-- Built-in packages (Lib, Types, Examples) don't offer `Rename Project...`.
+- The menu, under its *Project* header, offers `Rename...` below `Share...`.
+- Built-in packages (Lib, Types, Examples) don't offer `Rename...`.
 
 ## Step: Rejecting invalid names
 
 **Action:**
-Choose `Rename Project...`, then type in turn: `beta`, `Beta`, `Al pha`, `Alpha.Two`.
+Choose `Rename...`, then type in turn: `beta`, `Beta`, `Al pha`, `Alpha.Two`.
 
 **Expected:**
 - The dialog opens with the current name `Alpha` and `Rename and Restart` disabled.
