@@ -1,0 +1,23 @@
+{
+  "Id": "123a1ff1-2935-4d9a-880f-897a7f8885ad",
+  "Variations": [
+    {
+      "Id": "d0a4e879-fa6c-4373-8f2f-0369fe6be408",
+      "IsPreset": false,
+      "ActivationIndex": 0,
+      "Title": "Solution",
+      "PosOnCanvas": {
+        "X": 163.0,
+        "Y": 0.0
+      },
+      "ParameterSetsForChildIds": {
+        "de17e3f3-f79c-4648-9689-27d7187dc711": {
+          "d2401798-593b-4cc3-85d8-3570ddec1f2a": 1.0
+        },
+        "66fd6534-b49a-4f18-99ad-1e293e46b6a9": {
+          "e0f765f3-ac71-45c9-87a4-e9be3fa9a9a0": 10.0
+        }
+      }
+    }
+  ]
+}

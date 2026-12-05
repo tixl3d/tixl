@@ -20,7 +20,8 @@
       "Position": {
         "X": 1105.5546,
         "Y": 1940.328
-      }
+      },
+      "SnapshotGroupIndex": "1"
     },
     {
       "ChildId": "75f735c0-5354-49b6-860b-518557023656",
@@ -45,7 +46,8 @@
       "Position": {
         "X": 1291.7075,
         "Y": 1938.3384
-      }
+      },
+      "SnapshotGroupIndex": "1"
     }
   ],
   "OutputUis": [
@@ -89,7 +91,7 @@
       "Id": "fde63fef-b90a-442c-9d55-fe2a6e031ddd",
       "ChildId": "de17e3f3-f79c-4648-9689-27d7187dc711",
       "InputId": "d2401798-593b-4cc3-85d8-3570ddec1f2a",
-      "Description": "The Scale parameter is highlighted because it was changed.\nClick the parameter name \\\"Scale\\\" to reset it.",
+      "Description": "The Scale parameter is highlighted because it was changed.\nClick the parameter name **Scale** to reset it.",
       "Style": "CallToAction"
     },
     {

@@ -91,6 +91,7 @@
     {
       "Id": "7c76e86e-fe52-4d25-ae74-943be3eeb681",
       "Label": "Solution",
+      "Collapsed": "True",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -110,7 +111,7 @@
   "TourPoints": [
     {
       "Id": "e63641aa-68a4-44ba-bcee-62be14daa048",
-      "Description": "Welcome to the world of Images!\nIn TiXL creating and combining images is a lot of fun is a powerful foundation for many other areas."
+      "Description": "Welcome to the world of Images!\nIn TiXL creating and combining images is a lot of fun and is a powerful foundation for many other areas."
     },
     {
       "Id": "6eed3485-b938-4f0b-916d-08f8b3226067",

@@ -340,45 +340,6 @@
       "Outputs": []
     },
     {
-      "Id": "626218c2-2216-48aa-a60c-66f34429826f"/*CustomPixelShader*/,
-      "SymbolId": "46daab0e-e957-413e-826c-0699569d0e07",
-      "SymbolName": "Lib.image.use.CustomPixelShader",
-      "InputValues": [
-        {
-          "Id": "e1c50230-8821-4109-8119-fd8b66b43e7f"/*Gradient*/,
-          "Type": "T3.Core.DataTypes.Gradient",
-          "Value": {
-            "Gradient": {
-              "Interpolation": "Smooth",
-              "Steps": [
-                {
-                  "Id": "070f95dc-a8e9-46b0-8957-50c3d34a253e",
-                  "NormalizedPosition": 0.0,
-                  "Color": {
-                    "R": 0.0,
-                    "G": 0.0,
-                    "B": 0.0,
-                    "A": 1.0
-                  }
-                },
-                {
-                  "Id": "f89933a8-d6bb-4e1e-a495-bd735c86b47b",
-                  "NormalizedPosition": 1.0,
-                  "Color": {
-                    "R": 1.0,
-                    "G": 0.99999,
-                    "B": 1.0,
-                    "A": 1.0
-                  }
-                }
-              ]
-            }
-          }
-        }
-      ],
-      "Outputs": []
-    },
-    {
       "Id": "629c8539-4438-4ad0-85b4-d6c428e236e3"/*I02b_GradientRotate*/,
       "SymbolId": "3442c4dd-fb4d-406c-b696-4a2830398395",
       "SymbolName": "Skills.Image.I02_Gradients.I02b_GradientRotate",
@@ -596,13 +557,6 @@
       "Outputs": []
     },
     {
-      "Id": "9e12c930-45ae-4a14-b855-024bb4f5be6c"/*ImageQuiz*/,
-      "SymbolId": "b1cb8864-0d51-4b7f-96eb-4c6267d4b216",
-      "SymbolName": "Lib.flow.skillQuest.ImageQuiz",
-      "InputValues": [],
-      "Outputs": []
-    },
-    {
       "Id": "a5fb3d31-4c0e-469a-a7c2-5c6673d30244"/*M03e_BooleanLogicAll*/,
       "SymbolId": "b3fe4803-fa91-45c4-ac77-e827edd78d76",
       "SymbolName": "Skills.Math.M03_BoolsAndAnims.M03e_BooleanLogicAll",
@@ -806,6 +760,13 @@
       "Outputs": []
     },
     {
+      "Id": "de51b054-6375-41bd-8244-2e8db57d5911"/*CheckerBoard*/,
+      "SymbolId": "1a411be2-1757-4019-8ce2-e29f808ed839",
+      "SymbolName": "Lib.image.generate.basic.CheckerBoard",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "de9ee3b5-fa47-4d3a-9e3c-9ec5cb5f07eb"/*R02c_UnlitDrawing*/,
       "SymbolId": "02f5c918-9680-4891-8d78-a1bc2a705b6b",
       "SymbolName": "Skills.Render.R02_DrawingMeshes.R02c_UnlitDrawing",
@@ -844,13 +805,6 @@
       "Id": "e7b7996b-6e1a-4b2c-87ae-fdee08d3bbcf"/*I02i_Flip*/,
       "SymbolId": "680bb1ae-d906-48cc-adbd-240e0df0497d",
       "SymbolName": "Skills.Image.I02_Gradients.I02i_Flip",
-      "InputValues": [],
-      "Outputs": []
-    },
-    {
-      "Id": "e8d659ba-15bf-49ff-9174-e4d25110ef7f"/*ValueQuiz*/,
-      "SymbolId": "702f1f75-df90-44ca-b567-78ba9d1613b5",
-      "SymbolName": "Lib.flow.skillQuest.ValueQuiz",
       "InputValues": [],
       "Outputs": []
     },
