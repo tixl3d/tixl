@@ -58,6 +58,8 @@ public class DeleteSymbolChildrenCommand : ICommand
                                           SectionId = childUi.SectionId,
                                           OriginalValuesForInputs = originalValuesForNonDefaultInputs,
                                           TimeClipSettingsForOutputs = timeClipSettingsForOutputs,
+                                          IsDisabled = child.IsDisabled,
+                                          IsBypassed = child.IsBypassed,
                                       };
         }
     }
@@ -141,11 +143,22 @@ public class DeleteSymbolChildrenCommand : ICommand
 
 
             symbolChild.Name = childUndoData.ChildName;
+            symbolChild.IsDisabled = childUndoData.IsDisabled;
         }
 
         foreach (var entry in _removedConnections)
         {
             compositionSymbolUi!.Symbol.AddConnection(entry.Connection, entry.MultiInputIndex);
+        }
+
+        // Bypass forwards the main input's connection to the output, so restore it after the connections.
+        foreach (var childUndoData in _removedChildren)
+        {
+            if (childUndoData.IsBypassed
+                && compositionSymbolUi.Symbol.Children.TryGetValue(childUndoData.ChildId, out var restoredChild))
+            {
+                restoredChild.IsBypassed = true;
+            }
         }
             
         compositionSymbolUi.FlagAsModified();
@@ -162,6 +175,8 @@ public class DeleteSymbolChildrenCommand : ICommand
             
         public Dictionary<Guid, InputValue> OriginalValuesForInputs { get; set; }
         public Dictionary<Guid, TimeClip> TimeClipSettingsForOutputs { get; set; }
+        public bool IsDisabled { get; set; }
+        public bool IsBypassed { get; set; }
     }
 
     private sealed class ConnectionEntry

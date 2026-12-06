@@ -262,8 +262,11 @@ public sealed class CopySymbolChildrenCommand : ICommand
                 }
 
                 newOutput.DirtyFlagTrigger = output.DirtyFlagTrigger;
-                newOutput.IsDisabled = output.IsDisabled;
             }
+
+            // Set through the child so the already created instance slots stop updating too.
+            // Assigning Output.IsDisabled alone only changes the saved state and the node's look.
+            newSymbolChild.IsDisabled = symbolChildToCopy.IsDisabled;
 
             if (symbolChildToCopy.IsBypassed)
             {
