@@ -67,8 +67,9 @@ it as a workflow artifact, and a tag also attaches it to that tag's release.
 
 ## Formats
 
-- `aur/PKGBUILD`: reference `tixl-git` package. It installs to `/usr/lib/tixl`
-  with a `/usr/bin/tixl` symlink.
+- `aur/tixl-bin/PKGBUILD`: reference `tixl-bin` package that repackages the release tarball, with its bundled .NET
+  runtime and Slang. `aur/tixl/PKGBUILD`: reference `tixl` package that builds the same tag from source on the
+  system .NET runtime, also with the pinned Slang. Both install to `/usr/lib/tixl` with a `/usr/bin/tixl` symlink.
 - `flatpak/app.tixl.TiXL.yml`: tester bundle that repackages the staged tarball build, with the full .NET 10
   SDK (dotnet10 extension) and Slang 2026.18 inside. Stage first, then build and export a bundle:
 

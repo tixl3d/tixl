@@ -1,0 +1,50 @@
+# Reference PKGBUILD for the AUR `tixl-bin` package: the prebuilt Linux tarball from a GitHub release, with its
+# own .NET runtime and Slang compiler, so installing needs neither the .NET SDK nor a build. The published copy
+# lives in the AUR's own git repo; keep this one in sync when the tarball layout changes. `tixl` builds the same
+# release from source.
+# Updating to a new release: set pkgver, reset pkgrel to 1, then `updpkgsums`.
+
+pkgname=tixl-bin
+pkgver=4.4.0.19
+pkgrel=1
+pkgdesc="Real-time motion graphics and VJ tool (prebuilt release)"
+arch=('x86_64')
+url="https://tixl.app"
+# What the tarball's THIRD-PARTY-NOTICES.txt lists for the bundled components.
+license=('MIT' 'MIT-0' 'Apache-2.0' 'Apache-2.0 WITH LLVM-exception' 'Zlib' 'MPL-2.0' 'MS-PL' 'Unlicense'
+         'LGPL-3.0-or-later' 'LGPL-3.0-only')
+# The bundled .NET runtime loads ICU and OpenSSL at run time; SkiaSharp links fontconfig.
+depends=('vulkan-icd-loader' 'icu' 'openssl' 'fontconfig' 'gcc-libs' 'glibc')
+optdepends=('dotnet-sdk>=10: compile projects that use NuGet packages or custom build steps'
+            'vulkan-validation-layers: diagnostics for the Vulkan backend'
+            'libpulse: audio through PipeWire or PulseAudio'
+            'alsa-lib: audio through ALSA'
+            'avahi: NDI extension')
+provides=('tixl')
+conflicts=('tixl')
+options=('!strip' '!debug')
+source=("https://github.com/tixl3d/tixl/releases/download/v$pkgver/tixl-$pkgver-linux-x64.tar.gz")
+sha256sums=('07ab9be98b6a8d5ccf2a9576424d933807b7e981f9f38c2a3f0336479dd1d594')
+
+package() {
+    local release="$srcdir/tixl-$pkgver-linux-x64"
+
+    install -d "$pkgdir/usr/lib/tixl" "$pkgdir/usr/share" "$pkgdir/usr/bin"
+    cp -a "$release/." "$pkgdir/usr/lib/tixl/"
+    cp -a "$release/share/." "$pkgdir/usr/share/"
+    # The tarball's dependency installer would bypass pacman.
+    rm -rf "$pkgdir/usr/lib/tixl/share" "$pkgdir/usr/lib/tixl/install-dependencies.sh" \
+        "$pkgdir/usr/lib/tixl/DEPENDENCIES.md"
+    ln -s /usr/lib/tixl/TiXL "$pkgdir/usr/bin/tixl"
+    # 4.4.0.19's solution build copies the optional Ndi and Mediapipe extensions' natives and licence texts into
+    # the editor; the extensions bring their own copies when a user installs them.
+    rm -f "$pkgdir/usr/lib/tixl/runtimes/linux-x64/native/libndi.so.6" \
+        "$pkgdir/usr/lib/tixl/licenses/NDI-SDK-License-Agreement.txt" \
+        "$pkgdir/usr/lib/tixl/licenses/Processing.NDI.Lib.Licenses.txt" \
+        "$pkgdir/usr/lib/tixl/licenses/Apache-2.0-MediaPipe.txt"
+
+    install -Dm644 "$release/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$release/THIRD-PARTY-NOTICES.txt" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.txt"
+    install -Dm644 "$release/slang/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/slang-LICENSE"
+    cp -a "$pkgdir/usr/lib/tixl/licenses/." "$pkgdir/usr/share/licenses/$pkgname/"
+}

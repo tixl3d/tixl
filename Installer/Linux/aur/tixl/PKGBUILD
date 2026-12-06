@@ -1,0 +1,84 @@
+# Reference PKGBUILD for the AUR `tixl` package, built from a release tag. The published copy lives in the
+# AUR's own git repo; keep this one in sync when the build or the staged layout changes. `tixl-bin` installs the
+# same release from its prebuilt tarball.
+# Updating to a new tag: set pkgver (and _slangver when SlangShaderCompiler.PinnedVersion changed), reset pkgrel
+# to 1, then `updpkgsums`.
+
+pkgname=tixl
+pkgver=4.4.0.19
+pkgrel=1
+_slangver=2026.18
+pkgdesc="Real-time motion graphics and VJ tool"
+arch=('x86_64')
+url="https://tixl.app"
+# What the Linux THIRD-PARTY-NOTICES.txt lists for the bundled components.
+license=('MIT' 'MIT-0' 'Apache-2.0' 'Apache-2.0 WITH LLVM-exception' 'Zlib' 'MPL-2.0' 'MS-PL' 'Unlicense'
+         'LGPL-3.0-or-later' 'LGPL-3.0-only')
+depends=('dotnet-runtime>=10' 'vulkan-icd-loader' 'fontconfig' 'gcc-libs' 'glibc')
+makedepends=('dotnet-sdk>=10' 'file' 'python')
+optdepends=('dotnet-sdk>=10: compile projects that use NuGet packages or custom build steps'
+            'vulkan-validation-layers: diagnostics for the Vulkan backend'
+            'libpulse: audio through PipeWire or PulseAudio'
+            'alsa-lib: audio through ALSA'
+            'avahi: NDI extension')
+provides=('tixl')
+conflicts=('tixl-bin')
+options=('!strip' '!debug')
+# TiXL ships the Slang release its shaders are checked against and rejects other release lines, so the
+# distribution's rolling shader-slang would stop working at its next update.
+_slangarchive="slang-$_slangver-linux-x86_64-glibc-2.27.tar.gz"
+source=("$pkgname-$pkgver.tar.gz::https://github.com/tixl3d/tixl/archive/refs/tags/v$pkgver.tar.gz"
+        "https://github.com/shader-slang/slang/releases/download/v$_slangver/$_slangarchive")
+noextract=("$_slangarchive")
+sha256sums=('cbe6f37ec57966a546df28c40af1b9720743189d30a734b388053ad3ac0f03ad'
+            'e45ea4f117d51b8c1e84fa49f562081e73a9f29d02bd4f7fad20678603282829')
+
+# The trailing slash matters: 4.4.0.19's CompilerSupport.targets appends to NuGetPackageRoot without a separator.
+_dotnet_env() {
+    export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NUGET_PACKAGES="$srcdir/nuget/"
+}
+
+# All downloads happen here, so build() works from the restored NuGet cache.
+prepare() {
+    cd "tixl-$pkgver"
+    # build-tarball.sh takes Slang from its download cache instead of fetching it.
+    mkdir -p Installer/Linux/Output/downloads
+    ln -sf "$srcdir/$_slangarchive" "Installer/Linux/Output/downloads/$_slangarchive"
+
+    _dotnet_env
+    dotnet restore t3.sln -p:EnableWindowsTargeting=true
+    dotnet restore Player/Player.csproj -r linux-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true
+}
+
+build() {
+    cd "tixl-$pkgver"
+    _dotnet_env
+    # Replaces the checked-in libtixlaudio.so with one built from the source in the same tag.
+    Native/TixlAudio/build.sh
+    # The editor runs on the system runtime; the Player stays self-contained because exported projects are
+    # meant to run without TiXL installed.
+    Installer/Linux/build-tarball.sh --stage-only --system-dotnet
+}
+
+package() {
+    local stage="$srcdir/tixl-$pkgver/Installer/Linux/Output/tixl-$pkgver-linux-x64"
+
+    install -d "$pkgdir/usr/lib/tixl" "$pkgdir/usr/share" "$pkgdir/usr/bin"
+    cp -a "$stage/." "$pkgdir/usr/lib/tixl/"
+    cp -a "$stage/share/." "$pkgdir/usr/share/"
+    # The tarball's dependency installer would bypass pacman.
+    rm -rf "$pkgdir/usr/lib/tixl/share" "$pkgdir/usr/lib/tixl/install-dependencies.sh" \
+        "$pkgdir/usr/lib/tixl/DEPENDENCIES.md"
+    ln -s /usr/lib/tixl/TiXL "$pkgdir/usr/bin/tixl"
+    # 4.4.0.19's solution build copies the optional Ndi and Mediapipe extensions' natives and licence texts into
+    # the editor; the extensions bring their own copies when a user installs them.
+    rm -f "$pkgdir/usr/lib/tixl/runtimes/linux-x64/native/libndi.so.6" \
+        "$pkgdir/usr/lib/tixl/licenses/NDI-SDK-License-Agreement.txt" \
+        "$pkgdir/usr/lib/tixl/licenses/Processing.NDI.Lib.Licenses.txt" \
+        "$pkgdir/usr/lib/tixl/licenses/Apache-2.0-MediaPipe.txt"
+
+    install -Dm644 "$stage/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$stage/THIRD-PARTY-NOTICES.txt" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.txt"
+    install -Dm644 "$stage/slang/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/slang-LICENSE"
+    cp -a "$srcdir/tixl-$pkgver/Dependencies/licenses/." "$pkgdir/usr/share/licenses/$pkgname/"
+}

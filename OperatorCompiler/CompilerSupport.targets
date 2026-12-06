@@ -4,7 +4,7 @@
 <Project>
   <PropertyGroup>
     <TixlReferencePackVersion>10.0.12</TixlReferencePackVersion>
-    <TixlReferencePackRoot>$(NuGetPackageRoot)microsoft.netcore.app.ref/$(TixlReferencePackVersion)/</TixlReferencePackRoot>
+    <TixlReferencePackRoot>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))microsoft.netcore.app.ref/$(TixlReferencePackVersion)/</TixlReferencePackRoot>
   </PropertyGroup>
 
   <ItemGroup>

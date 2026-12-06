@@ -3,7 +3,7 @@
 # Installs what TiXL needs that it cannot bundle: the Vulkan loader, and the Slang shader compiler where the
 # download doesn't include it. TiXL brings its own .NET runtime and compiles operators without the .NET SDK. A stopgap until
 # distribution packages exist - see DEPENDENCIES.md for the table this script is derived from, and
-# aur/PKGBUILD for the Arch package.
+# aur/tixl-bin/PKGBUILD and aur/tixl/PKGBUILD for the Arch packages.
 #
 # Run it as yourself, NOT with sudo: it calls sudo only for the package manager, so that slangc lands
 # in your home directory rather than root's.
