@@ -1,3 +1,5 @@
+using T3.Core.Animation;
+
 namespace Lib.numbers.@float.logic;
 
 [Guid("c513c58d-e45c-408d-a0b8-250c9af31545")]
@@ -14,16 +16,28 @@ internal sealed class HasValueIncreased : Instance<HasValueIncreased>
 
     private void Update(EvaluationContext context)
     {
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
+            return;
+
+        _lastEvalFrame = Playback.FrameCount;
+
         var v = Value.GetValue(context);
         var increase = v > _lastValue + Threshold.GetValue(context);
         var hasIncreased = increase; 
         HasIncreased.Value = hasIncreased;
             
         _lastValue = v;
+
+        // A hit only lasts one frame: stay dirty until the next update has reset it.
+        var trigger = hasIncreased ? DirtyFlagTrigger.Animated : DirtyFlagTrigger.None;
+        HasIncreased.DirtyFlag.Trigger = trigger;
             
     }
 
     private float _lastValue;
+    private int _lastEvalFrame = -1;
         
     [Input(Guid = "ed88c6c7-1ea2-4593-9589-ec670afb4654")]
     public readonly InputSlot<float> Value = new();

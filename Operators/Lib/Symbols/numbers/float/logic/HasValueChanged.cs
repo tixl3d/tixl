@@ -1,3 +1,4 @@
+using T3.Core.Animation;
 using T3.Core.Utils;
 
 namespace Lib.numbers.@float.logic;
@@ -5,10 +6,10 @@ namespace Lib.numbers.@float.logic;
 [Guid("146fae64-18da-4183-9794-a322f47c669e")]
 internal sealed class HasValueChanged : Instance<HasValueChanged>
 {
-    [Output(Guid = "35ab8188-77a1-4cd9-b2ad-c503034e49f9", DirtyFlagTrigger = DirtyFlagTrigger.Animated)]
+    [Output(Guid = "35ab8188-77a1-4cd9-b2ad-c503034e49f9")]
     public readonly Slot<bool> HasChanged = new();
 
-    [Output(Guid = "ab818835-77a1-4cd9-b2ad-c503034e49f9", DirtyFlagTrigger = DirtyFlagTrigger.Animated)]
+    [Output(Guid = "ab818835-77a1-4cd9-b2ad-c503034e49f9")]
     public readonly Slot<float> Delta = new();
 
     [Output(Guid = "5E37DA80-5D1F-4E17-A0A1-1E386B3A2561")]
@@ -27,15 +28,17 @@ internal sealed class HasValueChanged : Instance<HasValueChanged>
         if (context.RenderPass.IsRepeatOfFrame)
             return;
 
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
+            return;
+
+        _lastEvalFrame = Playback.FrameCount;
+
         var newValue = Value.GetValue(context);
         var threshold = Threshold.GetValue(context);
         var minTimeBetweenHits = MinTimeBetweenHits.GetValue(context);
         var preventContinuedChanges = PreventContinuedChanges.GetValue(context);
-
-        if (Math.Abs(context.LocalFxTime - _lastEvalTime) < 0.0002f)
-            return;
-
-        _lastEvalTime = context.LocalFxTime;
 
         var hasChanged = false;
 
@@ -83,13 +86,20 @@ internal sealed class HasValueChanged : Instance<HasValueChanged>
         _lastValue = newValue;
 
         DeltaOnHit.Value = _lastHitDelta;
+
+        // A hit and a delta only last one frame. Without upstream changes nothing would update the op again to
+        // reset them, so stay animated until they are back to false and zero.
+        var needsResetNextFrame = hasChanged || Delta.Value != 0;
+        var trigger = needsResetNextFrame ? DirtyFlagTrigger.Animated : DirtyFlagTrigger.None;
+        HasChanged.DirtyFlag.Trigger = trigger;
+        Delta.DirtyFlag.Trigger = trigger;
     }
 
     private float _lastValue;
     private double _lastHitTime;
     private float _lastHitDelta;
     private bool _wasHit;
-    private double _lastEvalTime = -1;
+    private int _lastEvalFrame = -1;
 
     [Input(Guid = "7f5fb125-8aca-4344-8b30-e7d4e7873c1c")]
     public readonly InputSlot<float> Value = new();

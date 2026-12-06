@@ -21,11 +21,14 @@ internal sealed class WasTrigger : Instance<WasTrigger>
         if (context.RenderPass.IsRepeatOfFrame)
             return;
 
-        if (Math.Abs(Playback.RunTimeInSecs - _lastEvalTime) < 0.010f)
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
             return;
+
+        _lastEvalFrame = Playback.FrameCount;
             
         var triggerIndex = Trigger.GetEnumValue<Triggers>(context);
-        _lastEvalTime = Playback.RunTimeInSecs;
 
         var customVariableName = CustomVariableName.GetValue(context);
             
@@ -56,7 +59,7 @@ internal sealed class WasTrigger : Instance<WasTrigger>
         WasTriggered.Value = triggered;
     }
         
-    private double _lastEvalTime = 0;
+    private int _lastEvalFrame = -1;
     private float _lastValue =0f;
     private bool _wasHit;
 

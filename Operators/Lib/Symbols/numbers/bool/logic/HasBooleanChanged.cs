@@ -1,3 +1,4 @@
+using T3.Core.Animation;
 using T3.Core.Utils;
 
 namespace Lib.numbers.@bool.logic;
@@ -16,6 +17,13 @@ internal sealed class HasBooleanChanged : Instance<HasBooleanChanged>
 
     private void Update(EvaluationContext context)
     {
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
+            return;
+
+        _lastEvalFrame = Playback.FrameCount;
+
         var newValue = Value.GetValue(context);
 
         bool hasChanged = (Modes)Mode.GetValue(context).Clamp(0, Enum.GetNames(typeof(Modes)).Length - 1) switch
@@ -28,9 +36,14 @@ internal sealed class HasBooleanChanged : Instance<HasBooleanChanged>
 
         HasChanged.Value = hasChanged;
         _lastValue = newValue;
+
+        // A hit only lasts one frame: stay dirty until the next update has reset it.
+        var trigger = hasChanged ? DirtyFlagTrigger.Animated : DirtyFlagTrigger.None;
+        HasChanged.DirtyFlag.Trigger = trigger;
     }
 
     private bool _lastValue;
+    private int _lastEvalFrame = -1;
 
     [Input(Guid = "C92D216A-B2E4-401C-A12E-D75FF975B7BD")]
     public readonly InputSlot<bool> Value = new();

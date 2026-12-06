@@ -1,3 +1,4 @@
+using T3.Core.Animation;
 using T3.Core.Utils;
 
 namespace Lib.numbers.@bool.logic;
@@ -15,8 +16,12 @@ public sealed class Trigger : Instance<Trigger>
 
     private void Update(EvaluationContext context)
     {
-        if (!context.HasTimeChanged(ref _lastUpdateTime))
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
             return;
+
+        _lastEvalFrame = Playback.FrameCount;
         
         var value = BoolValue.GetValue(context);
         var wasHit = MathUtils.WasTriggered(value, ref _isSet);
@@ -31,7 +36,7 @@ public sealed class Trigger : Instance<Trigger>
         Result.DirtyFlag.Clear();
     }
 
-    private double _lastUpdateTime = -1;
+    private int _lastEvalFrame = -1;
 
     private bool _isSet;
         

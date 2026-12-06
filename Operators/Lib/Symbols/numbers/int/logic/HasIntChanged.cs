@@ -1,9 +1,11 @@
+using T3.Core.Animation;
+
 namespace Lib.numbers.@int.logic;
 
 [Guid("62f7408a-a34a-459a-bd7d-bb349196df9b")]
 internal sealed class HasIntChanged : Instance<HasIntChanged>
 {
-    [Output(Guid = "d8ce2d08-4fd3-4a56-92c3-469d661dab8b", DirtyFlagTrigger = DirtyFlagTrigger.Animated)]
+    [Output(Guid = "d8ce2d08-4fd3-4a56-92c3-469d661dab8b")]
     public readonly Slot<bool> HasChanged = new();
         
 
@@ -18,11 +20,12 @@ internal sealed class HasIntChanged : Instance<HasIntChanged>
         if (context.RenderPass.IsRepeatOfFrame)
             return;
 
-        // Prevent double evaluations
-        if (Math.Abs(context.LocalFxTime - _lastEvalTime) < double.Epsilon)
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
             return;
-        
-        _lastEvalTime = context.LocalFxTime;
+
+        _lastEvalFrame = Playback.FrameCount;
         
         var v = Value.GetValue(context);
         var result = false;
@@ -43,6 +46,10 @@ internal sealed class HasIntChanged : Instance<HasIntChanged>
         }
         HasChanged.Value = result;
         _lastValue = v;
+
+        // A hit only lasts one frame: stay dirty until the next update has reset it.
+        var trigger = result ? DirtyFlagTrigger.Animated : DirtyFlagTrigger.None;
+        HasChanged.DirtyFlag.Trigger = trigger;
     }
 
     private enum Modes
@@ -54,7 +61,7 @@ internal sealed class HasIntChanged : Instance<HasIntChanged>
     }
 
     private int _lastValue;
-    private double _lastEvalTime = -1;
+    private int _lastEvalFrame = -1;
         
     [Input(Guid = "A1462674-13D2-4380-8A93-11D0A23DA5AC")]
     public readonly InputSlot<int> Value = new();

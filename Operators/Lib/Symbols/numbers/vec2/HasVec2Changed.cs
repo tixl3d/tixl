@@ -18,7 +18,7 @@ internal sealed class HasVec2Changed : Instance<HasVec2Changed>
         Delta.UpdateAction += Update;
     }
 
-    private double _lastEvalTime = 0;
+    private int _lastEvalFrame = -1;
 
     private void Update(EvaluationContext context)
     {
@@ -26,15 +26,17 @@ internal sealed class HasVec2Changed : Instance<HasVec2Changed>
         if (context.RenderPass.IsRepeatOfFrame)
             return;
 
+        // Only once per frame: a second run would compare against the value just stored.
+        // Counting frames instead of comparing time keeps detecting changes while playback is paused.
+        if (Playback.FrameCount == _lastEvalFrame)
+            return;
+
+        _lastEvalFrame = Playback.FrameCount;
+
         var newValue = Value.GetValue(context);
         var threshold = Threshold.GetValue(context);
         var minTimeBetweenHits = MinTimeBetweenHits.GetValue(context);
         var preventContinuedChanges = PreventContinuedChanges.GetValue(context);
-
-        if (Math.Abs(Playback.RunTimeInSecs - _lastEvalTime) < 0.010f)
-            return;
-
-        _lastEvalTime = Playback.RunTimeInSecs;
             
         var hasChanged = false;
             
@@ -63,6 +65,12 @@ internal sealed class HasVec2Changed : Instance<HasVec2Changed>
 
         Delta.Value = newValue - _lastValue;
         _lastValue = newValue;
+
+        // A hit only lasts one frame: stay dirty until the next update has reset it.
+        var needsResetNextFrame = hasChanged || Delta.Value != Vector2.Zero;
+        var trigger = needsResetNextFrame ? DirtyFlagTrigger.Animated : DirtyFlagTrigger.None;
+        HasChanged.DirtyFlag.Trigger = trigger;
+        Delta.DirtyFlag.Trigger = trigger;
     }
 
     private Vector2 _lastValue;
