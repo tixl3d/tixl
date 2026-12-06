@@ -20,12 +20,12 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
         Upcoming,
     }
 
-    private readonly struct ClipEntry(Slot<Texture2D> textureSlot, IVideoClipProvider provider, T3.Core.Animation.TimeClip timeClip)
+    private readonly struct ClipEntry(Slot<Texture2D> textureSlot, IVideoClipProvider provider, T3.Core.Animation.TimeClip timeClip, int layerIndex)
     {
         public readonly Slot<Texture2D> TextureSlot = textureSlot;
         public readonly IVideoClipProvider Provider = provider; // null for a plain wired texture (no per-clip params)
         public readonly T3.Core.Animation.TimeClip TimeClip = timeClip; // null for a plain wired texture
-        public readonly int LayerIndex = timeClip?.LayerIndex ?? 0;
+        public readonly int LayerIndex = layerIndex;
     }
 
     [Output(Guid = "4022374f-2022-466d-9787-a7c47fe45737")]
@@ -67,11 +67,11 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
             var provider = clipSource as IVideoClipProvider;
             provider?.MarkManaged(); // mark before classifying, so an inactive-but-managed clip doesn't hint
 
-            var state = ClassifyClip(clipSource, localTime, out var timeClip);
+            var state = ClassifyClip(context, clipSource, localTime, out var timeClip, out var layerIndex);
             if (state == ClipState.Upcoming)
                 slot.GetValue(context);
             else if (state == ClipState.Active)
-                InsertActive(new ClipEntry(slot, provider, timeClip));
+                InsertActive(new ClipEntry(slot, provider, timeClip, layerIndex));
         }
 
         // Auto-collected sibling [VideoClip]s in the same composition (unwired), if enabled. Force-evaluating
@@ -105,11 +105,11 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
 
                 provider.MarkManaged();
 
-                var state = ClassifyClip(child, localTime, out var timeClip);
+                var state = ClassifyClip(context, child, localTime, out var timeClip, out var layerIndex);
                 if (state == ClipState.Upcoming)
                     provider.TextureOutput.GetValue(context);
                 else if (state == ClipState.Active)
-                    InsertActive(new ClipEntry(provider.TextureOutput, provider, timeClip));
+                    InsertActive(new ClipEntry(provider.TextureOutput, provider, timeClip, layerIndex));
             }
         }
 
@@ -178,14 +178,15 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
     /// <summary>
     /// Walks the wired texture chain upstream (first connected texture input each hop, depth-limited) and
     /// returns the first instance that is a clip — has an <see cref="ITimeClipProvider"/> output or implements
-    /// <see cref="IVideoClipProvider"/>. Returns the wired instance itself when it is already a clip, or null
-    /// when the chain holds no clip (e.g. a plain image source).
+    /// <see cref="IVideoClipProvider"/> — or a nested <see cref="VideoClipPlayer"/>, which gates its own clips.
+    /// Returns the wired instance itself when it is already one of those, or null when the chain holds no clip
+    /// (e.g. a plain image source).
     /// </summary>
     private static Instance? FindUpstreamClipSource(Instance? instance)
     {
         for (var depth = 0; instance != null && depth < MaxUpstreamSearchDepth; depth++)
         {
-            if (instance is IVideoClipProvider || HasTimeClipOutput(instance))
+            if (instance is IVideoClipProvider or VideoClipPlayer || HasTimeClipOutput(instance))
                 return instance;
 
             Instance? next = null;
@@ -228,11 +229,16 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
     // adjacent clips sharing a cut boundary never both draw on that frame. Upcoming = within PrerollSeconds
     // before the clip's start, so its decoder can be warmed ahead of the cut. A wired texture without a
     // TimeClip (e.g. a plain image) has no range, so it is always active with a null clip (layer 0).
-    private static ClipState ClassifyClip(Instance clipInstance, double localTime, out T3.Core.Animation.TimeClip timeClip)
+    private ClipState ClassifyClip(EvaluationContext context, Instance clipInstance, double localTime,
+                                   out T3.Core.Animation.TimeClip timeClip, out int layerIndex)
     {
         timeClip = null;
+        layerIndex = 0;
         if (clipInstance == null)
             return ClipState.Active;
+
+        if (clipInstance is VideoClipPlayer nestedPlayer)
+            return ClassifyNestedPlayer(context, nestedPlayer, localTime, out layerIndex);
 
         var outputs = clipInstance.Outputs;
         for (var i = 0; i < outputs.Count; i++)
@@ -245,6 +251,7 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
                     return ClipState.Inactive;
 
                 timeClip = clipProvider.TimeClip;
+                layerIndex = timeClip.LayerIndex;
                 var range = timeClip.TimeRange;
                 if (localTime >= range.Start && localTime < range.End)
                     return ClipState.Active;
@@ -255,6 +262,52 @@ internal sealed class _ProcessVideoClips : Instance<_ProcessVideoClips>
         }
 
         return ClipState.Active;
+    }
+
+    /// <summary>
+    /// A nested player is active while any of its wired clips is, upcoming while any is about to start, and
+    /// takes the topmost layer of its active clips. Its clips are recorded as seen so this player's AutoCollect
+    /// doesn't draw them a second time, untransformed, and marked managed while the nested player sits idle.
+    /// </summary>
+    private ClipState ClassifyNestedPlayer(EvaluationContext context, VideoClipPlayer nestedPlayer, double localTime, out int layerIndex)
+    {
+        layerIndex = 0;
+
+        // Its auto-collected clips aren't known here, so it can't be gated and has to evaluate every frame.
+        if (nestedPlayer.AutoCollect.GetValue(context))
+            return ClipState.Active;
+
+        var state = ClipState.Inactive;
+        var topLayerIndex = int.MaxValue;
+        var nestedClips = nestedPlayer.VideoClips.GetCollectedTypedInputs();
+        for (var i = 0; i < nestedClips.Count; i++)
+        {
+            var instance = nestedClips[i].Parent;
+            if (instance != null)
+                _seenChildIds.Add(instance.SymbolChildId);
+
+            var clipSource = FindUpstreamClipSource(instance);
+            if (clipSource != null)
+                _seenChildIds.Add(clipSource.SymbolChildId);
+
+            (clipSource as IVideoClipProvider)?.MarkManaged();
+
+            var clipState = ClassifyClip(context, clipSource, localTime, out _, out var clipLayerIndex);
+            if (clipState == ClipState.Active)
+            {
+                state = ClipState.Active;
+                topLayerIndex = Math.Min(topLayerIndex, clipLayerIndex);
+            }
+            else if (clipState == ClipState.Upcoming && state == ClipState.Inactive)
+            {
+                state = ClipState.Upcoming;
+            }
+        }
+
+        if (state == ClipState.Active)
+            layerIndex = topLayerIndex;
+
+        return state;
     }
 
     // Variable name the wrapper's draw subgraph reads via [GetIntVar] to pick up the active clip's blend mode.
