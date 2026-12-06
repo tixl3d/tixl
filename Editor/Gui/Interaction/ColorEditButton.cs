@@ -15,6 +15,7 @@ public static class ColorEditButton
             
         var buttonPosition = ImGui.GetCursorScreenPos();
         ImGui.ColorButton("##thumbnail", color, ImGuiColorEditFlags.AlphaPreviewHalf, size);
+        var itemId = ImGui.GetItemID();
 
         if (MathUtils.HasHdrRange(color, out var intensity))
         {
@@ -44,46 +45,36 @@ public static class ColorEditButton
             ImGui.SetNextWindowPos(ImGui.GetItemRectMax() + new Vector2(4,10));
         }
             
-        edited |= HandleQuickSliders(ref color, buttonPosition);
+        edited |= HandleQuickSliders(ref color, buttonPosition, itemId);
         edited |= ColorEditPopup.DrawPopup(ref color, _previousColor);
         return edited;
     }
 
-    private static InputEditStateFlags HandleQuickSliders(ref Vector4 color, Vector2 buttonPosition)
+    private static InputEditStateFlags HandleQuickSliders(ref Vector4 color, Vector2 buttonPosition, uint itemId)
     {
         var edited = InputEditStateFlags.Nothing;
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
         {
             edited |= InputEditStateFlags.Started;
-            _rightClickedItemId = ImGui.GetID(string.Empty);
-            _previousColor = color;
-            _scaledDragOffset = 0;
+            StartSliderDrag(color, itemId, ImGuiMouseButton.Right);
             _isHdrUnlocked = new Color(color).V > 1;
         }
-
         else if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
         {
             edited |= InputEditStateFlags.Started;
-            _previousColor = color;
-            _scaledDragOffset = 0;
+            StartSliderDrag(color, itemId, ImGuiMouseButton.Left);
         }
 
-        if (ImGui.IsMouseReleased(ImGuiMouseButton.Right))
+        // Only the dragged swatch may finish the drag, or another color parameter drawn earlier in the
+        // frame would receive the Finished flag and the undo command would be dropped.
+        var isDraggedItem = itemId != 0 && itemId == _draggedItemId;
+        if (isDraggedItem && ImGui.IsMouseReleased(_draggedMouseButton))
         {
-            _rightClickedItemId = 0;
-                
-            if(_modifiedSlider)
+            if (_modifiedSlider)
                 edited |= InputEditStateFlags.Finished;
-                
+
             _modifiedSlider = false;
-        }
-            
-        if (ImGui.IsMouseReleased(ImGuiMouseButton.Left))
-        {
-            if(_modifiedSlider)
-                edited |= InputEditStateFlags.Finished;
-                
-            _modifiedSlider = false;
+            _draggedItemId = 0;
         }
 
         var pCenter = buttonPosition + Vector2.One * ImGui.GetFrameHeight() / 2;
@@ -103,7 +94,7 @@ public static class ColorEditButton
                 edited |= InputEditStateFlags.Modified;
         }
 
-        var showBrightnessSlider = ImGui.IsMouseDragging(ImGuiMouseButton.Right) && ImGui.GetID(string.Empty) == _rightClickedItemId;
+        var showBrightnessSlider = ImGui.IsMouseDragging(ImGuiMouseButton.Right) && isDraggedItem;
         if (showBrightnessSlider)
         {
             FrameStats.Current.OpenedPopUpName = "ColorBrightnessSlider";
@@ -123,7 +114,14 @@ public static class ColorEditButton
         return edited;
     }
 
-    private static bool _modifiedSlider = false;
+    private static void StartSliderDrag(Vector4 color, uint itemId, ImGuiMouseButton mouseButton)
+    {
+        _draggedItemId = itemId;
+        _draggedMouseButton = mouseButton;
+        _modifiedSlider = false;
+        _previousColor = color;
+        _scaledDragOffset = 0;
+    }
 
     /// <summary>
     /// Dragging up with the right mouse button raises the lightness. Pulling on past the top of the bar by the
@@ -255,7 +253,9 @@ public static class ColorEditButton
     private static int Height => (int)(200 * T3Ui.UiScaleFactor);
     private const float PrecisionDragFactor = 0.1f;
     private static float _scaledDragOffset;
-    private static uint _rightClickedItemId;
+    private static uint _draggedItemId;
+    private static ImGuiMouseButton _draggedMouseButton;
+    private static bool _modifiedSlider;
     private static Vector4 _previousColor;
 
     /** Set once the current right-drag started on an HDR color or was pulled past the unlock distance. */
