@@ -62,7 +62,8 @@ float3 tonemapAgX(float3 col, bool punchy)
     col = mul(col, float3x3(0.842, 0.0423, 0.0424,0.0784, 0.878, 0.0784,0.0792, 0.0792, 0.879));
 
     // Log2 space encoding
-    col = clamp((log2(col) + 12.47393) / 16.5, 0.0, 1.0);
+    // Guard log2(0) = -inf for black channels
+    col = clamp((log2(max(col, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
 
     // Apply sigmoid approximation
     col = 0.5 + 0.5 * sin(((-3.11 * col + 6.42) * col - 0.378) * col - 1.44);
@@ -101,17 +102,17 @@ float4 psMain(vsOutput psInput) : SV_TARGET
         c= float4( tonemapUncharted2(c.rgb), 1);
     }
     else if(Mode < 4.5) {
-        c.rgb = pow(c.rgb, 2.2);
+        c.rgb = pow(max(c.rgb, 0), 2.2);
         c= float4(tonemapAgX(c.rgb, false),1);
     }
     else if(Mode < 5.5) {
-        c.rgb = pow(c.rgb, 2.2);
+        c.rgb = pow(max(c.rgb, 0), 2.2);
         c= float4(tonemapAgX(c.rgb, true),1);
     }
 
     if(CorrectGamma > 0.5) {
          float gamma = GammaValue;
-         c.rgb = pow(c.rgb , 1.0/gamma);
+         c.rgb = pow(max(c.rgb, 0), 1.0/gamma);
     }
    
     return c;
