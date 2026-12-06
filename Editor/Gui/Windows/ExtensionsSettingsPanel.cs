@@ -65,9 +65,7 @@ internal static class ExtensionsSettingsPanel
         {
             _restartRequested = false;
 
-            // The restart exits without saving, so unsaved changes would be lost.
-            T3Ui.Save(false);
-            _restartFailed = !EditorRestart.TryRestart();
+            _restartFailed = !EditorRestart.TrySaveAndRestart();
         }
 
         CustomComponents.HelpText("Operator packages that are not part of the default install, because of their licence, size or platform. "
@@ -340,6 +338,8 @@ internal static class ExtensionsSettingsPanel
         var installed = InstalledExtensions.ReadInstalled();
         var pending = InstalledExtensions.ReadPending();
         _hasStagedChanges = !pending.IsEmpty || OptionalPackagesInSourceBuilds.HasChangesAfterRestart;
+        if (_hasStagedChanges)
+            EditorRestart.Require("Extensions");
         _rows.Clear();
         var sourcePackages = OptionalPackagesInSourceBuilds.SourcePackages;
 

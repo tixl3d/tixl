@@ -11,7 +11,8 @@ prerequisites:
 
 The **Project Directories** list in the Settings window defines which top-level
 folders are scanned for projects. This checks that edits are saved immediately,
-that a restart button appears after a change, and that the warning tooltip for
+that the shared restart button in the Settings sidebar appears after a change and
+collects other settings that need a restart, and that the warning tooltip for
 missing folders renders correctly.
 
 ## Step: Warning tooltip reads normally
@@ -31,16 +32,28 @@ to the entry.
 Add or remove an entry in the **Project Directories** list.
 
 **Expected:**
-- A **Restart Editor** button appears below the list.
-- Hovering it shows a tooltip explaining the restart rescans the project directories.
+- A **Restart** button appears at the bottom of the Settings sidebar, above the folder icon.
+- No restart button appears next to the list itself.
+- Hovering it shows a tooltip that lists "Project Directories".
+
+## Step: Restart button collects other settings
+
+**Action:**
+Open **Settings → Rendering** and change **Frame Latency**, then hover the **Restart** button again.
+
+**Expected:**
+- The button stays in the sidebar on every category.
+- The tooltip lists "Project Directories, Frame Latency".
 
 ## Step: Changes persist and restart applies them
 
 **Action:**
-Add a real folder containing TiXL projects to the list, then click **Restart Editor**.
+Set **Frame Latency** back to its previous value. Add a real folder containing TiXL projects to the list, make
+an unsaved change in an open project, then click **Restart** in the sidebar.
 
 **Expected:**
 - The editor closes and a new instance starts on its own.
+- The unsaved project change is still there after the restart.
 - After the restart, **Settings → Projects** still lists the added folder, and its
   projects show up in the project hub.
 

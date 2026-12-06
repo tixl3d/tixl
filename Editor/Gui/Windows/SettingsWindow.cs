@@ -78,12 +78,35 @@ internal sealed partial class SettingsWindow : Window
         _scrollContentToTop = true;
     }
 
-    /// <summary>Pinned to the bottom of the sidebar: opens the per-version settings folder in the OS file browser.</summary>
-    private static void DrawOpenSettingsFolderButton()
+    /// <summary>
+    /// Pinned to the bottom of the sidebar and inset like the category labels: the settings folder button, and below
+    /// it a restart button while a changed setting waits for a restart, so such settings don't each need their own.
+    /// </summary>
+    private static void DrawSidebarFooter()
     {
         var scale = T3Ui.UiScaleFactor;
         var frameHeight = ImGui.GetFrameHeight();
-        ImGui.SetCursorPosY(ImGui.GetWindowHeight() - frameHeight - 8 * scale);
+        var labelX = ImGui.GetCursorStartPos().X + SidebarLabelInset * scale;
+        var bottomY = ImGui.GetWindowHeight() - 8 * scale;
+
+        if (EditorRestart.IsRequired)
+        {
+            var buttonHeight = CustomComponents.GetCtaButtonSize(RestartLabel, Icon.None, Fonts.FontBold).Y;
+            bottomY -= buttonHeight;
+            ImGui.SetCursorPos(new Vector2(labelX, bottomY));
+            if (CustomComponents.DrawCtaButton(RestartLabel, Icon.None, UiColors.ForegroundFull, UiColors.StatusActivated, Color.Transparent, Fonts.FontBold))
+                _restartFailed = !EditorRestart.TrySaveAndRestart();
+
+            if (_restartFailed)
+                CustomComponents.TooltipForLastItem(UiColors.StatusAttention, "TiXL could not restart itself. Please restart it manually.");
+            else
+                CustomComponents.TooltipForLastItem("Saves and restarts TiXL to apply:", EditorRestart.RequiringSettings);
+
+            bottomY -= 4 * scale;
+        }
+
+        // The icon sits centered in its frame-sized button; shifted so the glyph lines up with the labels.
+        ImGui.SetCursorPos(new Vector2(labelX - (frameHeight - Icons.FontSize) * 0.5f, bottomY - frameHeight));
         if (CustomComponents.TransparentIconButton(Icon.FolderOpen, new Vector2(frameHeight, frameHeight)))
             CoreUi.Instance.OpenWithDefaultApplication(FileLocations.SettingsDirectory);
         CustomComponents.TooltipForLastItem("Open the settings folder", FileLocations.SettingsDirectory);
@@ -107,7 +130,7 @@ internal sealed partial class SettingsWindow : Window
                     SelectCategory(category);
             }
 
-            DrawOpenSettingsFolderButton();
+            DrawSidebarFooter();
         }
         NavigationSidebar.EndColumn();
 
@@ -369,15 +392,7 @@ internal sealed partial class SettingsWindow : Window
                     if (projectDirectoriesChanged)
                     {
                         changed = true;
-                        _projectDirectoriesRequireRestart = true;
-                    }
-
-                    if (_projectDirectoriesRequireRestart)
-                    {
-                        ImGui.SameLine(0, 4 * T3Ui.UiScaleFactor);
-                        if (CustomComponents.DrawCtaButton("Restart Editor", Icon.None, UiColors.ForegroundFull, UiColors.StatusActivated, Color.Transparent))
-                            EditorRestart.TryRestart();
-                        CustomComponents.TooltipForLastItem("Restart TiXL to rescan the project directories.");
+                        EditorRestart.Require("Project Directories");
                     }
 
                     FormInputs.AddVerticalSpace();
@@ -537,10 +552,14 @@ internal sealed partial class SettingsWindow : Window
                     FormInputs.SetIndentToLeft();
                     FormInputs.AddSectionSubHeader("OSC");
                     FormInputs.SetIndentToParameters();
-                    projectSettingsChanged |= FormInputs.AddInt("Default Port", ref CoreSettings.Config.DefaultOscPort,
-                                                                0, 65535, 1,
-                                                                "If a valid port is set, Tooll will listen for OSC messages on this port by default.\nChanging the port requires a restart.",
-                                                                CoreSettings.Defaults.DefaultOscPort);
+                    if (FormInputs.AddInt("Default Port", ref CoreSettings.Config.DefaultOscPort,
+                                          0, 65535, 1,
+                                          "If a valid port is set, Tooll will listen for OSC messages on this port by default.\nChanging the port requires a restart.",
+                                          CoreSettings.Defaults.DefaultOscPort))
+                    {
+                        projectSettingsChanged = true;
+                        EditorRestart.Require("OSC Default Port");
+                    }
                     break;
                 }
                 case Categories.InputDevices:
@@ -931,5 +950,9 @@ internal sealed partial class SettingsWindow : Window
 
     private const string DebugServerPortTooltip = "Local TCP port (127.0.0.1) for scripts and agents to drive the editor. Same as starting with --debug-server <port>.";
 
-    private static bool _projectDirectoriesRequireRestart;
+    private const string RestartLabel = "Restart";
+
+    /** Matches the label inset of <see cref="NavigationSidebar.Item"/>. */
+    private const float SidebarLabelInset = 10;
+    private static bool _restartFailed;
 }

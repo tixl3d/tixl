@@ -51,7 +51,8 @@ internal sealed class PerformanceWindow : Window
                                           to approach a lower rate: 60 fps on a 120 Hz display gives a 16.7 ms frame budget.
                                           Rates the display can't divide into round to the nearest one it can.
                                           Needs vsync; the pacing display is the first bound output, otherwise the editor window.
-                                          """);
+                                          """,
+                                          UserSettings.Defaults.TargetFrameRate);
         changed |= FormInputs.AddCheckBox("Lock Animation Step",
                                           ref UserSettings.Config.UseLockedFrameDuration,
                                           """
@@ -63,7 +64,7 @@ internal sealed class PerformanceWindow : Window
                                           keep real time. On by default.
                                           """,
                                           UserSettings.Defaults.UseLockedFrameDuration);
-        changed |= FormInputs.AddDropdown(ref UserSettings.Config.FrameLatency,
+        var frameLatencyChanged = FormInputs.AddDropdown(ref UserSettings.Config.FrameLatency,
                                           FrameLatencies,
                                           "Frame Latency",
                                           FormatFrameLatency,
@@ -71,14 +72,20 @@ internal sealed class PerformanceWindow : Window
                                           Low latency lets CPU and GPU work on one frame at a time: the shortest delay between
                                           input and picture, but when a frame misses its refresh (screen capture, streaming,
                                           a heavy scene) the frame rate drops to half.
-                                          Smooth keeps one more frame in flight, like the Vulkan backend: one refresh more delay,
-                                          but a late frame no longer costs a whole refresh.
-                                          Applies to the D3D11 backend; Vulkan always keeps its frames in flight.
-                                          """);
+                                          Smooth keeps one more frame in flight: one refresh more delay, but a late frame no
+                                          longer costs a whole refresh. Try it if frames drop while you move the mouse over
+                                          the editor. Frames that already drop only recover after a restart.
+                                          """,
+                                          UserSettings.Defaults.FrameLatency);
+        if (frameLatencyChanged)
+        {
+            changed = true;
+            EditorRestart.Require("Frame Latency");
+        }
 
         FormInputs.AddVerticalSpace();
-        CustomComponents.HelpText("Frames dropping although the scene renders fast enough? In a window, the desktop compositor shares "
-                                  + "the GPU with TiXL and can miss refreshes with heavy scenes. A fullscreen output avoids this.");
+        CustomComponents.HelpText("Frames dropping although the scene renders fast enough, e.g. while the mouse moves over the "
+                                  + "window? Set Frame Latency to Smooth and restart. Fullscreen does not avoid this.");
         return changed;
     }
 

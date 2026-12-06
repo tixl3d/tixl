@@ -356,6 +356,34 @@ internal static class FormInputs
         Func<T, string> getDisplayTextFunc,
         string? tooltip = null)
     {
+        return DrawDropdown(ref selectedValue, values, label, getDisplayTextFunc, tooltip, default!, false);
+    }
+
+    /// <summary>
+    /// Like the overload without a default, but the closed dropdown is muted while it holds
+    /// <paramref name="defaultValue"/> and offers a revert button otherwise, like the number inputs.
+    /// </summary>
+    public static bool AddDropdown<T>(ref T selectedValue,
+        IEnumerable<T> values,
+        string label,
+        Func<T, string> getDisplayTextFunc,
+        string? tooltip,
+        T defaultValue)
+    {
+        return DrawDropdown(ref selectedValue, values, label, getDisplayTextFunc, tooltip, defaultValue, true);
+    }
+
+    private static bool DrawDropdown<T>(ref T selectedValue,
+        IEnumerable<T> values,
+        string label,
+        Func<T, string> getDisplayTextFunc,
+        string? tooltip,
+        T defaultValue,
+        bool hasDefault)
+    {
+        var equalityComparer = EqualityComparer<T>.Default;
+        var isDefault = hasDefault && equalityComparer.Equals(selectedValue, defaultValue);
+
         DrawInputLabel(label);
 
         const string imguiLabelFmt = "##Select{0}{1}";
@@ -368,20 +396,24 @@ internal static class FormInputs
 
         // Constrain to the standard input column (reserving room for the tooltip icon) like the other inputs —
         // otherwise the combo spans the whole content region and overflows narrow panels.
-        var inputSize = GetAvailableInputSize(tooltip, false, true);
+        var inputSize = GetAvailableInputSize(tooltip, hasDefault, true);
         ImGui.SetNextItemWidth(inputSize.X);
 
+        // Styled like the enum dropdown. The text color only covers the closed preview, not the opened list.
+        ImGui.PushStyleColor(ImGuiCol.FrameBg, UiColors.BackgroundButton.Rgba);
+        ImGui.PushStyleColor(ImGuiCol.Text, isDefault ? UiColors.TextMuted.Rgba : UiColors.ForegroundFull.Rgba);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5);
+        var isOpen = ImGui.BeginCombo(imguiLabel, previewLabel, ImGuiComboFlags.HeightLarge);
+        ImGui.PopStyleColor();
+
         var modified = false;
-        if (ImGui.BeginCombo(imguiLabel,
-                previewLabel,
-                ImGuiComboFlags.HeightLarge))
+        if (isOpen)
         {
             foreach (var value in values)
             {
                 if (value == null)
                     continue;
 
-                var equalityComparer = EqualityComparer<T>.Default;
                 var isSelected = equalityComparer.Equals(value, selectedValue);
                 // if (!ImGui.Selectable($"{value}", isSelected, ImGuiSelectableFlags.NoAutoClosePopups))
                 //     continue;
@@ -397,7 +429,16 @@ internal static class FormInputs
             ImGui.EndCombo();
         }
 
+        ImGui.PopStyleVar();
+        ImGui.PopStyleColor();
+
         AppendTooltip(tooltip);
+        if (AppendResetButton(hasDefault && !isDefault, label))
+        {
+            selectedValue = defaultValue;
+            modified = true;
+        }
+
         return modified;
     }
 

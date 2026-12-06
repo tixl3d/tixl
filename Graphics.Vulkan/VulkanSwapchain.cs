@@ -93,12 +93,21 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
         // rarely block. One present stays in flight: a queued present is shown a vblank later, so waiting for the
         // latest one halves the frame rate. A timeout (display off, window hidden) just lets the frame go ahead.
         // Without vsync the loop runs free, so there is nothing to pace to.
-        if (_lastPresentId > 1 && _presentSyncInterval > 0 && !_swapchain.IsNull && _backend.SupportsPresentWait)
+        // Skipped at a latency above one: on KWin, moving the cursor over a window on an external display made
+        // this wait return a refresh late, and every second refresh was dropped. The fence and acquire then pace
+        // the loop, one frame later.
+        if (_waitsForPresent && _lastPresentId > 1 && _presentSyncInterval > 0 && !_swapchain.IsNull && _backend.SupportsPresentWait)
             _backend.Api.vkWaitForPresentKHR(_swapchain, _lastPresentId - 1, PresentWaitTimeoutNs);
 
         // The acquire signals this slot's semaphore, which is only free again once the slot's last frame is done.
         _backend.WaitForRecordingSlot();
         AcquireIfNeeded();
+    }
+
+    /// <summary>1 waits for the previous present to reach the display before each frame; more lets the fence and acquire pace the loop.</summary>
+    public override void SetMaximumFrameLatency(int frames)
+    {
+        _waitsForPresent = frames <= 1;
     }
 
     /// <summary>Presents the acquired image. Called by the backend once the frame's work has been submitted.</summary>
@@ -543,6 +552,9 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
     private readonly VkPresentModeKHR[] _supportedPresentModes;
     private bool _acquired;
     private bool _needsRecreation;
+
+    /** Starts at the lowest latency, like the D3D11 swapchain; see <see cref="SetMaximumFrameLatency"/>. */
+    private bool _waitsForPresent = true;
 
     /** Id of the latest present queued on the current swapchain object; 0 before the first. */
     private ulong _lastPresentId;

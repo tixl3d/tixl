@@ -5,10 +5,37 @@ using T3.Editor.SystemUi;
 namespace T3.Editor.Gui.UiHelpers;
 
 /// <summary>
-/// Restarts the editor by spawning a fresh instance and exiting this one.
+/// Restarts the editor by spawning a fresh instance and exiting this one, and collects the settings that only
+/// apply after a restart so the Settings window can offer one restart for all of them.
 /// </summary>
 internal static class EditorRestart
 {
+    /** True once a setting changed that only applies after a restart. */
+    public static bool IsRequired => _requiringSettings.Count > 0;
+
+    /** The settings waiting for a restart, comma-separated for a tooltip. */
+    public static string RequiringSettings { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Notes that a changed setting only applies after a restart. The Settings sidebar then shows a restart button
+    /// for the rest of this session; a setting reported twice is listed once.
+    /// </summary>
+    public static void Require(string settingName)
+    {
+        if (_requiringSettings.Contains(settingName))
+            return;
+
+        _requiringSettings.Add(settingName);
+        RequiringSettings = string.Join(", ", _requiringSettings);
+    }
+
+    /// <summary>Saves the open projects first, because <see cref="TryRestart"/> exits without saving.</summary>
+    public static bool TrySaveAndRestart()
+    {
+        T3Ui.Save(false);
+        return TryRestart();
+    }
+
     /// <summary>
     /// Spawns a fresh editor process and exits this one through the regular application exit path.
     /// Returns false if the new instance could not be started; the current instance keeps running then.
@@ -60,4 +87,6 @@ internal static class EditorRestart
         EditorUi.Instance.ExitApplication();
         return true;
     }
+
+    private static readonly List<string> _requiringSettings = [];
 }

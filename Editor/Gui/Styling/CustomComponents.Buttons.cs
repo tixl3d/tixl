@@ -385,11 +385,12 @@ internal static partial class CustomComponents
         return false;
     }
 
-    internal static Vector2 GetCtaButtonSize(string label, Icon icon = Icon.None)
+    /** <paramref name="font"/> defaults to <see cref="Fonts.FontLarge"/>. */
+    internal static Vector2 GetCtaButtonSize(string label, Icon icon = Icon.None, ImFontPtr? font = null)
     {
         var showIcon = icon != Icon.None;
         //var padding = new Vector2(10, 2);
-        ImGui.PushFont(Fonts.FontLarge);
+        ImGui.PushFont(font ?? Fonts.FontLarge);
         var size = ImGui.CalcTextSize(label) + CtaButtonPadding * 2;
         if (showIcon)
             size.X += Icons.FontSize;
@@ -400,9 +401,11 @@ internal static partial class CustomComponents
     
     private static Vector2 CtaButtonPadding => new Vector2(10, 2);
     
-    internal static bool DrawCtaButton(string label, Icon icon, Color textColor, Color bgColor, Color borderColor)
+    /** <paramref name="font"/> defaults to <see cref="Fonts.FontLarge"/>. */
+    internal static bool DrawCtaButton(string label, Icon icon, Color textColor, Color bgColor, Color borderColor, ImFontPtr? font = null)
     {
-        var size = GetCtaButtonSize(label, icon);
+        var labelFont = font ?? Fonts.FontLarge;
+        var size = GetCtaButtonSize(label, icon, labelFont);
 
         var clicked = ImGui.InvisibleButton(label, size);
         var min = ImGui.GetItemRectMin();
@@ -418,7 +421,7 @@ internal static partial class CustomComponents
 
         dl.AddRectFilled(min, max, bgColor.Fade((isHovered ? 0.8f : 1f) * alpha), 5);
         dl.AddRect(min, max, borderColor, 5);
-        dl.AddText(Fonts.FontLarge, Fonts.FontLarge.FontSize, min + CtaButtonPadding,
+        dl.AddText(labelFont, labelFont.FontSize, min + CtaButtonPadding,
                    textColor,
                    label);
 

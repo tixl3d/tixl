@@ -38,8 +38,8 @@ public abstract class GpuSwapchain(SwapchainDescription description, string? lab
     public abstract void WaitForFrameLatency();
 
     /// <summary>
-    /// How many frames the CPU may queue ahead of the display; takes effect from the next frame. Only a waitable
-    /// D3D11 swapchain can change it; Vulkan keeps its fixed number of frames in flight.
+    /// How many frames the CPU may queue ahead of the display; takes effect from the next frame. A waitable D3D11
+    /// swapchain sets its maximum frame latency; Vulkan waits for the previous present only at 1.
     /// </summary>
     public virtual void SetMaximumFrameLatency(int frames)
     {
