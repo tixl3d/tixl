@@ -18,7 +18,7 @@
         "X": 297.4892,
         "Y": 1345.1274
       },
-      "Description": "Factor applied to the sample count used for prefiltering the roughness levels.\nWith UpdateLive enabled this has a significant impact on performance, so reduce it until artifacts become visible."
+      "Description": "Factor applied to the sample count used for prefiltering the roughness levels.\nHigher values cost more each time the environment is prefiltered. With UpdateLive enabled this has a significant impact on performance, so reduce it until artifacts become visible."
     },
     {
       "InputId": "486f4f09-2e4e-43b8-bfbc-2722e77d5dbd"/*Orientation*/,
@@ -64,7 +64,7 @@
         "X": -51.30281,
         "Y": 1070.1595
       },
-      "Description": "Brightness with which the scene is lit by the environment.\n\nChanges are only applied while UpdateLive is enabled."
+      "Description": "Brightness with which the scene is lit by the environment.\n\nChanging it prefilters the environment again, so animating it costs as much as UpdateLive."
     },
     {
       "InputId": "96094239-9d82-4a32-bbb0-e9da7f6501da"/*BackgroundBlur*/,
@@ -84,7 +84,7 @@
         "X": 297.4892,
         "Y": 1164.3557
       },
-      "Description": "Recomputes the prefiltered environment when the image or exposure changes. This allows animated Exposure values and live images but can significantly decrease rendering performance.",
+      "Description": "Recomputes the prefiltered environment every frame, which can significantly decrease rendering performance.\n\nChanges to the Texture, Orientation, Exposure or QualityFactor are applied without it. Only enable it for a texture whose content changes without the graph noticing, e.g. a render target that another part of the graph draws into.",
       "AddPadding": "True"
     },
     {
@@ -147,14 +147,6 @@
       }
     },
     {
-      "ChildId": "407c6b3c-b0ea-47ba-bfe0-6946cd4c24a9",
-      "SymbolName": "Lib.numbers.bool.combine.Any",
-      "Position": {
-        "X": 685.03296,
-        "Y": 1156.8344
-      }
-    },
-    {
       "ChildId": "456c9d13-1565-4aaf-8739-6f40d88e7b90",
       "SymbolName": "Lib.render.shading.TextureToCubeMap",
       "SectionId": "84075a2f-1303-42ae-b066-789a44dafc95",
@@ -207,14 +199,6 @@
       }
     },
     {
-      "ChildId": "7380e25f-5b8f-4eb5-a4c9-fd015333ac40",
-      "SymbolName": "Lib.numbers.float.logic.HasValueChanged",
-      "Position": {
-        "X": 545.03296,
-        "Y": 1191.8344
-      }
-    },
-    {
       "ChildId": "7486689d-8459-4d4b-9586-47a3aad6452c",
       "SymbolName": "Lib.numbers.bool.combine.Any",
       "Position": {
@@ -223,27 +207,11 @@
       }
     },
     {
-      "ChildId": "75422e03-5c17-45b7-80d9-8b1d02da87ba",
-      "SymbolName": "Lib.numbers.float.logic.HasValueChanged",
-      "Position": {
-        "X": 545.03296,
-        "Y": 1261.8344
-      }
-    },
-    {
       "ChildId": "7eb179ca-b424-4a82-9ed6-74999a732dda",
       "SymbolName": "Types.Gfx.PixelShader",
       "Position": {
         "X": 990.8196,
         "Y": 1000.82623
-      }
-    },
-    {
-      "ChildId": "7fae9920-a190-43bf-85ab-a03e0da4da19",
-      "SymbolName": "Lib.numbers.float.logic.HasValueChanged",
-      "Position": {
-        "X": 545.03296,
-        "Y": 1226.8344
       }
     },
     {

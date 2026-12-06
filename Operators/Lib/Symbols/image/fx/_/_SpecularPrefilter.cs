@@ -18,10 +18,17 @@ internal sealed class _SpecularPrefilter : Instance<_SpecularPrefilter>
         FilteredCubeMap.UpdateAction += Update;
     }
 
-    private bool _updatedOnce = false;
-        
     private void Update(EvaluationContext context)
     {
+        // Read before GetValue clears them. Textures and shaders can't be compared by value: a re-rendered cube map
+        // (e.g. a changed orientation in [TextureToCubeMap]) keeps its texture, so a dirty source counts as changed.
+        var sourcesChanged = CubeMap.DirtyFlag.IsDirty
+                             || ShaderResources.DirtyFlag.IsDirty
+                             || SamplerStates.DirtyFlag.IsDirty
+                             || VertexShader.DirtyFlag.IsDirty
+                             || GeometryShader.DirtyFlag.IsDirty
+                             || PixelShader.DirtyFlag.IsDirty;
+
         var qualityFactor = QualityFactor.GetValue(context);
         var exposure = Exposure.GetValue(context);
         
@@ -30,11 +37,6 @@ internal sealed class _SpecularPrefilter : Instance<_SpecularPrefilter>
             
         var vs = VertexShader.GetValue(context);
         var gs = GeometryShader.GetValue(context);
-
-        if (CubeMap.HasInputConnections && CubeMap.DirtyFlag.IsDirty)
-        {
-            //Log.Debug("Dirty", this);
-        }
 
         var cubeMapSrc = CubeMap.GetValue(context); // Needs to be checked for null!
         if (cubeMapSrc == null)
@@ -56,8 +58,13 @@ internal sealed class _SpecularPrefilter : Instance<_SpecularPrefilter>
         var vsStage = deviceContext.VertexShader;
         var ps = PixelShader.GetValue(context);
 
+        _isFilterOutdated |= sourcesChanged
+                             || !ReferenceEquals(cubeMapSrc, _filteredSource)
+                             || exposure != _filteredExposure
+                             || qualityFactor != _filteredQualityFactor;
+
         var updateLive = UpdateLive.GetValue(context);
-        if (_updatedOnce && !updateLive)
+        if (!_isFilterOutdated && !updateLive)
         {
             FilteredCubeMap.Value = _prefilteredCubeMap;
             return;
@@ -252,7 +259,10 @@ internal sealed class _SpecularPrefilter : Instance<_SpecularPrefilter>
 
         //device.ImmediateContext.InputAssembler.PrimitiveTopology = previousTopology;
         Restore();
-        _updatedOnce = true;
+        _filteredSource = cubeMapSrc;
+        _filteredExposure = exposure;
+        _filteredQualityFactor = qualityFactor;
+        _isFilterOutdated = false;
     }
         
         
@@ -337,6 +347,12 @@ internal sealed class _SpecularPrefilter : Instance<_SpecularPrefilter>
     }
 
     private Texture2D? _prefilteredCubeMap;
+
+    /** The inputs the current prefiltered cube map was computed from. */
+    private Texture2D? _filteredSource;
+    private float _filteredExposure;
+    private float _filteredQualityFactor;
+    private bool _isFilterOutdated = true;
         
         
     //private BlendState _prevBlendState;
