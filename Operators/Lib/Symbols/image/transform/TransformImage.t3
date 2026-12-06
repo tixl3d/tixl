@@ -51,6 +51,13 @@
       }
     },
     {
+      "Id": "baf544c8-61ef-4176-9666-6890c2685dac"/*Pivot*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
       "Id": "c31a95a9-2cfb-4eea-8006-97f883d11847"/*GenerateMips*/,
       "DefaultValue": false
     }
@@ -166,6 +173,13 @@
       "SymbolName": "Lib.numbers.int2.process.ScaleResolution",
       "InputValues": [],
       "Outputs": []
+    },
+    {
+      "Id": "fe16787c-9139-417a-8b09-0bc325ffe218"/*Vector2Components*/,
+      "SymbolId": "0946c48b-85d8-4072-8f21-11d17cc6f6cf",
+      "SymbolName": "Lib.numbers.vec2.Vector2Components",
+      "InputValues": [],
+      "Outputs": []
     }
   ],
   "Connections": [
@@ -232,6 +246,18 @@
     {
       "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
       "SourceSlotId": "6a786aa9-edf4-4363-9e34-0ddc7e763f0b",
+      "TargetParentOrChildId": "31adbf53-34ea-4f3a-981b-cf1757e60933",
+      "TargetSlotId": "4ef6f204-1894-4b0a-bb2d-8b5ecbad4040"
+    },
+    {
+      "SourceParentOrChildId": "fe16787c-9139-417a-8b09-0bc325ffe218",
+      "SourceSlotId": "1cee5adb-8c3c-4575-bdd6-5669c04d55ce",
+      "TargetParentOrChildId": "31adbf53-34ea-4f3a-981b-cf1757e60933",
+      "TargetSlotId": "4ef6f204-1894-4b0a-bb2d-8b5ecbad4040"
+    },
+    {
+      "SourceParentOrChildId": "fe16787c-9139-417a-8b09-0bc325ffe218",
+      "SourceSlotId": "305d321d-3334-476a-9fa3-4847912a4c58",
       "TargetParentOrChildId": "31adbf53-34ea-4f3a-981b-cf1757e60933",
       "TargetSlotId": "4ef6f204-1894-4b0a-bb2d-8b5ecbad4040"
     },
@@ -324,6 +350,12 @@
       "SourceSlotId": "ab234f59-74ba-442b-b3f0-bce23bb42a57",
       "TargetParentOrChildId": "c93d2ff8-d2ea-4bb8-add5-c766e5446e34",
       "TargetSlotId": "94703070-18a3-41a7-b8e7-53d6e24d84cf"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "baf544c8-61ef-4176-9666-6890c2685dac",
+      "TargetParentOrChildId": "fe16787c-9139-417a-8b09-0bc325ffe218",
+      "TargetSlotId": "36f14238-5bb8-4521-9533-f4d1e8fb802b"
     }
   ]
 }

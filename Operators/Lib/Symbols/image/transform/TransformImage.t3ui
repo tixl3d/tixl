@@ -86,6 +86,18 @@
       "Description": "Multiplies the output resolution. Values below 1 can be used to downscale the image."
     },
     {
+      "InputId": "baf544c8-61ef-4176-9666-6890c2685dac"/*Pivot*/,
+      "Position": {
+        "X": 271.552,
+        "Y": 100.022705
+      },
+      "Description": "Center for Scale and Rotation, relative to the image center and in the same units as Offset.\nMoving it alone leaves the image in place, so a detail can be zoomed into without changing Offset.",
+      "Min": -1.0,
+      "Max": 1.0,
+      "Scale": 0.001,
+      "UseVec2Control": "Position"
+    },
+    {
       "InputId": "c31a95a9-2cfb-4eea-8006-97f883d11847"/*GenerateMips*/,
       "Position": {
         "X": 411.55203,
@@ -177,6 +189,14 @@
       "Position": {
         "X": -50.434784,
         "Y": 165.15018
+      }
+    },
+    {
+      "ChildId": "fe16787c-9139-417a-8b09-0bc325ffe218",
+      "SymbolName": "Lib.numbers.vec2.Vector2Components",
+      "Position": {
+        "X": 411.552,
+        "Y": 100.022705
       }
     }
   ],

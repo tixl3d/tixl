@@ -21,6 +21,9 @@ internal sealed class TransformImage : Instance<TransformImage>
     [Input(Guid = "6a786aa9-edf4-4363-9e34-0ddc7e763f0b")]
     public readonly InputSlot<float> Rotation = new InputSlot<float>();
 
+    [Input(Guid = "baf544c8-61ef-4176-9666-6890c2685dac")]
+    public readonly InputSlot<Vector2> Pivot = new();
+
     [Input(Guid = "5c76dc8d-3a28-4b93-b3a0-e008c1ff14e9")]
     public readonly InputSlot<Int2> Resolution = new InputSlot<Int2>();
 
