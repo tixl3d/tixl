@@ -16,6 +16,7 @@ internal sealed class Layer2d : Instance<Layer2d>, ITransformable
     IInputSlot ITransformable.TranslationInput => Position;
     IInputSlot ITransformable.RotationInput => null;
     IInputSlot ITransformable.ScaleInput => null;
+    Vector3 ITransformable.GizmoOffset => new(Pivot.Value.X, Pivot.Value.Y, 0);
 
     public Action<Instance, EvaluationContext> TransformCallback { get; set; }
 
@@ -36,6 +37,9 @@ internal sealed class Layer2d : Instance<Layer2d>, ITransformable
 
         [Input(Guid = "38f34034-b36f-4351-84e1-1a4f96e03fc6")]
         public readonly InputSlot<float> Scale = new InputSlot<float>();
+
+        [Input(Guid = "275749d4-4d79-4568-9d1b-b9d45de264b7")]
+        public readonly InputSlot<System.Numerics.Vector2> Pivot = new InputSlot<System.Numerics.Vector2>();
 
         [Input(Guid = "1d9ccc5d-bed4-4d07-b664-0903442e4f58", MappedType = typeof(ScaleModes))]
         public readonly InputSlot<int> ScaleMode = new InputSlot<int>();

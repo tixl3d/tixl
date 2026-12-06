@@ -38,6 +38,7 @@ internal sealed class _ProcessLayer2d : Instance<_ProcessLayer2d>
             
             
         var scale = Scale.GetValue(context) * Stretch.GetValue(context);
+        var fitScale = Vector2.One;
 
         var rz = RotationZ.GetValue(context);
         var yaw = 0;
@@ -45,6 +46,8 @@ internal sealed class _ProcessLayer2d : Instance<_ProcessLayer2d>
         var roll = rz.ToRadians();
         var posXy = PositionXy.GetValue(context);
         var posZ = PositionZ.GetValue(context);
+        var pivot = Pivot.GetValue(context);
+        var center = new Vector3(pivot.X, pivot.Y, 0);
             
         var mode = ScaleMode.GetEnumValue<ScaleModes>(context);
         if (mode == ScaleModes.FitBoth)
@@ -55,35 +58,35 @@ internal sealed class _ProcessLayer2d : Instance<_ProcessLayer2d>
         switch (mode)
         {
             case ScaleModes.FitHeight:
-                scale.X *= imageAspect;
+                fitScale.X *= imageAspect;
                 break;
                 
             case ScaleModes.FitWidth:
-                scale.X *= viewAspect;
-                scale.Y *= viewAspect / imageAspect;
+                fitScale.X *= viewAspect;
+                fitScale.Y *= viewAspect / imageAspect;
                 break;
                 
             case ScaleModes.Cover:
                 var ratio = viewAspect / imageAspect;
                 if (ratio > 1 )
                 {
-                    scale.X *= viewAspect;
-                    scale.Y *= viewAspect / imageAspect;
+                    fitScale.X *= viewAspect;
+                    fitScale.Y *= viewAspect / imageAspect;
                 }
                 else
                 {
-                    scale.X *= viewAspect / ratio;
-                    scale.Y *= viewAspect / imageAspect / ratio;
+                    fitScale.X *= viewAspect / ratio;
+                    fitScale.Y *= viewAspect / imageAspect / ratio;
                 }
                 break;
             case ScaleModes.Stretch:
-                scale.X *= viewAspect;
+                fitScale.X *= viewAspect;
                 break;
                 
             case ScaleModes.MatchPixelResolution:
                 var f = context.RequestedResolution.Height / (float) imageSize.Height;
-                scale.X = scale.X * imageAspect / f;
-                scale.Y /= f;
+                fitScale.X = fitScale.X * imageAspect / f;
+                fitScale.Y /= f;
 
                 var viewHeight = context.RequestedResolution.Height;
                 var viewWidth = context.RequestedResolution.Width;
@@ -104,7 +107,9 @@ internal sealed class _ProcessLayer2d : Instance<_ProcessLayer2d>
 
 
         var t = new Vector3(posXy.X, posXy.Y, posZ);
-        var objectToParentObject = GraphicsMath.CreateTransformationMatrix(scalingCenter: Vector3.Zero, scalingRotation: Quaternion.Identity, scaling: new Vector3(scale.X, scale.Y, 1), rotationCenter: Vector3.Zero,
+        // The aspect fit shapes the quad around its own center, so the pivot only affects Scale, Stretch and Rotate.
+        var fitToObject = Matrix4x4.CreateScale(fitScale.X, fitScale.Y, 1);
+        var objectToParentObject = fitToObject * GraphicsMath.CreateTransformationMatrix(scalingCenter: center, scalingRotation: Quaternion.Identity, scaling: new Vector3(scale.X, scale.Y, 1), rotationCenter: center,
                                                                            rotation: Quaternion.CreateFromYawPitchRoll(yaw, pitch, roll), translation: new Vector3(t.X, t.Y, t.Z));
             
         // Transpose all as mem layout in hlsl constant buffer is row based
@@ -126,6 +131,9 @@ internal sealed class _ProcessLayer2d : Instance<_ProcessLayer2d>
     [Input(Guid = "0060AFE4-642B-4DA4-B6A5-ACFAB84DE205")]
     public readonly InputSlot<float> PositionZ = new();
         
+    [Input(Guid = "552b6347-c450-4876-8cca-b0bb2ea9ab10")]
+    public readonly InputSlot<Vector2> Pivot = new();
+
     [Input(Guid = "28D90F8C-CEAE-46B8-9711-E62BA7826CE1")]
     public readonly InputSlot<Vector2> Stretch = new();
 

@@ -12,6 +12,7 @@ internal sealed class Transform : Instance<Transform>, ITransformable
     IInputSlot ITransformable.TranslationInput => Translation;
     IInputSlot ITransformable.RotationInput => Rotation;
     IInputSlot ITransformable.ScaleInput => Scale;
+    Vector3 ITransformable.GizmoOffset => Pivot.Value;
     public Action<Instance, EvaluationContext> TransformCallback { get; set; }
 
     public Transform()

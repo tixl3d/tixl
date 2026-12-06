@@ -21,6 +21,18 @@
       "Description": "Selects the mode in which the plane should dynamically adapt to the aspect ratio of the viewport."
     },
     {
+      "InputId": "275749d4-4d79-4568-9d1b-b9d45de264b7"/*Pivot*/,
+      "Position": {
+        "X": 1014.23206,
+        "Y": 1137.8093
+      },
+      "Description": "Center for Scale and Rotate, relative to Position.\nThe transform gizmo is drawn at this point, so a detail can be zoomed into without moving the layer.",
+      "Min": -1.0,
+      "Max": 1.0,
+      "Format": "{0:0.000}",
+      "UseVec2Control": "Position"
+    },
+    {
       "InputId": "2a95ac54-5ef7-4d3c-a90b-ecd5b422bddc"/*Texture*/,
       "Relevancy": "Required",
       "Position": {

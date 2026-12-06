@@ -213,7 +213,7 @@ internal static class TransformGizmoHandling
         _mousePosInScreen = ImGui.GetIO().MousePos;
         
 
-        var translation = TryGetVectorFromInput(_transformable.TranslationInput);
+        var translation = TryGetVectorFromInput(_transformable.TranslationInput) + _transformable.GizmoOffset;
         var center = Vector3.TransformNormal(translation, _objectToWorld);
         _selectedCenter = center;
 
@@ -673,7 +673,7 @@ internal static class TransformGizmoHandling
         Debug.Assert(_inputCommandInFlight != null);
         Debug.Assert(_transformable != null);
 
-        TrySetVector3ToInput(_transformable.TranslationInput, newOrigin);
+        TrySetVector3ToInput(_transformable.TranslationInput, newOrigin - _transformable.GizmoOffset);
         InputValue value = _transformable.TranslationInput.Input.Value;
 
         _inputCommandInFlight.AssignNewValue(value);

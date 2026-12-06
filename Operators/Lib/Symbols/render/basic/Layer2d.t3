@@ -11,6 +11,13 @@
       "DefaultValue": 0
     },
     {
+      "Id": "275749d4-4d79-4568-9d1b-b9d45de264b7"/*Pivot*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
       "Id": "2a95ac54-5ef7-4d3c-a90b-ecd5b422bddc"/*Texture*/,
       "DefaultValue": null
     },
@@ -526,6 +533,12 @@
       "SourceSlotId": "38f34034-b36f-4351-84e1-1a4f96e03fc6",
       "TargetParentOrChildId": "6cf2eb84-2d72-4a11-9482-20221cc78e28",
       "TargetSlotId": "91191320-fb10-4ae7-908c-2e2a03027f9e"
+    },
+    {
+      "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
+      "SourceSlotId": "275749d4-4d79-4568-9d1b-b9d45de264b7",
+      "TargetParentOrChildId": "6cf2eb84-2d72-4a11-9482-20221cc78e28",
+      "TargetSlotId": "552b6347-c450-4876-8cca-b0bb2ea9ab10"
     },
     {
       "SourceParentOrChildId": "9eef3178-c2b0-4f17-8735-d839b1b02901",

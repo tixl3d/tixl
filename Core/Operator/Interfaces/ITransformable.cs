@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using T3.Core.Operator.Slots;
 
 namespace T3.Core.Operator.Interfaces;
@@ -18,6 +19,12 @@ public interface ITransformable
     /// and moving the operator leaves it in place.
     /// </summary>
     IInputSlot AimTargetInput => null;
+
+    /// <summary>
+    /// Where the gizmo is drawn relative to <see cref="TranslationInput"/>, such as a scale and rotation pivot.
+    /// Moving the gizmo still writes <see cref="TranslationInput"/>, so the offset is kept.
+    /// </summary>
+    Vector3 GizmoOffset => Vector3.Zero;
         
     Action<Instance, EvaluationContext> TransformCallback { get; set; }
 }

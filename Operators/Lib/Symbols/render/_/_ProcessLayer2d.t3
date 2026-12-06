@@ -26,6 +26,13 @@
       "DefaultValue": 0
     },
     {
+      "Id": "552b6347-c450-4876-8cca-b0bb2ea9ab10"/*Pivot*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
       "Id": "674e048e-5a6c-4d3e-b1e0-e44603775e02"/*PositionXy*/,
       "DefaultValue": {
         "X": 0.0,
