@@ -151,7 +151,10 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
     {
         try
         {
-            var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            var bytes = RemoveBmpGapBeforePixels(memory.ToArray());
+            var image = ImageResult.FromMemory(bytes, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
             if (image.Width <= 0 || image.Height <= 0)
             {
                 texture = null;
@@ -170,6 +173,43 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
             texture = null;
             return false;
         }
+    }
+
+    /// <summary>
+    /// stb skips the bytes between the header and the pixel data twice for 16, 24 and 32 bit BMPs. Files that keep
+    /// an unused palette there (some editors write 1024 bytes of it) decode misaligned: the channels rotate and
+    /// the image shifts sideways. Cutting the gap out and pointing the pixel offset right behind the header fixes it.
+    /// </summary>
+    private static byte[] RemoveBmpGapBeforePixels(byte[] bytes)
+    {
+        const int fileHeaderSize = 14;
+        if (bytes.Length < fileHeaderSize + 40 || bytes[0] != (byte)'B' || bytes[1] != (byte)'M')
+            return bytes;
+
+        var pixelOffset = BitConverter.ToInt32(bytes, 10);
+        var infoHeaderSize = BitConverter.ToInt32(bytes, 14);
+        var bitsPerPixel = BitConverter.ToUInt16(bytes, 28);
+        var compression = BitConverter.ToInt32(bytes, 30);
+        if (infoHeaderSize < 40 || bitsPerPixel < 16)
+            return bytes;
+
+        // With a 40 byte header the channel masks of BI_BITFIELDS (3) and BI_ALPHABITFIELDS (6) follow it.
+        const int biBitFields = 3;
+        const int biAlphaBitFields = 6;
+        var maskBytes = infoHeaderSize == 40
+                            ? compression == biBitFields ? 12 : compression == biAlphaBitFields ? 16 : 0
+                            : 0;
+        var pixelStart = fileHeaderSize + infoHeaderSize + maskBytes;
+        if (pixelOffset <= pixelStart || pixelOffset > bytes.Length)
+            return bytes;
+
+        var gap = pixelOffset - pixelStart;
+        var compacted = new byte[bytes.Length - gap];
+        Array.Copy(bytes, 0, compacted, 0, pixelStart);
+        Array.Copy(bytes, pixelOffset, compacted, pixelStart, bytes.Length - pixelOffset);
+        BitConverter.TryWriteBytes(compacted.AsSpan(2), compacted.Length);
+        BitConverter.TryWriteBytes(compacted.AsSpan(10), pixelStart);
+        return compacted;
     }
 }
 public sealed class Texture3D(T3.Graphics.Compat.Texture3D texture) : Texture<T3.Graphics.Compat.Texture3D>(texture)
