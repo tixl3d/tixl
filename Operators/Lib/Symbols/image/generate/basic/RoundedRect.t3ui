@@ -7,16 +7,16 @@
     {
       "InputId": "07e57992-ea38-4e3b-8d69-cb4e99ae587c"/*Resolution*/,
       "Position": {
-        "X": -202.27362,
-        "Y": 731.44977
+        "X": 242.60849,
+        "Y": 665.0628
       },
       "Description": "Output resolution in pixels. Set to 0 for dynamic resolution."
     },
     {
       "InputId": "202340b4-0629-40a1-9399-0cda047df116"/*Rotate*/,
       "Position": {
-        "X": -215.65707,
-        "Y": 250.36179
+        "X": 242.60849,
+        "Y": 630.0628
       },
       "Description": "Rotates the shape.",
       "Min": -90.0,
@@ -25,10 +25,19 @@
       "Format": "{0:0.000}°"
     },
     {
+      "InputId": "2952996e-cedc-401e-87b5-b8b4f8ef789a"/*BackgroundMode*/,
+      "Position": {
+        "X": 242.60849,
+        "Y": 770.0628
+      },
+      "Description": "How the background color is combined with the input image outside the stroke.\n\nOverlay draws the background color over the image.\nMultiply multiplies the image with the background color. A transparent background isolates the region inside the stroke, a gray one dims the outside.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
       "InputId": "574e7268-27aa-46b6-a13f-8ab63f5990d9"/*FeatherBias*/,
       "Position": {
-        "X": -207.812,
-        "Y": 565.39954
+        "X": 242.60849,
+        "Y": 595.0628
       },
       "GroupTitle": "Additional...",
       "Description": "Weights the feathering towards one edge or the other of the blurred region.",
@@ -39,16 +48,16 @@
     {
       "InputId": "6b6887d4-ebaa-4489-b993-5027789ce1c7"/*Image*/,
       "Position": {
-        "X": -195.9,
-        "Y": -128.16379
+        "X": 382.6085,
+        "Y": -174.93716
       },
-      "Description": "Image to use as a background for the shape.\nDrawn behind the background color."
+      "Description": "Image to use as a background for the shape.\nSee BackgroundMode for how it is combined with the background color."
     },
     {
       "InputId": "80bd2460-c28d-490c-981b-77a6e89f3983"/*Stroke*/,
       "Position": {
-        "X": -213.01299,
-        "Y": 467.50833
+        "X": 242.60849,
+        "Y": 525.06274
       },
       "Description": "Stroke (outline) thickness.",
       "Min": 0.0,
@@ -57,16 +66,16 @@
     {
       "InputId": "a20d31a3-115f-4d38-a988-2a41f6e5cbea"/*Color*/,
       "Position": {
-        "X": -195.9,
-        "Y": -83.16377
+        "X": 102.60849,
+        "Y": -104.937164
       },
       "Description": "Fill color of the shape."
     },
     {
       "InputId": "be43e160-f9a0-4991-b764-2b5e533b37cc"/*Feather*/,
       "Position": {
-        "X": -207.812,
-        "Y": 520.39954
+        "X": 242.60849,
+        "Y": 560.0628
       },
       "Description": "Feather edges to reduce pixel artifacts.\nCan also be used to blur the shape.\nSet to a negative value to create a vignette.",
       "Min": -1.0,
@@ -75,8 +84,8 @@
     {
       "InputId": "c608e4c4-c545-45ed-8e37-95a53f6871d0"/*Stretch*/,
       "Position": {
-        "X": -212.96689,
-        "Y": 122.20885
+        "X": 102.60849,
+        "Y": 315.06284
       },
       "Description": "Stretches the shape non-uniformly.",
       "Min": -1.0,
@@ -86,16 +95,16 @@
     {
       "InputId": "c9c66f57-5c8c-4481-9b9d-a8aa8569ac12"/*GenerateMips*/,
       "Position": {
-        "X": -202.27362,
-        "Y": 776.44977
+        "X": 242.60849,
+        "Y": 735.0628
       },
       "Description": "Generates mipmaps (scaled-down versions of the image that improve quality when it is displayed small). Increases memory usage."
     },
     {
       "InputId": "d2401798-593b-4cc3-85d8-3570ddec1f2a"/*Scale*/,
       "Position": {
-        "X": -212.96689,
-        "Y": 167.20885
+        "X": 242.60849,
+        "Y": 455.06287
       },
       "Description": "Scales the shape uniformly.",
       "Format": "{0:0.000} ×"
@@ -103,24 +112,24 @@
     {
       "InputId": "d4c20bfc-3943-4c5d-a8f8-5175fa152e91"/*Background*/,
       "Position": {
-        "X": -195.9,
-        "Y": 6.8362274
+        "X": -248.31784,
+        "Y": 670.87964
       },
       "Description": "Background color of the shape."
     },
     {
       "InputId": "d4f79203-401a-4f6e-8f83-74a3d61c0177"/*StrokeColor*/,
       "Position": {
-        "X": -213.01299,
-        "Y": 422.50833
+        "X": 102.608475,
+        "Y": 35.062836
       },
       "Description": "Color used by the shape stroke."
     },
     {
       "InputId": "ee2f51f9-38bb-4613-b234-173218cb3aae"/*Position*/,
       "Position": {
-        "X": -212.96689,
-        "Y": 77.20885
+        "X": 102.60849,
+        "Y": 385.06287
       },
       "GroupTitle": "Position",
       "Description": "Center position.",
@@ -131,8 +140,8 @@
     {
       "InputId": "ef3d0313-50a1-42d3-b3cb-e8ea1b93cd34"/*Round*/,
       "Position": {
-        "X": -213.01299,
-        "Y": 377.50833
+        "X": 242.60849,
+        "Y": 490.06287
       },
       "GroupTitle": "Shape",
       "Description": "Rounds corners of the shape.\nA value of 0 will create sharp corners, and 1 will create a pill shape.",
@@ -145,32 +154,32 @@
       "ChildId": "17626164-1e7e-46cd-9904-caf0c6b6113c",
       "SymbolName": "Lib.numbers.vec2.Vector2Components",
       "Position": {
-        "X": -31.638813,
-        "Y": 187.50772
+        "X": 242.60849,
+        "Y": 385.06284
       }
     },
     {
       "ChildId": "3b04103f-1853-4ca8-b753-ce42d42e16c0",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Position": {
-        "X": -20.982021,
-        "Y": -98.211716
+        "X": 242.60849,
+        "Y": -104.937164
       }
     },
     {
       "ChildId": "3eade3a0-95d8-4c6e-835e-945af6dfd902",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Position": {
-        "X": -23.49123,
-        "Y": 15.887933
+        "X": 242.60849,
+        "Y": 175.06284
       }
     },
     {
       "ChildId": "624bc5a4-40ec-4ca6-a01e-d7a4f44f989d",
       "SymbolName": "Lib.numbers.vec2.Vector2Components",
       "Position": {
-        "X": -31.638813,
-        "Y": 131.50772
+        "X": 242.60849,
+        "Y": 315.06284
       }
     },
     {
@@ -182,16 +191,16 @@
         "Y": 812.71466
       },
       "Position": {
-        "X": 419.3124,
-        "Y": -167.22983
+        "X": 382.6085,
+        "Y": -139.93716
       }
     },
     {
       "ChildId": "d2b77680-42d7-4801-9eb1-73edaf4b9397",
       "SymbolName": "Lib.numbers.vec4.Vector4Components",
       "Position": {
-        "X": -20.982021,
-        "Y": -42.211716
+        "X": 242.60849,
+        "Y": 35.062836
       }
     }
   ],
@@ -199,8 +208,8 @@
     {
       "OutputId": "babd085b-5099-4ddb-87d6-ab9d983067f1"/*TextureOutput*/,
       "Position": {
-        "X": 577.0464,
-        "Y": -29.479145
+        "X": 382.6085,
+        "Y": 805.06287
       }
     }
   ],

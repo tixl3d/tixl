@@ -23,6 +23,13 @@ cbuffer Resolution : register(b1)
     float TargetHeight;
 }
 
+cbuffer IntParams : register(b2)
+{
+    int BackgroundMode;
+}
+
+static const int BackgroundModeMultiply = 1;
+
 struct vsOutput
 {
     float4 position : SV_POSITION;
@@ -76,19 +83,30 @@ float4 psMain(vsOutput psInput) : SV_TARGET
     float stroke = max(Stroke * minSize, 0);
     float dStroke = smoothstep(-feather, feather, d - roundOffset / 2 - stroke);
 
-    // Prevent spill into background if stroke size is 0
-    float showStroke = saturate(abs(stroke) * 100);
-    float4 outlineColor = lerp(Fill, OutlineColor, showStroke);
+    // Exact coverage of fill, stroke band and background. They sum to 1, so a zero-width stroke leaves no trace.
+    float fillWeight = 1 - dInside;
+    float strokeWeight = saturate(dInside - dStroke);
+    float backgroundWeight = dStroke;
 
-    float4 cInside = lerp(Fill, outlineColor, dInside);
+    float4 c = Fill * fillWeight + OutlineColor * strokeWeight + Background * backgroundWeight;
 
-    float4 cStroke = lerp(Background, outlineColor, 1 - dStroke);
-    float4 c = lerp(cInside, cStroke, dStroke);
+    if (IsTextureValid < 0.5)
+        return c;
 
     float4 orgColor = ImageA.Sample(texSampler, psInput.texCoord);
-    return (IsTextureValid < 0.5) ? c
-                                  : float4((1.0 - c.a) * orgColor.rgb + c.a * c.rgb,
-                                           orgColor.a + c.a - orgColor.a * c.a);
+
+    if (BackgroundMode == BackgroundModeMultiply)
+    {
+        // Background tints and masks the image outside the stroke instead of covering it.
+        orgColor *= lerp(1, Background, backgroundWeight);
+
+        float shapeWeight = max(fillWeight + strokeWeight, 0.0001);
+        c = float4((Fill.rgb * fillWeight + OutlineColor.rgb * strokeWeight) / shapeWeight,
+                   Fill.a * fillWeight + OutlineColor.a * strokeWeight);
+    }
+
+    return float4((1.0 - c.a) * orgColor.rgb + c.a * c.rgb,
+                  orgColor.a + c.a - orgColor.a * c.a);
 
     // float a = clamp(orgColor.a + c.a - orgColor.a * c.a, 0, 1);
 

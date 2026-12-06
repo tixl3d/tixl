@@ -17,7 +17,7 @@
       "InputId": "28f85ae9-ebae-4300-8aa0-738c6327cc44"/*TransitionProgress*/,
       "Position": {
         "X": 630.759,
-        "Y": 54.1371
+        "Y": -69.16353
       },
       "Description": "Offsets the U texture coordinate, e.g. to scroll a texture along the lines."
     },
@@ -33,7 +33,7 @@
       "InputId": "75419a73-8a3e-4538-9a1d-e3b0ce7f8561"/*Color*/,
       "Position": {
         "X": 350.75894,
-        "Y": -155.8629
+        "Y": -279.1635
       },
       "Description": "Defines the color of the Lines.\nIf a Texture is used this color will be multiplied.",
       "AddPadding": "True"
@@ -41,8 +41,8 @@
     {
       "InputId": "9ba2aa59-e55b-4ebe-aa98-0f79ed77c7aa"/*EnableZTest*/,
       "Position": {
-        "X": 844.74316,
-        "Y": 639.4281
+        "X": -204.4931,
+        "Y": 631.5097
       },
       "GroupTitle": "Draw Options",
       "Description": "Hides lines behind other geometry."
@@ -67,7 +67,7 @@
       "InputId": "c78378f5-8306-4586-af6b-99cea40fa9a9"/*FadeOutTooLong*/,
       "Position": {
         "X": 630.759,
-        "Y": 124.1371
+        "Y": 0.83647156
       },
       "Description": "Segments longer than this length fade out and are hidden at twice the length. Negative values disable the fade.",
       "Min": -0.01,
@@ -78,8 +78,8 @@
     {
       "InputId": "c9cf2182-1297-463c-b5c1-d4ee7ad0895c"/*EnableZWrite*/,
       "Position": {
-        "X": 844.74316,
-        "Y": 674.4281
+        "X": -204.4931,
+        "Y": 666.5097
       },
       "Description": "Writes the lines to the depth buffer so they can hide geometry drawn later."
     },
@@ -87,7 +87,7 @@
       "InputId": "d0919481-203a-4379-8094-187d6209e00d"/*ShrinkWithDistance*/,
       "Position": {
         "X": 630.759,
-        "Y": 19.1371
+        "Y": -104.16353
       },
       "Description": "0 keeps a constant width on screen, 1 makes lines thinner with distance like regular geometry.",
       "AddPadding": "True"
@@ -95,8 +95,8 @@
     {
       "InputId": "d90ff4e6-7d70-441f-a064-b40401025c36"/*BlendMod*/,
       "Position": {
-        "X": 844.74316,
-        "Y": 604.4281
+        "X": -204.4931,
+        "Y": 596.5097
       },
       "AddPadding": "True"
     },
@@ -104,7 +104,7 @@
       "InputId": "df158fcf-3042-48cf-8383-7bf4c1bcb8a6"/*LineWidth*/,
       "Position": {
         "X": 630.759,
-        "Y": -15.8629
+        "Y": -139.16353
       },
       "Description": "Width of the lines. Multiplied by each point's Scale.x and the attribute selected in WidthFactor.",
       "Scale": 0.001
@@ -113,15 +113,15 @@
       "InputId": "e15b6dc7-aaf9-4244-a4b8-4ac13ee7d23f"/*GPoints*/,
       "Relevancy": "Required",
       "Position": {
-        "X": 704.74335,
-        "Y": 731.009
+        "X": 393.61847,
+        "Y": 804.3106
       }
     },
     {
       "InputId": "e797d93b-3847-4324-898e-09018267ea82"/*UvScale*/,
       "Position": {
         "X": 630.759,
-        "Y": 89.1371
+        "Y": -34.16353
       },
       "Description": "Scales the U texture coordinate along the lines.",
       "AddPadding": "True"
@@ -149,7 +149,7 @@
       "SymbolName": "Lib.numbers.int.basic.MultiplyInt",
       "Position": {
         "X": 984.74316,
-        "Y": 871.00885
+        "Y": 906.00885
       }
     },
     {
@@ -157,7 +157,7 @@
       "SymbolName": "Lib.flow.context.GetForegroundColor",
       "Position": {
         "X": 350.75894,
-        "Y": -120.8629
+        "Y": -244.16353
       }
     },
     {
@@ -180,16 +180,16 @@
       "ChildId": "556cb5f4-d093-170d-9f2a-8f7f5f02e72c",
       "SymbolName": "Lib.render._dx11.buffer.GetBufferComponents",
       "Position": {
-        "X": 844.74335,
-        "Y": 731.009
+        "X": 533.61847,
+        "Y": 804.3106
       }
     },
     {
       "ChildId": "5620b26f-ebd3-553e-b6f1-16de9829863c",
       "SymbolName": "Lib.numbers.int.basic.IntToFloat",
       "Position": {
-        "X": 570.759,
-        "Y": 49.1371
+        "X": 630.759,
+        "Y": 70.83646
       }
     },
     {
@@ -205,7 +205,7 @@
       "SymbolName": "Lib.numbers.color.BlendColors",
       "Position": {
         "X": 490.75897,
-        "Y": -155.8629
+        "Y": -279.1635
       }
     },
     {
@@ -241,8 +241,8 @@
       "ChildId": "6e8c27e1-0bc7-5e87-a39a-27358e2c73c6",
       "SymbolName": "Lib.numbers.bool.convert.BoolToFloat",
       "Position": {
-        "X": 570.759,
-        "Y": 9.1371
+        "X": 630.759,
+        "Y": 35.83647
       }
     },
     {
@@ -255,7 +255,7 @@
       },
       "Position": {
         "X": 630.759,
-        "Y": -155.8629
+        "Y": -279.1635
       }
     },
     {
@@ -313,7 +313,7 @@
       },
       "Position": {
         "X": 770.759,
-        "Y": -190.8629
+        "Y": -314.16354
       }
     },
     {
@@ -329,7 +329,7 @@
       "SymbolName": "Lib.numbers.int.basic.AddInt",
       "Position": {
         "X": 984.74316,
-        "Y": 801.00885
+        "Y": 836.00885
       }
     },
     {
@@ -353,7 +353,7 @@
       "SymbolName": "Lib.numbers.int.process.ClampInt",
       "Position": {
         "X": 984.74316,
-        "Y": 836.00885
+        "Y": 871.00885
       }
     },
     {

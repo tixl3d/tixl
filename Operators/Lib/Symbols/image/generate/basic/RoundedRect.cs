@@ -3,6 +3,12 @@ namespace Lib.image.generate.basic;
 [Guid("bf7fcd04-0cf6-4518-86cc-48f74483d98d")]
 internal sealed class RoundedRect : Instance<RoundedRect>
 {
+    private enum BackgroundModes
+    {
+        Overlay,
+        Multiply,
+    }
+
     [Output(Guid = "babd085b-5099-4ddb-87d6-ab9d983067f1")]
     public readonly Slot<Texture2D> TextureOutput = new();
 
@@ -14,6 +20,9 @@ internal sealed class RoundedRect : Instance<RoundedRect>
 
     [Input(Guid = "d4c20bfc-3943-4c5d-a8f8-5175fa152e91")]
     public readonly InputSlot<Vector4> Background = new();
+
+    [Input(Guid = "2952996e-cedc-401e-87b5-b8b4f8ef789a", MappedType = typeof(BackgroundModes))]
+    public readonly InputSlot<int> BackgroundMode = new();
 
     [Input(Guid = "ee2f51f9-38bb-4613-b234-173218cb3aae")]
     public readonly InputSlot<Vector2> Position = new();
