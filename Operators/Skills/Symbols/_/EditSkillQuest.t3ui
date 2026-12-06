@@ -377,15 +377,6 @@
       }
     },
     {
-      "ChildId": "51d01737-afa3-4234-9d11-2c648f0a4d0f",
-      "SymbolName": "Skills.Image.I01_BasicShapes.I01b_DarkSun",
-      "SectionId": "c8292a5b-c9e8-4b0e-9085-c84b6516e787",
-      "Position": {
-        "X": 270.0,
-        "Y": 135.0
-      }
-    },
-    {
       "ChildId": "56753aaa-41ab-460c-86f8-8d523ef1962f",
       "SymbolName": "Skills.Image.I02_Gradients.I02k_BlendMode",
       "SectionId": "c9924cad-90b1-4e21-8b4d-c94a4031ffda",

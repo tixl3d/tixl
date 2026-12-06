@@ -284,13 +284,6 @@
       "Outputs": []
     },
     {
-      "Id": "51d01737-afa3-4234-9d11-2c648f0a4d0f"/*I01b_DarkSun*/,
-      "SymbolId": "40f7a388-3125-458c-9b57-e2daeea60b9f",
-      "SymbolName": "Skills.Image.I01_BasicShapes.I01b_DarkSun",
-      "InputValues": [],
-      "Outputs": []
-    },
-    {
       "Id": "56753aaa-41ab-460c-86f8-8d523ef1962f"/*I02k_BlendMode*/,
       "SymbolId": "cf84bdd7-14aa-4b4c-b461-cda2f525c696",
       "SymbolName": "Skills.Image.I02_Gradients.I02k_BlendMode",
