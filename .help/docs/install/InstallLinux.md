@@ -190,8 +190,12 @@ them yourself.
 
 ## Optional: NDI
 
-The [NdiInput] and [NdiOutput] operators and NDI streams in the output setup need the NDI runtime, which
-TiXL can't include. Install it once:
+First you need to install the NDI extension (**Settings → Extensions**)
+
+The [NdiInput] and [NdiOutput] operators and NDI streams in the output setup need the **NDI runtime**, which
+TiXL can't include.
+
+Install **NDI runtime** once:
 
 - Arch: `ndi-sdk` from the AUR. With an AUR helper such as yay or paru: `yay -S ndi-sdk`. Without one:
 
