@@ -159,6 +159,10 @@ internal static class Program
         // drops the first interaction after working in another application. A tool wants that click.
         SDL3.SDL_SetHint(SDL3.SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
 
+        // Output windows are hidden, not closed, when their output goes away. In a macOS fullscreen Space that
+        // leaves the Space empty and the display black, so fullscreen windows stay borderless on the desktop.
+        SDL3.SDL_SetHint(SDL3.SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
+
         Cameras.Provider = new SdlCameraProvider();
         SdlSurface.SetVulkanLibraryPath(T3.Graphics.Vulkan.VulkanLoader.FindLibraryPath());
         if (!SDL3.SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO))
