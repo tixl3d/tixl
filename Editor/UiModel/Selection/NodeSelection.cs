@@ -230,6 +230,22 @@ internal sealed class NodeSelection : ISelection
         ChangeCounter++;
     }
 
+    /// <summary>
+    /// Drops selected children whose symbol child no longer exists, e.g. after undoing their creation.
+    /// </summary>
+    public void RemoveDeletedChildren()
+    {
+        for (var index = Selection.Count - 1; index >= 0; index--)
+        {
+            if (Selection[index] is not SymbolUi.Child { SymbolChild: null } deletedChildUi)
+                continue;
+
+            Selection.RemoveAt(index);
+            _childUiInstanceIdPaths.Remove(deletedChildUi);
+            ChangeCounter++;
+        }
+    }
+
     public Instance? GetInstanceForChildUi(SymbolUi.Child symbolChildUi)
     {
         var idPath = _childUiInstanceIdPaths[symbolChildUi];

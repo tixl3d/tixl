@@ -93,6 +93,7 @@ internal sealed class MagGraphLayout
         var composition = context.CompositionInstance;
 
         _structureUpdateCycle++;
+        context.Selector.RemoveDeletedChildren();
         CollectItemReferences(composition, parentSymbolUi);
         CollectMissingItems(composition.Symbol, parentSymbolUi);
         CollectedSections(parentSymbolUi);

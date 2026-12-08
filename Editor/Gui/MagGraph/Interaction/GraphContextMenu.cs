@@ -68,6 +68,10 @@ internal static class GraphContextMenu
                                           reserveIconColumn: false, state: muted))
         {
             UndoRedoStack.Undo();
+
+            // The undo may have removed selected ops that the rest of this menu would access.
+            ImGui.CloseCurrentPopup();
+            return;
         }
 
         // ----- Missing operator under the cursor ---------------------------
