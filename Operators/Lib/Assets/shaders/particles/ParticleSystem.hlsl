@@ -117,7 +117,14 @@ RWStructuredBuffer<Point> ResultPoints : register(u1);
     if (speed > 0.0001)
     {
         float f = saturate(speed * OrientTowardsVelocity);
-        Particles[gi].Rotation = qSlerp(Particles[gi].Rotation, qLookAt(velocity / speed, float3(0, 1, 0)), f);
+
+        // Rotate minimally: align the particle's local +Z with its velocity and keep its roll.
+        // A fixed up-vector (and qLookAt's flipped basis) would roll the particle 180° around
+        // its forward axis and destroy the orientation it was emitted with.
+        float4 rot = normalize(Particles[gi].Rotation);
+        float3 forward = qRotateVec3(float3(0, 0, 1), rot);
+        float4 target = qMul(qFromVectors(forward, velocity / speed), rot);
+        Particles[gi].Rotation = qSlerp(rot, target, f);
     }
 
     // Copy result
