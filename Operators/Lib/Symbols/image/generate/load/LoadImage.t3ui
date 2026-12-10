@@ -11,7 +11,7 @@
         "Y": 46.995968
       },
       "Usage": "FilePath",
-      "FileFilter": "png, jpg, jpeg, tga, gif, dds, bmp, tiff"
+      "FileFilter": "png, jpg, jpeg, tga, gif, dds, bmp, tiff, hdr"
     },
     {
       "InputId": "96044c6c-d005-4d61-b605-7a6896e98cb6"/*CacheResources*/,

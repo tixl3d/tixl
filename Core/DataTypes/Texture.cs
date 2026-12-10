@@ -68,7 +68,12 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
 
     private static Texture2D CreateFromRgba(Device device, int width, int height, IntPtr rgba)
     {
-        var stride = width * 4;
+        return CreateWithMips(device, width, height, Format.R8G8B8A8_UNorm, 4, rgba);
+    }
+
+    private static Texture2D CreateWithMips(Device device, int width, int height, Format format, int bytesPerPixel, IntPtr pixels)
+    {
+        var stride = width * bytesPerPixel;
         var mipLevels = (int)Math.Log(width, 2.0) + 1;
         var texDesc = new Texture2DDescription
                           {
@@ -78,7 +83,7 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
                               BindFlags = BindFlags.ShaderResource | BindFlags.RenderTarget,
                               Usage = ResourceUsage.Default,
                               CpuAccessFlags = CpuAccessFlags.None,
-                              Format = Format.R8G8B8A8_UNorm,
+                              Format = format,
                               MipLevels = mipLevels,
                               OptionFlags = ResourceOptionFlags.GenerateMipMaps,
                               SampleDescription = new SampleDescription(1, 0),
@@ -89,7 +94,7 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
         var dataRectangles = new DataRectangle[mipLevels];
         for (var i = 0; i < mipLevels; i++)
         {
-            dataRectangles[i] = new DataRectangle(rgba, stride);
+            dataRectangles[i] = new DataRectangle(pixels, stride);
             stride /= 2;
         }
 
@@ -144,8 +149,8 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
     }
 
     /// <summary>
-    /// Decodes an image of any format stb reads — png, jpg, bmp, tga, psd, gif — into a texture. Also used for
-    /// the images embedded in a glTF file, which arrive as bytes rather than as a file.
+    /// Decodes an image of any format stb reads — png, jpg, bmp, tga, psd, gif, Radiance hdr — into a texture. Also
+    /// used for the images embedded in a glTF file, which arrive as bytes rather than as a file.
     /// </summary>
     public static bool TryCreateFromStream(Stream stream, [NotNullWhen(true)] out Texture2D? texture, [NotNullWhen(false)] out string? failureReason)
     {
@@ -153,6 +158,9 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
         {
             using var memory = new MemoryStream();
             stream.CopyTo(memory);
+            if (IsRadianceHdr(memory.GetBuffer().AsSpan(0, (int)memory.Length)))
+                return TryCreateFromHdr(memory.ToArray(), out texture, out failureReason);
+
             var bytes = RemoveBmpGapBeforePixels(memory.ToArray());
             var image = ImageResult.FromMemory(bytes, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
             if (image.Width <= 0 || image.Height <= 0)
@@ -173,6 +181,41 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
             texture = null;
             return false;
         }
+    }
+
+    private static bool IsRadianceHdr(ReadOnlySpan<byte> bytes)
+    {
+        return bytes.StartsWith("#?RADIANCE"u8) || bytes.StartsWith("#?RGBE"u8);
+    }
+
+    /// <summary>
+    /// Keeps the radiance above 1 that environment maps need: the image becomes a half float texture instead of
+    /// being clipped to 8 bits.
+    /// </summary>
+    private static unsafe bool TryCreateFromHdr(byte[] bytes, [NotNullWhen(true)] out Texture2D? texture, [NotNullWhen(false)] out string? failureReason)
+    {
+        var image = ImageResultFloat.FromMemory(bytes, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
+        if (image.Width <= 0 || image.Height <= 0)
+        {
+            texture = null;
+            failureReason = "Image has no pixels";
+            return false;
+        }
+
+        var source = image.Data;
+        var halves = new Half[source.Length];
+        for (var index = 0; index < source.Length; index++)
+        {
+            halves[index] = (Half)Math.Min(source[index], (float)Half.MaxValue);
+        }
+
+        fixed (Half* pixels = halves)
+        {
+            texture = CreateWithMips(ResourceManager.Device, image.Width, image.Height, Format.R16G16B16A16_Float, 8, (IntPtr)pixels);
+        }
+
+        failureReason = null;
+        return true;
     }
 
     /// <summary>

@@ -19,6 +19,7 @@ internal static class AssetHandling
                                              FileExtensionRegistry.GetUniqueId("tga"),
                                              FileExtensionRegistry.GetUniqueId("dds"),
                                              FileExtensionRegistry.GetUniqueId("tiff"),
+                                             FileExtensionRegistry.GetUniqueId("hdr"),
                                          ])
                                          {
                                              PrimaryOperators = [new Guid("0b3436db-e283-436e-ba85-2f3a1de76a9d")], // Load Image
