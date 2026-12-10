@@ -3,6 +3,10 @@
   "Id": "b60072db-a16e-45f5-9425-bb80f5f9122c"/*RenderScene*/,
   "Inputs": [
     {
+      "Id": "12394583-6694-47e5-b775-23eb351e9f11"/*TextureReference*/,
+      "DefaultValue": null
+    },
+    {
       "Id": "1b69a1ec-5f03-4182-b002-21c6387a68cf"/*Command*/,
       "DefaultValue": null
     },

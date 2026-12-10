@@ -5,6 +5,13 @@
   "SymbolTags": "1",
   "InputUis": [
     {
+      "InputId": "12394583-6694-47e5-b775-23eb351e9f11"/*TextureReference*/,
+      "Position": {
+        "X": -140.0,
+        "Y": 110.0
+      }
+    },
+    {
       "InputId": "1b69a1ec-5f03-4182-b002-21c6387a68cf"/*Command*/,
       "Position": {
         "X": 0.0,
@@ -125,21 +132,21 @@
       "OutputId": "cb997fe3-ce39-4783-8625-51705c151217"/*DepthBuffer*/,
       "Position": {
         "X": 140.0,
-        "Y": 140.0
+        "Y": 175.0
       }
     },
     {
       "OutputId": "82974b1e-aaca-40ee-b584-42e05c003ff9"/*NormalBuffer*/,
       "Position": {
         "X": 140.0,
-        "Y": 175.0
+        "Y": 210.0
       }
     },
     {
       "OutputId": "9c72ee0a-5538-4f9e-80d2-1530666bddde"/*VelocityBuffer*/,
       "Position": {
         "X": 140.0,
-        "Y": 210.0
+        "Y": 245.0
       }
     }
   ]
