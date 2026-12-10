@@ -39,6 +39,10 @@
       "DefaultValue": null
     },
     {
+      "Id": "d456c3ab-bbc6-4caf-8244-3c73fa904110"/*CanvasUvSet*/,
+      "DefaultValue": 1
+    },
+    {
       "Id": "d5dee94b-5dbc-448b-b8eb-c44eb6e36539"/*Image*/,
       "DefaultValue": null
     },

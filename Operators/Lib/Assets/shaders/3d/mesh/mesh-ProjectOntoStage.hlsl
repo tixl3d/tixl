@@ -1,5 +1,5 @@
 // Paints an output canvas from the room's geometry: every surface quad is rasterized where it lands on the
-// canvas (its TexCoord2), and each pixel looks from the viewer through its world position into an
+// canvas (its TexCoord2, or TexCoord when UseTexCoord1 is set), and each pixel looks from the viewer through its world position into an
 // environment — an equirectangular image or a cube map — so one scene renders once and lands continuous
 // across every wall. Consumes the mesh [StageGeometry] → [GeometryToMesh] produce.
 #include "shared/pbr.hlsl"
@@ -13,7 +13,7 @@ cbuffer Params : register(b0)
     float RotateY;
     float FlipHorizontal;
     float EquiAngular;
-    float __padding;
+    float UseTexCoord1;
 };
 
 struct psInput
@@ -37,7 +37,8 @@ psInput vsMain(uint id : SV_VertexID)
     PbrVertex vertex = PbrVertices[FaceIndices[faceIndex][faceVertexIndex]];
 
     // The canvas coordinate is the clip position: 0..1 with Y down becomes -1..1 with Y up.
-    float2 canvas = vertex.TexCoord2;
+    // TexCoord follows the mesh convention (v up), so it is flipped into the canvas's v down.
+    float2 canvas = UseTexCoord1 > 0.5 ? float2(vertex.TexCoord.x, 1 - vertex.TexCoord.y) : vertex.TexCoord2;
     output.pixelPosition = float4(canvas.x * 2 - 1, 1 - canvas.y * 2, 0.5, 1);
     output.worldPosition = vertex.Position;
     return output;

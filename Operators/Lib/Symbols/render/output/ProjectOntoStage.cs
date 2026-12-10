@@ -20,6 +20,13 @@ namespace Lib.render.output;
 [Guid("533eb7f8-f18d-41bf-a094-167e0557eae8")]
 internal sealed class ProjectOntoStage : Instance<ProjectOntoStage>, IStatusProvider
 {
+    /** The mesh's UV set that places each vertex on the canvas. */
+    private enum CanvasUvSets
+    {
+        TexCoord1,
+        TexCoord2,
+    }
+
     [Output(Guid = "6befcc3f-1d7d-4d94-85da-633723eb3d79")]
     public readonly Slot<Texture2D?> Output = new();
 
@@ -40,6 +47,7 @@ internal sealed class ProjectOntoStage : Instance<ProjectOntoStage>, IStatusProv
         var color = Color.GetValue(context);
         var rotateY = RotateY.GetValue(context);
         var flip = FlipHorizontal.GetValue(context);
+        var canvasUvSet = CanvasUvSet.GetEnumValue<CanvasUvSets>(context);
 
         var vs = _vertexShader.GetValue(context);
         var ps = _pixelShader.GetValue(context);
@@ -83,6 +91,7 @@ internal sealed class ProjectOntoStage : Instance<ProjectOntoStage>, IStatusProv
                                  RotateY = rotateY,
                                  FlipHorizontal = flip ? 1 : 0,
                                  EquiAngular = useCubeMap && cubeMap!.CubeMapLayout == Texture2D.CubeMapLayouts.EquiAngular ? 1 : 0,
+                                 UseTexCoord1 = canvasUvSet == CanvasUvSets.TexCoord1 ? 1 : 0,
                              };
         ResourceManager.SetupConstBuffer(parameters, ref _parameterBuffer);
 
@@ -218,7 +227,7 @@ internal sealed class ProjectOntoStage : Instance<ProjectOntoStage>, IStatusProv
         public float RotateY;
         public float FlipHorizontal;
         public float EquiAngular;
-        private float _padding;
+        public float UseTexCoord1;
     }
 
     private const string ShaderPath = "Lib:shaders/3d/mesh/mesh-ProjectOntoStage.hlsl";
@@ -260,4 +269,7 @@ internal sealed class ProjectOntoStage : Instance<ProjectOntoStage>, IStatusProv
 
     [Input(Guid = "3c7d9e11-2a6f-4d5b-8e4c-1f9a0b7c6d52")]
     public readonly InputSlot<bool> FlipHorizontal = new();
+
+    [Input(Guid = "d456c3ab-bbc6-4caf-8244-3c73fa904110", MappedType = typeof(CanvasUvSets))]
+    public readonly InputSlot<int> CanvasUvSet = new();
 }
