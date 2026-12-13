@@ -115,7 +115,9 @@ public class SpoutInput : Instance<SpoutInput>
                 _deviceContext.MakeCurrent(_glContext);
             }
 
-            _device = ID3D11Device.__CreateInstance(ResourceManager.Device.NativePointer);
+            // Without a Direct3D device of TiXL's to share, Spout creates its own.
+            var nativeDevice = ResourceManager.Device.NativePointer;
+            _device = nativeDevice != IntPtr.Zero ? ID3D11Device.__CreateInstance(nativeDevice) : null;
             _initialized = true;
         }
         else if (_glContext != DeviceContext.GetCurrentContext())
@@ -218,34 +220,11 @@ public class SpoutInput : Instance<SpoutInput>
             if (!_spoutDX.IsFrameNew)
                 return true;
 
-            /*
-             * 
-             * Texture2D readTexture = new Texture2D does not perform an AddRef which nead if the resource gets GCed but SharpDX
-             * or Release is called anywhere it will make it a dangled pointer
-             * so we call QueryInterface which performs an AddRef
-             *           
-             */
-            using var senderTexture = new SharpDX.Direct3D11.Texture2D(_spoutDX.SenderTexture.__Instance);
-            var description = senderTexture.Description;
-            var adopted = ResourceManager.Device.AdoptTexture(senderTexture.NativePointer,
-                                                              new T3.Graphics.Compat.Texture2DDescription
-                                                                  {
-                                                                      Width = description.Width,
-                                                                      Height = description.Height,
-                                                                      MipLevels = description.MipLevels,
-                                                                      ArraySize = description.ArraySize,
-                                                                      Format = (T3.Graphics.Format)description.Format,
-                                                                      SampleDescription = new SampleDescription(description.SampleDescription.Count,
-                                                                                                                description.SampleDescription.Quality),
-                                                                      BindFlags = (T3.Graphics.Compat.BindFlags)description.BindFlags,
-                                                                      Usage = (T3.Graphics.Compat.ResourceUsage)description.Usage,
-                                                                  });
+            var sharesDeviceWithSpout = device.NativePointer != IntPtr.Zero;
+            var readTexture = sharesDeviceWithSpout ? AdoptSenderTexture() : ImportSenderTexture();
 
-            if (adopted == null)
+            if (readTexture == null)
                 return false;
-
-            Marshal.AddRef(senderTexture.NativePointer);
-            Texture2D readTexture = new Texture2D(adopted);
 
             // check the input format
             uint senderWidth = 0;
@@ -265,6 +244,10 @@ public class SpoutInput : Instance<SpoutInput>
                 else
                     textureFormat = readTexture.Description.Format;
             }
+
+            // The copy below needs matching formats, and the import already settled which one that is.
+            if (!sharesDeviceWithSpout)
+                textureFormat = readTexture.Description.Format;
 
             // create several textures with a given format with CPU access
             // to be able to read out the initial texture values
@@ -322,10 +305,85 @@ public class SpoutInput : Instance<SpoutInput>
         return true;
     }
 
+    /// <summary>The sender's texture as Spout opened it on TiXL's own Direct3D device.</summary>
+    private DXTexture2D AdoptSenderTexture()
+    {
+        // The wrapper releases on dispose without having taken a reference, so one is added for it.
+        using var senderTexture = new SharpDX.Direct3D11.Texture2D(_spoutDX.SenderTexture.__Instance);
+        var description = senderTexture.Description;
+        var adopted = ResourceManager.Device.AdoptTexture(senderTexture.NativePointer,
+                                                          new T3.Graphics.Compat.Texture2DDescription
+                                                              {
+                                                                  Width = description.Width,
+                                                                  Height = description.Height,
+                                                                  MipLevels = description.MipLevels,
+                                                                  ArraySize = description.ArraySize,
+                                                                  Format = (T3.Graphics.Format)description.Format,
+                                                                  SampleDescription = new SampleDescription(description.SampleDescription.Count,
+                                                                                                            description.SampleDescription.Quality),
+                                                                  BindFlags = (T3.Graphics.Compat.BindFlags)description.BindFlags,
+                                                                  Usage = (T3.Graphics.Compat.ResourceUsage)description.Usage,
+                                                              });
+
+        Marshal.AddRef(senderTexture.NativePointer);
+        return adopted;
+    }
+
+    /// <summary>
+    /// The sender's texture imported by its share handle, for a backend Spout cannot share a device with.
+    /// Kept until the sender replaces it: an import costs far more than the copy it feeds.
+    /// </summary>
+    private DXTexture2D ImportSenderTexture()
+    {
+        uint width = 0;
+        uint height = 0;
+        var handle = IntPtr.Zero;
+        uint directXFormat = 0;
+
+        if (!GetSenderInfo(ref width, ref height, ref handle, ref directXFormat) || handle == IntPtr.Zero)
+            return null;
+
+        if (handle == _importedHandle && width == _importedWidth && height == _importedHeight)
+            return _importedTexture;
+
+        _importedTexture?.Dispose();
+        _importedHandle = handle;
+        _importedWidth = width;
+        _importedHeight = height;
+
+        // Senders older than Direct3D 11 sharing report 0 or a Direct3D 9 format; all of those are BGRA.
+        var format = directXFormat is 0 or D3D9FormatA8R8G8B8 or D3D9FormatX8R8G8B8 ? Format.B8G8R8A8_UNorm : (Format)directXFormat;
+
+        _importedTexture = ResourceManager.Device.AdoptSharedTexture(handle,
+                                                                     new Texture2DDescription
+                                                                         {
+                                                                             BindFlags = BindFlags.ShaderResource | BindFlags.RenderTarget,
+                                                                             Format = format,
+                                                                             Width = (int)width,
+                                                                             Height = (int)height,
+                                                                             MipLevels = 1,
+                                                                             SampleDescription = new SampleDescription(1, 0),
+                                                                             Usage = ResourceUsage.Default,
+                                                                             ArraySize = 1,
+                                                                         });
+
+        if (_importedTexture == null)
+        {
+            Log.Warning($"Can't open the texture of Spout sender '{_receiverName}' ({width}x{height} {format}). "
+                        + "The sender may be rendering on a different GPU.", this);
+        }
+
+        return _importedTexture;
+    }
+
     protected void DisposeTextures()
     {
         sharedImage?.Dispose();
         sharedImage = null;
+
+        _importedTexture?.Dispose();
+        _importedTexture = null;
+        _importedHandle = IntPtr.Zero;
     }
 
     #region IDisposable Support
@@ -368,6 +426,14 @@ public class SpoutInput : Instance<SpoutInput>
     private uint _height; // current height of our receiver
 
     private Texture2D sharedImage;
+
+    private const uint D3D9FormatA8R8G8B8 = 21;
+    private const uint D3D9FormatX8R8G8B8 = 22;
+
+    private DXTexture2D _importedTexture;
+    private IntPtr _importedHandle;
+    private uint _importedWidth;
+    private uint _importedHeight;
 
     [Input(Guid = "F7A7A410-FB91-448C-A0FE-BA4278D82107")]
     public readonly InputSlot<Command> Command = new();

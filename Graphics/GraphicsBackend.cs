@@ -45,6 +45,14 @@ public interface IGraphicsBackend : IDisposable
     GpuTexture? AdoptTexture(IntPtr nativeHandle, in TextureDescription description, string? label = null);
 
     /// <summary>
+    /// Opens a 2D texture another Direct3D 11 device shares through a legacy (non-NT) share handle, which is
+    /// what Spout publishes. The result references the shared memory and is the caller's to dispose. Null
+    /// where the backend or the device cannot: such handles exist on Windows only. Access is not synchronized
+    /// here; the sharing protocol's own mutex has to guard every read and write.
+    /// </summary>
+    GpuTexture? AdoptSharedTexture(IntPtr sharedHandle, in TextureDescription description, string? label = null);
+
+    /// <summary>
     /// Resource creation is thread-safe. TiXL loads images and builds buffers on worker threads while the
     /// main thread renders, and that has to keep working.
     /// </summary>
