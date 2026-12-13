@@ -46,6 +46,8 @@ internal static unsafe class SlangLibrary
                     return false;
                 }
 
+                PreloadSpirvTools(candidate);
+
                 _session = _createSession(IntPtr.Zero);
                 if (_session == IntPtr.Zero)
                 {
@@ -128,6 +130,20 @@ internal static unsafe class SlangLibrary
             yield return Path.Combine(folder, "libslang-compiler" + extension);
             yield return Path.Combine(folder, "libslang" + extension);
         }
+    }
+
+    /// <summary>
+    /// Slang opens its SPIR-V tools by bare library name. Windows resolves that against the editor's folder
+    /// and PATH, not the folder libslang came from, so the library is loaded here for the name to match.
+    /// </summary>
+    private static void PreloadSpirvTools(string libraryPath)
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        var spirvTools = Path.Combine(Path.GetDirectoryName(libraryPath)!, "slang-glslang.dll");
+        if (File.Exists(spirvTools))
+            NativeLibrary.TryLoad(spirvTools, out _);
     }
 
     private static bool TryBind(IntPtr library)
