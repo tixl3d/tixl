@@ -100,7 +100,8 @@ internal sealed class GeometryExtrusionBuilder
     }
 
     public void AddContour(Contour contour, Vector3 direction, float depth, bool sourceCap, bool endCap, bool sides,
-                           int segments, Vector2 gainAndBias, Geometry? capSource = null, List<int>? capFaces = null)
+                           int segments, Vector2 gainAndBias, Geometry? capSource = null, List<int>? capFaces = null,
+                           Curve? scaleCurve = null)
     {
         var count = contour.Points.Count;
         if (count < 3)
@@ -116,6 +117,11 @@ internal sealed class GeometryExtrusionBuilder
         if (!addSourceRing && !addEndRing)
             return;
 
+        var hasScaleCurve = scaleCurve != null && scaleCurve.Table.Count > 0;
+        var centroid = hasScaleCurve ? ComputeCentroid(contour.Points, direction) : Vector3.Zero;
+        var sourceScale = hasScaleCurve ? SampleScale(scaleCurve!, 0f) : 1f;
+        var endScale = hasScaleCurve ? SampleScale(scaleCurve!, 1f) : 1f;
+
         // Bridge endpoints appear twice in a contour; both copies must reference one point so the slit stays closed
         if (addSourceRing)
         {
@@ -126,12 +132,10 @@ internal sealed class GeometryExtrusionBuilder
             _sourceIds.Clear();
             for (var i = 0; i < count; i++)
             {
-                var position = contour.Points[i];
+                var position = ScalePoint(contour.Points[i], centroid, sourceScale);
                 if (!lookup.TryGetValue(position, out var point))
                 {
-                    point = _positions.Count;
-                    _positions.Add(position);
-                    _pointSamples.Add(hasSamples ? contour.Samples[i] : -1);
+                    point = AddPoint(position, hasSamples ? contour.Samples[i] : -1);
                     lookup[position] = point;
                 }
 
@@ -146,12 +150,10 @@ internal sealed class GeometryExtrusionBuilder
             var endOffset = direction * depth;
             for (var i = 0; i < count; i++)
             {
-                var shifted = contour.Points[i] + endOffset;
+                var shifted = ScalePoint(contour.Points[i], centroid, endScale) + endOffset;
                 if (!_endLookup.TryGetValue(shifted, out var point))
                 {
-                    point = _positions.Count;
-                    _positions.Add(shifted);
-                    _pointSamples.Add(hasSamples ? contour.Samples[i] : -1);
+                    point = AddPoint(shifted, hasSamples ? contour.Samples[i] : -1);
                     _endLookup[shifted] = point;
                 }
 
@@ -166,7 +168,7 @@ internal sealed class GeometryExtrusionBuilder
         if (sourceCap)
         {
             if (capSource != null && capFaces != null)
-                AddTopologyCap(capSource, capFaces, _sourceLookup, Vector3.Zero, reverse: !isFlat);
+                AddTopologyCap(capSource, capFaces, _sourceLookup, Vector3.Zero, centroid, sourceScale, reverse: !isFlat);
             else if (isFlat)
                 AddPolygon(_sourceIds, reversed: false, isCounterClockwise ? direction : -direction);
             else
@@ -176,7 +178,7 @@ internal sealed class GeometryExtrusionBuilder
         if (endCap && addEndRing)
         {
             if (capSource != null && capFaces != null)
-                AddTopologyCap(capSource, capFaces, _endLookup, direction * depth, reverse: false);
+                AddTopologyCap(capSource, capFaces, _endLookup, direction * depth, centroid, endScale, reverse: false);
             else
                 AddPolygon(_endIds, reversed: !isCounterClockwise, direction);
         }
@@ -202,14 +204,21 @@ internal sealed class GeometryExtrusionBuilder
         for (var ring = 1; ring < segments; ring++)
         {
             var t = MathUtils.ApplyGainAndBias(ring / (float)segments, gainAndBias.X, gainAndBias.Y);
+            var scale = hasScaleCurve ? SampleScale(scaleCurve!, t) : 1f;
             var ringIds = new int[count];
-            for (var i = 0; i < count; i++)
+            if (scale <= 0f)
             {
-                var position = contour.Points[i] + direction * (depth * t);
-                var point = _positions.Count;
-                _positions.Add(position);
-                _pointSamples.Add(hasSamples ? contour.Samples[i] : -1);
-                ringIds[i] = point;
+                var collapsed = AddPoint(centroid + direction * (depth * t), hasSamples ? contour.Samples[0] : -1);
+                for (var i = 0; i < count; i++)
+                    ringIds[i] = collapsed;
+            }
+            else
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    var position = ScalePoint(contour.Points[i], centroid, scale) + direction * (depth * t);
+                    ringIds[i] = AddPoint(position, hasSamples ? contour.Samples[i] : -1);
+                }
             }
 
             _ringIds.Add(ringIds);
@@ -267,7 +276,7 @@ internal sealed class GeometryExtrusionBuilder
     /// ring so walls and cap stay connected; interior points are shared between the copied faces.
     /// </summary>
     private void AddTopologyCap(Geometry source, List<int> faces, Dictionary<Vector3, int> lookup, Vector3 offset,
-                                bool reverse)
+                                Vector3 centroid, float scale, bool reverse)
     {
         var positions = source.Positions;
         var vertexPoints = source.VertexPoints;
@@ -284,22 +293,27 @@ internal sealed class GeometryExtrusionBuilder
             if (reverse)
                 normal = -normal;
 
+            _capPoints.Clear();
             var cornerCount = end - start;
             for (var step = 0; step < cornerCount; step++)
             {
                 var corner = reverse ? end - 1 - step : start + step;
                 var point = vertexPoints[corner];
-                var shifted = positions[point] + offset;
+                var shifted = ScalePoint(positions[point], centroid, scale) + offset;
                 if (!lookup.TryGetValue(shifted, out var outputPoint))
                 {
-                    outputPoint = _positions.Count;
-                    _positions.Add(shifted);
-                    _pointSamples.Add(_samples.Add(corner, corner, 0));
+                    outputPoint = AddPoint(shifted, _samples.Add(corner, corner, 0));
                     lookup[shifted] = outputPoint;
                 }
 
-                AddCorner(outputPoint, normal);
+                _capPoints.Add(outputPoint);
             }
+
+            if (!HasArea(_capPoints))
+                continue;
+
+            foreach (var point in _capPoints)
+                AddCorner(point, normal);
 
             _faceOffsets.Add(_corners.Count);
             _isSide.Add(0);
@@ -314,30 +328,121 @@ internal sealed class GeometryExtrusionBuilder
             var b = _ringIds[ring][next];
             var c = _ringIds[ring + 1][next];
             var d = _ringIds[ring + 1][edge];
-            var pa = _positions[a];
-            var pb = _positions[b];
-            var pd = _positions[d];
-            var normal = Vector3.Cross(pb - pa, pd - pa);
+            _wallPoints.Clear();
+            AddWallCorner(a);
+            AddWallCorner(b);
+            AddWallCorner(c);
+            AddWallCorner(d);
+            if (_wallPoints.Count > 1 && _wallPoints[0] == _wallPoints[^1])
+                _wallPoints.RemoveAt(_wallPoints.Count - 1);
+            if (_wallPoints.Count < 3)
+                continue;
+
+            var normal = NewellNormal(_wallPoints);
             if (normal.LengthSquared() < 1e-14f)
                 continue;
 
             normal = Vector3.Normalize(normal);
-            AddCorner(a, normal);
-            AddCorner(b, normal);
-            AddCorner(c, normal);
-            AddCorner(d, normal);
+            foreach (var point in _wallPoints)
+                AddCorner(point, normal);
+
             _faceOffsets.Add(_corners.Count);
             _isSide.Add(1);
         }
     }
 
+    private void AddWallCorner(int point)
+    {
+        if (_wallPoints.Count > 0 && _wallPoints[^1] == point)
+            return;
+
+        _wallPoints.Add(point);
+    }
+
     private void AddPolygon(List<int> points, bool reversed, Vector3 normal)
     {
+        if (!HasArea(points))
+            return;
+
         for (var step = 0; step < points.Count; step++)
             AddCorner(points[reversed ? points.Count - 1 - step : step], normal);
 
         _faceOffsets.Add(_corners.Count);
         _isSide.Add(0);
+    }
+
+    private int AddPoint(Vector3 position, int sample)
+    {
+        var point = _positions.Count;
+        _positions.Add(position);
+        _pointSamples.Add(sample);
+        return point;
+    }
+
+    private static Vector3 ScalePoint(Vector3 point, Vector3 centroid, float scale)
+    {
+        return scale == 1f ? point : centroid + (point - centroid) * scale;
+    }
+
+    private static float SampleScale(Curve curve, float t)
+    {
+        return MathF.Max((float)curve.GetSampledValue(t), 0f);
+    }
+
+    private static Vector3 ComputeCentroid(List<Vector3> loop, Vector3 direction)
+    {
+        GetPlaneBasis(direction, out var u, out var v);
+        var crossSum = 0f;
+        var cx = 0f;
+        var cy = 0f;
+        var parallel = 0f;
+        for (var index = 0; index < loop.Count; index++)
+        {
+            var a = loop[index];
+            var b = loop[(index + 1) % loop.Count];
+            var ax = Vector3.Dot(a, u);
+            var ay = Vector3.Dot(a, v);
+            var bx = Vector3.Dot(b, u);
+            var by = Vector3.Dot(b, v);
+            var cross = ax * by - bx * ay;
+            crossSum += cross;
+            cx += (ax + bx) * cross;
+            cy += (ay + by) * cross;
+            parallel += Vector3.Dot(a, direction);
+        }
+
+        parallel /= loop.Count;
+        if (MathF.Abs(crossSum) < 1e-12f)
+        {
+            var average = Vector3.Zero;
+            foreach (var point in loop)
+                average += point;
+
+            return average / loop.Count;
+        }
+
+        var factor = 1f / (3f * crossSum);
+        return u * (cx * factor) + v * (cy * factor) + direction * parallel;
+    }
+
+    private bool HasArea(List<int> pointIds)
+    {
+        return pointIds.Count >= 3 && NewellNormal(pointIds).LengthSquared() > 1e-14f;
+    }
+
+    private Vector3 NewellNormal(List<int> pointIds)
+    {
+        var normal = Vector3.Zero;
+        for (var index = 0; index < pointIds.Count; index++)
+        {
+            var a = _positions[pointIds[index]];
+            var b = _positions[pointIds[(index + 1) % pointIds.Count]];
+            normal.X += (a.Y - b.Y) * (a.Z + b.Z);
+            normal.Y += (a.Z - b.Z) * (a.X + b.X);
+            normal.Z += (a.X - b.X) * (a.Y + b.Y);
+        }
+
+        return normal;
     }
 
     private void AddCorner(int point, Vector3 normal)
@@ -405,6 +510,8 @@ internal sealed class GeometryExtrusionBuilder
     private readonly List<int[]> _ringIds = [];
     private readonly List<int> _sourceIds = [];
     private readonly List<int> _endIds = [];
+    private readonly List<int> _wallPoints = [];
+    private readonly List<int> _capPoints = [];
     private readonly Dictionary<Vector3, int> _sourceLookup = [];
     private readonly Dictionary<Vector3, int> _weldSourceLookup = [];
     private readonly Dictionary<Vector3, int> _endLookup = [];

@@ -15,6 +15,31 @@
       "DefaultValue": 0.2
     },
     {
+      "Id": "3325b0a8-96cb-49bb-9a07-05070f6b5273"/*MappingCurve*/,
+      "DefaultValue": {
+        "Curve": {
+          "PreCurve": "Constant",
+          "PostCurve": "Constant",
+          "Keys": [
+            {
+              "Time": 0.0,
+              "Value": 1.0,
+              "InInterpolation": "Smooth",
+              "OutInterpolation": "Smooth",
+              "OutTangentAngle": 3.141592653589793
+            },
+            {
+              "Time": 1.0,
+              "Value": 1.0,
+              "InInterpolation": "Smooth",
+              "OutInterpolation": "Smooth",
+              "OutTangentAngle": -3.141592653589793
+            }
+          ]
+        }
+      }
+    },
+    {
       "Id": "da11255e-2ecf-45ac-a727-73370683feed"/*Direction*/,
       "DefaultValue": {
         "X": 0.0,

@@ -12,8 +12,9 @@ namespace Lib.geometry.generate;
 /// oriented by nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved. Only
 /// closed curves form the outline; open curves and polygons are ignored. See [ExtrudeFaces] for extruding polygons.
 ///
-/// Point and vertex attributes of the curves are interpolated onto the cap and wall points, each face takes the
-/// primitive attributes of the curve its first corner comes from, and part attributes follow the parts.
+/// MappingCurve scales each contour along the extrusion; a curve from 1 to 0 tapers it to a point. Point and vertex
+/// attributes of the curves are interpolated onto the cap and wall points, each face takes the primitive attributes
+/// of the curve its first corner comes from, and part attributes follow the parts.
 /// </summary>
 [Guid("29b77355-3eb3-4d56-a75d-6d129c2e684e")]
 internal sealed class Extrude : Instance<Extrude>, IStatusProvider
@@ -37,6 +38,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         var back = Back.GetValue(context);
         var sides = Sides.GetValue(context);
         var direction = Direction.GetValue(context);
+        var mappingCurve = MappingCurve.GetValue(context);
         _statusMessage = string.Empty;
 
         if (source == null || source.PrimitiveCount == 0)
@@ -58,7 +60,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
             direction = Vector3.Normalize(direction);
         }
 
-        Build(source, direction, depth, tolerance, front, back, sides, segments, gainAndBias);
+        Build(source, direction, depth, tolerance, front, back, sides, segments, gainAndBias, mappingCurve);
         if (_builder.PrimitiveCount == 0)
         {
             if (_statusMessage.Length == 0)
@@ -72,7 +74,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
     }
 
     private void Build(Geometry source, Vector3 direction, float depth, float tolerance, bool front, bool back, bool sides,
-                       int segments, Vector2 gainAndBias)
+                       int segments, Vector2 gainAndBias, Curve? mappingCurve)
     {
         _builder.Begin();
         GeometryExtrusionBuilder.GetPlaneBasis(direction, out _planeU, out _planeV);
@@ -96,7 +98,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
                     continue;
 
                 var contour = BuildContour(loopIndex);
-                _builder.AddContour(contour, direction, depth, front, back, sides, segments, gainAndBias);
+                _builder.AddContour(contour, direction, depth, front, back, sides, segments, gainAndBias, scaleCurve: mappingCurve);
                 _builder.ReturnContour(contour);
             }
 
@@ -372,6 +374,9 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
 
     [Input(Guid = "7a4c1e93-5d28-4b06-9f71-3e8a2c5d0b46")]
     public readonly InputSlot<Vector2> GainAndBias = new(new Vector2(0.5f, 0.5f));
+
+    [Input(Guid = "3325b0a8-96cb-49bb-9a07-05070f6b5273")]
+    public readonly InputSlot<Curve> MappingCurve = new();
 
     [Input(Guid = "d827b3e9-301b-4024-9ee4-7ea3f7a1a69f")]
     public readonly InputSlot<bool> Front = new();

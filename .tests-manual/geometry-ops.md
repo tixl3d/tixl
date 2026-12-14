@@ -373,6 +373,10 @@ In the extrude graph, set `Direction` of `[Extrude]` to `(1, 0, 0)`, then to
 - Turning `SourceCap` off on `[ExtrudeFaces]` removes the source cap instead of
   keeping it in place; the open source rings weld to their neighbours. Turning
   `EndCap` off leaves the arm open at its tip instead.
+- Connect a MappingCurve to `[ExtrudeFaces]` with keys at `(0, 1)` and `(1, 0)`:
+  a single face becomes a pyramid, and with `Region` on a segmented cube side
+  becomes a pyramid over its source grid. A flat curve at 1 leaves the extrusion
+  unchanged; with `Segments` > 1 the curve is sampled at each ring.
 - A zero `Direction` on `[Extrude]` reports a warning and produces the flat caps
   only.
 

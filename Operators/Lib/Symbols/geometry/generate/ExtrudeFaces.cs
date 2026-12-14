@@ -7,9 +7,11 @@ namespace Lib.geometry.generate;
 /// Extrudes every polygon of a Geometry along its own face normal, keeping the walls as quads. With Region on,
 /// adjacent faces whose normals differ by less than NormalThreshold are extruded as one region: the walls follow the
 /// region outline and both caps copy the source faces, so a segmented cube face keeps its grid on both ends. A
-/// threshold of 0 merges only faces with exactly the same normal; with Region off every face is extruded on its own. Regions whose outline has holes or pinches keep their
-/// faces separate. With SourceCap off the source rings are welded by position, so adjacent extrusions meet at the
-/// source outline instead of leaving duplicate boundary edges. Curves are ignored; use [Extrude] for curve outlines.
+/// threshold of 0 merges only faces with exactly the same normal; with Region off every face is extruded on its own.
+/// Regions whose outline has holes or pinches keep their faces separate. With SourceCap off the source rings are
+/// welded by position, so adjacent extrusions meet at the source outline instead of leaving duplicate boundary edges.
+/// MappingCurve scales each cross-section along the extrusion; a curve from 1 to 0 turns a face or region into a
+/// pyramid. Curves are ignored; use [Extrude] for curve outlines.
 ///
 /// SourceCap keeps the source faces as a cap at their original position, EndCap adds the cap at the end of the
 /// extrusion and Sides the walls, so the default produces a closed extrusion per region. Point and vertex attributes
@@ -38,6 +40,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
         var sides = Sides.GetValue(context);
         var region = Region.GetValue(context);
         var normalThreshold = Math.Clamp(NormalThreshold.GetValue(context), 0f, 180f);
+        var mappingCurve = MappingCurve.GetValue(context);
         _statusMessage = string.Empty;
 
         if (source == null || source.PrimitiveCount == 0)
@@ -46,7 +49,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
             return;
         }
 
-        Build(source, depth, sourceCap, endCap, sides, segments, gainAndBias, region, normalThreshold);
+        Build(source, depth, sourceCap, endCap, sides, segments, gainAndBias, region, normalThreshold, mappingCurve);
         if (_builder.PrimitiveCount == 0)
         {
             _statusMessage = "No polygons to extrude.";
@@ -58,7 +61,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
     }
 
     private void Build(Geometry source, float depth, bool sourceCap, bool endCap, bool sides, int segments,
-                       Vector2 gainAndBias, bool region, float normalThreshold)
+                       Vector2 gainAndBias, bool region, float normalThreshold, Curve? mappingCurve)
     {
         _builder.Begin(!sourceCap);
         var positions = source.Positions;
@@ -104,7 +107,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
 
                 if (!region)
                 {
-                    AddFace(source, primitive, depth, sourceCap, endCap, sides, segments, gainAndBias);
+                    AddFace(source, primitive, depth, sourceCap, endCap, sides, segments, gainAndBias, mappingCurve);
                     continue;
                 }
 
@@ -112,11 +115,11 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
                     continue;
 
                 CollectRegion(source, edges, primitiveStart, primitiveEnd, primitive, minCos);
-                if (_regionFaces.Count > 1 && TryAddRegion(source, edges, depth, sourceCap, endCap, sides, segments, gainAndBias))
+                if (_regionFaces.Count > 1 && TryAddRegion(source, edges, depth, sourceCap, endCap, sides, segments, gainAndBias, mappingCurve))
                     continue;
 
                 foreach (var face in _regionFaces)
-                    AddFace(source, face, depth, sourceCap, endCap, sides, segments, gainAndBias);
+                    AddFace(source, face, depth, sourceCap, endCap, sides, segments, gainAndBias, mappingCurve);
             }
 
             if (_builder.PrimitiveCount == partStart)
@@ -171,7 +174,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
     /// holes or pinched corners return false and are extruded face by face.
     /// </summary>
     private bool TryAddRegion(Geometry source, EdgeTopology edges, float depth, bool sourceCap, bool endCap, bool sides,
-                              int segments, Vector2 gainAndBias)
+                              int segments, Vector2 gainAndBias, Curve? mappingCurve)
     {
         var normal = Vector3.Zero;
         foreach (var face in _regionFaces)
@@ -230,13 +233,13 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
             contour.IsBridgeEdge.Add(false);
         }
 
-        _builder.AddContour(contour, normal, depth, sourceCap, endCap, sides, segments, gainAndBias, source, _regionFaces);
+        _builder.AddContour(contour, normal, depth, sourceCap, endCap, sides, segments, gainAndBias, source, _regionFaces, mappingCurve);
         _builder.ReturnContour(contour);
         return true;
     }
 
     private void AddFace(Geometry source, int primitive, float depth, bool sourceCap, bool endCap, bool sides, int segments,
-                         Vector2 gainAndBias)
+                         Vector2 gainAndBias, Curve? mappingCurve)
     {
         var primitiveStart = source.PrimitiveVertexOffsets[primitive];
         var primitiveEnd = source.PrimitiveVertexOffsets[primitive + 1];
@@ -248,7 +251,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
             contour.IsBridgeEdge.Add(false);
         }
 
-        _builder.AddContour(contour, _faceNormals[primitive], depth, sourceCap, endCap, sides, segments, gainAndBias);
+        _builder.AddContour(contour, _faceNormals[primitive], depth, sourceCap, endCap, sides, segments, gainAndBias, scaleCurve: mappingCurve);
         _builder.ReturnContour(contour);
     }
 
@@ -288,6 +291,9 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider
 
         [Input(Guid = "88bb2788-b55e-4a22-a3f6-eb83c2eaa1dc")]
         public readonly InputSlot<System.Numerics.Vector2> GainAndBias = new InputSlot<System.Numerics.Vector2>();
+
+        [Input(Guid = "cc5beeab-8eeb-43e7-b76a-dc27d496559e")]
+        public readonly InputSlot<T3.Core.DataTypes.Curve> MappingCurve = new InputSlot<T3.Core.DataTypes.Curve>();
 
         [Input(Guid = "cb2d2b98-f070-4817-af43-1b8174267153")]
         public readonly InputSlot<bool> SourceCap = new InputSlot<bool>();
