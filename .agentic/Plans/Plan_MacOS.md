@@ -1,12 +1,12 @@
 # TiXL on macOS (Apple Silicon, Vulkan via MoltenVK)
 
-**Status (2026-10-31):** In progress on `feat/linux-port`, none of it on `main`. Shipped: portability setup, CoreMIDI, Cmd
+**Status (2026-10-31):** In progress; the work merged into `main` with the Linux port for 4.4. Shipped: portability setup, CoreMIDI, Cmd
 mapping, `osx-arm64`, signed DMG script with slang, CI workflow. Left: visual suite (71/97 on 2026-10-08), cube
 placeholder, line-only OBJ, `.app` for exported players, FFmpeg in the DMG, settings folder decision. Later sections predate this.
 **Scope:** Editor and Player on Apple Silicon Macs (`osx-arm64`), Vulkan through MoltenVK (or LunarG's
 KosmicKrisp as a fallback ICD). Intel Macs are out of scope.
 **Builds on:** [Plan_CrossPlatformV5](Plan_CrossPlatformV5.md) (Vulkan backend, Slang, SDL3) and the Linux
-port on `feat/linux-port`, which already runs the Editor on Linux and, behind a switch, on Windows.
+port, which runs the Editor on Linux and Windows.
 
 ## Why now is cheaper than it looked
 
@@ -230,7 +230,7 @@ Machine: a MacBook Air (Apple Silicon, M1 or newer). macOS 14 or newer. Things t
    in `TIXL_FFMPEG_DIR`). Homebrew builds are GPL, so run the Editor with `TIXL_FFMPEG_ALLOW_RESTRICTED=1`;
    shipping needs our own LGPL build (M3).
 7. **Rider** for macOS (same license); open `t3.sln`.
-8. **Clone:** `git clone` then `git switch feat/linux-port` (or whatever the branch is called then). APFS is
+8. **Clone:** `git clone` (work happens on `main`). APFS is
    case-insensitive by default; the repo already has no case-only path duplicates, but a case-sensitive APFS
    volume for the checkout catches the casing bugs Linux would, if you want parity.
 9. **Build:** `dotnet build t3.sln -p:EnableWindowsTargeting=true`, then run `Core.Tests`, then the Editor
@@ -240,19 +240,9 @@ Machine: a MacBook Air (Apple Silicon, M1 or newer). macOS 14 or newer. Things t
 
 ## Branching
 
-`feat/linux-port` is already more than a Linux port: Vulkan runs on Windows behind a switch, `main` is fully
-merged into it, and `main` has no commits it lacks. Recommendation:
-
-1. **Do the Mac work on the same branch.** A separate `feat/macos` branch would recreate the cherry-pick and
-   conflict pain this project already had; the Mac changes touch the same files (backend, csproj, startup
-   checks).
-2. **Renaming is cosmetic; do it at a quiet moment, not as a merge.** If you rename to `feat/cross-platform`:
-   push the new name, keep `feat/linux-port` on the remote as a stale alias for a few weeks, and update the
-   three references: `Installer/Linux/aur/PKGBUILD:18`, `Plan_LinuxEditor.md:6`, `Plan_CrossPlatformV5.md:74`
-   (the build workflows run on version tags and no longer name the branch). Tell the AUR/Nix
-   packagers first.
-3. **The real milestone is merging into `main` (4.4)**, after 4.3 ships from `main`. Once there, macOS work
-   continues on `main` in small commits, and the branch name stops mattering.
+Settled: `feat/linux-port` merged into `main` for 4.4 and has been deleted. macOS work continues on `main` in
+small commits; a separate `feat/macos` branch would bring back the cherry-pick and conflict pain, because the
+Mac changes touch the same files (backend, csproj, startup checks).
 
 ## Open questions
 

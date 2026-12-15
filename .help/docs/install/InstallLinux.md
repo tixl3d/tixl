@@ -83,14 +83,14 @@ sudo dnf install vulkan-loader mesa-vulkan-drivers
 Run it on NixOS
 
 ```bash
-nix run "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix"
+nix run "github:tixl3d/tixl?dir=Installer/Linux/nix"
 ```
 
 To keep TiXL installed, add the flake to your configuration:
 
 ```nix
 {
-  inputs.tixl.url = "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix";
+  inputs.tixl.url = "github:tixl3d/tixl?dir=Installer/Linux/nix";
 
   # …
 
@@ -99,7 +99,7 @@ To keep TiXL installed, add the flake to your configuration:
 ```
 
 On other distributions you can use the same flake through [nixGL](https://github.com/nix-community/nixGL).
-See [the flake's README](https://github.com/tixl3d/tixl/blob/feat/linux-port/Installer/Linux/nix/README.md)
+See [the flake's README](https://github.com/tixl3d/tixl/blob/main/Installer/Linux/nix/README.md)
 for more information on that.
 
 ### Using a different Slang

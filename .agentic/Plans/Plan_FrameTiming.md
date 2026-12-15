@@ -409,7 +409,8 @@ What changes for frame timing on Windows after the merge:
 6. **Hardware video decode and NDI/Spout zero-copy** are unavailable on Vulkan (no native handle /
    `AdoptTexture`), so video falls back to software decode.
 
-**Release constraint (decided): 4.3 ships on D3D11 from main; the linux-port branch merges after 4.3.**
+**Release constraint (decided): 4.3 ships on D3D11 from main; the linux-port branch merges after 4.3.** (Done:
+it merged into `main` for 4.4, and the branch has been deleted.)
 v4.4 is months away. The branch changes the D3D11 path too — SDL3 instead of WinForms, 3 back buffers instead
 of 2, the latency wait moved before event polling, GPU queries stubbed (`GpuMeasure` blank), stall overlay
 changed — so after the merge, D3D11-through-the-facade must still be measured against the 4.3 baseline with

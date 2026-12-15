@@ -1,6 +1,6 @@
 # MIDI Device Aliases
 
-**Status:** Implemented 2026-10-18 (all four phases), uncommitted on `feat/linux-port`. Verified on Linux with a
+**Status:** Implemented 2026-10-18 (all four phases), on `main` (`IoServices/Midi/MidiDeviceAlias.cs`). Verified on Linux with a
 virtual ALSA device: alias resolution, teaching writes the alias, unmapped alias receives nothing. The settings
 panel renders; its Use Alias dialog and the Player override are untested by hand. Manual test set:
 [`.tests-manual/midi-device-aliases.md`](../../.tests-manual/midi-device-aliases.md). Prefix decided: `TiXL:`.
