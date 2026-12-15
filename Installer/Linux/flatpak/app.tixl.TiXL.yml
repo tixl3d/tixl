@@ -14,6 +14,9 @@ finish-args:
   - --share=ipc
   # GPU for Vulkan, plus MIDI (ALSA sequencer), game controllers and cameras.
   - --device=all
+  # SDL's V4L2 camera backend lists cameras through the udev database. Without it /dev/video* is reachable
+  # but the WebcamInput device list stays empty.
+  - --filesystem=/run/udev:ro
   - --socket=pulseaudio
   # OSC, NDI, and the NuGet restore when TiXL compiles operator projects.
   - --share=network
