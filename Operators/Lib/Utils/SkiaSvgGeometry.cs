@@ -130,39 +130,52 @@ public static class SkiaSvgGeometry
         if (data == null)
             return;
 
-        // H and V give only one coordinate and leave the other NaN, meaning "keep the current value". The
-        // GraphicsPath API resolved that internally; here it has to be explicit, or half the geometry is lost.
+        // The DOM keeps the commands as written: a lowercase (relative) command stores raw deltas and only
+        // flags them through IsRelative. The GraphicsPath API resolved that internally; here it has to be
+        // done by hand, or every relative curve after a MoveTo lands somewhere near the origin.
+        // H and V additionally give only one coordinate and leave the other NaN, meaning "keep the current
+        // value" - again something the old API resolved internally.
         var current = new SKPoint(0, 0);
+        var subpathStart = current;
 
         foreach (var segment in data)
         {
+            var relative = segment.IsRelative;
             switch (segment)
             {
                 // MoveTo derives from LineSegment, so it has to be matched first.
                 case SP.SvgMoveToSegment m:
-                    current = Resolve(m.End, current);
+                    current = Resolve(m.End, current, relative);
+                    subpathStart = current;
                     path.MoveTo(current);
                     break;
 
                 case SP.SvgLineSegment l:
-                    current = Resolve(l.End, current);
+                    current = Resolve(l.End, current, relative);
                     path.LineTo(current);
                     break;
 
                 case SP.SvgCubicCurveSegment c:
-                    current = Resolve(c.End, current);
-                    path.CubicTo(c.FirstControlPoint.X, c.FirstControlPoint.Y,
-                                 c.SecondControlPoint.X, c.SecondControlPoint.Y,
-                                 current.X, current.Y);
+                {
+                    // Both controls are offsets from the segment's start, not from each other.
+                    var first = Resolve(c.FirstControlPoint, current, relative);
+                    var second = Resolve(c.SecondControlPoint, current, relative);
+                    current = Resolve(c.End, current, relative);
+                    path.CubicTo(first.X, first.Y, second.X, second.Y, current.X, current.Y);
                     break;
+                }
 
                 case SP.SvgQuadraticCurveSegment q:
-                    current = Resolve(q.End, current);
-                    path.QuadTo(q.ControlPoint.X, q.ControlPoint.Y, current.X, current.Y);
+                {
+                    var control = Resolve(q.ControlPoint, current, relative);
+                    current = Resolve(q.End, current, relative);
+                    path.QuadTo(control.X, control.Y, current.X, current.Y);
                     break;
+                }
 
                 case SP.SvgArcSegment a:
-                    current = Resolve(a.End, current);
+                    // Only the end point is relative; the radii, angle and flags are not offsets.
+                    current = Resolve(a.End, current, relative);
                     path.ArcTo(a.RadiusX, a.RadiusY, a.Angle,
                                a.Size == SP.SvgArcSize.Large ? SKPathArcSize.Large : SKPathArcSize.Small,
                                a.Sweep == SP.SvgArcSweep.Positive ? SKPathDirection.Clockwise : SKPathDirection.CounterClockwise,
@@ -171,6 +184,7 @@ public static class SkiaSvgGeometry
 
                 case SP.SvgClosePathSegment:
                     path.Close();
+                    current = subpathStart;
                     break;
             }
         }
@@ -193,9 +207,12 @@ public static class SkiaSvgGeometry
             path.Close();
     }
 
-    private static SKPoint Resolve(System.Drawing.PointF end, SKPoint current)
-        => new(float.IsNaN(end.X) ? current.X : end.X,
-               float.IsNaN(end.Y) ? current.Y : end.Y);
+    private static SKPoint Resolve(System.Drawing.PointF end, SKPoint current, bool relative)
+    {
+        var x = float.IsNaN(end.X) ? current.X : relative ? current.X + end.X : end.X;
+        var y = float.IsNaN(end.Y) ? current.Y : relative ? current.Y + end.Y : end.Y;
+        return new SKPoint(x, y);
+    }
 
     /// <summary>The element's transform with every ancestor's applied outside it, outermost first.</summary>
     private static SKMatrix AccumulatedTransform(S.SvgElement element)
@@ -228,6 +245,7 @@ public static class SkiaSvgGeometry
                                ST.SvgRotate r    => SKMatrix.CreateRotationDegrees(r.Angle, r.CenterX, r.CenterY),
                                ST.SvgSkew k      => SKMatrix.CreateSkew(MathF.Tan(k.AngleX * MathF.PI / 180f),
                                                                         MathF.Tan(k.AngleY * MathF.PI / 180f)),
+                               ST.SvgMatrix m    => CreateMatrix(m.Points),
                                _                 => SKMatrix.Identity,
                            };
 
@@ -235,6 +253,17 @@ public static class SkiaSvgGeometry
         }
 
         return matrix;
+    }
+
+    /// <summary>SVG matrix(a,b,c,d,e,f) maps x' = a*x + c*y + e and y' = b*x + d*y + f.</summary>
+    private static SKMatrix CreateMatrix(System.Collections.Generic.IReadOnlyList<float>? points)
+    {
+        if (points is not { Count: >= 6 })
+            return SKMatrix.Identity;
+
+        return new SKMatrix(points[0], points[2], points[4],
+                            points[1], points[3], points[5],
+                            0, 0, 1);
     }
 
     /// <summary>

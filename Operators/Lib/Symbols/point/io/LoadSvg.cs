@@ -56,28 +56,32 @@ internal sealed class LoadSvg : Instance<LoadSvg>, IDescriptiveFilename
 
         var selectedShapeIndex = SelectSingleShape.GetValue(context);
 
-        var svgElements = svgDoc.Descendants();
-        var pathElements = importAsShape
-                               ? GetSelectedShape(svgElements, selectedShapeIndex, flattenMode, flattenAmount, out var contentBounds)
-                               : ConvertAllNodes(svgElements, flattenMode, flattenAmount, out contentBounds);
+        // A single selected shape keeps the scale and center of the whole document, so it stays where it
+        // would appear in an "Import As Lines" import instead of being zoomed and centered on its own.
+        var svgElements = svgDoc.Descendants().ToList();
+        List<List<SKPoint>> pathElements;
+        SKRect contentBounds;
+        if (importAsShape)
+        {
+            contentBounds = GetContentBounds(svgElements);
+            pathElements = GetSelectedShape(svgElements, selectedShapeIndex, flattenMode, flattenAmount);
+        }
+        else
+        {
+            pathElements = ConvertAllNodes(svgElements, flattenMode, flattenAmount, out contentBounds);
+        }
 
         // The document used to answer this through System.Drawing; what it meant was the content's extent.
         var bounds = new Vector3(contentBounds.Width, contentBounds.Height, 0);
         var fitBoundsFactor = scaleToBounds && bounds.Y > 0 ? (2f / bounds.Y) : 1;
         var scale = Scale.GetValue(context) * fitBoundsFactor;
 
-        Vector3 centerOffset;
-        if (importAsShape && pathElements.Count > 0)
-        {
-            centerOffset = centerToBounds
+        // Positions are flipped around y = 1, so the vertical offset has to compensate for that flipped
+        // axis as well - otherwise a centered drawing ends up one unit above the origin.
+        var centerOffset = centerToBounds
                                ? new Vector3(-(contentBounds.Left + contentBounds.Width / 2),
-                                             contentBounds.Top + contentBounds.Height / 2, 0)
+                                             contentBounds.Top + contentBounds.Height / 2 - 1, 0)
                                : Vector3.Zero;
-        }
-        else
-        {
-            centerOffset = centerToBounds ? new Vector3(-bounds.X / 2, bounds.Y / 2, 0) : Vector3.Zero;
-        }
 
         // Total including the separator after each contour.
         var totalPointCount = 0;
@@ -145,11 +149,8 @@ internal sealed class LoadSvg : Instance<LoadSvg>, IDescriptiveFilename
 
     /// <summary>One chosen path element, split into its contours.</summary>
     private static List<List<SKPoint>> GetSelectedShape(IEnumerable<S.SvgElement> nodes, int selectedIndex,
-                                                        SkiaSvgGeometry.FlattenModes mode, float amount,
-                                                        out SKRect contentBounds)
+                                                        SkiaSvgGeometry.FlattenModes mode, float amount)
     {
-        contentBounds = SKRect.Empty;
-
         var allSvgPaths = nodes.OfType<S.SvgPath>().ToList();
         if (allSvgPaths.Count == 0)
             return [];
@@ -160,8 +161,36 @@ internal sealed class LoadSvg : Instance<LoadSvg>, IDescriptiveFilename
         if (path == null)
             return [];
 
-        contentBounds = path.Bounds;
         return SkiaSvgGeometry.Flatten(path, mode, amount);
+    }
+
+    /// <summary>The extent of all supported elements, used to place a single selected shape like the full import.</summary>
+    private static SKRect GetContentBounds(IEnumerable<S.SvgElement> nodes)
+    {
+        var bounds = SKRect.Empty;
+        var hasBounds = false;
+
+        foreach (var node in nodes)
+        {
+            if (node is S.SvgGroup)
+                continue;
+
+            using var path = SkiaSvgGeometry.TryBuildPath(node);
+            if (path == null)
+                continue;
+
+            if (!hasBounds)
+            {
+                bounds = path.Bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Union(path.Bounds);
+            }
+        }
+
+        return bounds;
     }
 
     private static List<List<SKPoint>> ConvertAllNodes(IEnumerable<S.SvgElement> nodes,
