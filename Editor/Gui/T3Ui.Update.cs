@@ -165,7 +165,7 @@ public static partial class T3Ui
         {
             if (!UserSettings.IsUserNameDefined())
             {
-                UserSettings.Config.UserName = Environment.UserName;
+                UserSettings.Config.UserName = UserSettings.GetDefaultUserName();
                 _userNameDialog.ShowNextFrame();
             }
             else if (!_blockedProjectsChecked && !IsAnyPopupOpen)

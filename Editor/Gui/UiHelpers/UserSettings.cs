@@ -5,11 +5,13 @@ using Newtonsoft.Json.Converters;
 using T3.Core.Animation;
 using T3.Core.IO;
 using T3.Core.Settings;
+using T3.Core.Utils;
 using T3.Editor.Compilation;
 using T3.Editor.Gui.Hub;
 using T3.Editor.Gui.Windows;
 using T3.Editor.Gui.Windows.RenderExport;
 using T3.Editor.Gui.Windows.TimeLine;
+using T3.Editor.UiModel.Helpers;
 
 using T3.Editor.Gui.Windows.OutputSetup;
 
@@ -380,6 +382,18 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
     internal static bool IsUserNameDefined()
     {
         return !string.IsNullOrEmpty(Config.UserName) && Config.UserName != UndefinedUserName;
+    }
+
+    /// <summary>
+    /// A valid username suggestion derived from the OS account. Project namespaces embed the username directly
+    /// into generated C# source files, so it must already be a valid identifier when it is offered to the user.
+    /// </summary>
+    internal static string GetDefaultUserName()
+    {
+        var candidate = Environment.UserName.ToValidClassName("Unknown");
+        return candidate == UndefinedUserName || !GraphUtils.IsValidProjectName(candidate)
+                   ? "Unknown"
+                   : candidate;
     }
 
     internal const string UndefinedUserName = "unknown";

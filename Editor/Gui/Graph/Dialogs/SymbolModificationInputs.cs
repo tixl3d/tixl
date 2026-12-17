@@ -35,7 +35,7 @@ internal static class SymbolModificationInputs
         isValid = GraphUtils.IsNewFieldNameValid(parameterName, symbol, out var reason);
         var changed = FormInputs.AddStringInput(label, ref parameterName, placeHolder, 
             reason, 
-            "This is a C# field name. It must be unique and not include spaces or special characters", string.Empty);
+            "This is a C# field name. It must be unique.", string.Empty);
 
         return changed;
     }
@@ -99,7 +99,7 @@ internal static class SymbolModificationInputs
                                                 """
                                                 This is a C# class name.
                                                 
-                                                It must be unique and not include spaces or special characters.
+                                                It must be unique.
                                                 We suggested to use PascalCase.
                                                 """,
                                                 null,

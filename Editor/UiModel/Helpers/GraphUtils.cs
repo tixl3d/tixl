@@ -11,6 +11,11 @@ namespace T3.Editor.UiModel.Helpers;
 
 internal static partial class GraphUtils
 {
+    /// <summary>
+    /// Shared warning for values that must be a single C# identifier, such as usernames, symbol names and fields.
+    /// </summary>
+    public const string InvalidIdentifierWarning = "This name becomes a C# identifier. Use letters, numbers and underscores, and don't start with a number.";
+
     public static SyntaxTree? GetSyntaxTree(Symbol symbol)
     {
         var package = (EditorSymbolPackage)symbol.SymbolPackage;
@@ -54,7 +59,7 @@ internal static partial class GraphUtils
         
         if (!IsIdentifierValidNotEmpty(newFieldName))
         {
-            reason = "Name must be a valid C# identifier";
+            reason = InvalidIdentifierWarning;
             return false;
         }
         
@@ -86,7 +91,7 @@ internal static partial class GraphUtils
         
         if(!IsIdentifierValid(newSymbolName))
         {
-            reason = "Name must be a valid C# identifier";
+            reason = InvalidIdentifierWarning;
             return false;
         }
         
