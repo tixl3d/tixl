@@ -104,6 +104,12 @@ c = ImageA.Sample(Sampler, uv - d * Offset * float2(1,-1));
 
 Additional inputs: use [FloatsToBuffer] / [IntsToBuffer] for extra constant buffers, [SrvFromTexture2d] for more textures, and [SamplerState] for custom samplers. Declare each of them in `AdditionalCode`, e.g. `Texture2D<float4> Image3 : register(t3);`.
 
+### GLSL
+
+Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.glsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The `.glsl` extension selects GLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
+
+GLSL needs the Vulkan backend: in the editor unset `TIXL_BACKEND=d3d11`, and run an exported Windows Player with `TIXL_BACKEND=vulkan`. The D3D11 fallback reports a clear error instead of compiling it.
+
 ## CustomPointShader
 
 A compute shader running once per point of the connected buffer. `p` is a copy of the source point; whatever you leave in it is written to the output. `f` is the point's normalized position in the buffer (0…1) — ideal for distributing points along curves. `Time` holds the playback time scaled by **TimeScale**, and `TotalCount` the buffer size.

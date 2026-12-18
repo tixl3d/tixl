@@ -316,6 +316,41 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
         Assert.Contains("qRotateVec3", reason);
     }
 
+    [Fact]
+    public void GlslExtensionIsDetected()
+    {
+        Assert.True(ShaderCompiler.IsGlslName("foo.glsl"));
+        Assert.True(ShaderCompiler.IsGlslName("FOO.GLSL"));
+        Assert.False(ShaderCompiler.IsGlslName("foo.hlsl"));
+        Assert.False(ShaderCompiler.IsGlslName("foo"));
+    }
+
+    [Fact]
+    public void AGlslExtensionPixelShaderCompiles()
+    {
+        var shaders = RepositoryShaderFolder();
+        if (shaders == null || SlangShaderCompiler.FindCompiler() == null)
+        {
+            output.WriteLine("Skipped: slangc or the shader folder was not found.");
+            return;
+        }
+
+        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.glsl"));
+        Assert.Contains("/*{method}*/", template);
+        Assert.Contains("/*{defines}*/", template);
+
+        var source = template.Replace("/*{method}*/", "gl_FragColor = texture2D(ImageA, uv) * vec4(1.0, 0.5, 0.25, 1.0);")
+                             .Replace("/*{defines}*/", string.Empty);
+
+        // Compile only; the backend is not needed to prove the in-process Slang session accepts GLSL.
+        var compiler = new SlangShaderCompiler(null!);
+        var args = new ShaderCompiler.ShaderCompilationArgs(source, "psMain", new TestResourceConsumer(shaders),
+                                                            "CustomImageShader-glsl-template.glsl", null);
+
+        Assert.True(compiler.TryCompileSource<PixelShader>(args, out var blob, out var reason), reason);
+        Assert.NotEmpty(blob);
+    }
+
     /// <summary>The operator shaders in the repository, or null when the tests run from somewhere else.</summary>
     private static string? RepositoryShaderFolder()
     {
