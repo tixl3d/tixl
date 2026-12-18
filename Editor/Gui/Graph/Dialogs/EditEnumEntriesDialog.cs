@@ -294,7 +294,7 @@ internal sealed class EditEnumEntriesDialog : ModalDialog
         for (var index = 0; index < _rows.Count; index++)
         {
             if (!InputsAndOutputs.IsValidEnumEntryName(_rows[index].Name))
-                return "Entry names must be valid C# identifiers.";
+                return "Each entry name becomes a C# identifier. Use letters, numbers and underscores, and don't start with a number.";
 
             if (IsNameUsedBefore(index))
                 return "Entry names must be unique.";

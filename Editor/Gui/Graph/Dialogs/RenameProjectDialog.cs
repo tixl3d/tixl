@@ -49,7 +49,7 @@ internal sealed class RenameProjectDialog : ModalDialog
     {
         var warning = _newName == _oldName ? null : ProjectRenaming.ValidateName(_newName, _projectFolder);
         FormInputs.AddStringInput("Name", ref _newName, "(mandatory)", warning,
-                                  "Must start with a capital letter and not contain spaces or special characters.",
+                                  "It becomes part of the project's C# namespace and class name. It must start with a capital letter.",
                                   autoFocus: ImGui.IsWindowAppearing());
 
         var isValid = warning == null && _newName != _oldName;

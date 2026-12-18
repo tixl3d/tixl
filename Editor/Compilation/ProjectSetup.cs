@@ -12,6 +12,7 @@ using T3.Core.Settings;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.Migrations;
 using T3.Editor.UiModel;
+using GraphUtils = T3.Editor.UiModel.Helpers.GraphUtils;
 
 namespace T3.Editor.Compilation;
 
@@ -58,6 +59,16 @@ internal static partial class ProjectSetup
                                         [NotNullWhen(true)] out EditableSymbolProject? newProject,
                                         [NotNullWhen(false)] out string? failureLog)
     {
+        // The namespace is written verbatim into generated source files. Catch invalid names here, before any
+        // files are created, so a bad username can't leave behind an uncompilable project folder.
+        var namespaceSegments = nameSpace.Split('.');
+        if (namespaceSegments.Length < 2 || !namespaceSegments.All(GraphUtils.IsIdentifierValid))
+        {
+            failureLog = $"'{nameSpace}' is not a valid project namespace. Use dot-separated C# identifiers, e.g. 'YourName.MyProject'.";
+            newProject = null;
+            return false;
+        }
+
         var name = nameSpace.Split('.').Last();
         using var activity = MainThreadActivity.Begin("create-project", $"Creating project {name}...");
 

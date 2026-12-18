@@ -39,6 +39,8 @@ internal sealed class NewProjectDialog : ModalDialog
 
         if (BeginDialog("Create new project"))
         {
+            var userNameCorrect = GraphUtils.IsValidProjectName(_userName);
+
             // Namespace
             string namespaceWarningText = null;
             bool namespaceCorrect = true;
@@ -60,10 +62,10 @@ internal sealed class NewProjectDialog : ModalDialog
             //ImGui.SetKeyboardFocusHere();
             
             FormInputs.AddStringInput("Name", ref _newProjectName, "(mandatory)", warning, 
-                                      "Is used to identify your project. Must start with a capital letter and not contain spaces or special characters.",
+                                      "Is used to identify your project and its C# class name. It must start with a capital letter.",
                                       autoFocus: ImGui.IsWindowAppearing());
 
-            var allValid = namespaceCorrect && nameCorrect;
+            var allValid = userNameCorrect && namespaceCorrect && nameCorrect;
 
             var subNameSpaceWithSeparator = string.IsNullOrEmpty(_newSubNamespace)
                                                 ? ""
@@ -73,6 +75,10 @@ internal sealed class NewProjectDialog : ModalDialog
             
             FormInputs.SetCursorToParameterEdit();                
             ImGui.TextColored(allValid ? UiColors.TextMuted : UiColors.StatusError, fullName);
+            if (!userNameCorrect)
+            {
+                ImGui.TextColored(UiColors.StatusError, "Username is invalid. Fix it in Settings > Projects.");
+            }
             
                 
             if (hasMultipleProjectDirectories)

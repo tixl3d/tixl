@@ -18,6 +18,8 @@ namespace T3.Editor.Compilation;
 /// </summary>
 internal static class ProjectRenaming
 {
+    private const string CapitalizationWarning = "Project names must start with a capital letter.";
+
     internal sealed record PendingRename(string ProjectFolder, string OldRootNamespace, string NewName);
 
     /// <summary>The rename staged for the project in this folder, or null. Cached, so it is cheap to call per frame.</summary>
@@ -42,7 +44,7 @@ internal static class ProjectRenaming
             return "Name is required.";
 
         if (!GraphUtils.IsIdentifierValid(name))
-            return "Name must be a valid C# identifier.";
+            return $"{GraphUtils.InvalidIdentifierWarning} {CapitalizationWarning}";
 
         if (name.Contains('.'))
             return "Name must not contain dots.";
@@ -50,7 +52,7 @@ internal static class ProjectRenaming
         // The name becomes the home symbol's class name; all-lowercase type names
         // trigger CS8981 (reserved for future language keywords) on every build.
         if (!char.IsUpper(name[0]))
-            return "Name must start with a capital letter.";
+            return CapitalizationWarning;
 
         if (IsNameTaken(name, renamedProjectFolder))
             return "A project with this name already exists.";

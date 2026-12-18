@@ -1146,7 +1146,7 @@ internal static class FormInputs
         ImGui.SetCursorPosX(MathF.Max(LeftParameterPadding, 0) + 20 * T3Ui.UiScaleFactor);
         ImGui.PushFont(Fonts.FontSmall);
         ImGui.PushStyleColor(ImGuiCol.Text, UiColors.StatusError.Rgba);
-        ImGui.TextUnformatted(warning);
+        ImGui.TextWrapped(warning);
         ImGui.PopStyleColor();
         ImGui.PopFont();
         AddVerticalSpace(4);

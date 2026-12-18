@@ -27,13 +27,13 @@ internal sealed class UserNameDialog : ModalDialog
             var isValidProjectName = GraphUtils.IsValidProjectName(_userName);
             var warning = isValidProjectName
                               ? null
-                              : "Must be valid";
+                              : GraphUtils.InvalidIdentifierWarning;
 
             FormInputs.AddStringInput("Username",
                                       ref _userName!,
                                       "Nickname",
                                       warning,
-                                      "Your nickname should be short and not contain spaces or special characters.",
+                                      "Your nickname should be short. It becomes part of the C# namespace of new projects.",
                                       UserSettings.UndefinedUserName,
                                       ImGui.IsWindowAppearing());
 

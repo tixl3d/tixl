@@ -42,6 +42,8 @@ internal sealed partial class SettingsWindow : Window
     private Categories _activeCategory;
     /** All categories share one content panel, so its scroll offset would otherwise carry over. */
     private bool _scrollContentToTop;
+    /** The username field edits this draft and only commits it to settings while it is valid. */
+    private string _pendingUserName = string.Empty;
 
     /// <summary>Selects a category by its enum name; used by the debug bridge.</summary>
     internal bool TrySelectCategory(string name)
@@ -71,6 +73,9 @@ internal sealed partial class SettingsWindow : Window
 
     private void SelectCategory(Categories category)
     {
+        if (category == Categories.Projects)
+            _pendingUserName = UserSettings.Config.UserName;
+
         if (category == _activeCategory)
             return;
 
@@ -408,17 +413,24 @@ internal sealed partial class SettingsWindow : Window
 
                     FormInputs.SetIndentToParameters();
                     FormInputs.AddVerticalSpace();
-                    changed |= FormInputs.AddStringInput("UserName",
-                                                         ref UserSettings.Config.UserName,
-                                                         "Nickname",
-                                                         GraphUtils.IsValidProjectName(UserSettings.Config.UserName)
-                                                             ? null
-                                                             : "Must not contain spaces or special characters",
-                                                         """
-                                                         Enter your nickname to group your projects into a namespace.
-                                                         Your nickname should be short and not contain spaces or special characters.
-                                                         """,
-                                                         Environment.UserName.ToValidClassName("Unknown"));
+                    var userNameWasValid = GraphUtils.IsValidProjectName(_pendingUserName);
+                    if (FormInputs.AddStringInput("UserName",
+                                                  ref _pendingUserName,
+                                                  "Nickname",
+                                                  userNameWasValid
+                                                      ? null
+                                                      : GraphUtils.InvalidIdentifierWarning,
+                                                  """
+                                                  Enter your nickname to group your projects into a namespace.
+                                                  It becomes part of the C# namespace of new projects.
+                                                  """,
+                                                  UserSettings.GetDefaultUserName())
+                        && GraphUtils.IsValidProjectName(_pendingUserName))
+                    {
+                        UserSettings.Config.UserName = _pendingUserName;
+                        changed = true;
+                    }
+
                     FormInputs.SetIndentToLeft();
 
                     changed |= FormInputs.AddCheckBox("Enable Backup",
