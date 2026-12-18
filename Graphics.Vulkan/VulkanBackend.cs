@@ -206,6 +206,12 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
             deviceExtensions.Add(CalibratedTimestampsName);
         }
 
+        // Direct3D share handles exist on Windows only. The rest of external memory is core since Vulkan 1.1.
+        _supportsWin32ExternalMemory = OperatingSystem.IsWindows()
+                                       && HasDeviceExtension(PhysicalDevice, VK_KHR_EXTERNAL_MEMORY_WIN32_EXTENSION_NAME);
+        if (_supportsWin32ExternalMemory)
+            deviceExtensions.Add(VK_KHR_EXTERNAL_MEMORY_WIN32_EXTENSION_NAME);
+
         using var deviceExtensionNames = new VkStringArray(deviceExtensions);
 
         VkPhysicalDevicePortabilitySubsetFeaturesKHR portabilityFeatures = new();
@@ -369,8 +375,124 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
 
     public GpuTexture? AdoptTexture(IntPtr nativeHandle, in TextureDescription description, string? label = null)
     {
-        GraphicsLog.WarnOnce("Adopting a texture from another library needs an external-memory import, which is not implemented.");
+        GraphicsLog.WarnOnce("Vulkan cannot wrap another library's native texture; it has to be shared by handle instead.");
         return null;
+    }
+
+    public GpuTexture? AdoptSharedTexture(IntPtr sharedHandle, in TextureDescription description, string? label = null)
+    {
+        if (sharedHandle == IntPtr.Zero)
+            return null;
+
+        if (!_supportsWin32ExternalMemory)
+        {
+            GraphicsLog.WarnOnce("This Vulkan device cannot import Direct3D shared textures (VK_KHR_external_memory_win32 is missing).");
+            return null;
+        }
+
+        // Legacy handles are the only kind Spout publishes; an NT handle would be the D3D11Texture type instead.
+        const VkExternalMemoryHandleTypeFlags handleType = VkExternalMemoryHandleTypeFlags.D3D11TextureKMT;
+
+        var format = VulkanConvert.ToVulkan(description.Format);
+        var usage = VulkanConvert.ToVulkan(description.Usage) | VkImageUsageFlags.TransferSrc | VkImageUsageFlags.TransferDst;
+
+        VkPhysicalDeviceExternalImageFormatInfo externalFormatInfo = new() { handleType = handleType };
+        VkPhysicalDeviceImageFormatInfo2 formatInfo = new()
+                                                          {
+                                                              pNext = &externalFormatInfo,
+                                                              format = format,
+                                                              type = VkImageType.Image2D,
+                                                              tiling = VkImageTiling.Optimal,
+                                                              usage = usage,
+                                                          };
+        VkExternalImageFormatProperties externalProperties = new();
+        VkImageFormatProperties2 formatProperties = new() { pNext = &externalProperties };
+
+        var formatResult = InstanceApi.vkGetPhysicalDeviceImageFormatProperties2(PhysicalDevice, &formatInfo, &formatProperties);
+        var externalFeatures = externalProperties.externalMemoryProperties.externalMemoryFeatures;
+
+        if (formatResult != VkResult.Success || (externalFeatures & VkExternalMemoryFeatureFlags.Importable) == 0)
+        {
+            GraphicsLog.WarnOnce($"This Vulkan device cannot import a Direct3D shared texture of format {description.Format}.");
+            return null;
+        }
+
+        VkExternalMemoryImageCreateInfo externalImageInfo = new() { handleTypes = handleType };
+        VkImageCreateInfo imageInfo = new()
+                                          {
+                                              pNext = &externalImageInfo,
+                                              imageType = VkImageType.Image2D,
+                                              format = format,
+                                              extent = new VkExtent3D(Math.Max(1, description.Width), Math.Max(1, description.Height), 1),
+                                              mipLevels = 1,
+                                              arrayLayers = 1,
+                                              samples = VkSampleCountFlags.Count1,
+                                              tiling = VkImageTiling.Optimal,
+                                              usage = usage,
+                                              sharingMode = VkSharingMode.Exclusive,
+                                              initialLayout = VkImageLayout.Undefined,
+                                          };
+
+        var result = Api.vkCreateImage(&imageInfo, null, out var image);
+        if (result != VkResult.Success)
+        {
+            GraphicsLog.Warning?.Invoke($"Can't create the image for a shared texture: {result}");
+            return null;
+        }
+
+        Api.vkGetImageMemoryRequirements(image, out var requirements);
+
+        // The handle names memory that already exists, so only the types it can be imported as are valid.
+        var memoryTypeBits = requirements.memoryTypeBits;
+        VkMemoryWin32HandlePropertiesKHR handleProperties = new();
+        if (Api.vkGetMemoryWin32HandlePropertiesKHR(handleType, sharedHandle, &handleProperties) == VkResult.Success
+            && (memoryTypeBits & handleProperties.memoryTypeBits) != 0)
+        {
+            memoryTypeBits &= handleProperties.memoryTypeBits;
+        }
+
+        if (!TryFindMemoryType(memoryTypeBits, VkMemoryPropertyFlags.DeviceLocal, VkMemoryPropertyFlags.None, out var memoryTypeIndex)
+            && !TryFindMemoryType(memoryTypeBits, VkMemoryPropertyFlags.None, VkMemoryPropertyFlags.None, out memoryTypeIndex))
+        {
+            Api.vkDestroyImage(image);
+            GraphicsLog.Warning?.Invoke("No memory type of this Vulkan device fits the shared texture.");
+            return null;
+        }
+
+        VkMemoryDedicatedAllocateInfo dedicatedInfo = new() { image = image };
+        VkImportMemoryWin32HandleInfoKHR importInfo = new()
+                                                          {
+                                                              pNext = (externalFeatures & VkExternalMemoryFeatureFlags.DedicatedOnly) != 0
+                                                                          ? &dedicatedInfo
+                                                                          : null,
+                                                              handleType = handleType,
+                                                              handle = sharedHandle,
+                                                          };
+        VkMemoryAllocateInfo allocateInfo = new()
+                                                {
+                                                    pNext = &importInfo,
+                                                    allocationSize = requirements.size,
+                                                    memoryTypeIndex = memoryTypeIndex,
+                                                };
+
+        result = Api.vkAllocateMemory(&allocateInfo, null, out var memory);
+        if (result == VkResult.Success)
+        {
+            result = Api.vkBindImageMemory(image, memory, 0);
+            if (result != VkResult.Success)
+                Api.vkFreeMemory(memory);
+        }
+
+        if (result != VkResult.Success)
+        {
+            Api.vkDestroyImage(image);
+            GraphicsLog.Warning?.Invoke($"Can't import the shared texture: {result}");
+            return null;
+        }
+
+        // Not counted against the memory total: the memory belongs to whoever shared the texture.
+        SetDebugName(VkObjectType.Image, image.Handle, label);
+        return Track(new VulkanTexture(this, image, memory, description, label));
     }
 
     /// <summary>How many frames may be recorded before the oldest has to have finished.</summary>
@@ -2128,6 +2250,7 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
     private readonly bool _supportsMipLodBias;
     private readonly bool _supportsGeometryShader;
     private readonly bool _supportsMemoryBudget;
+    private readonly bool _supportsWin32ExternalMemory;
     private bool _supportsSwapchain;
     private readonly bool _debugNamesAvailable;
     private readonly VkDebugUtilsMessengerEXT _debugMessenger = VkDebugUtilsMessengerEXT.Null;

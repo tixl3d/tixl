@@ -35,6 +35,16 @@ public sealed class Device(IGraphicsBackend backend)
     }
 
     /// <summary>
+    /// Opens a texture a Direct3D 11 device shares by legacy handle, as Spout does. Null where the backend
+    /// cannot; the caller disposes the result.
+    /// </summary>
+    public Texture2D? AdoptSharedTexture(IntPtr sharedHandle, Texture2DDescription description)
+    {
+        var texture = Backend.AdoptSharedTexture(sharedHandle, Texture2D.Describe(description), "shared");
+        return texture == null ? null : new Texture2D(this, texture, description);
+    }
+
+    /// <summary>
     /// What a format can be used for. The DDS loader asks before it picks a format, and a backend that
     /// cannot do something is better than a texture that silently fails to bind.
     /// </summary>

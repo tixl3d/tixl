@@ -871,6 +871,184 @@ public class VulkanBackendTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// The path Spout takes: a Direct3D 11 device publishes a texture by share handle and Vulkan reads the
+    /// same memory. Skips itself off Windows, and where the two APIs would pick different GPUs.
+    /// </summary>
+    [Fact]
+    public async Task ATextureSharedByDirect3DIsImportedWithItsPixels()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        using var d3dDevice = TryCreateDirect3DDeviceOnTheSameGpu(backend);
+
+        if (d3dDevice == null)
+            return;
+
+        // BGRA, Spout's default format.
+        var pixels = new byte[Size * Size * 4];
+
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 30;
+            pixels[i + 1] = 120;
+            pixels[i + 2] = 210;
+            pixels[i + 3] = 255;
+        }
+
+        var pinned = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+
+        try
+        {
+            using var shared = new SharpDX.Direct3D11.Texture2D(d3dDevice,
+                                                                new SharpDX.Direct3D11.Texture2DDescription
+                                                                    {
+                                                                        Width = Size,
+                                                                        Height = Size,
+                                                                        MipLevels = 1,
+                                                                        ArraySize = 1,
+                                                                        Format = SharpDX.DXGI.Format.B8G8R8A8_UNorm,
+                                                                        SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                                                                        Usage = SharpDX.Direct3D11.ResourceUsage.Default,
+                                                                        BindFlags = SharpDX.Direct3D11.BindFlags.RenderTarget
+                                                                                    | SharpDX.Direct3D11.BindFlags.ShaderResource,
+                                                                        OptionFlags = SharpDX.Direct3D11.ResourceOptionFlags.Shared,
+                                                                    },
+                                                                new SharpDX.DataRectangle(pinned.AddrOfPinnedObject(), Size * 4));
+            d3dDevice.ImmediateContext.Flush();
+
+            using var dxgiResource = shared.QueryInterface<SharpDX.DXGI.Resource>();
+
+            var description = new TextureDescription
+                                  {
+                                      Dimension = TextureDimension.Texture2D,
+                                      Width = Size,
+                                      Height = Size,
+                                      ArraySize = 1,
+                                      MipLevels = 1,
+                                      Format = Format.B8G8R8A8_UNorm,
+                                      Samples = new T3.Graphics.SampleDescription(1, 0),
+                                      Usage = TextureUsage.Sampled | TextureUsage.RenderTarget,
+                                  };
+
+            using var imported = backend.AdoptSharedTexture(dxgiResource.SharedHandle, description, "shared");
+            Assert.NotNull(imported);
+
+            using var readback = await backend.ReadbackAsync(imported, 0, 0);
+            Assert.Equal(pixels, readback.Data.ToArray());
+        }
+        finally
+        {
+            pinned.Free();
+        }
+
+        AssertValidationStayedQuiet();
+    }
+
+    /// <summary>
+    /// The sending direction: what Vulkan copies into an imported texture is what Direct3D finds in it.
+    /// </summary>
+    [Fact]
+    public void ATextureSharedByDirect3DReceivesWhatVulkanCopiesIntoIt()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        using var d3dDevice = TryCreateDirect3DDeviceOnTheSameGpu(backend);
+
+        if (d3dDevice == null)
+            return;
+
+        var sharedDescription = new SharpDX.Direct3D11.Texture2DDescription
+                                    {
+                                        Width = Size,
+                                        Height = Size,
+                                        MipLevels = 1,
+                                        ArraySize = 1,
+                                        Format = SharpDX.DXGI.Format.R8G8B8A8_UNorm,
+                                        SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                                        Usage = SharpDX.Direct3D11.ResourceUsage.Default,
+                                        BindFlags = SharpDX.Direct3D11.BindFlags.RenderTarget | SharpDX.Direct3D11.BindFlags.ShaderResource,
+                                        OptionFlags = SharpDX.Direct3D11.ResourceOptionFlags.Shared,
+                                    };
+
+        using var shared = new SharpDX.Direct3D11.Texture2D(d3dDevice, sharedDescription);
+        using var dxgiResource = shared.QueryInterface<SharpDX.DXGI.Resource>();
+
+        var device = new Device(backend);
+        var context = device.ImmediateContext;
+
+        var pixels = new byte[Size * Size * 4];
+
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 210;
+            pixels[i + 1] = 120;
+            pixels[i + 2] = 30;
+            pixels[i + 3] = 255;
+        }
+
+        using var source = new Texture2D(device, Describe(BindFlags.ShaderResource, ResourceUsage.Default), pixels);
+        using var imported = device.AdoptSharedTexture(dxgiResource.SharedHandle,
+                                                       Describe(BindFlags.RenderTarget | BindFlags.ShaderResource, ResourceUsage.Default));
+        Assert.NotNull(imported);
+
+        device.BeginFrame();
+        context.CopyResource(source, imported);
+        device.EndFrame();
+        backend.FlushAndWait();
+
+        var stagingDescription = sharedDescription;
+        stagingDescription.Usage = SharpDX.Direct3D11.ResourceUsage.Staging;
+        stagingDescription.BindFlags = SharpDX.Direct3D11.BindFlags.None;
+        stagingDescription.OptionFlags = SharpDX.Direct3D11.ResourceOptionFlags.None;
+        stagingDescription.CpuAccessFlags = SharpDX.Direct3D11.CpuAccessFlags.Read;
+
+        using var staging = new SharpDX.Direct3D11.Texture2D(d3dDevice, stagingDescription);
+        d3dDevice.ImmediateContext.CopyResource(shared, staging);
+        var box = d3dDevice.ImmediateContext.MapSubresource(staging, 0, SharpDX.Direct3D11.MapMode.Read, SharpDX.Direct3D11.MapFlags.None);
+        var received = new byte[pixels.Length];
+
+        for (var row = 0; row < Size; row++)
+        {
+            System.Runtime.InteropServices.Marshal.Copy(box.DataPointer + row * box.RowPitch, received, row * Size * 4, Size * 4);
+        }
+
+        d3dDevice.ImmediateContext.UnmapSubresource(staging, 0);
+
+        Assert.Equal(pixels, received);
+        AssertValidationStayedQuiet();
+    }
+
+    /// <summary>Null, with the reason written out, where a share handle could not cross between the two APIs.</summary>
+    private SharpDX.Direct3D11.Device? TryCreateDirect3DDeviceOnTheSameGpu(VulkanBackend backend)
+    {
+        GraphicsLog.Warning = message => output.WriteLine(message);
+
+        var d3dDevice = new SharpDX.Direct3D11.Device(SharpDX.Direct3D.DriverType.Hardware);
+        using var dxgiDevice = d3dDevice.QueryInterface<SharpDX.DXGI.Device>();
+        using var adapter = dxgiDevice.Adapter;
+        var d3dAdapterName = adapter.Description.Description.TrimEnd('\0');
+
+        if (d3dAdapterName == backend.AdapterName)
+            return d3dDevice;
+
+        output.WriteLine($"Skipped: Direct3D uses '{d3dAdapterName}', Vulkan '{backend.AdapterName}'");
+        d3dDevice.Dispose();
+        return null;
+    }
+
+    /// <summary>
     /// Resources nobody disposed are released with the backend. The editor keeps textures, shaders and samplers in
     /// static caches for its whole life, and Vulkan requires every one of them gone before the device is.
     /// </summary>

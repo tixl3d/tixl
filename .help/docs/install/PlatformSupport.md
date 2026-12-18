@@ -82,7 +82,8 @@ Without it the NDI operators report "NDI runtime not found".
 TiXL plays and exports video with FFmpeg, which it includes on all three systems. The macOS build has no
 H.264 encoder yet, so H.264 exports fall back to MPEG-4 there.
 
-Spout only exists on Windows, and Syphon only on macOS; Syphon support is planned.
+Spout only exists on Windows, and Syphon only on macOS; Syphon support is planned. Spout works with both
+renderers. On Vulkan, [SpoutOutput] sends each frame two frames late and only 8-bit and 16-bit RGBA textures.
 
 ## Audio
 

@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "25307357-6f6c-45b1-a38d-de635510a845"/*SpoutInput*/,
-  "Description": "Spout live video input",
+  "Description": "Spout live video input. Receives the sender named in ReceiverName from another application on the same Windows machine. Sender and TiXL have to run on the same graphics card.",
   "InputUis": [
     {
       "InputId": "c5c487d2-3ec0-49e3-9ea5-0b1238e82233"/*ReceiverName*/,
