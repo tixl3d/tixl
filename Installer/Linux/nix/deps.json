@@ -1,5 +1,10 @@
 [
   {
+    "pname": "CDT.NET",
+    "version": "1.1.0",
+    "hash": "sha256-6jkl6LeGnfwpab53FihKLZ4YBtCdpvP1qkv229ERan4="
+  },
+  {
     "pname": "CommandLineParser",
     "version": "2.9.1",
     "hash": "sha256-ApU9y1yX60daSjPk3KYDBeJ7XZByKW8hse9NRZGcjeo="
@@ -8,16 +13,6 @@
     "pname": "CppSharp.Runtime",
     "version": "1.1.84.17100",
     "hash": "sha256-pP0r3c6LKyoAnOTeeWdt7DBfiogHcREubePAoSj0QQ4="
-  },
-  {
-    "pname": "Delaunator",
-    "version": "1.0.11",
-    "hash": "sha256-LB/s48m8vS8+U7s86L2F33mD85WFuYT5TOWufuAdod8="
-  },
-  {
-    "pname": "DirectShowLib.Standard",
-    "version": "2.1.0",
-    "hash": "sha256-9+o1OOHXJUuqP/AeEHc5pRLEU6p/T48XNkvIYe6CBM8="
   },
   {
     "pname": "ExCSS",
@@ -276,11 +271,6 @@
   },
   {
     "pname": "Newtonsoft.Json",
-    "version": "10.0.3",
-    "hash": "sha256-WEHCjp+OMr5axXQjFsh7TMDE/ttE35nMv5RBPdcxfhs="
-  },
-  {
-    "pname": "Newtonsoft.Json",
     "version": "13.0.3",
     "hash": "sha256-hy/BieY4qxBWVVsDqqOPaLy1QobiIapkbrESm6v2PHc="
   },
@@ -341,8 +331,8 @@
   },
   {
     "pname": "ppy.SDL3-CS",
-    "version": "2026.722.0",
-    "hash": "sha256-PtYY+EPl3sicWR0iJhtAyinejPvK95xqYJwNdNjmylk="
+    "version": "2026.1002.1",
+    "hash": "sha256-xUUBUf+2q/R52c9tNvMx/1OuP71MYzX0yobm4QSWNWg="
   },
   {
     "pname": "Rug.Osc",
@@ -458,11 +448,6 @@
     "pname": "Sdcb.FFmpeg",
     "version": "7.0.0",
     "hash": "sha256-S1CcQ8/HyPn7JVguVxYdaV9KfliCVkt9YuiDltCaLgs="
-  },
-  {
-    "pname": "Sdcb.FFmpeg.runtime.windows-x64",
-    "version": "7.1.0",
-    "hash": "sha256-4Wx9pT+mVNowgIv40B8hKICXvIbImfmADCh5a6LIyTc="
   },
   {
     "pname": "Sentry",
@@ -785,6 +770,11 @@
     "hash": "sha256-t1AkPDYAKmKyixrF0/vChK00C6FJTMNqyhEGEaCx+Vk="
   },
   {
+    "pname": "System.Reactive",
+    "version": "5.0.0",
+    "hash": "sha256-M5Z8pw8rVb8ilbnTdaOptzk5VFd5DlKa7zzCpuytTtE="
+  },
+  {
     "pname": "System.Reflection.Context",
     "version": "10.0.10",
     "hash": "sha256-eO8XZDqhCYOZLJvImPkkFp+XBMZgyiW+aySVmUE/sS8="
@@ -963,5 +953,10 @@
     "pname": "xunit.runner.visualstudio",
     "version": "3.1.5",
     "hash": "sha256-O5657884QGldszsEWQFCDRTXViFBmZ4GGC+4iU+usSQ="
+  },
+  {
+    "pname": "Zeroconf",
+    "version": "3.7.16",
+    "hash": "sha256-T+4PP934Fn6i9RGwojAIM0OeYM35vvyWUrDHftWS5W0="
   }
 ]
