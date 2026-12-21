@@ -53,6 +53,7 @@ internal sealed class RepeatTransform : Instance<RepeatTransform>, ITransformabl
         var indexOffset = IndexOffset.GetValue(context);
         var wholeOffset = MathF.Floor(indexOffset);
         var offsetFraction = indexOffset - wholeOffset;
+        var reverseOrder = ReverseOrder.GetValue(context);
 
         var parentToWorld = context.ObjectToWorld;
         var parentColor = context.ForegroundColor;
@@ -69,15 +70,25 @@ internal sealed class RepeatTransform : Instance<RepeatTransform>, ITransformabl
         var lastDrawnColor = parentColor;
         var progressRange = Math.Max(count - 1, 1);
 
-        for (var index = 0; index < count; index++)
+        for (var drawIndex = 0; drawIndex < count; drawIndex++)
         {
+            var index = reverseOrder ? count - 1 - drawIndex : drawIndex;
             var progress = (index + offsetFraction) / progressRange;
 
             Matrix4x4 objectToParent;
             if (mode == Modes.Accumulate)
             {
-                objectToParent = Matrix4x4.Multiply(fractionalStep, accumulatedSteps);
-                accumulatedSteps = Matrix4x4.Multiply(step, accumulatedSteps);
+                // Reversing the draw order means the accumulated transform of a copy can no longer be
+                // built up in draw order, so compute it from its copy index instead.
+                if (reverseOrder)
+                {
+                    objectToParent = Matrix4x4.Multiply(fractionalStep, MatrixPower(step, index));
+                }
+                else
+                {
+                    objectToParent = Matrix4x4.Multiply(fractionalStep, accumulatedSteps);
+                    accumulatedSteps = Matrix4x4.Multiply(step, accumulatedSteps);
+                }
             }
             else
             {
@@ -106,7 +117,7 @@ internal sealed class RepeatTransform : Instance<RepeatTransform>, ITransformabl
             context.ForegroundColor = color;
 
             // Draw ops cache the foreground color until their graph is invalidated, which costs a walk per copy.
-            if (index > 0 && color != lastDrawnColor)
+            if (color != lastDrawnColor)
             {
                 DirtyFlag.GlobalInvalidationTick++;
                 Command.InvalidateGraph();
@@ -120,6 +131,20 @@ internal sealed class RepeatTransform : Instance<RepeatTransform>, ITransformabl
 
         context.ObjectToWorld = parentToWorld;
         context.ForegroundColor = parentColor;
+    }
+
+    private static Matrix4x4 MatrixPower(Matrix4x4 matrix, int exponent)
+    {
+        var result = Matrix4x4.Identity;
+        while (exponent > 0)
+        {
+            if ((exponent & 1) != 0)
+                result = Matrix4x4.Multiply(matrix, result);
+            matrix = Matrix4x4.Multiply(matrix, matrix);
+            exponent >>= 1;
+        }
+
+        return result;
     }
 
     private static Matrix4x4 CreateMatrix(Vector3 pivot, Vector3 scale, Vector3 rotationDegrees, Vector3 translation)
@@ -176,6 +201,9 @@ internal sealed class RepeatTransform : Instance<RepeatTransform>, ITransformabl
 
     [Input(Guid = "71fdc9bc-b32b-4f55-9d24-18cca0d24d89")]
     public readonly InputSlot<int> Count = new();
+
+    [Input(Guid = "74a98773-55c6-434f-b953-c86ee8e6e55e")]
+    public readonly InputSlot<bool> ReverseOrder = new();
 
     [Input(Guid = "396fcf8c-af38-4e7e-9bc9-7a9df0d96a47")]
     public readonly InputSlot<float> IndexOffset = new();

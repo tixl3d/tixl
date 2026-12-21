@@ -15,12 +15,14 @@ See also: [Transform], [Loop], [SpreadIntoGrid], [RepeatAtPoints]
 Tips:
 - Accumulated scale grows exponentially: 1.1 over 50 copies is more than 100×.
 - Set the Pivot to rotate the copies around a point other than the origin.
+- Set ReverseOrder to draw the copies back to front, so Z-offset copies can be layered behind the original when the repeated draw output doesn't write depth.
 
 ## Input Parameters
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Command** (Command Required) | The subgraph to repeat. |
 | **Count** (Int32) | Number of copies, including the untransformed original. |
+| **ReverseOrder** (Boolean) | Draws the copies in reverse order: the last transformed copy first and the untransformed original last. Enable this to make Z-offset copies appear behind the original when the repeated draw output doesn't write depth (for example Text). |
 | **IndexOffset** (Single) | Moves the copies along their path by a fraction of a step. Copies that pass the last position wrap back to the first, so ramping this value builds endless scrollers. |
 | **Mode** (Int32) | Accumulate applies the transform once more per copy. Lerp interpolates from the original to the transform of the last copy. |
 | **Strength** (Single) | — |
@@ -40,4 +42,3 @@ Tips:
 | Name | Type |
 |---|---|
 | **Output** | T3.Core.DataTypes.Command |
-
