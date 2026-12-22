@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "5c553e6a-923d-4b7b-970b-ecdfa45a88a7"/*RepeatTransform*/,
-  "Description": "Draws the connected subgraph several times, transforming each copy further than the previous one.\n\nThe first copy is always drawn untransformed. In **Accumulate** mode the transform is applied once more for every copy, so copy 3 is moved, rotated and scaled three times. Combining rotation, scale and translation this way produces spirals, tunnels and stair-like stacks. In **Lerp** mode the parameters describe the transform of the last copy, and the copies in between are interpolated from the untransformed original. Gain and bias then shape how the copies are distributed along that path.\n\nScatter adds a random offset, rotation and scale to each copy without changing the path of the others. The Gradient colors the copies from first to last, and copies that are fully transparent are skipped. Ramping IndexOffset moves the copies along their path, wrapping the last one back to the start, which builds endless scrollers. The subgraph is evaluated with the same parameters for each copy otherwise; use [Loop] if the copies need to differ by more.\n\nAKA: duplicate, clone, array, instance, copies, spiral\n\nSee also: [Transform], [Loop], [SpreadIntoGrid], [RepeatAtPoints]\n\nTips:\n- Accumulated scale grows exponentially: 1.1 over 50 copies is more than 100×.\n- Set the Pivot to rotate the copies around a point other than the origin.",
+  "Description": "Draws the connected subgraph several times, transforming each copy further than the previous one.\n\nThe first copy is always drawn untransformed. In **Accumulate** mode the transform is applied once more for every copy, so copy 3 is moved, rotated and scaled three times. Combining rotation, scale and translation this way produces spirals, tunnels and stair-like stacks. In **Lerp** mode the parameters describe the transform of the last copy, and the copies in between are interpolated from the untransformed original. Gain and bias then shape how the copies are distributed along that path.\n\nScatter adds a random offset, rotation and scale to each copy without changing the path of the others. The Gradient colors the copies from first to last, and copies that are fully transparent are skipped. Ramping IndexOffset moves the copies along their path, wrapping the last one back to the start, which builds endless scrollers. The subgraph is evaluated with the same parameters for each copy otherwise; use [Loop] if the copies need to differ by more.\n\nAKA: duplicate, clone, array, instance, copies, spiral\n\nSee also: [Transform], [Loop], [SpreadIntoGrid], [RepeatAtPoints]\n\nTips:\n- Accumulated scale grows exponentially: 1.1 over 50 copies is more than 100×.\n- Set the Pivot to rotate the copies around a point other than the origin.\n- Set ReverseOrder to draw the copies back to front, so Z-offset copies can be layered behind the original when the repeated draw output doesn't write depth.",
   "SymbolTags": "1",
   "InputUis": [
     {
@@ -20,6 +20,7 @@
         "Y": 0.0
       },
       "Description": "Moves the copies along their path by a fraction of a step. Copies that pass the last position wrap back to the first, so ramping this value builds endless scrollers.",
+      "AddPadding": "True",
       "Min": 0.0,
       "Max": 1.0,
       "Format": "{0:0.000}"
@@ -87,6 +88,15 @@
       "Min": 0,
       "Max": 32,
       "ClampMin": true
+    },
+    {
+      "InputId": "74a98773-55c6-434f-b953-c86ee8e6e55e"/*ReverseOrder*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "GroupTitle": "Draw order",
+      "Description": "Draws the copies in reverse order: the last transformed copy first and the untransformed original last. Enable this to make Z-offset copies appear behind the original when the repeated draw output doesn't write depth (for example Text)."
     },
     {
       "InputId": "81f91ea5-ce6b-4d04-9d60-2522deba6dd2"/*Scale*/,
