@@ -66,7 +66,7 @@
         "X": -200.0,
         "Y": 375.0
       },
-      "Description": "If enabled, sends sACN packets as unicast to the `TargetIpAddress`. Otherwise, packets are multicast."
+      "Description": "If enabled, sends sACN packets as unicast to the `TargetIpAddress` and `TargetPort`. Otherwise, packets are multicast."
     },
     {
       "InputId": "9c233633-959f-4447-b248-4d431c1b18e7"/*SendTrigger*/,
@@ -100,6 +100,16 @@
       },
       "Description": "The destination IP address for unicast sACN packets. If empty, packets are multicast to the standard sACN multicast address.",
       "Usage": "CustomDropdown"
+    },
+    {
+      "InputId": "ac6c302e-714a-4330-ab64-3db059acc18f"/*TargetPort*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "Description": "The destination port for unicast sACN packets.",
+      "Min": 0,
+      "Max": 65335
     },
     {
       "InputId": "f8a7e0c8-c6c7-4b53-9a3a-3e5f2a4f4e1c"/*LocalIpAddress*/,
