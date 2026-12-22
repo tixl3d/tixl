@@ -16,6 +16,8 @@ internal sealed class FakeGraphicsBackend : IGraphicsBackend
 
     public GpuTexture? AdoptTexture(IntPtr nativeHandle, in TextureDescription description, string? label = null) => null;
 
+    public GpuTexture? AdoptSharedTexture(IntPtr sharedHandle, in TextureDescription description, string? label = null) => null;
+
     public readonly FakeCommandList Commands = new();
 
     public GpuTexture CreateTexture(in TextureDescription description, ReadOnlySpan<byte> initialData, string? label = null)

@@ -16,6 +16,12 @@ namespace Lib.Utils;
 /// </summary>
 internal sealed class SpoutSender : IOutputStreamSender
 {
+    /// <summary>
+    /// One texture seen from both sides: created shared on Spout's Direct3D device and imported into TiXL's
+    /// backend, so a copy into <see cref="Imported"/> lands in what Spout sends as <see cref="SpoutTexture"/>.
+    /// </summary>
+    private readonly record struct LinkedTexture(SharpDX.Direct3D11.Texture2D Native, DXTexture2D Imported, ID3D11Texture2D SpoutTexture);
+
     public SpoutSender(string name)
     {
         _requestedName = name;
@@ -77,6 +83,10 @@ internal sealed class SpoutSender : IOutputStreamSender
         }
 
         var device = ResourceManager.Device;
+
+        if (device.NativePointer == IntPtr.Zero)
+            return SendThroughShareHandle(frame, currentDesc);
+
         try
         {
             // Shared copies of the frame, so the sender never reads a texture the graph is still writing.
@@ -177,6 +187,139 @@ internal sealed class SpoutSender : IOutputStreamSender
         }
     }
 
+    /// <summary>
+    /// The path for a backend with no Direct3D device to hand to Spout: Spout runs its own, and frames reach
+    /// it through textures that device shares and TiXL's backend imports.
+    /// </summary>
+    private bool SendThroughShareHandle(Texture2D frame, in Texture2DDescription frameDescription)
+    {
+        try
+        {
+            var format = frameDescription.Format;
+
+            if (format != Format.B8G8R8A8_UNorm
+                && format != Format.R8G8B8A8_UNorm
+                && format != Format.R16G16B16A16_UNorm
+                && format != Format.R16G16B16A16_Float)
+            {
+                _lastError = $"Spout can't send {format} here. Use an 8 or 16 bit RGBA format.";
+                if (!_conversionWarning)
+                {
+                    Log.Warning(_lastError);
+                    _conversionWarning = true;
+                }
+
+                return false;
+            }
+
+            if (_linkedTextures.Count == 0
+                || _linkedTextures[0].Imported.Description.Format != format
+                || _linkedTextures[0].Imported.Description.Width != frameDescription.Width
+                || _linkedTextures[0].Imported.Description.Height != frameDescription.Height)
+            {
+                if (!CreateLinkedTextures(frameDescription.Width, frameDescription.Height, format))
+                    return false;
+            }
+
+            ResourceManager.Device.ImmediateContext.CopyResource((DXTexture2D)frame, _linkedTextures[_linkedIndex].Imported);
+            _linkedIndex = (_linkedIndex + 1) % LinkedTextureCount;
+
+            // This frame's copy only runs once the frame is submitted, and the backend guarantees completion
+            // just for the frame before the previous one. So Spout gets the oldest texture of the ring.
+            if (_linkedWriteCount < LinkedTextureCount - 1)
+            {
+                _linkedWriteCount++;
+                return true;
+            }
+
+            _spoutDX.SendTexture(_linkedTextures[_linkedIndex].SpoutTexture);
+            _lastError = string.Empty;
+            return true;
+        }
+        catch (Exception e)
+        {
+            _lastError = "Texture sending failed: " + e.Message;
+            Log.Debug("Texture sending failed : " + e);
+            return false;
+        }
+    }
+
+    private bool CreateLinkedTextures(int width, int height, Format format)
+    {
+        DisposeLinkedTextures();
+
+        var spoutDevicePointer = _spoutDX.DX11Device?.__Instance ?? IntPtr.Zero;
+        if (spoutDevicePointer == IntPtr.Zero)
+        {
+            _lastError = "Spout has no Direct3D device.";
+            return false;
+        }
+
+        // The wrapper releases on dispose without having taken a reference, so one is added for it.
+        Marshal.AddRef(spoutDevicePointer);
+        using var spoutDevice = new SharpDX.Direct3D11.Device(spoutDevicePointer);
+
+        var nativeDescription = new SharpDX.Direct3D11.Texture2DDescription
+                                    {
+                                        Width = width,
+                                        Height = height,
+                                        MipLevels = 1,
+                                        ArraySize = 1,
+                                        Format = (SharpDX.DXGI.Format)format,
+                                        SampleDescription = new SharpDX.DXGI.SampleDescription(1, 0),
+                                        Usage = SharpDX.Direct3D11.ResourceUsage.Default,
+                                        BindFlags = SharpDX.Direct3D11.BindFlags.RenderTarget | SharpDX.Direct3D11.BindFlags.ShaderResource,
+                                        OptionFlags = SharpDX.Direct3D11.ResourceOptionFlags.Shared,
+                                    };
+
+        var importedDescription = new Texture2DDescription
+                                      {
+                                          BindFlags = BindFlags.ShaderResource | BindFlags.RenderTarget,
+                                          Format = format,
+                                          Width = width,
+                                          Height = height,
+                                          MipLevels = 1,
+                                          SampleDescription = new SampleDescription(1, 0),
+                                          Usage = ResourceUsage.Default,
+                                          ArraySize = 1,
+                                      };
+
+        for (var i = 0; i < LinkedTextureCount; i++)
+        {
+            var native = new SharpDX.Direct3D11.Texture2D(spoutDevice, nativeDescription);
+            using var dxgiResource = native.QueryInterface<SharpDX.DXGI.Resource>();
+            var imported = ResourceManager.Device.AdoptSharedTexture(dxgiResource.SharedHandle, importedDescription);
+
+            if (imported == null)
+            {
+                native.Dispose();
+                DisposeLinkedTextures();
+                _lastError = $"Can't share a {width}x{height} {format} texture with Spout. "
+                             + $"Spout uses the GPU {GetAdapterName()}; TiXL may be rendering on another one.";
+                Log.Warning(_lastError);
+                return false;
+            }
+
+            _linkedTextures.Add(new LinkedTexture(native, imported, ID3D11Texture2D.__CreateInstance(native.NativePointer)));
+        }
+
+        return true;
+    }
+
+    private void DisposeLinkedTextures()
+    {
+        foreach (var linked in _linkedTextures)
+        {
+            linked.SpoutTexture.Dispose();
+            linked.Imported.Dispose();
+            linked.Native.Dispose();
+        }
+
+        _linkedTextures.Clear();
+        _linkedIndex = 0;
+        _linkedWriteCount = 0;
+    }
+
     private bool Initialize(string senderName, uint width, uint height)
     {
         if (!_initialized)
@@ -190,7 +333,9 @@ internal sealed class SpoutSender : IOutputStreamSender
                 _deviceContext.MakeCurrent(_glContext);
             }
 
-            _device = ID3D11Device.__CreateInstance(ResourceManager.Device.NativePointer);
+            // Without a Direct3D device of TiXL's to share, Spout creates its own.
+            var nativeDevice = ResourceManager.Device.NativePointer;
+            _device = nativeDevice != IntPtr.Zero ? ID3D11Device.__CreateInstance(nativeDevice) : null;
             _initialized = true;
         }
         else if (_glContext != DeviceContext.GetCurrentContext())
@@ -231,6 +376,8 @@ internal sealed class SpoutSender : IOutputStreamSender
         if (_spoutDX == null)
             return;
 
+        // They live on the device Spout is about to close.
+        DisposeLinkedTextures();
         _spoutDX.ReleaseSender();
         _spoutDX.CloseDirectX11();
         _spoutDX.Dispose();
@@ -258,9 +405,13 @@ internal sealed class SpoutSender : IOutputStreamSender
             image.Dispose();
 
         _sharedImages.Clear();
+        DisposeLinkedTextures();
     }
 
     private const int NumTextureEntries = 2;
+
+    /** One being written, one whose write may still be in flight, one finished for Spout to read. */
+    private const int LinkedTextureCount = 3;
 
     private static int _instanceCount;
     private static bool _initialized;
@@ -281,4 +432,7 @@ internal sealed class SpoutSender : IOutputStreamSender
     private readonly TextureBgraReadAccess _textureConverter = new(targetFormat: Format.R16G16B16A16_Float);
     private readonly List<Texture2D> _sharedImages = new(NumTextureEntries);
     private int _currentIndex;
+    private readonly List<LinkedTexture> _linkedTextures = new(LinkedTextureCount);
+    private int _linkedIndex;
+    private int _linkedWriteCount;
 }

@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "13be1e3f-861d-4350-a94e-e083637b3e55"/*SpoutOutput*/,
-  "Description": "Spout live video output. We recommend using the R8G8B8A8_UNorm texture format for output. You can adjust the render format by using a [RenderTarget] like in this example: [TorusMesh]->[DrawMesh]->[RenderTarget]->[SpoutOutput].",
+  "Description": "Spout live video output. We recommend using the R8G8B8A8_UNorm texture format for output. You can adjust the render format by using a [RenderTarget] like in this example: [TorusMesh]->[DrawMesh]->[RenderTarget]->[SpoutOutput].\n\nOn Vulkan the texture has to be R8G8B8A8_UNorm, B8G8R8A8_UNorm, R16G16B16A16_UNorm or R16G16B16A16_Float; other formats are not sent. Receivers see each frame two frames late.",
   "InputUis": [
     {
       "InputId": "7c27ebd7-3746-4b70-a252-dd0ac0445b74"/*SenderName*/,

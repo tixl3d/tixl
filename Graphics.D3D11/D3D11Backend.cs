@@ -54,6 +54,22 @@ public sealed class D3D11Backend : IGraphicsBackend, IDisposable
         return new D3D11Texture(Device, texture, description, label) { OwnsResource = false };
     }
 
+    public GpuTexture? AdoptSharedTexture(IntPtr sharedHandle, in TextureDescription description, string? label = null)
+    {
+        if (sharedHandle == IntPtr.Zero)
+            return null;
+
+        try
+        {
+            return new D3D11Texture(Device, Device.OpenSharedResource<Texture2D>(sharedHandle), description, label);
+        }
+        catch (SharpDX.SharpDXException e)
+        {
+            GraphicsLog.Warning?.Invoke($"Can't open the shared texture: {e.Message}");
+            return null;
+        }
+    }
+
     public GpuTexture CreateTexture(in TextureDescription description, ReadOnlySpan<byte> initialData, string? label = null)
     {
         var resource = CreateResource(description, initialData);
