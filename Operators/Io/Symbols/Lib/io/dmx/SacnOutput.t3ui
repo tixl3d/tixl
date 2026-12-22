@@ -66,7 +66,7 @@
         "X": -200.0,
         "Y": 375.0
       },
-      "Description": "If enabled, sends sACN packets as unicast to the `TargetIpAddress`. Otherwise, packets are multicast."
+      "Description": "If enabled, sends sACN packets as unicast to the `TargetIpAddress` and `TargetPort`. Otherwise, packets are multicast."
     },
     {
       "InputId": "9c233633-959f-4447-b248-4d431c1b18e7"/*SendTrigger*/,
@@ -75,6 +75,16 @@
         "Y": 225.0
       },
       "Description": "Enables continuous transmission of sACN data. When true, the operator sends packets at the rate specified by `MaxFps`."
+    },
+    {
+      "InputId": "ac6c302e-714a-4330-ab64-3db059acc18f"/*TargetPort*/,
+      "Position": {
+        "X": -200.0,
+        "Y": 600.0
+      },
+      "Description": "The destination port for unicast sACN packets.",
+      "Min": 0,
+      "Max": 65335
     },
     {
       "InputId": "b2c3d4e5-f6a7-8901-bcde-f234567890ab"/*UniverseChannels*/,
