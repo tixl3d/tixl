@@ -18,8 +18,9 @@ namespace T3.Core.Resource.ShaderCompiling;
 public abstract partial class ShaderCompiler
 {
     /// <summary>
-    /// Compiles HLSL source with whichever compiler the platform uses. An operator passes itself as the owner so
-    /// its includes resolve against its package; shaders with no includes and no operator behind them - the
+    /// Compiles shader source with whichever compiler the platform uses. HLSL is the default; a `.glsl`
+    /// source or template name selects Slang's GLSL front end. An operator passes itself as the owner so its
+    /// includes resolve against its package; shaders with no includes and no operator behind them - the
     /// editor's own ImGui shaders - pass none.
     /// </summary>
     public static bool TryCompileShaderFromSource<TShader>(ShaderCompilationArgs args, bool useCache,
@@ -188,6 +189,10 @@ public abstract partial class ShaderCompiler
                                  .Where(x => x.Length > 1)
                                  .Select(x => x[1]);
     }
+
+    /// <summary>Detects GLSL from the source or template file name.</summary>
+    internal static bool IsGlslName(string name) =>
+        Path.GetExtension(name).Equals(".glsl", StringComparison.OrdinalIgnoreCase);
 
     internal record struct ShaderCompilationFileArgs(
         FileResource FileResource, 
