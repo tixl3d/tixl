@@ -1,5 +1,6 @@
 using SharpGLTF.Schema2;
 using T3.Core.Rendering;
+using T3.Core.Resource;
 using T3.Core.Utils.Math3d;
 
 namespace Lib.mesh.@_;
@@ -13,34 +14,45 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
     public LoadGltf()
     {
         Data.UpdateAction += Update;
+        _modelResource = new Resource<ModelRoot>(Path, TryLoadModel, allowDisposal: false);
+        _modelResource.AddDependentSlots(Data);
     }
 
     private void Update(EvaluationContext context)
     {
-        var pathChanged = Path.DirtyFlag.IsDirty;
-        var childIndexChanged = ChildIndex.DirtyFlag.IsDirty;
-
         var childIndex = ChildIndex.GetValue(context);
-
-        if (pathChanged || childIndexChanged)
+        var model = _modelResource.GetValue(context);
+        if (model == null)
         {
-            var path = Path.GetValue(context);
-            if (!TryGetFilePath(path, out var fullPath))
-            {
-                ShowError($"Gltf File not found: {path}");
-                return;
-            }
+            _lastErrorMessage = $"Gltf file not found: {Path.Value}";
+            return;
+        }
 
-            try
-            {            
-                var model = ModelRoot.Load(fullPath);
-                _lastErrorMessage = null;
-                UpdateBuffers(model, childIndex);
-            }
-            catch (Exception e)
-            {
-                ShowError($"Failed loading gltf: {e.Message}");
-            }
+        // A reload replaces the ModelRoot instance, a child switch changes the index; only then do the vertex
+        // buffers need rebuilding.
+        if (ReferenceEquals(model, _lastModel) && childIndex == _lastChildIndex)
+            return;
+
+        _lastModel = model;
+        _lastChildIndex = childIndex;
+        _lastErrorMessage = null;
+        UpdateBuffers(model, childIndex);
+    }
+
+    private static bool TryLoadModel(FileResource file, ModelRoot currentValue,
+                                     out ModelRoot newValue, out string failureReason)
+    {
+        try
+        {
+            newValue = ModelRoot.Load(file.AbsolutePath);
+            failureReason = null;
+            return true;
+        }
+        catch (Exception e)
+        {
+            newValue = null;
+            failureReason = $"Failed loading gltf: {e.Message}";
+            return false;
         }
     }
 
@@ -222,4 +234,8 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
     }
 
     private string _lastErrorMessage;
+
+    private readonly Resource<ModelRoot> _modelResource;
+    private ModelRoot _lastModel;
+    private int _lastChildIndex = -1;
 }
