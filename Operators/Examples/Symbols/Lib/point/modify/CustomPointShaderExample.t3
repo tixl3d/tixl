@@ -377,7 +377,7 @@
         {
           "Id": "8c3ffefe-8721-4dde-b252-22eb8be02d3f"/*ShaderCode*/,
           "Type": "System.String",
-          "Value": "\nfloat depth = ImageA.SampleLevel(Sampler, uv,0).r;\ndepth = min(depth, 0.99999);\nfloat4 viewTFragPos = float4((uv*2-1)*float2(1,-1), depth, 1.0);\nfloat4 vp=mul(viewTFragPos, ClipSpaceToCamera);\nfloat4 wp=mul(vp/vp.w, CameraToWorld);\n\nc.rgb=wp;\n//c.rgb=frac(wp*8);\nc.a=1;"
+          "Value": "\nfloat depth = ImageA.SampleLevel(Sampler, uv,0).r;\ndepth = min(depth, 0.99999);\nfloat4 viewTFragPos = float4((uv*2-1)*float2(1,-1), depth, 1.0);\nfloat4 vp=mul(viewTFragPos, ClipSpaceToCamera);\nfloat4 wp=mul(vp/vp.w, CameraToWorld);\n\nc.rgb=wp.xyz;\n//c.rgb=frac(wp*8);\nc.a=1;"
         },
         {
           "Id": "c9a801ec-13fb-4ad4-b0cd-d125b5db500a"/*AdditionalCode*/,
