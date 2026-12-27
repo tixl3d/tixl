@@ -228,7 +228,8 @@
       "Position": {
         "X": -768.06366,
         "Y": 1359.6821
-      }
+      },
+      "Range": "NormalizedX"
     },
     {
       "InputId": "e71d2391-3ca3-4f04-b8d9-caefcb069285"/*FxTexture*/,

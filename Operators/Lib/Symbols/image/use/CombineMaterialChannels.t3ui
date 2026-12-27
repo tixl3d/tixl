@@ -11,7 +11,8 @@
         "Y": -148.57074
       },
       "Description": "Curve that remaps the values of the roughness map.\n\nTips:\n- Alt + click on the curve adds points; right-click a point for more options like interpolation.",
-      "AddPadding": "True"
+      "AddPadding": "True",
+      "Range": "NormalizedXY"
     },
     {
       "InputId": "16522565-e9aa-4295-b219-9724d656ced3"/*GenerateMips*/,
