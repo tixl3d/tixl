@@ -140,6 +140,11 @@ public static class MathUtils
         return (float)( (x & 0x7fffffff) / 2147483648.0);
     }
 
+    public static float Hash01(int x)
+    {
+        return Hash01((uint)x);
+    }
+
     private static float Fade(float t)
     {
         return t * t * t * (t * (t * 6 - 15) + 10);

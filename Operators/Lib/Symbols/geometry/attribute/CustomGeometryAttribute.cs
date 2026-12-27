@@ -303,6 +303,7 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
                        using System;
                        using System.Numerics;
                        using static System.MathF;
+                       using T3.Core.Utils;
 
                        public static class __CustomGeometryAttribute
                        {

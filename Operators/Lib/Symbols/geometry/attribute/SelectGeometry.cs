@@ -232,6 +232,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
                  using System;
                  using System.Numerics;
                  using static System.MathF;
+                 using T3.Core.Utils;
 
                  public static class __SelectGeometry
                  {
