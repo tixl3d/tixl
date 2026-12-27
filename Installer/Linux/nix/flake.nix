@@ -77,6 +77,14 @@
 
         nugetDeps = ./deps.json;
 
+        # CompilerSupport.targets looks for the reference pack in the NuGet package root, but nixpkgs' SDK
+        # ships it (same version) in its packs folder and deps.json cannot list it, so point the targets there.
+        postPatch = ''
+          substituteInPlace OperatorCompiler/CompilerSupport.targets \
+            --replace-fail "\$([MSBuild]::EnsureTrailingSlash('\$(NuGetPackageRoot)'))microsoft.netcore.app.ref/\$(TixlReferencePackVersion)/" \
+                           "${dotnet_sdk}/share/dotnet/packs/Microsoft.NETCore.App.Ref/\$(TixlReferencePackVersion)/"
+        '';
+
         # Restored as a solution, so that deps.json covers every project the build below touches.
         projectFile = "t3.sln";
 
