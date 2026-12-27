@@ -352,7 +352,7 @@ internal static class SurfaceContent
     private const string New3dContentTooltip = "Draws this surface in 3D through the projector's camera, with its reference photo on it.";
 
     private const string New3dContentChain =
-        "Copies the chain of the _SurfaceContent3d template (SurfaceGeometry → GeometryToMesh → DrawMeshUnlit with SurfaceReferenceImage, "
+        "Copies the chain of the _SurfaceContent3d template (OutputSurfaceGeometry → GeometryToMesh → DrawMeshUnlit with SurfaceReferenceImage, "
         + "into a Group → UseProjectorCam → RenderTarget → SendToOutput) and shows the send on the whole output, in front. "
         + "Add 3D objects to the Group in the surface's metres, and mute the photo before the show.";
 

@@ -4,10 +4,11 @@ using T3.Core.DataTypes;
 namespace T3.Editor.Gui.OutputUi.GeometryViews;
 
 /// <summary>
-/// One domain of a CPU geometry as a grid of floats: built-in columns (positions, topology) followed by the domain's
-/// attributes, one column per component. Values are refilled when the geometry changes and the previous fill is
-/// kept, so the table can tint what changed. Column names are rebuilt only when the columns change, so animated
-/// geometry doesn't allocate. Subclasses define the domains and fill the built-in columns.
+/// One domain of a CPU geometry as a grid of floats: custom attributes first, so they are visible without scrolling,
+/// then the built-in columns (positions, topology) and the standard attributes, one column per component. Values are
+/// refilled when the geometry changes and the previous fill is kept, so the table can tint what changed. Column names
+/// are rebuilt only when the columns change, so animated geometry doesn't allocate. Subclasses define the
+/// domains and fill the built-in columns.
 /// </summary>
 internal abstract class GeometryTableModel
 {
@@ -31,6 +32,9 @@ internal abstract class GeometryTableModel
     public float GetValue(int row, int column) => _values[row * ColumnCount + column];
     public float GetPreviousValue(int row, int column) => _previousValues[row * ColumnCount + column];
 
+    /// <summary>Custom attributes fill the first columns, up to the first built-in one.</summary>
+    public bool IsCustomAttribute(int column) => column < _firstBuiltInColumn;
+
     protected readonly record struct Column(string Name, ColumnKinds Kind);
 
     /// <param name="domainIndex">Identifies the subclass's domain, so switching domains resets the columns.</param>
@@ -48,19 +52,25 @@ internal abstract class GeometryTableModel
             _values = new float[cellCount];
 
         FillBuiltInColumns();
-        FillAttributeColumns(attributes, attributeDomain, builtInColumns.Length);
+        FillAttributeColumns(attributes, attributeDomain, isCustom: true, 0);
+        FillAttributeColumns(attributes, attributeDomain, isCustom: false, _firstBuiltInColumn + builtInColumns.Length);
     }
 
     /** Called by <see cref="Refill"/> after the grid is sized; write with <see cref="Set(int,int,float)"/>. */
     protected abstract void FillBuiltInColumns();
 
-    protected void Set(int row, int column, float value) => _values[row * ColumnCount + column] = value;
+    /** <paramref name="column"/> counts from the first built-in column. */
+    protected void Set(int row, int column, float value) => SetCell(row, _firstBuiltInColumn + column, value);
 
-    protected void Set(int row, int column, Vector3 value)
+    protected void Set(int row, int column, Vector3 value) => SetCells(row, _firstBuiltInColumn + column, value);
+
+    private void SetCell(int row, int column, float value) => _values[row * ColumnCount + column] = value;
+
+    private void SetCells(int row, int column, Vector3 value)
     {
-        Set(row, column, value.X);
-        Set(row, column + 1, value.Y);
-        Set(row, column + 2, value.Z);
+        SetCell(row, column, value.X);
+        SetCell(row, column + 1, value.Y);
+        SetCell(row, column + 2, value.Z);
     }
 
     #region columns
@@ -97,17 +107,29 @@ internal abstract class GeometryTableModel
             _columnStartsColor = new bool[columnCount];
         }
 
-        for (var column = 0; column < builtIn.Length; column++)
+        _firstBuiltInColumn = SetAttributeColumns(isCustom: true, 0);
+        for (var index = 0; index < builtIn.Length; index++)
         {
-            _columnNames[column] = builtIn[column].Name;
-            _columnKinds[column] = builtIn[column].Kind;
+            var column = _firstBuiltInColumn + index;
+            _columnNames[column] = builtIn[index].Name;
+            _columnKinds[column] = builtIn[index].Kind;
             _columnStartsColor[column] = false;
         }
 
-        var nextColumn = builtIn.Length;
+        SetAttributeColumns(isCustom: false, _firstBuiltInColumn + builtIn.Length);
+        ColumnCount = columnCount;
+        return true;
+    }
+
+    /// <returns>The column after the last one written.</returns>
+    private int SetAttributeColumns(bool isCustom, int nextColumn)
+    {
         for (var attributeIndex = 0; attributeIndex < _attributeCount; attributeIndex++)
         {
             var name = _attributeNames[attributeIndex];
+            if (DomainAttributeNotes.IsCustom(name) != isCustom)
+                continue;
+
             var type = _attributeTypes[attributeIndex];
             var components = ComponentCount(type);
             var kind = type == typeof(int) ? ColumnKinds.Int : ColumnKinds.Float;
@@ -122,8 +144,7 @@ internal abstract class GeometryTableModel
             }
         }
 
-        ColumnCount = columnCount;
-        return true;
+        return nextColumn;
     }
 
     private bool AttributesMatch(GeometryAttributes attributes, AttributeDomain attributeDomain)
@@ -161,13 +182,13 @@ internal abstract class GeometryTableModel
     }
     #endregion
 
-    private void FillAttributeColumns(GeometryAttributes attributes, AttributeDomain attributeDomain, int firstColumn)
+    private void FillAttributeColumns(GeometryAttributes attributes, AttributeDomain attributeDomain, bool isCustom, int firstColumn)
     {
         var column = firstColumn;
         for (var index = 0; index < attributes.Count; index++)
         {
             var attribute = attributes[index];
-            if (attribute.Domain != attributeDomain)
+            if (attribute.Domain != attributeDomain || DomainAttributeNotes.IsCustom(attribute.Name) != isCustom)
                 continue;
 
             // A count that doesn't match the domain is a producer bug; missing rows show as NaN, highlighted.
@@ -175,39 +196,39 @@ internal abstract class GeometryTableModel
             {
                 case GeometryAttribute<float> floats:
                     for (var row = 0; row < RowCount; row++)
-                        Set(row, column, row < floats.Values.Length ? floats.Values[row] : float.NaN);
+                        SetCell(row, column, row < floats.Values.Length ? floats.Values[row] : float.NaN);
                     break;
                 case GeometryAttribute<int> ints:
                     for (var row = 0; row < RowCount; row++)
-                        Set(row, column, row < ints.Values.Length ? ints.Values[row] : float.NaN);
+                        SetCell(row, column, row < ints.Values.Length ? ints.Values[row] : float.NaN);
                     break;
                 case GeometryAttribute<Vector2> vectors2:
                     for (var row = 0; row < RowCount; row++)
                     {
                         var v = row < vectors2.Values.Length ? vectors2.Values[row] : new Vector2(float.NaN);
-                        Set(row, column, v.X);
-                        Set(row, column + 1, v.Y);
+                        SetCell(row, column, v.X);
+                        SetCell(row, column + 1, v.Y);
                     }
 
                     break;
                 case GeometryAttribute<Vector3> vectors3:
                     for (var row = 0; row < RowCount; row++)
-                        Set(row, column, row < vectors3.Values.Length ? vectors3.Values[row] : new Vector3(float.NaN));
+                        SetCells(row, column, row < vectors3.Values.Length ? vectors3.Values[row] : new Vector3(float.NaN));
                     break;
                 case GeometryAttribute<Vector4> vectors4:
                     for (var row = 0; row < RowCount; row++)
                     {
                         var v = row < vectors4.Values.Length ? vectors4.Values[row] : new Vector4(float.NaN);
-                        Set(row, column, v.X);
-                        Set(row, column + 1, v.Y);
-                        Set(row, column + 2, v.Z);
-                        Set(row, column + 3, v.W);
+                        SetCell(row, column, v.X);
+                        SetCell(row, column + 1, v.Y);
+                        SetCell(row, column + 2, v.Z);
+                        SetCell(row, column + 3, v.W);
                     }
 
                     break;
                 default:
                     for (var row = 0; row < RowCount; row++)
-                        Set(row, column, float.NaN);
+                        SetCell(row, column, float.NaN);
                     break;
             }
 
@@ -224,6 +245,7 @@ internal abstract class GeometryTableModel
     private string[] _attributeNames = [];
     private Type[] _attributeTypes = [];
     private int _attributeCount;
+    private int _firstBuiltInColumn;
 
     private float[] _values = [];
     private float[] _previousValues = [];

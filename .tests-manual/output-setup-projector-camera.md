@@ -81,7 +81,7 @@ Untick **Sync to Surface Calibration**, drag a corner of the pinned surface, the
 **Expected:**
 - After 1: **New 3D Content** sits below **New 2D Content** even before any calibration; with the surface on several
   projectors it is a submenu of their names.
-- After 2: the graph gains one snapped column, SurfaceGeometry → GeometryToMesh → DrawMeshUnlit → Group →
+- After 2: the graph gains one snapped column, OutputSurfaceGeometry → GeometryToMesh → DrawMeshUnlit → Group →
   UseProjectorCam → RenderTarget → a send named after the projector with "3D", with a SurfaceReferenceImage
   snapped to DrawMeshUnlit's Texture input; all of them are selected. Both surface inputs point at the surface and
   UseProjectorCam's Output Ref at the projector. The output's **Layers** show the new content at the top. The

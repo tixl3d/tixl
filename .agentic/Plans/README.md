@@ -1,6 +1,7 @@
 # Plans Overview
 
-Status of every plan in this folder, triaged **2026-10-31** (`feat/linux-port` 811eec982, `main` 8fac5116b).
+Status of every plan in this folder, triaged **2026-10-31** (`feat/linux-port` 811eec982, `main` 8fac5116b). That branch has since merged into
+`main` for 4.4 and been deleted; all work happens on `main`.
 
 **How this was checked:** each plan was read and compared with the code on both branches using grep and git
 history. Nothing was built or run, so "shipped" means the code exists, not that it works, and "absent" means
@@ -200,8 +201,8 @@ callout numbers.
 
 ## Housekeeping
 
-**Branches.** These plans differ between `feat/linux-port` and `main`, so archive moves need to be cherry-picked or
-repeated with that in mind.
+**Branches.** `feat/linux-port` merged into `main` for 4.4 and has been deleted; every plan lives on `main`. The
+lists below record where each plan existed at the 2026-10-31 triage.
 - Linux only: `Plan_CleanInstallLayout`, `Plan_DependencyHealth`, `Plan_LinuxEditor`, `Plan_MacOS`,
   `Plan_MidiDeviceAliases`, `Plan_SlangInProcess`, `Plan_WindowsSigning`, `dependency-age.py`.
 - Main only: `Plan_StructuredData`.

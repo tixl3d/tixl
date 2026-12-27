@@ -147,7 +147,7 @@ internal sealed class StageGeometry : Instance<StageGeometry>, IStatusProvider
             }
             else
             {
-                T3.Core.Output.SurfaceGeometry.GetStageRect(setup, surface, out var world, out var min, out var max, out var lift);
+                SurfaceGeometry.GetStageRect(setup, surface, out var world, out var min, out var max, out var lift);
                 var normal = Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, world));
 
                 // Texture coordinates interpolate linearly, a photo's perspective doesn't: a single quad would show a

@@ -20,6 +20,15 @@
       "Description": "Distance in world units that each part moves away from the center."
     },
     {
+      "InputId": "94d6b1e8-2f5c-4a37-b0c9-e61a8d43f725"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Name of a float selection attribute whose weight scales Distance and Shrink per part. A part takes the largest weight of its points. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise moves every part. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    },
+    {
       "InputId": "a7c2e9d4-5b18-4f06-93ea-0d6c1b8f2a57"/*AutoCenter*/,
       "Position": {
         "X": 0.0,

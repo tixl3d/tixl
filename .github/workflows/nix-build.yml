@@ -5,7 +5,6 @@ on:
   pull_request:
     branches:
       - main
-      - feat/linux-port
     paths:
       - "Installer/Linux/nix/**"
       - "Installer/Linux/build-tarball.sh"

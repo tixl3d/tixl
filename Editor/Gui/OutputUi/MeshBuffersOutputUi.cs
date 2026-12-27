@@ -197,7 +197,7 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide the sidebar; the mesh uses the whole view."),
+            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainVertices, "Vertices: read the vertex buffer back from the GPU, one row per vertex with position, normal, tangents, UVs and color."),
             new(Icon.DomainPrimitives, "Triangles: the three vertex indices of each triangle."),
             new(Icon.Info, "Vertex and triangle counts."),

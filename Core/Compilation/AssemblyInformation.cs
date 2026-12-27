@@ -198,7 +198,7 @@ public sealed partial class AssemblyInformation
 
             try
             {
-                var types = rootNode.Assembly.GetTypes();
+                var types = GetLoadableTypes(rootNode.Assembly);
                 LoadTypes(types, rootNode.Assembly, out ShouldShareResources, _operatorTypeInfo, _namespaces, _types, _streamProviders);
                 _loadedTypes = true;
                 return true;
@@ -211,6 +211,24 @@ public sealed partial class AssemblyInformation
                 _loadedTypes = true;
                 return false;
             }
+        }
+    }
+
+    /// <summary>
+    /// Returns all types whose dependencies are available. Exports leave out libraries that only unused operators need,
+    /// and those must not prevent the remaining operators of the package from loading.
+    /// </summary>
+    private static Type[] GetLoadableTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException e)
+        {
+            var reasons = e.LoaderExceptions.Select(x => x?.Message).Distinct();
+            Log.Warning($"Skipped {e.Types.Count(t => t == null)} types of {assembly.GetName().Name} with missing dependencies:\n{string.Join('\n', reasons)}");
+            return e.Types.Where(t => t != null).ToArray()!;
         }
     }
 

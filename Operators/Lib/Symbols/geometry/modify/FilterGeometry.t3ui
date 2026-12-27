@@ -9,7 +9,7 @@
         "X": 0.0,
         "Y": 250.0
       },
-      "Description": "What happens when the geometry has no such attribute: KeepAll passes it through with a warning, RemoveAll outputs empty geometry, e.g. to draw a selection only when there is one."
+      "Description": "What happens when the geometry has no such attribute on any domain: KeepAll passes it through with a warning, RemoveAll outputs empty geometry, e.g. to draw a selection only when there is one."
     },
     {
       "InputId": "3fcdb0e5-8432-423d-9343-c6adcbc12703"/*Invert*/,
@@ -41,7 +41,7 @@
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "Which elements the attribute decides on. Auto uses the attribute's own domain. A primitive stays only with all its points; kept points without a primitive stay as loose points.",
+      "Description": "Which elements the attribute decides on. Auto uses the attribute's own domain. With another domain, an element is judged by the largest value it touches, so Primitives keeps every face with a selected point. A primitive stays only with all its points; kept points without a primitive stay as loose points.",
       "DisplayAs": "SegmentedSwitch"
     },
     {

@@ -41,6 +41,10 @@
       "DefaultValue": false
     },
     {
+      "Id": "ac6c302e-714a-4330-ab64-3db059acc18f"/*TargetPort*/,
+      "DefaultValue": 5568
+    },
+    {
       "Id": "b2c3d4e5-f6a7-8901-bcde-f234567890ab"/*UniverseChannels*/,
       "DefaultValue": {
         "Values": []

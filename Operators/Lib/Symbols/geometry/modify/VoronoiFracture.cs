@@ -13,7 +13,7 @@ namespace Lib.geometry.modify;
 /// Fractures a Geometry into Voronoi cells around seed points: one part per
 /// cell, built by clipping the mesh against the bisector planes between seeds and
 /// capping the cuts. Surface corners keep their interpolated normals; cap faces
-/// are flat and marked with IsCut = 1 (mirrored into Selection) for downstream styling.
+/// are flat and marked with IsCut = 1 for downstream styling.
 /// Surface faces keep the primitive attributes of the face they were cut from, and their points and corners
 /// interpolate its point and vertex attributes; cap faces and points only on caps get zeros.
 /// Cells are computed in parallel; per cell only the planes that can actually reach
@@ -219,11 +219,8 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             Array.Copy(cornerNormals, normals.Values, totalCorners);
         }
 
-        // IsCut is the lasting mark; Selection mirrors it so downstream ops act on the cuts by default
         var isCutAttribute = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsCut, AttributeDomain.Primitive, totalFaces);
-        var selection = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.Selection, AttributeDomain.Primitive, totalFaces);
         Array.Copy(isCut, isCutAttribute.Values, totalFaces);
-        Array.Copy(isCut, selection.Values, totalFaces);
 
         target.InvalidateTopologyCaches();
     }
@@ -353,7 +350,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
     /** Normals are rebuilt from the clipped corners, and the cut flags are the op's own. */
     private static readonly string[] WrittenVertexAttributes = [GeometryAttributeNames.Normal];
 
-    private static readonly string[] WrittenPrimitiveAttributes = [GeometryAttributeNames.IsCut, GeometryAttributeNames.Selection];
+    private static readonly string[] WrittenPrimitiveAttributes = [GeometryAttributeNames.IsCut];
 
     /// <summary>Output of one cell, in cell-local indices.</summary>
     /// <param name="FaceSources">Per face: the source face it was cut from, -1 for caps and hull faces.</param>

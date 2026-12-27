@@ -228,7 +228,7 @@ surface on the output. Two routes to the same wall then have to agree, and (fixe
 "Solve from Aligned Surface" as the largest mapped quad.
 
 **As built (2026-11-07):**
-- **[SurfaceGeometry]** outputs geometry, like [StageGeometry], rather than drawing: `Surface` (Guid) and `Surround`
+- **[OutputSurfaceGeometry]** outputs geometry, like [StageGeometry], rather than drawing: `Surface` (Guid) and `Surround`
   (grows the quad to match a [SurfaceReferenceImage] with the same Surround). One quad in the frame the projector
   solve uses, from `SurfaceGeometry.GetStageRect` in Core, now shared with [StageGeometry]; TexCoord 0..1 with the
   top at the surface's top. No Texture or Color input: [DrawMeshUnlit] draws it, so any texture fits. It warns when
@@ -254,7 +254,7 @@ surface on the output. Two routes to the same wall then have to agree, and (fixe
 |---|---|---|
 | 1 | §7.1 send resolution mode, §7.2 straighten in Core, §7.3 [SurfaceReferenceImage], §7.6 Connect... | A |
 | 2 | §7.4 [SurfaceSpace] with the window camera; Connect... switches to it | B, C per surface |
-| 2b | §7.9 [SurfaceGeometry], Connect... → content in 3D through the projector camera | C per projector, D |
+| 2b | §7.9 [OutputSurfaceGeometry], Connect... → content in 3D through the projector camera | C per projector, D |
 | 3 | §7.5 projector pose from aligned points, with the entered lens shift (route 1); §7.7 Alignment preset | C per projector, D route 1 |
 | 4 | §7.8 [AlignmentPoints]: object points in the projector solve (route 2) | D route 2 |
 

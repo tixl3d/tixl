@@ -204,33 +204,39 @@ internal sealed class CurveSolidBuilder
 
     private int[] _pointRemap = [];
 
+    /// <param name="selection">Selection of primitives: only selected curves become faces, the others stay curves of the part.</param>
     public void BuildPart(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance, float depth,
                           float bevel, int bevelSegments, float weight, bool flatShading, float smoothAngle, bool front, bool back, bool sides,
-                          WindingRule windingRule, bool keepCurves, Vector3 pivot, int id, int seed, float inset = 0, bool constrainedDelaunay = false)
+                          WindingRule windingRule, bool keepCurves, Vector3 pivot, int id, int seed, float inset = 0, bool constrainedDelaunay = false,
+                          GeometrySelection? selection = null)
     {
         var partStart = _faceOffsets.Count - 1;
         var pointStart = _positions.Count;
         _carriesAttributes = HasAttributesToCarry(geometry);
         _samples.Clear();
         BuildFaces(geometry, curveViews, primitiveStart, primitiveEnd, tolerance, depth, bevel, bevelSegments, weight, flatShading, smoothAngle,
-                   front, back, sides, windingRule, inset, constrainedDelaunay);
+                   front, back, sides, windingRule, inset, constrainedDelaunay, selection);
         if (_carriesAttributes)
             MapToSamples(pointStart, partStart);
 
-        if (keepCurves)
-            AppendCurves(geometry, curveViews, primitiveStart, primitiveEnd);
+        if (keepCurves || selection != null)
+            AppendCurves(geometry, curveViews, primitiveStart, primitiveEnd, keepCurves ? null : selection);
 
         var primitiveCount = _faceOffsets.Count - 1 - partStart;
         if (primitiveCount > 0)
             _parts.Add(new PrimitivePart(partStart, primitiveCount, pivot, id, seed));
     }
 
-    /// <summary>Copies the part's curve primitives after its polygons, with their handles; other curve attributes are dropped.</summary>
-    private void AppendCurves(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd)
+    /// <summary>
+    /// Copies the part's curve primitives after its polygons, with their handles; without the selected ones if there is a
+    /// <paramref name="skippedSelection"/>.
+    /// </summary>
+    private void AppendCurves(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd,
+                              GeometrySelection? skippedSelection)
     {
         for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
         {
-            if (geometry.PrimitiveKind[primitive] != PrimitiveKinds.Curve)
+            if (geometry.PrimitiveKind[primitive] != PrimitiveKinds.Curve || (skippedSelection != null && skippedSelection.IsSelected(primitive)))
                 continue;
 
             PadPolygonKinds(_faceOffsets.Count - 1);
@@ -627,13 +633,16 @@ internal sealed class CurveSolidBuilder
 
     private void BuildFaces(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance, float depth,
                             float bevel, int bevelSegments, float weight, bool flatShading, float smoothAngle, bool front, bool back, bool sides,
-                            WindingRule windingRule, float inset, bool constrainedDelaunay)
+                            WindingRule windingRule, float inset, bool constrainedDelaunay, GeometrySelection? selection)
     {
         // Flatten the part's closed curves into 2D loops
         _loops.Clear();
         for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
         {
             if (geometry.PrimitiveKind[primitive] != PrimitiveKinds.Curve || !geometry.PrimitiveClosed[primitive])
+                continue;
+
+            if (selection != null && !selection.IsSelected(primitive))
                 continue;
 
             var loop = new List<Vector2>();

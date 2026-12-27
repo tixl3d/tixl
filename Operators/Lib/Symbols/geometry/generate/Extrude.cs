@@ -11,13 +11,14 @@ namespace Lib.geometry.generate;
 /// holes by splicing each one into its parent at the closest pair of points, like a keyhole: the cap is one N-gon with
 /// a zero-width slit, and the two bridge edges carry the IsBridge attribute and get no wall. Contours are oriented by
 /// nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved. Only closed curves
-/// form the outline; open curves and polygons are ignored.
+/// form the outline; open curves and polygons are ignored. A selection limits which curves are extruded; the others
+/// stay curves of their part.
 ///
 /// Point and vertex attributes of the curves are interpolated onto the cap and wall points, each face takes the
 /// primitive attributes of the curve its first corner comes from, and part attributes follow the parts.
 /// </summary>
 [Guid("29b77355-3eb3-4d56-a75d-6d129c2e684e")]
-internal sealed class Extrude : Instance<Extrude>, IStatusProvider
+internal sealed class Extrude : Instance<Extrude>, IStatusProvider, ICustomDropdownHolder
 {
     /// <summary>A closed outline and whether each edge of it is an artificial bridge rather than contour.</summary>
     private sealed class Contour
@@ -58,6 +59,8 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         var front = Front.GetValue(context);
         var back = Back.GetValue(context);
         var sides = Sides.GetValue(context);
+        var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
+        _lastSource = source;
         _statusMessage = string.Empty;
 
         if (source == null || source.PrimitiveCount == 0)
@@ -65,6 +68,10 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
             Result.Value = null;
             return;
         }
+
+        _selection.Collect(source, AttributeDomain.Primitive, selectionName);
+        if (_selection.MissingName.Length > 0)
+            _statusMessage = $"No float attribute '{_selection.MissingName}'; nothing is extruded.";
 
         Build(source, depth, tolerance, front, back, sides, segments, gainAndBias);
         if (_output.PrimitiveCount == 0)
@@ -86,6 +93,8 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _faceOffsets.Add(0);
         _normals.Clear();
         _isSide.Clear();
+        _keptCurves.Clear();
+        _keptHandles.Clear();
         _parts.Clear();
         _partAttributes.Clear();
         _bridgeEdgePointPairs.Clear();
@@ -100,9 +109,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         {
             var primitiveStart = hasParts ? source.Parts[partIndex].PrimitiveStart : 0;
             var primitiveEnd = hasParts ? primitiveStart + source.Parts[partIndex].PrimitiveCount : source.PrimitiveCount;
-            if (!CollectLoops(source, curveViews, primitiveStart, primitiveEnd, tolerance))
-                continue;
-
+            CollectLoops(source, curveViews, primitiveStart, primitiveEnd, tolerance);
             OrientLoops();
             FindParents();
             var partStart = _faceOffsets.Count - 1;
@@ -116,6 +123,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
                 ReturnContour(contour);
             }
 
+            AddUnselectedCurves(source, curveViews, primitiveStart, primitiveEnd);
             if (_faceOffsets.Count - 1 == partStart)
                 continue;
 
@@ -129,15 +137,40 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         WriteOutput(source);
     }
 
-    /// <summary>Flattens the part's closed curves into loops, dropping duplicate and closing points.</summary>
-    /// <returns>False without a usable contour.</returns>
-    private bool CollectLoops(Geometry source, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance)
+    /// <summary>Copies the part's curves that aren't extruded behind its faces, with their handles.</summary>
+    private void AddUnselectedCurves(Geometry source, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd)
+    {
+        for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
+        {
+            if (source.PrimitiveKind[primitive] != PrimitiveKinds.Curve || _selection.IsSelected(primitive))
+                continue;
+
+            var curve = curveViews[primitive];
+            for (var index = 0; index < curve.VertexCount; index++)
+            {
+                var position = curve.GetPosition(index);
+                var vertex = curve.VertexStart + index;
+                _keptHandles.Add((_positions.Count, curve.GetHandleInPosition(index) - position, curve.GetHandleOutPosition(index) - position));
+                AddCorner(_positions.Count, Vector3.Zero);
+                _positions.Add(position);
+                _pointSamples.Add(_samples.Add(vertex, vertex, 0));
+            }
+
+            _keptCurves.Add((_faceOffsets.Count - 1, curve.IsClosed));
+            _faceOffsets.Add(_corners.Count);
+            _isSide.Add(0);
+        }
+    }
+
+    /// <summary>Flattens the part's selected closed curves into loops, dropping duplicate and closing points.</summary>
+    private void CollectLoops(Geometry source, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance)
     {
         _loops.Clear();
         _sampleByPosition.Clear();
         for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
         {
-            if (source.PrimitiveKind[primitive] != PrimitiveKinds.Curve || !source.PrimitiveClosed[primitive])
+            if (source.PrimitiveKind[primitive] != PrimitiveKinds.Curve || !source.PrimitiveClosed[primitive]
+                || !_selection.IsSelected(primitive))
                 continue;
 
             _scratch.Clear();
@@ -167,8 +200,6 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
             if (loop.Count >= 3)
                 _loops.Add(loop);
         }
-
-        return _loops.Count > 0;
     }
 
     /// <summary>
@@ -459,6 +490,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _output.Parts = _parts.ToArray();
         _output.Attributes.Clear();
         CarryCurveAttributes(source);
+        WriteUnselectedCurves(pointCount);
 
         if (vertexCount > 0)
         {
@@ -478,6 +510,28 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
         _output.InvalidateTopologyCaches();
         if (_bridgeEdgePointPairs.Count > 0)
             WriteBridgeEdges();
+    }
+
+    private void WriteUnselectedCurves(int pointCount)
+    {
+        if (_keptCurves.Count == 0)
+            return;
+
+        foreach (var (primitive, isClosed) in _keptCurves)
+        {
+            _output.PrimitiveKind[primitive] = PrimitiveKinds.Curve;
+            _output.PrimitiveClosed[primitive] = isClosed;
+        }
+
+        var handlesIn = _output.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.HandleIn, AttributeDomain.Point, pointCount).Values;
+        var handlesOut = _output.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.HandleOut, AttributeDomain.Point, pointCount).Values;
+        Array.Clear(handlesIn);
+        Array.Clear(handlesOut);
+        foreach (var (point, handleIn, handleOut) in _keptHandles)
+        {
+            handlesIn[point] = handleIn;
+            handlesOut[point] = handleOut;
+        }
     }
 
     private void CarryCurveAttributes(Geometry source)
@@ -534,6 +588,26 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
     }
 
     public string GetStatusMessage() => _statusMessage;
+
+    #region ICustomDropdownHolder - the float attributes of the last input as selections
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+
+    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
+
+    void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
+    {
+        if (inputId == Selection.Input.InputDefinition.Id && selected != null)
+            Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
+    }
+    #endregion
+
+    private Geometry? _lastSource;
+    private readonly GeometrySelection _selection = new();
+
+    /** Curves that aren't extruded: their primitives and point handles in the output. */
+    private readonly List<(int Primitive, bool IsClosed)> _keptCurves = [];
+
+    private readonly List<(int Point, Vector3 HandleIn, Vector3 HandleOut)> _keptHandles = [];
 
     private const float WallDepthEpsilon = 1e-6f;
     private const float DedupeDistanceSquared = 1e-12f;
@@ -628,4 +702,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider
 
     [Input(Guid = "f3d1bfbd-349b-494a-b5a3-4ce8583c45fb")]
     public readonly InputSlot<bool> Sides = new();
+
+    [Input(Guid = "c94a6f1e-08d7-4b53-b2e6-3d7f5a81c0e9")]
+    public readonly InputSlot<string> Selection = new();
 }

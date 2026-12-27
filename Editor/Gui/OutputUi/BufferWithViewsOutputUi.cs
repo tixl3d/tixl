@@ -186,7 +186,7 @@ internal sealed class BufferWithViewsOutputUi : OutputUi<BufferWithViews>
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide the sidebar; the points use the whole view."),
+            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainPoints, "Read the buffer back from the GPU and list its values.\nOrange values grew since the last frame, blue ones shrank."),
             new(Icon.Info, "Element count, stride and size."),
         ];

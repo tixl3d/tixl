@@ -74,7 +74,7 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
         var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
         _statusMessage = string.Empty;
         _lastSource = source;
-        _lastDomain = domain;
+        _conversionNote = string.Empty;
 
         if (source == null || gradient == null)
         {
@@ -107,7 +107,6 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
         _output.Parts = source.Parts;
         _output.Attributes.Clear();
         Vector4[]? oldColors = null;
-        GeometryAttribute? input = null;
         for (var index = 0; index < source.Attributes.Count; index++)
         {
             var attribute = source.Attributes[index];
@@ -116,9 +115,6 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
                 _output.Attributes.Add(attribute);
                 continue;
             }
-
-            if (inputMode == InputModes.Attribute && string.Equals(attribute.Name, attributeName, StringComparison.OrdinalIgnoreCase))
-                input = attribute;
 
             if (string.Equals(attribute.Name, GeometryAttributeNames.Color, StringComparison.OrdinalIgnoreCase))
             {
@@ -129,10 +125,21 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
             _output.Attributes.Add(attribute);
         }
 
+        GeometryAttribute? input = null;
+        if (inputMode == InputModes.Attribute && !string.IsNullOrWhiteSpace(attributeName))
+        {
+            input = GeometryAttributeConverter.Find(source.Attributes, attributeName, domain);
+            if (input != null)
+            {
+                _conversionNote = _converter.GetNote(input, domain);
+                input = _converter.Convert(source, input, domain, ref _convertedInput);
+            }
+        }
+
         if (inputMode == InputModes.Attribute && input == null)
             _statusMessage = string.IsNullOrWhiteSpace(attributeName)
                                  ? "Choose an attribute to map, or another Input Mode."
-                                 : $"No attribute '{attributeName}' on this domain.";
+                                 : $"No attribute '{attributeName}' on points, vertices, primitives or parts.";
 
         if (inputMode == InputModes.Field && field == null)
             _statusMessage = "Connect a scalar field.";
@@ -244,20 +251,8 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
         if (geometry == null || string.IsNullOrWhiteSpace(name))
             return AttributeDomain.Point;
 
-        foreach (var domain in AutoDomains)
-        {
-            for (var index = 0; index < geometry.Attributes.Count; index++)
-            {
-                var attribute = geometry.Attributes[index];
-                if (attribute.Domain == domain && string.Equals(attribute.Name, name, StringComparison.OrdinalIgnoreCase))
-                    return domain;
-            }
-        }
-
-        return AttributeDomain.Point;
+        return GeometryAttributeConverter.Find(geometry.Attributes, name, AttributeDomain.Point)?.Domain ?? AttributeDomain.Point;
     }
-
-    private static readonly AttributeDomain[] AutoDomains = [AttributeDomain.Point, AttributeDomain.Vertex, AttributeDomain.Primitive, AttributeDomain.Part];
 
     private static AttributeDomain ToAttributeDomain(Domains domain)
     {
@@ -272,12 +267,15 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
 
     public IStatusProvider.StatusLevel GetStatusLevel()
     {
-        return string.IsNullOrEmpty(_statusMessage) ? IStatusProvider.StatusLevel.Success : IStatusProvider.StatusLevel.Warning;
+        if (_statusMessage.Length > 0)
+            return IStatusProvider.StatusLevel.Warning;
+
+        return _conversionNote.Length > 0 ? IStatusProvider.StatusLevel.Tip : IStatusProvider.StatusLevel.Success;
     }
 
-    public string GetStatusMessage() => _statusMessage;
+    public string GetStatusMessage() => _statusMessage.Length > 0 ? _statusMessage : _conversionNote;
 
-    #region ICustomDropdownHolder - lists the attributes of the colored domain on the last input
+    #region ICustomDropdownHolder - lists the attributes of the last input
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
         return inputId == Selection.Input.InputDefinition.Id
@@ -297,12 +295,11 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
         if (_lastSource == null)
             yield break;
 
-        var attributes = _lastSource.Attributes;
-        for (var index = 0; index < attributes.Count; index++)
+        foreach (var name in GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: false))
         {
-            var attribute = attributes[index];
-            if (attribute.Domain == _lastDomain && !string.Equals(attribute.Name, GeometryAttributeNames.Color, StringComparison.OrdinalIgnoreCase))
-                yield return attribute.Name;
+            if (!string.Equals(name, GeometryAttributeNames.Color, StringComparison.OrdinalIgnoreCase)
+                && GeometryAttributeConverter.Find(_lastSource.Attributes, name, AttributeDomain.Point) != null)
+                yield return name;
         }
     }
 
@@ -323,7 +320,9 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
     private float[] _weights = [];
     private float[] _pointWeights = [];
     private Geometry? _lastSource;
-    private AttributeDomain _lastDomain;
+    private readonly GeometryAttributeConverter _converter = new();
+    private GeometryAttribute? _convertedInput;
+    private string _conversionNote = string.Empty;
     private string _statusMessage = string.Empty;
 
     [Input(Guid = "73465bee-c3e5-4a74-aa90-25544807d0db")]

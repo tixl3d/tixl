@@ -3,7 +3,7 @@
 **Status:** In progress — M1 started 2026-09-22.
 **Parent:** [Plan_CrossPlatformV5](Plan_CrossPlatformV5.md) — this is the editor half of its Phase 2 (SDL3) and
 all of Phase 5 (Editor on Linux), broken into milestones that can each be verified on their own.
-**Branch:** `feat/linux-port`.
+**Branch:** `main`. Developed on `feat/linux-port`, which merged into `main` for 4.4 and has been deleted.
 
 ## Why now
 

@@ -54,7 +54,7 @@ Click the parts segment, then the primitives and the points segment.
 - The sidebar opens on the left with the default window background; the render moves into the area right of the
   splitter and below the toolbar, with nothing drawn behind the table or the toolbar. The glyphs are centered there
   and orbit around its middle. Dragging the splitter resizes both.
-- **Parts** lists 4 rows with pivot, `Id`, `Seed` and `CodePoint`, `GlyphId`, `CharIndex` ... ; **Primitives** 5 rows
+- **Parts** lists 4 rows with `CodePoint`, `GlyphId`, `CharIndex` ..., then pivot, `Id` and `Seed`; **Primitives** 5 rows
   (`Kind` curve, `Closed` yes); **Points** the positions with `HandleIn` and `HandleOut`.
 - Hovering a row draws that element in blue on the render: a dot for a point or vertex, the outline of a primitive,
   the outlines of a part with a dot at its pivot. Parts hidden behind other geometry are drawn faintly.
@@ -88,8 +88,25 @@ Select the [CubeGeometry] and open the points, vertices, edges and primitives ta
 - The parts segment is grayed out; its tooltip mentions parts.
 - **Points** lists 8 rows, **Vertices** 24 with primitive and point, **Edges** 12 with both primitives filled in (the
   cube is closed), **Primitives** 6 with 4 vertices each; the counts in the control match.
-- Attributes of each domain appear as extra columns, e.g. normals or texture coordinates.
+- Standard attributes of each domain appear as the last columns, e.g. normals or texture coordinates.
 - Selected primitives and edges are drawn thick; selected vertices show as dots pulled slightly into their face.
+
+## Step: Custom attributes per domain
+
+**Action:**
+Connect [CubeGeometry] -> [CustomGeometryAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
+another [CustomGeometryAttribute] (Domain Primitives, Name `Wave`, Type Float, Code `return @Wave;`). Select each
+one, hover the domain segments and open the points and primitives tables.
+
+**Expected:**
+- The first op shows one green dot next to the points count, the second one next to points and one next to
+  primitives. Vertices show no dot, as normals and texture coordinates are standard attributes.
+- Hovering points lists `<float> @Wave` under custom attributes, the type muted and the name tinted green; hovering
+  vertices lists the standard attributes untinted. A short explanation of the domain follows in small, muted text.
+- `Wave` is the first column of the points table, before `Pos.X`, and of the primitives table, before `Kind`. Its header
+  is shaded green, the other headers are not.
+- On primitives, `Wave` is the average of the indices of the face's four points.
+- The [StringToCurves] shows three dots next to parts, although its tooltip lists more attributes.
 
 ## Step: No gizmo behind tables
 

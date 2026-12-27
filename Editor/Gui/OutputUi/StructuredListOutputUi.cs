@@ -195,7 +195,7 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide the sidebar; the points use the whole view."),
+            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainPoints, "List the values of the points."),
             new(Icon.Info, "Point count."),
         ];

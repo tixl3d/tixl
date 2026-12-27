@@ -3,7 +3,7 @@
 ## Run it on NixOS
 
 ```bash
-nix run "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix"
+nix run "github:tixl3d/tixl?dir=Installer/Linux/nix"
 ```
 
 ## Run it on another distribution
@@ -14,18 +14,18 @@ A Nix-built TiXL cannot reach the host's GPU drivers on its own.
 ```bash
 # Mesa (Intel, AMD)
 nix run --impure github:nix-community/nixGL#nixGLIntel -- \
-  nix run "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix"
+  nix run "github:tixl3d/tixl?dir=Installer/Linux/nix"
 
 # NVIDIA's proprietary driver
 nix run --impure github:nix-community/nixGL#nixGLNvidia -- \
-  nix run "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix"
+  nix run "github:tixl3d/tixl?dir=Installer/Linux/nix"
 ```
 
 ## Add it to a system or home configuration
 
 ```nix
 {
-  inputs.tixl.url = "github:tixl3d/tixl/feat/linux-port?dir=Installer/Linux/nix";
+  inputs.tixl.url = "github:tixl3d/tixl?dir=Installer/Linux/nix";
 
   # …
 

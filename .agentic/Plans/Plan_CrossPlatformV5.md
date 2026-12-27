@@ -71,7 +71,8 @@
 
 ## Progress (2026-09-19)
 
-Work happens on `feat/linux-port`, branched from `main` after the output-setup merge. Development machine:
+Work happened on `feat/linux-port`, branched from `main` after the output-setup merge; it merged into `main`
+for 4.4 and has been deleted, so work continues on `main`. Development machine:
 Arch Linux (KDE Wayland), AMD Radeon 8060S (RADV, Mesa 26.2, Vulkan 1.4).
 
 Done:

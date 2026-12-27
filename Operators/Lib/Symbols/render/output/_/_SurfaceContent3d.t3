@@ -64,9 +64,9 @@
       "Outputs": []
     },
     {
-      "Id": "e67f1026-899f-4970-82fd-9c46b03b6fd6"/*SurfaceGeometry*/,
+      "Id": "e67f1026-899f-4970-82fd-9c46b03b6fd6"/*OutputSurfaceGeometry*/,
       "SymbolId": "351c58d2-bb46-415d-871c-ae1c3db97444",
-      "SymbolName": "Lib.render.output.SurfaceGeometry",
+      "SymbolName": "Lib.render.output.OutputSurfaceGeometry",
       "InputValues": [],
       "Outputs": []
     }

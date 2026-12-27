@@ -163,7 +163,7 @@ message must name what was expected.
   writes compacted vertices for both types (2026-11-20). Verified: the extruded zigzag text is closed (0 boundary
   edges) and renders through `DrawMesh`.
 - **Spike compromise:** `GeometryToMesh` keeps its original input id with type `MeshGeometry` (renamed `Mesh`) and gains
-  a `Geometry` input, because `[SurfaceGeometry]` (Output Setup's New 3D Content), the Skills tutorial R04b and the
+  a `Geometry` input, because `[OutputSurfaceGeometry]` (Output Setup's New 3D Content), the Skills tutorial R04b and the
   mesh preview feed it `MeshGeometry`. Phase 2 merges them back into one input once those sources are converted.
   (Selection, Space), `GeometryToMesh`; add `SelectGeometry` with Index Pattern and Custom modes.
 - Merged output view (2026-11-20): `GeometryOutputUi` (Render, Table with Points/Vertices/Primitives/Edges/Parts and
@@ -181,7 +181,7 @@ message must name what was expected.
   its table model and overlay, and `_OutputPreviewCurves` removed. `AttributeDomain` keeps ControlPoint, Segment and
   Contour as unused values so stored ints stay valid.
 - **Batches 2 and 3 done together (2026-11-21)**, because `GeometryPartSubset`, `MeshInsideTester` and the stats
-  were shared across them: every geometry op, `StageGeometry` and `SurfaceGeometry` take `Geometry`; `MeshGeometry`,
+  were shared across them: every geometry op, `StageGeometry` and `OutputSurfaceGeometry` take `Geometry`; `MeshGeometry`,
   `GeometryPart`, the mesh output view, table model, overlay and `_OutputPreviewMeshGeometry` are removed;
   `EdgeTopology` has its own file; `MeshGeometryStats` became `GeometryStats` (polygons only). `GeometryToMesh` is back
   to one input on its original id. Bevel, Triangulate, SeparateLooseParts and VoronoiFracture work on polygons through
@@ -224,7 +224,7 @@ message must name what was expected.
   Catmull-Clark. Parts keep their ranges and curves pass through unchanged.
 - **Attribute name inputs** (done 2026-11-21): selection, attribute and name inputs of TransformGeometry,
   CustomGeometryAttribute, AttributeFromField and ColorGeometry are type-ahead dropdowns of the input's attributes (`Lib/Utils/GeometryAttributeChoices`).
-  An empty selection shows as `<Auto: Selection>` or `<Auto: All>`; the reserved value `<All>` (or a plain `All` stored earlier) ignores any selection.
+  An empty selection shows as `<Auto: Selection>` or `<Auto>` (affects everything), in the field and in its list; the reserved value `<All>` (or a plain `All` stored earlier) ignores any selection.
   Still to do: SelectGeometry's Name and the remaining ops with attribute names.
 - **Snippet attributes** (done 2026-11-21): snippets of `SelectGeometry` and `CustomGeometryAttribute` read `@Name`
   through `Lib/Utils/GeometrySnippetAttributes`: typed array fields of the generated class, same domain passed through,
@@ -248,7 +248,7 @@ message must name what was expected.
 - **`Segments` on `CubeGeometry`** (done 2026-11-21) (maintainer, 2026-11-21): an Int3 input (default 1, 1, 1) that splits each face
   into a grid, with per-axis counts that subdividing cannot give (e.g. 10 x 1 x 3 for a bar to bend). Shared points
   along cube edges, so the result stays watertight; UVs per face as today.
-- ~~The remaining mesh ops, `OffsetCurves`, `CurvesToPoints`, `StageGeometry`, `SurfaceGeometry`; removing
+- ~~The remaining mesh ops, `OffsetCurves`, `CurvesToPoints`, `StageGeometry`, `OutputSurfaceGeometry`; removing
   `MeshGeometry`, `CurveGeometry`, `CurvePart`~~: done in batches 1-3.
 - **Curves through polygon-only ops** (done 2026-11-21): Bevel, Triangulate, SeparateLooseParts and VoronoiFracture
   append the source's curves to their result through `Lib/Utils/GeometryCurvePassThrough` (a new cached instance, so

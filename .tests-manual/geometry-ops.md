@@ -165,12 +165,13 @@ and fracture it.
 **Action:**
 Insert a `[ColorFacesFromAttribute]` between `[VoronoiFracture]` and
 `[ExplodeGeometry]`. Feed its `Colors` from a `[ColorsToList]` with three
-distinct colors, set `Attribute` to "Part Seed Index" and keep `OnlySelected` on.
+distinct colors, set `Attribute` to "Part Seed Index" and `Selection` to `IsCut`.
 
 **Expected:**
 - Each chunk's cut faces show one palette color (cycling through the list);
   the original beveled surface keeps its material color.
-- With `OnlySelected` off, whole chunks take their palette color.
+- With `Selection` on `<Auto>`, whole chunks take their palette color. The table of `[VoronoiFracture]` lists
+  `IsCut` on the primitives, but no `Selection`.
 
 ## Step: Slicing chunks and reading stats
 
@@ -462,7 +463,7 @@ Connect [CubeGeometry] -> [SubdivideGeometry] (Linear) -> [SelectGeometry] (Doma
 **Expected:**
 - The selected faces are outlined in white with their corners as dots; edges hidden behind the cube are faint.
 - Count 2 keeps only two faces from Offset; animating Offset moves them around the cube.
-- On [TransformGeometry], Selection shows `<Auto: Selection>`. Typing opens a list with `<Auto>`, `<All>` and the float attributes; `<All>` moves the whole cube.
+- On [TransformGeometry], Selection shows `<Auto: Selection>`. Clicking it opens a list just tall enough for `<Auto: Selection>`, `<All>` and the float attributes; `<All>` moves the whole cube.
 
 ## Step: Read attributes in a snippet
 
@@ -675,6 +676,43 @@ Connect [CubeGeometry] -> [SelectGeometry] -> [FilterGeometry] and look at the S
 - [SelectGeometry] Domain Points, Count 2: 2 points and no primitives remain (loose points).
 - Domain Primitives, Offset 4, Count 1: the top face with its 4 points remains; Invert keeps the other 5 faces.
 - A misspelled Attribute warns and passes the geometry through.
+
+## Step: Attributes from another domain
+
+**Action:**
+Connect [CubeGeometry] -> [CustomGeometryAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
+[ColorGeometry] (Domain Primitives, Attribute `Wave`, Mapping FromStart, Range 8). Then replace [ColorGeometry] with
+[ColorFacesFromAttribute] (Attribute `Wave`) and with [FilterGeometry] (Domain Primitives, Attribute `Wave`,
+Threshold 6.5).
+
+**Expected:**
+- [ColorGeometry] gives every face one flat color and shows the tip `Wave averaged from points`. With Domain Auto it
+  colors the points and shows no tip.
+- [ColorFacesFromAttribute] lists `Wave` in its dropdown and colors all faces; an unknown attribute name warns.
+- [FilterGeometry] keeps the 3 faces around the last point, although no face has all its points above the threshold.
+
+## Step: Selection limits an op
+
+**Action:**
+Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 3) -> [SelectGeometry] (Domain Points, Mode Custom,
+Code `return p.X * 2;`) -> [DisplaceGeometry] with a [NoiseField]. Then replace [DisplaceGeometry] with [ColorFromField].
+For parts, connect [StringToCurves] -> [SelectGeometry] (Domain Parts, Every 2) -> [ExplodeGeometry].
+
+**Expected:**
+- `Selection` shows `<Auto: Selection>`. Only the right half is displaced, fading out towards the middle.
+- [ColorFromField] fades the color in the same way and keeps an upstream [ColorGeometry]'s colors elsewhere.
+- Every second letter moves away. `<All>` moves all of them, and an unknown name moves none and warns.
+
+## Step: Extrude only selected letters
+
+**Action:**
+Connect [StringToCurves] (text `BOX`) -> [SelectGeometry] (Domain Parts, Every 2) -> [ExtrudeCurves] -> [GeometryToMesh]
+-> [DrawMesh]. Then set Selection to `<All>`. Repeat with [Extrude].
+
+**Expected:**
+- `B` and `X` are solid with their holes, `O` stays flat.
+- The table of [ExtrudeCurves] has three parts; the second contains only curves.
+- `<All>` extrudes every letter. An unknown name extrudes none and warns.
 
 ## Step: Attributes survive rebuilding ops
 

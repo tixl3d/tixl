@@ -26,6 +26,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     private readonly object _senderLock = new();
     private bool _wasSendingLastFrame;
     private string? _lastErrorMessage;
+
     private IStatusProvider.StatusLevel _lastStatusLevel = IStatusProvider.StatusLevel.Notice;
     private readonly byte[] _cid = Guid.NewGuid().ToByteArray();
     private double _lastNetworkRefreshTime;
@@ -97,6 +98,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         var settingsChanged = _connectionSettings.Update(
                                                          localIpString,
                                                          TargetIpAddress.GetValue(context),
+                                                         TargetPort.GetValue(context),
                                                          SendUnicast.GetValue(context)
                                                         );
 
@@ -307,7 +309,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
 
                     useUnicast = (_connectionSettings.SendUnicast && _connectionSettings.TargetIp != null)
                                  || _connectionSettings.TargetIp != null;
-                    cachedTargetEndPoint = useUnicast ? new IPEndPoint(_connectionSettings.TargetIp!, SacnPort) : null;
+                    cachedTargetEndPoint = useUnicast ? new IPEndPoint(_connectionSettings.TargetIp!, _connectionSettings.TargetPort) : null;
                 }
 
                 // Background thread now does the math and packet building
@@ -378,7 +380,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         {
             var packetLength = BuildSacnSyncPacket(syncAddress, sequenceNumber);
             var useUnicast = _connectionSettings.TargetIp != null;
-            var syncEndPoint = useUnicast ? new IPEndPoint(_connectionSettings.TargetIp!, SacnPort) : new IPEndPoint(GetSacnMulticastAddress(syncAddress), SacnPort);
+            var syncEndPoint = useUnicast ? new IPEndPoint(_connectionSettings.TargetIp!, _connectionSettings.TargetPort) : new IPEndPoint(GetSacnMulticastAddress(syncAddress), SacnPort);
             socket.SendTo(_packetBuffer, packetLength, SocketFlags.None, syncEndPoint);
         }
         catch (SocketException e) { if (e.SocketErrorCode is not (SocketError.WouldBlock or SocketError.NoBufferSpaceAvailable or SocketError.ConnectionReset)) lock (_connectionLock) _connected = false; }
@@ -587,14 +589,17 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     {
         public IPAddress? LocalIp { get; private set; }
         public IPAddress? TargetIp { get; private set; }
+        public int TargetPort { get; private set; }
         public bool SendUnicast { get; private set; }
         private string? _lastLocalIpStr, _lastTargetIpStr;
+        private int _lastTargetPortInt;
         private bool _lastSendUnicast;
 
-        public bool Update(string? localIpStr, string? targetIpStr, bool sendUnicast)
+        public bool Update(string? localIpStr, string? targetIpStr, int targetPortInt, bool sendUnicast)
         {
-            if (_lastLocalIpStr == localIpStr && _lastTargetIpStr == targetIpStr && _lastSendUnicast == sendUnicast) return false;
-            _lastLocalIpStr = localIpStr; _lastTargetIpStr = targetIpStr; _lastSendUnicast = sendUnicast; SendUnicast = sendUnicast;
+            if (_lastLocalIpStr == localIpStr && _lastTargetIpStr == targetIpStr && _lastTargetPortInt == targetPortInt && _lastSendUnicast == sendUnicast) return false;
+            _lastLocalIpStr = localIpStr; _lastTargetIpStr = targetIpStr; _lastTargetPortInt = targetPortInt; _lastSendUnicast = sendUnicast;
+            SendUnicast = sendUnicast; TargetPort = targetPortInt;
             IPAddress.TryParse(localIpStr, out var parsedLocalIp); LocalIp = parsedLocalIp;
             IPAddress? targetIp = null;
             if (LocalIp != null && LocalIp.Equals(IPAddress.Loopback)) targetIp = IPAddress.Loopback;
@@ -654,6 +659,7 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     [Input(Guid = "c2a9e3e3-a4e9-430b-9c6a-4e1a1e0b8e2e")] public readonly InputSlot<bool> Reconnect = new();
     [Input(Guid = "8c6c9a8d-29c5-489e-8c6b-9e4a3c1e2b6a")] public readonly InputSlot<bool> SendUnicast = new();
     [Input(Guid = "d9e8d7c6-b5a4-434a-9e3a-4e2b1d0c9a7b")] public readonly InputSlot<string> TargetIpAddress = new();
+    [Input(Guid = "ac6c302e-714a-4330-ab64-3db059acc18f")] public readonly InputSlot<int> TargetPort = new(6454);
     [Input(Guid = "3f25c04c-0a88-42fb-93d3-05992b861e61")] public readonly InputSlot<bool> DiscoverSources = new();
     [Input(Guid = "4a9e2d3b-8c6f-4b1d-8d7e-9f3a5b2c1d0e")] public readonly InputSlot<int> Priority = new(100);
     [Input(Guid = "5b1d9c8a-7e3f-4a2b-9c8d-1e0f3a5b2c1d")] public readonly InputSlot<string> SourceName = new("T3 sACN Output");

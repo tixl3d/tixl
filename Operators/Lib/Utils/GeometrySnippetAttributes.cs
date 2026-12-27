@@ -12,10 +12,8 @@ namespace Lib.Utils;
 /// <summary>
 /// Lets the C# snippets of geometry ops read attributes as <c>@Name</c> (Houdini style). Each name becomes a typed
 /// array field of the generated class, indexed by the element <c>i</c>; <c>@P</c> is the element position <c>p</c>.
-/// An attribute on the op's domain is passed as is. One on another domain is converted through the vertices, which
-/// link every point, primitive and part: each element averages the values reached through its vertices, so a
-/// primitive averages its vertices or points, a vertex takes its point, primitive or part, a point averages the
-/// vertices or primitives around it. Ints take the first value instead of an average, orientations are re-normalized.
+/// An attribute on the op's domain is passed as is, one on another domain is averaged by
+/// <see cref="GeometryAttributeConverter"/>.
 /// The snippet recompiles only when the code or an attribute's type changes.
 /// </summary>
 internal sealed partial class GeometrySnippetAttributes
@@ -51,10 +49,11 @@ internal sealed partial class GeometrySnippetAttributes
     public bool Resolve(Geometry geometry, AttributeDomain domain, out string? error)
     {
         error = null;
+        _lastTargetDomain = domain;
         for (var index = 0; index < _names.Count; index++)
         {
             var name = _names[index];
-            var attribute = FindOnAnyDomain(geometry.Attributes, name, domain);
+            var attribute = GeometryAttributeConverter.Find(geometry.Attributes, name, domain);
             if (attribute == null)
             {
                 error = GetMissingMessage(geometry, domain, name);
@@ -98,25 +97,11 @@ internal sealed partial class GeometrySnippetAttributes
 
             builder.Append(builder.Length == 0 ? "" : ", ")
                    .Append('@').Append(attribute.Name)
-                   .Append(attribute is GeometryAttribute<int> ? " taken from " : " averaged from ")
-                   .Append(GetDomainLabel(attribute.Domain));
+                   .Append(' ').Append(GeometryAttributeConverter.GetReductionLabel(attribute, GeometryAttributeConverter.Reductions.Average))
+                   .Append(' ').Append(GeometryAttributeConverter.GetDomainLabel(attribute.Domain));
         }
 
         ConversionNote = builder.ToString();
-    }
-
-    /** The op's own domain first, then points, vertices, primitives, parts. */
-    private GeometryAttribute? FindOnAnyDomain(GeometryAttributes attributes, string name, AttributeDomain domain)
-    {
-        _lastTargetDomain = domain;
-        var attribute = Find(attributes, name, domain);
-        for (var index = 0; attribute == null && index < _lookupOrder.Length; index++)
-        {
-            if (_lookupOrder[index] != domain)
-                attribute = Find(attributes, name, _lookupOrder[index]);
-        }
-
-        return attribute;
     }
 
     /// <summary>Identifies the referenced attributes' types, so a failed compile is only retried after they change.</summary>
@@ -187,138 +172,13 @@ internal sealed partial class GeometrySnippetAttributes
         for (var index = 0; index < _names.Count; index++)
         {
             var attribute = _current[index]!;
-            var values = attribute.Domain == domain ? GetValues(attribute) : Convert(geometry, domain, attribute, index);
-            _fields[index].SetValue(null, values);
+            var buffer = _buffers[index];
+            var converted = _converter.Convert(geometry, attribute, domain, ref buffer);
+            _buffers[index] = buffer;
+            _fields[index].SetValue(null, GetValues(converted));
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// Converts through the vertices: every vertex adds the value of its source element to its target element.
-    /// Elements no vertex reaches (loose points, empty parts) get zero.
-    /// </summary>
-    private Array Convert(Geometry geometry, AttributeDomain targetDomain, GeometryAttribute attribute, int index)
-    {
-        var count = GeometryElements.GetCount(geometry, targetDomain);
-        var buffer = _buffers[index];
-        if (buffer == null || buffer.Length != count || buffer.GetType().GetElementType() != attribute.ValueType)
-            _buffers[index] = buffer = Array.CreateInstance(attribute.ValueType, count);
-
-        if (_sums.Length < count)
-        {
-            _sums = new Vector4[count];
-            _counts = new int[count];
-        }
-
-        Array.Clear(_sums, 0, count);
-        Array.Clear(_counts, 0, count);
-        UpdateVertexOwners(geometry);
-
-        var takesFirst = attribute is GeometryAttribute<int>;
-        var isOrientation = attribute.TypeInfo == AttributeTypeInfos.Quaternion;
-        for (var vertex = 0; vertex < geometry.VertexCount; vertex++)
-        {
-            var target = GetElement(geometry, targetDomain, vertex);
-            var source = GetElement(geometry, attribute.Domain, vertex);
-            if (target < 0 || source < 0 || (takesFirst && _counts[target] > 0))
-                continue;
-
-            var value = Read(attribute, source);
-            if (isOrientation && _counts[target] > 0 && Vector4.Dot(_sums[target], value) < 0)
-                value = -value;
-
-            _sums[target] += value;
-            _counts[target]++;
-        }
-
-        for (var element = 0; element < count; element++)
-        {
-            var value = _counts[element] > 0 ? _sums[element] / _counts[element] : Vector4.Zero;
-            if (isOrientation && value.LengthSquared() > 1e-12f)
-                value = Vector4.Normalize(value);
-
-            Write(buffer, element, value);
-        }
-
-        return buffer;
-    }
-
-    /** The element of <paramref name="domain"/> that <paramref name="vertex"/> belongs to; -1 for a primitive outside every part. */
-    private int GetElement(Geometry geometry, AttributeDomain domain, int vertex)
-    {
-        return domain switch
-                   {
-                       AttributeDomain.Point     => geometry.VertexPoints[vertex],
-                       AttributeDomain.Vertex    => vertex,
-                       AttributeDomain.Primitive => _vertexPrimitives[vertex],
-                       AttributeDomain.Part      => _primitiveParts[_vertexPrimitives[vertex]],
-                       _                         => -1,
-                   };
-    }
-
-    /** Primitive per vertex and part per primitive, rebuilt once per geometry version. */
-    private void UpdateVertexOwners(Geometry geometry)
-    {
-        if (ReferenceEquals(geometry, _ownersGeometry) && geometry.Version == _ownersVersion && _vertexPrimitives.Length >= geometry.VertexCount)
-            return;
-
-        _ownersGeometry = geometry;
-        _ownersVersion = geometry.Version;
-        if (_vertexPrimitives.Length < geometry.VertexCount)
-            _vertexPrimitives = new int[geometry.VertexCount];
-
-        if (_primitiveParts.Length < geometry.PrimitiveCount)
-            _primitiveParts = new int[geometry.PrimitiveCount];
-
-        for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
-        {
-            for (var vertex = geometry.PrimitiveVertexOffsets[primitive]; vertex < geometry.PrimitiveVertexOffsets[primitive + 1]; vertex++)
-                _vertexPrimitives[vertex] = primitive;
-        }
-
-        Array.Fill(_primitiveParts, -1, 0, geometry.PrimitiveCount);
-        for (var part = 0; part < geometry.Parts.Length; part++)
-        {
-            var range = geometry.Parts[part];
-            for (var primitive = range.PrimitiveStart; primitive < Math.Min(range.PrimitiveStart + range.PrimitiveCount, geometry.PrimitiveCount); primitive++)
-                _primitiveParts[primitive] = part;
-        }
-    }
-
-    private static Vector4 Read(GeometryAttribute attribute, int index)
-    {
-        return attribute switch
-                   {
-                       GeometryAttribute<float> floats    => new Vector4(floats.Values[index], 0, 0, 0),
-                       GeometryAttribute<int> ints        => new Vector4(ints.Values[index], 0, 0, 0),
-                       GeometryAttribute<Vector2> vectors => new Vector4(vectors.Values[index], 0, 0),
-                       GeometryAttribute<Vector3> vectors => new Vector4(vectors.Values[index], 0),
-                       GeometryAttribute<Vector4> vectors => vectors.Values[index],
-                       _                                  => Vector4.Zero,
-                   };
-    }
-
-    private static void Write(Array buffer, int index, Vector4 value)
-    {
-        switch (buffer)
-        {
-            case float[] floats:
-                floats[index] = value.X;
-                break;
-            case int[] ints:
-                ints[index] = (int)MathF.Round(value.X);
-                break;
-            case Vector2[] vectors:
-                vectors[index] = new Vector2(value.X, value.Y);
-                break;
-            case Vector3[] vectors:
-                vectors[index] = new Vector3(value.X, value.Y, value.Z);
-                break;
-            case Vector4[] vectors:
-                vectors[index] = value;
-                break;
-        }
     }
 
     private static Array GetValues(GeometryAttribute attribute)
@@ -357,7 +217,7 @@ internal sealed partial class GeometrySnippetAttributes
         var count = 0;
         foreach (var available in GeometryAttributeChoices.GetAttributeNames(geometry, null, floatsOnly: false))
         {
-            var attribute = FindOnAnyDomain(geometry.Attributes, available, domain);
+            var attribute = GeometryAttributeConverter.Find(geometry.Attributes, available, domain);
             if (attribute == null || GetTypeName(attribute) == null)
                 continue;
 
@@ -375,30 +235,6 @@ internal sealed partial class GeometrySnippetAttributes
         return _missingMessage;
     }
 
-    private static string GetDomainLabel(AttributeDomain domain)
-    {
-        return domain switch
-                   {
-                       AttributeDomain.Point     => "points",
-                       AttributeDomain.Vertex    => "vertices",
-                       AttributeDomain.Primitive => "primitives",
-                       AttributeDomain.Part      => "parts",
-                       _                         => domain.ToString(),
-                   };
-    }
-
-    private static GeometryAttribute? Find(GeometryAttributes attributes, string name, AttributeDomain domain)
-    {
-        for (var index = 0; index < attributes.Count; index++)
-        {
-            var attribute = attributes[index];
-            if (attribute.Domain == domain && string.Equals(attribute.Name, name, StringComparison.OrdinalIgnoreCase))
-                return attribute;
-        }
-
-        return null;
-    }
-
     [GeneratedRegex(@"(?<![\w""])@([A-Za-z_][A-Za-z0-9_]*)")]
     private static partial Regex AttributePattern();
 
@@ -408,17 +244,11 @@ internal sealed partial class GeometrySnippetAttributes
     private readonly List<GeometryAttribute?> _current = [];
     private readonly List<Type> _compiledTypes = [];
     private readonly List<FieldInfo> _fields = [];
-    private readonly List<Array?> _buffers = [];
+    private readonly List<GeometryAttribute?> _buffers = [];
+    private readonly GeometryAttributeConverter _converter = new();
     private bool _isDisabled;
-    private static readonly AttributeDomain[] _lookupOrder = [AttributeDomain.Point, AttributeDomain.Vertex, AttributeDomain.Primitive, AttributeDomain.Part];
     private AttributeDomain _lastTargetDomain;
     private int _noteSignature;
-    private Vector4[] _sums = [];
-    private int[] _counts = [];
-    private int[] _vertexPrimitives = [];
-    private int[] _primitiveParts = [];
-    private Geometry? _ownersGeometry;
-    private int _ownersVersion;
     private Geometry? _missingGeometry;
     private int _missingVersion;
     private AttributeDomain _missingDomain;

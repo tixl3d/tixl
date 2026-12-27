@@ -4,6 +4,15 @@
   "Description": "Displaces geometry points along their normals by a ScalarField sampled at each point, scaled by Amount.\n\nThe Normal attribute is dropped so the displaced surface gets correct faceted normals from [GeometryToMesh].",
   "InputUis": [
     {
+      "InputId": "5b0e7a93-6c1d-4f28-9e4a-d1837c52b6f0"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Name of a float selection attribute whose weight scales the displacement per point. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise displaces every point. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    },
+    {
       "InputId": "a235cfd2-f2bd-4a0a-91e1-0cbcce9e2961"/*Geometry*/,
       "Relevancy": "Required",
       "Position": {

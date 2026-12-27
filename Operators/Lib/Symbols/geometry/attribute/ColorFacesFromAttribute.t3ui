@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "5f2a7c19-83d4-4e6b-a0c8-b7e1d9f3a256"/*ColorFacesFromAttribute*/,
-  "Description": "Colors faces by picking from a color list with an attribute as index.\n\nThe Attribute dropdown offers the part index, the part's seed index (one color per fracture chunk) and every face attribute of the incoming geometry. With OnlySelected, only faces with Selection > 0.5 are colored - so the cut faces of a [VoronoiFracture] get one color per chunk while the outer surface keeps its color. Wrap repeats or clamps the list.\n\nAKA: palette, tint chunks, color by id, ColorFromAttribute",
+  "Description": "Colors faces by picking from a color list with an attribute as index.\n\nThe Attribute dropdown offers the part index, the part's seed index (one color per fracture chunk) and every float or integer attribute of the incoming geometry. Values from points, vertices or parts are averaged per face; integers take the first one. A Selection limits the coloring: with IsCut, the cut faces of a [VoronoiFracture] get one color per chunk while the outer surface keeps its color. Wrap repeats or clamps the list.\n\nAKA: palette, tint chunks, color by id, ColorFromAttribute",
   "SmartTitle": {
     "Template": "@{a6c48e21-3d9f-4b75-8f0a-2e7d1c9b5348}"
   },
@@ -13,6 +13,15 @@
         "Y": 135.0
       },
       "Description": "Repeat: indices beyond the list start over. Clamp: they use the last color."
+    },
+    {
+      "InputId": "2d7c5f1b-e834-4b96-a7d2-08f6b39c4ea1"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Name of a float selection attribute; faces with a weight of at least 0.5 are colored, e.g. IsCut for the cut faces of a [VoronoiFracture]. A selected point or part selects all its faces. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise colors every face. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
     },
     {
       "InputId": "9d3b6e58-1c47-4fa2-b8e0-73a5c9d2f614"/*Geometry*/,
@@ -38,14 +47,6 @@
         "Y": 45.0
       },
       "Description": "List of colors to pick from."
-    },
-    {
-      "InputId": "f5b29a64-08d7-4e1c-a3f9-6c0b4d8e2a17"/*OnlySelected*/,
-      "Position": {
-        "X": 0.0,
-        "Y": 180.0
-      },
-      "Description": "Only colors faces with a Selection attribute above 0.5."
     }
   ],
   "SymbolChildUis": [],

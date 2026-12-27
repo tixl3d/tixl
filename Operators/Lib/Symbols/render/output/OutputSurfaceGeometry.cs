@@ -10,12 +10,12 @@ namespace Lib.render.output;
 /// over it, the top at the surface's top, which is how [SurfaceReferenceImage] lays out the straightened photo.
 /// </summary>
 [Guid("351c58d2-bb46-415d-871c-ae1c3db97444")]
-internal sealed class SurfaceGeometry : Instance<SurfaceGeometry>, IStatusProvider
+internal sealed class OutputSurfaceGeometry : Instance<OutputSurfaceGeometry>, IStatusProvider
 {
     [Output(Guid = "5a5d850a-d301-451f-acda-a1e880cdf48d")]
     public readonly Slot<Geometry?> Geometry = new();
 
-    public SurfaceGeometry()
+    public OutputSurfaceGeometry()
     {
         Geometry.UpdateAction = Update;
 
@@ -45,7 +45,7 @@ internal sealed class SurfaceGeometry : Instance<SurfaceGeometry>, IStatusProvid
             return;
         }
 
-        T3.Core.Output.SurfaceGeometry.GetStageRect(setup, surface, out var world, out var min, out var max, out var lift);
+        SurfaceGeometry.GetStageRect(setup, surface, out var world, out var min, out var max, out var lift);
 
         // Grown by the same share of its size as a [SurfaceReferenceImage] with that Surround, so the photo still fits.
         var margin = (max - min) * surround;

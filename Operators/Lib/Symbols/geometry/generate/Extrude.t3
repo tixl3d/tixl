@@ -30,6 +30,10 @@
       "DefaultValue": null
     },
     {
+      "Id": "c94a6f1e-08d7-4b53-b2e6-3d7f5a81c0e9"/*Selection*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "d827b3e9-301b-4024-9ee4-7ea3f7a1a69f"/*Front*/,
       "DefaultValue": true
     },
