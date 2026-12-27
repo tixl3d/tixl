@@ -17,10 +17,21 @@ public sealed class MultiInputConnectionTests
 
         public Symbol CreateSymbol<T>()
         {
-            // Use the package loader's slot discovery without building an operator assembly on disk.
+            // Let the package loader discover slots directly on the test types.
             typeof(AssemblyInformation).GetMethod("SetUpOperatorType", BindingFlags.NonPublic | BindingFlags.Static)!
                                        .Invoke(null, [typeof(T), AssemblyInformation.OperatorTypeInfo]);
             return new Symbol(typeof(T), typeof(T).GUID, this);
+        }
+
+        public Symbol CreateEffect(Symbol node)
+        {
+            var effect = CreateSymbol<Effect>();
+            var inner = effect.AddChild(node, Guid.NewGuid()).Id;
+            var input = node.InputDefinitions.Single().Id;
+            var output = node.OutputDefinitions.Single().Id;
+            effect.AddConnection(new Symbol.Connection(Guid.Empty, input, inner, input));
+            effect.AddConnection(new Symbol.Connection(inner, output, Guid.Empty, output));
+            return effect;
         }
     }
 
@@ -28,7 +39,11 @@ public sealed class MultiInputConnectionTests
     private sealed class Host : Instance<Host> { }
 
     [Guid("eb6fadcc-30bd-4bef-81f9-b742a7e8e94c")]
-    private sealed class Graph : Instance<Graph> { }
+    private sealed class Graph : Instance<Graph>
+    {
+        [Output(Guid = "4b4f8157-fc38-4e31-8e14-d8ac4194b979")]
+        public readonly Slot<float> Result = new();
+    }
 
     [Guid("93e6c6d6-f454-47c2-a600-1119616b5ec7")]
     private sealed class Node : Instance<Node>
@@ -50,21 +65,86 @@ public sealed class MultiInputConnectionTests
         public readonly Slot<float> Result = new();
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void RemovingTheBridgeOnceDisconnectsTheTarget(bool toOutput, bool rebuild)
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateEffect(node);
+        using var graph = package.CreateSymbol<Graph>();
+        var input = node.InputDefinitions.Single().Id;
+        var output = node.OutputDefinitions.Single().Id;
+        var source = graph.AddChild(node, Guid.NewGuid()).Id;
+        var fx = graph.AddChild(effect, Guid.NewGuid()).Id;
+        var target = toOutput ? Guid.Empty : graph.AddChild(effect, Guid.NewGuid()).Id;
+        var incoming = new Symbol.Connection(source, output, fx, input);
+        var outgoing = new Symbol.Connection(fx, output, target, toOutput ? output : input);
+        graph.AddConnection(incoming);
+        graph.AddConnection(outgoing);
+        Assert.True(graph.TryGetParentlessInstance(out var live));
+        Slot<float> slot = toOutput ? ((Graph)live).Result : ((Effect)live.Children[target]).Source;
+        var sourceSlot = ((Node)live.Children[source]).Result;
+
+        graph.RemoveConnection(outgoing);
+        graph.RemoveConnection(incoming);
+        graph.RemoveChild(fx);
+        Assert.True(live.NeedsInternalReconnections);
+        var bridge = new Symbol.Connection(source, output, target, outgoing.TargetSlotId);
+        graph.AddConnection(bridge);
+        if (rebuild)
+            graph.ReconnectAll();
+
+        Assert.Same(sourceSlot, slot.FirstConnection);
+        graph.RemoveConnection(bridge);
+        Assert.False(slot.HasInputConnections);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RecreatingAMissingChildDoesNotDuplicateTheWireInItsSibling(bool missingSource)
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateEffect(node);
+        using var graph = package.CreateSymbol<Graph>();
+        using var host = package.CreateSymbol<Host>();
+        var source = graph.AddChild(node, Guid.NewGuid()).Id;
+        var mixer = graph.AddChild(node, Guid.NewGuid()).Id;
+        var fx = graph.AddChild(effect, Guid.NewGuid()).Id;
+        var left = host.AddChild(graph, Guid.NewGuid()).Id;
+        var right = host.AddChild(graph, Guid.NewGuid()).Id;
+        Assert.True(host.TryGetParentlessInstance(out var parent));
+        var siblings = new[] { parent.Children[left], parent.Children[right] };
+        siblings[0].Children[missingSource ? source : mixer].DisposePackage(null);
+        graph.RemoveChild(fx);
+        Assert.True(siblings[1].NeedsInternalReconnections);
+
+        graph.AddConnection(new Symbol.Connection(source, node.OutputDefinitions.Single().Id, mixer, node.InputDefinitions.Single().Id));
+
+        foreach (var sibling in siblings)
+        {
+            // A creating lookup here would repair the connection and hide a missed update.
+            Assert.True(sibling.Children.TryGetChildInstance(mixer, out var target, allowCreate: false));
+            Assert.Equal(source, Assert.Single(((Node)target).Layers.GetCollectedTypedInputs(true)).Parent.SymbolChildId);
+        }
+    }
+
     [Fact]
     public void BridgingDeletedCompositionPreservesMultiInputOrderAndMultiplicity()
     {
         using var package = new Package();
         using var node = package.CreateSymbol<Node>();
-        using var effect = package.CreateSymbol<Effect>();
+        using var effect = package.CreateEffect(node);
         using var graph = package.CreateSymbol<Graph>();
         using var host = package.CreateSymbol<Host>();
         var input = node.InputDefinitions.Single().Id;
         var output = node.OutputDefinitions.Single().Id;
         Symbol.Connection Wire(Guid from, Guid to) => new(from, output, to, input);
 
-        var inner = effect.AddChild(node, Guid.NewGuid()).Id;
-        effect.AddConnection(new Symbol.Connection(Guid.Empty, input, inner, input));
-        effect.AddConnection(new Symbol.Connection(inner, output, Guid.Empty, output));
         var first = graph.AddChild(node, Guid.NewGuid()).Id;
         var middle = graph.AddChild(node, Guid.NewGuid()).Id;
         var last = graph.AddChild(node, Guid.NewGuid()).Id;
@@ -83,7 +163,7 @@ public sealed class MultiInputConnectionTests
         var mixers = new[] { live.Children[mixer], parent.Children[left].Children[mixer], parent.Children[right].Children[mixer] };
         AssertSources(first, fx, last);
 
-        // Mirror the editor's delete-and-reconnect sequence for the middle layer.
+        // The editor reconnects the middle layer while the graph is still dirty.
         graph.RemoveConnection(outgoing, 1);
         graph.RemoveConnection(incoming);
         graph.RemoveChild(fx);

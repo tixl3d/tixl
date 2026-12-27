@@ -166,14 +166,13 @@ public sealed partial class Symbol : IDisposable, IResource
     }
 
     /// <summary>
-    /// Add connection to symbol and its instances
+    /// Adds a connection to the symbol and its instances.
     /// </summary>
-    /// <remarks>Multi-input order is the order of the target's wires in the shared connection list.</remarks>
+    /// <remarks>Wires on a multi-input follow their order in <see cref="Connections"/>.</remarks>
     public void AddConnection(Connection connection, int multiInputIndex = 0)
     {
         var isMultiInput = IsTargetMultiInput(connection);
 
-        // Check if another connection is already existing to the target input, ignoring multi inputs for now
         var connectionsAtInput = Connections.FindAll(c =>
                                                          (c.TargetParentOrChildId == connection.TargetParentOrChildId
                                                           || c.TargetParentOrChildId == Guid.Empty) &&
@@ -224,11 +223,17 @@ public sealed partial class Symbol : IDisposable, IResource
 
         lock (_creationLock)
         {
+            List<Instance> pending = null;
             foreach (var child in _childrenCreatedFromMe.Values)
-            {
-                // With allowCreate, even an existing child lookup can rebuild a dirty graph and add this wire twice.
-                child.AddConnectionToInstances(connection, multiInputIndex, allowCreate: !isMultiInput);
-            }
+                child.AddConnectionToInstances(connection, multiInputIndex, ref pending);
+
+            if (pending == null)
+                return;
+
+            // Create missing children last. Creation can rebuild siblings too,
+            // and the rebuild already includes the new wire.
+            foreach (var instance in pending)
+                instance.EnsureConnectionEndpoints(connection);
         }
     }
 
