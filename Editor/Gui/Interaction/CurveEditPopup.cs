@@ -2,6 +2,7 @@
 using T3.Core.DataTypes;
 using T3.Core.Operator;
 using T3.Editor.Gui.InputUi.CombinedInputs;
+using T3.Editor.Gui.Interaction.WithCurves;
 using T3.Editor.Gui.Styling;
 using T3.Editor.UiModel.InputsAndTypes;
 using Icon = T3.Editor.Gui.Styling.Icon;
@@ -10,7 +11,7 @@ namespace T3.Editor.Gui.Interaction;
 
 public static class CurveEditPopup
 {
-    public static bool DrawPopupIndicator(Instance compositionOp, Symbol.Child.Input input, ref Curve curve, Vector2 keepPositionForIcon, bool cloneIfModified, out InputEditStateFlags result)
+    public static bool DrawPopupIndicator(Instance compositionOp, Symbol.Child.Input input, CurveRanges range, ref Curve curve, Vector2 keepPositionForIcon, bool cloneIfModified, out InputEditStateFlags result)
     {
         var openPop = false;
         result = InputEditStateFlags.Nothing;
@@ -37,13 +38,13 @@ public static class CurveEditPopup
 
         var isOpen = ImGui.IsPopupOpen(CurvePopupId);
         
-        result= DrawPopup(ref curve, input, cloneIfModified, compositionOp);
+        result= DrawPopup(ref curve, input, range, cloneIfModified, compositionOp);
         return isOpen;
     }
 
     private static bool _justOpened = false;
     
-    private static InputEditStateFlags DrawPopup(ref Curve curve, Symbol.Child.Input input,
+    private static InputEditStateFlags DrawPopup(ref Curve curve, Symbol.Child.Input input, CurveRanges range,
                                                  bool cloneIfModified, Instance comp)
     {
         var edited = InputEditStateFlags.Nothing;
@@ -67,7 +68,7 @@ public static class CurveEditPopup
         var keepScale = T3Ui.UiScaleFactor;
         T3Ui.UiScaleFactor = 1;
 
-        edited= CurveInputEditing.DrawCanvasForCurve(ref curve, input, cloneIfModified, comp, T3Ui.EditingFlags.ExpandVertically);
+        edited= CurveInputEditing.DrawCanvasForCurve(ref curve, input, cloneIfModified, comp, range, T3Ui.EditingFlags.ExpandVertically);
         
         T3Ui.UiScaleFactor = keepScale;
         

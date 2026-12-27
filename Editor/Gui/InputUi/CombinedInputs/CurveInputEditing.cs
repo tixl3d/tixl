@@ -4,10 +4,12 @@ using T3.Core.Animation;
 using T3.Core.DataTypes;
 using T3.Core.Operator;
 using T3.Core.Operator.Slots;
+using T3.Core.Utils;
 using T3.Editor.Gui.Interaction;
 using T3.Editor.Gui.Interaction.Keyboard;
 using T3.Editor.Gui.Interaction.WithCurves;
 using T3.Editor.Gui.Styling;
+using T3.Editor.Gui.UiHelpers;
 using T3.Editor.Gui.Windows.TimeLine;
 using T3.Editor.Gui.Windows.TimeLine.Raster;
 using T3.Editor.UiModel.Commands;
@@ -27,6 +29,7 @@ namespace T3.Editor.Gui.InputUi.CombinedInputs;
 internal static class CurveInputEditing
 {
     internal static InputEditStateFlags DrawCanvasForCurve(ref Curve curveRef, Symbol.Child.Input input, bool cloneIfModified, Instance compositionOp,
+                                                           CurveRanges range = CurveRanges.Free,
                                                            T3Ui.EditingFlags flags = T3Ui.EditingFlags.None)
     {
         var keepScale = T3Ui.UiScaleFactor;
@@ -59,8 +62,12 @@ internal static class CurveInputEditing
         {
             curveInteraction.Curves.Clear();
             curveInteraction.Curves.Add(curveForEditing);
+
+            if (range != CurveRanges.Free)
+                curveInteraction.RequestFit();
         }
 
+        curveInteraction.SetRange(range);
         curveInteraction.EditState = InputEditStateFlags.Nothing;
         curveInteraction.Draw(compositionOp, _selectionFence);
 
@@ -88,9 +95,20 @@ internal static class CurveInputEditing
 
         internal InputEditStateFlags EditState { get; set; } = InputEditStateFlags.Nothing;
 
+        internal void RequestFit() => _singleCurveCanvas.NeedToAdjustScopeAfterFirstRendering = true;
+
+        internal void SetRange(CurveRanges range)
+        {
+            if (_range == range)
+                return;
+
+            _range = range;
+            RequestFit();
+        }
+
         internal void Draw(Instance compositionOp, SelectionFence selectionFence)
         {
-            _singleCurveCanvas.Draw(Curves[0], this, compositionOp, selectionFence);
+            _singleCurveCanvas.Draw(Curves[0], _range, this, compositionOp, selectionFence);
         }
 
         #region implement editing ---------------------------------------------------------------
@@ -111,7 +129,7 @@ internal static class CurveInputEditing
 
         protected override void ViewAllOrSelectedKeys(bool alsoChangeTimeRange = false)
         {
-            _singleCurveCanvas.NeedToAdjustScopeAfterFirstRendering = true;
+            RequestFit();
         }
 
         protected override void DeleteSelectedKeyframes(Instance compositionOp)
@@ -127,8 +145,33 @@ internal static class CurveInputEditing
                     SelectedKeyframes.Remove(keyframe);
                 }
             }
+        }
 
-            EditState = InputEditStateFlags.Modified;
+        /// <summary>
+        /// Reports edits that don't set <see cref="EditState"/> themselves: dragged tangents, inserted or deleted keys
+        /// and the context menu. Without this the operator keeps using the unmodified curve.
+        /// </summary>
+        private void ReportOtherEdits(bool curveChanged)
+        {
+            if (EditState != InputEditStateFlags.Nothing)
+                return;
+
+            if (curveChanged)
+            {
+                EditState = InputEditStateFlags.Modified;
+
+                // Starts a new undo step, so that undoing a later edit doesn't revert this one too.
+                if (!_isReportingTangentDrag)
+                    EditState |= InputEditStateFlags.Started;
+
+                _isReportingTangentDrag |= CurvePoint.IsDraggingTangent;
+            }
+
+            if (_isReportingTangentDrag && !CurvePoint.IsDraggingTangent)
+            {
+                EditState |= InputEditStateFlags.Finished;
+                _isReportingTangentDrag = false;
+            }
         }
 
         protected override void PasteKeyframes()
@@ -206,6 +249,13 @@ internal static class CurveInputEditing
                 v = snappedVValue;
             }
 
+            if (_range != CurveRanges.Free)
+            {
+                var edgeSnapDistance = new Vector2(UserSettings.Config.SnapStrength) / _singleCurveCanvas.Scale;
+                u = CurveRangeLimits.SnapToEdges(u, Math.Abs(edgeSnapDistance.X));
+                v = CurveRangeLimits.SnapToEdges(v, Math.Abs(edgeSnapDistance.Y));
+            }
+
             UpdateDragCommand(u - vDef.U, v - vDef.Value);
 
             EditState = InputEditStateFlags.Modified;
@@ -219,6 +269,8 @@ internal static class CurveInputEditing
 
         private void UpdateDragCommand(double dt, double dv)
         {
+            CurveRangeLimits.LimitMovement(_range, Curves[0], SelectedKeyframes, ref dt, ref dv);
+
             foreach (var vDefinition in SelectedKeyframes)
             {
                 vDefinition.U += dt;
@@ -242,6 +294,8 @@ internal static class CurveInputEditing
         }
 
         private static ChangeKeyframesCommand? _changeKeyframesCommand;
+        private CurveRanges _range;
+        private bool _isReportingTangentDrag;
         #endregion
 
         #region handle selection ----------------------------------------------------------------
@@ -278,8 +332,10 @@ internal static class CurveInputEditing
                 SnapHandlerForV.AddSnapAttractor(_horizontalRaster);
             }
 
-            public void Draw(Curve curve, CurveInteraction interaction, Instance compositionOp, SelectionFence selectionFence)
+            public void Draw(Curve curve, CurveRanges range, CurveInteraction interaction, Instance compositionOp, SelectionFence selectionFence)
             {
+                _range = range;
+                _hasPopupButton = _interactionFlags.HasFlag(T3Ui.EditingFlags.PreventZoomWithMouseWheel);
                 var height = _interactionFlags.HasFlag(T3Ui.EditingFlags.ExpandVertically)
                                  ? ImGui.GetContentRegionAvail().Y
                                  : DefaultCurveParameterHeight;
@@ -307,7 +363,9 @@ internal static class CurveInputEditing
                     var compositionSymbolId = compositionOp.Symbol.Id;
                     _standardRaster.Draw(this);
                     _horizontalRaster.Draw(this);
+                    DrawRangeIndicator();
                     curve.UpdateTangents();
+                    var changeCountBeforeEditing = curve.ChangeCount;
                     TimelineCurveEditor.DrawCurveLine(curve, this, UiColors.Gray);
 
                     foreach (var keyframe in interaction.GetAllKeyframes().ToArray())
@@ -333,16 +391,108 @@ internal static class CurveInputEditing
 
                     interaction.DrawContextMenu(compositionOp);
                     HandleCreateNewKeyframes(curve);
-                    if (NeedToAdjustScopeAfterFirstRendering)
-                    {
-                        TryGetBoundsOnCanvas(interaction.GetAllKeyframes(), out var bounds);
-                        SetScopeToCanvasArea(bounds, flipY: true, 30, 15);
-                        NeedToAdjustScopeAfterFirstRendering = false;
-                    }
+                    interaction.ReportOtherEdits(curve.ChangeCount != changeCountBeforeEditing);
+                    UpdateFit(interaction, interactionState);
                 }
             }
 
+            private void UpdateFit(CurveInteraction interaction, InteractionState interactionState)
+            {
+                if (interactionState.UserPannedCanvas || interactionState.UserZoomedCanvas)
+                    _keepsFit = false;
+
+                var windowSize = ImGui.GetWindowSize();
+                var wasResized = _range != CurveRanges.Free && _keepsFit && windowSize != _fittedWindowSize;
+                if (!NeedToAdjustScopeAfterFirstRendering && !wasResized)
+                    return;
+
+                var hasKeys = TryGetBoundsOnCanvas(interaction.GetAllKeyframes(), out var bounds);
+                if (_range == CurveRanges.Free)
+                {
+                    SetScopeToCanvasArea(bounds, flipY: true, 30, 15);
+                }
+                else
+                {
+                    var unitRange = new ImRect(Vector2.Zero, Vector2.One);
+                    if (hasKeys)
+                        unitRange.Add(bounds);
+
+                    // Leaves room to drag points past the edge.
+                    var minPadding = new Vector2(30 * T3Ui.UiScaleFactor);
+                    var padding = _hasPopupButton ? minPadding : Vector2.Max(minPadding, windowSize * PopupPaddingFactor);
+                    var popupButtonWidth = _hasPopupButton ? ImGui.GetFrameHeight() : 0;
+                    SetScopeToCanvasArea(unitRange, flipY: true, padding.X, padding.Y, extraPaddingLeft: popupButtonWidth);
+                }
+
+                NeedToAdjustScopeAfterFirstRendering = false;
+                _keepsFit = true;
+                _fittedWindowSize = windowSize;
+            }
+
+            private void DrawRangeIndicator()
+            {
+                if (_range == CurveRanges.Free)
+                    return;
+
+                var min = WindowPos;
+                var max = WindowPos + WindowSize;
+                var topLeft = TransformPosition(new Vector2(0, 1));
+                var bottomRight = TransformPosition(new Vector2(1, 0));
+                var left = topLeft.X.Clamp(min.X, max.X);
+                var right = bottomRight.X.Clamp(min.X, max.X);
+                var top = topLeft.Y.Clamp(min.Y, max.Y);
+                var bottom = bottomRight.Y.Clamp(min.Y, max.Y);
+
+                var outsideColor = UiColors.BackgroundFull.Fade(0.3f);
+                Drawlist.AddRectFilled(min, new Vector2(left, max.Y), outsideColor);
+                Drawlist.AddRectFilled(new Vector2(right, min.Y), max, outsideColor);
+
+                var limitsValues = _range == CurveRanges.NormalizedXY;
+                if (limitsValues)
+                {
+                    Drawlist.AddRectFilled(new Vector2(left, min.Y), new Vector2(right, top), outsideColor);
+                    Drawlist.AddRectFilled(new Vector2(left, bottom), new Vector2(right, max.Y), outsideColor);
+                }
+
+                var edgeColor = UiColors.ForegroundFull.Fade(0.2f);
+                var guideColor = limitsValues ? edgeColor : UiColors.ForegroundFull.Fade(0.08f);
+                var lineWidth = MathF.Max(1, MathF.Round(T3Ui.UiScaleFactor));
+                Drawlist.AddRectFilled(new Vector2(topLeft.X, min.Y), new Vector2(topLeft.X + lineWidth, max.Y), edgeColor);
+                Drawlist.AddRectFilled(new Vector2(bottomRight.X, min.Y), new Vector2(bottomRight.X + lineWidth, max.Y), edgeColor);
+                Drawlist.AddRectFilled(new Vector2(left, topLeft.Y), new Vector2(right, topLeft.Y + lineWidth), guideColor);
+                Drawlist.AddRectFilled(new Vector2(left, bottomRight.Y), new Vector2(right, bottomRight.Y + lineWidth), guideColor);
+            }
+
+            protected override bool TryLimitNewKeyframe(Curve curve, ref double u, ref double value)
+            {
+                if (_range == CurveRanges.Free)
+                    return true;
+
+                if (_range == CurveRanges.NormalizedXY)
+                    value = value.Clamp(0, 1);
+
+                var limitedU = u.Clamp(0, 1);
+                var isOutside = limitedU != u;
+                u = limitedU;
+
+                // Inserting at an occupied time would replace the key at the edge.
+                return !isOutside || !curve.HasVAt(u);
+            }
+
             private const float DefaultCurveParameterHeight = 130;
+
+            /** Fraction of the popup size, shared by both sides. */
+            private const float PopupPaddingFactor = 0.14f;
+
+            private CurveRanges _range;
+
+            /** Embedded views have a button at the top left, which would cover a point at (0,1). */
+            private bool _hasPopupButton;
+
+            /** Until the user pans or zooms, a resized view keeps showing the complete range. */
+            private bool _keepsFit;
+
+            private Vector2 _fittedWindowSize;
             private readonly StandardValueRaster _standardRaster = new() { EnableSnapping = true };
             private readonly HorizontalRaster _horizontalRaster = new();
             public bool NeedToAdjustScopeAfterFirstRendering = true;

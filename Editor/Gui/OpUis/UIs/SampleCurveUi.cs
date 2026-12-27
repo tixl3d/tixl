@@ -6,8 +6,10 @@ using T3.Core.Operator.Slots;
 using T3.Editor.Gui.InputUi.CombinedInputs;
 using T3.Editor.Gui.Interaction;
 using T3.Editor.Gui.OpUis.WidgetUi;
+using T3.Editor.Gui.Interaction.WithCurves;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Gui.UiHelpers;
+using T3.Editor.UiModel;
 using T3.Editor.UiModel.InputsAndTypes;
 
 namespace T3.Editor.Gui.OpUis.UIs;
@@ -81,17 +83,21 @@ internal static class SampleCurveUi
                                                       ? T3Ui.EditingFlags.None
                                                       : T3Ui.EditingFlags.PreventMouseInteractions;
 
+            var range = instance.GetSymbolUi().InputUis.TryGetValue(data.Curve.Id, out var inputUi) && inputUi is CurveInputUi curveInputUi
+                            ? curveInputUi.Range
+                            : CurveRanges.Free;
+
             var keepPositionForIcon = ImGui.GetCursorPos() + Vector2.One;
             var modified2 = CurveInputEditing.DrawCanvasForCurve(ref curve,
                                                                  data.Curve.Input,
                                                                  cloneIfModified,
-                                                                 instance.Parent, T3Ui.EditingFlags.ExpandVertically
+                                                                 instance.Parent, range, T3Ui.EditingFlags.ExpandVertically
                                                                                   | preventEditingUnlessCtrlPressed
                                                                                   | T3Ui.EditingFlags.PreventZoomWithMouseWheel);
 
             var showPopupIcon = innerRect.GetHeight() > ImGui.GetFrameHeight() * T3Ui.UiScaleFactor * 2;
             if (showPopupIcon &&
-                CurveEditPopup.DrawPopupIndicator(instance.Parent, data.Curve.Input, ref curve, keepPositionForIcon, cloneIfModified, out var popupResult))
+                CurveEditPopup.DrawPopupIndicator(instance.Parent, data.Curve.Input, range, ref curve, keepPositionForIcon, cloneIfModified, out var popupResult))
             {
                 modified2 = popupResult;
             }
