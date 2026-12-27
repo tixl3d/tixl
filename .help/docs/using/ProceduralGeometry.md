@@ -23,6 +23,7 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 ```
 
 - [CubeGeometry] generates a box with hard edges and per-face UVs. **Size** sets its dimensions.
+- [QuadGeometry] generates a flat rectangle instead, e.g. for a floor or a sheet to displace. **Segments** splits it into a grid.
 - [BevelGeometry] rounds all edges — see below.
 - [GeometryToMesh] compiles the result for rendering. Connect its output to any operator that accepts a mesh, such as [DrawMesh] or [TransformMesh].
 

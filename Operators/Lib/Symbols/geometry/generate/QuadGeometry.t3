@@ -1,0 +1,41 @@
+{
+  "FormatVersion": 3,
+  "Id": "b81f4c6d-27e9-4a53-9d0c-6e5a3f7b1c28"/*QuadGeometry*/,
+  "Inputs": [
+    {
+      "Id": "1d7b5e93-6a2f-4c08-b4d9-f3e18a70c5b6"/*Segments*/,
+      "DefaultValue": {
+        "X": 1,
+        "Y": 1
+      }
+    },
+    {
+      "Id": "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913"/*Size*/,
+      "DefaultValue": {
+        "X": 1.0,
+        "Y": 1.0
+      }
+    },
+    {
+      "Id": "a5f36b1e-c8d7-4290-9e4b-2b7c60d1f83a"/*UniformScale*/,
+      "DefaultValue": 1.0
+    },
+    {
+      "Id": "c47e19d2-8b36-4fa0-95d1-7e2a0c6b84f3"/*Center*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "e90d4a28-3f7c-4b61-8a15-d6c2f95e7b04"/*Pivot*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

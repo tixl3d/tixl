@@ -553,7 +553,7 @@ Connect [StringToCurves] (text `TiXL`) -> [MergeCurves] -> [ExtrudeCurves] and l
 ## Step: Simple extrude without triangulation
 
 **Action:**
-Connect two overlapping `[NGonCurves]` through `[CombineGeometry]` -> `[MergeCurves]`, insert `[Extrude]` and look at
+Connect two overlapping `[NGonCurve]` through `[CombineGeometry]` -> `[MergeCurves]`, insert `[Extrude]` and look at
 its Stats. Compare the same input through `[ExtrudeCurves]`. Then switch `Front`, `Back` and `Sides` off one at a time
 and set `Depth` to 0.
 
@@ -699,6 +699,17 @@ Threshold 6.5).
 - [ColorFacesFromAttribute] lists `Wave` in its dropdown and colors all faces; an unknown attribute name warns.
 - [FilterGeometry] keeps the 3 faces around the last point, although no face has all its points above the threshold.
 
+## Step: Quad geometry
+
+**Action:**
+Connect [QuadGeometry] (Segments 4, 2) -> [GeometryToMesh] -> [DrawMesh] with a texture that has a clear orientation,
+next to a [QuadMesh] with the same texture.
+
+**Expected:**
+- The Stats show 15 points and 8 polygons, and the surface isn't watertight.
+- Both quads show the texture the same way round and are lit from the same side.
+- Pivot 0.5, 0.5 moves the bottom left corner to the origin; Center moves the whole quad.
+
 ## Step: Selection limits an op
 
 **Action:**
@@ -738,7 +749,7 @@ Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [Beve
 ## Step: Attributes survive rebuilding ops
 
 **Action:**
-Connect [NGonCurves] -> [SelectGeometry] (Set, Attribute `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
+Connect [NGonCurve] -> [SelectGeometry] (Set, Attribute `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
 the geometry table view of [MergeCurves]. Then put [SelectGeometry] in front of [Extrude], [SliceGeometryToCurves],
 [BevelGeometry] and [VoronoiFracture] (on a [CubeGeometry] for the polygon ops) and compare their tables.
 

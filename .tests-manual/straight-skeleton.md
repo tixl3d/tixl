@@ -17,7 +17,7 @@ outline with a hole: the skeleton curves, the raised roof faces, holes and the H
 ## Step: Skeleton of a convex outline
 
 **Action:**
-Add `[NGonCurves]` with `Sides` 10 and connect it to `[StraightSkeleton]`. Pin the
+Add `[NGonCurve]` with `Sides` 10 and connect it to `[StraightSkeleton]`. Pin the
 `[StraightSkeleton]` output and set `Output` to Skeleton.
 
 **Expected:**
@@ -70,7 +70,7 @@ Set `Output` to Both and drag `Height` from 0 to 2.
 ## Step: Holes and multiple islands
 
 **Action:**
-Build `[NGonCurves]` (Sides 4, Radius 1) and a second `[NGonCurves]` (Sides 4, Radius 0.4)
+Build `[NGonCurve]` (Sides 4, Radius 1) and a second `[NGonCurve]` (Sides 4, Radius 0.4)
 into a `[CombineGeometry]`, then through `[MergeCurves]` with Mode Xor into `[StraightSkeleton]`.
 Move the inner square outside the outer one and back inside.
 

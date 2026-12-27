@@ -122,7 +122,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     }
 
     /// <summary>
-    /// Generators disagree on winding (font outlines run clockwise, NGonCurves counter-clockwise), and opposite windings
+    /// Generators disagree on winding (font outlines run clockwise, NGonCurve counter-clockwise), and opposite windings
     /// cancel under the NonZero rule, which would cut overlaps out instead of uniting them. Reversing every part with a
     /// negative total area makes all outlines counter-clockwise while each part keeps its holes and overlapping strokes.
     /// </summary>
