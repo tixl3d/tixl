@@ -2,7 +2,7 @@
 using Lib.Utils;
 using T3.Core.Utils;
 
-namespace Lib.geometry.generate;
+namespace Lib.geometry.generate._obsolete;
 
 /// <summary>
 /// Extrudes the closed curves of a Geometry straight along Z into a solid: front and back caps stay N-gons and the
@@ -76,7 +76,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider, ICustomDropd
         Build(source, depth, tolerance, front, back, sides, segments, gainAndBias);
         if (_output.PrimitiveCount == 0)
         {
-            _statusMessage = "No closed curves to extrude.";
+            _statusMessage = ExtrusionStatus.DescribeEmptyResult(source, front, back, sides);
             Result.Value = null;
             return;
         }

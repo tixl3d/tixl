@@ -87,7 +87,7 @@ An **attribute** is a named value stored for every element of one **domain**: po
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
 
-**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [Extrude] and [ExtrudeCurves] extrude a curve, from 0.5 on. [BevelGeometry] does the same with edges.
+**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [ExtrudeCurves] extrudes a curve, from 0.5 on. [BevelGeometry] does the same with edges.
 
 Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of [SelectGeometry] to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
 
@@ -108,8 +108,8 @@ The curve operators turn fonts into 3D text:
 ```
 
 - [StringToCurves] lays out text with a TrueType or OpenType font and outputs each glyph as a curve part. Variable fonts respond to **Weight** and one additional axis. **LetterSpacing** adds tracking relative to the size, and **Position** (with a move gizmo) places the text block.
-- [ExtrudeCurves] fills the outlines. With **Depth** above 0 it extrudes them into solid letters; **Bevel** and **BevelSegments** round or chamfer the edges. Keep the bevel below half the thinnest stroke, otherwise the surface folds over itself.
-- [Extrude] extrudes the same outlines without filling, resolving overlaps or triangulating: front and back caps stay single N-gons and the walls stay quads, so the result is a good starting point for further modelling. Holes are spliced into their outline at the closest points, so a cap with holes stays one N-gon and still cuts them properly.
+- [ExtrudeCurves] fills the outlines. With **Depth** above 0 it extrudes them towards +Z into solid letters, with a negative Depth backwards; **Bevel** and **BevelSegments** round or chamfer the edges. Keep the bevel below half the thinnest stroke, otherwise the surface folds over itself.
+- Set **Caps** of [ExtrudeCurves] to `Polygons` for further modelling: each cap stays one polygon per outline instead of triangles, and the walls are quads. Holes are connected to their outline by zero-width slits. **Segments** splits the walls along the depth, so you can bend or twist the result.
 - [SubdivideCurves] splits long segments into shorter ones without changing the shape — useful before deforming outlines.
 - [OffsetCurves] grows or shrinks outlines by a distance. Sharp corners stay closed with a miter, round or bevel join, and holes shrink while outlines grow.
 - [CurvesToPoints] flattens curves into GPU points for [DrawLines] and the other point operators; [CurvesToCPoints] outputs the same as a CPU list for the CPoints operators. Each point's Z axis faces away from the filled area, so oriented sprites, ribbons and instances follow the outline.

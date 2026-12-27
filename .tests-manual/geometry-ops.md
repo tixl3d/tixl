@@ -339,7 +339,7 @@ Insert a `[TriangulateGeometry]` directly after `[CubeGeometry]`.
 ## Step: Concave caps triangulated
 
 **Action:**
-Connect `[StringToCurves]` (text `O`) -> `[MergeCurves]` -> `[Extrude]` ->
+Connect `[StringToCurves]` (text `O`) -> `[ExtrudeCurves]` (Caps `Polygons`) ->
 `[TriangulateGeometry]` -> `[GeometryToMesh]` -> `[DrawMesh]` and look at the
 output. Then set Mode of `[TriangulateGeometry]` to `Fan`.
 
@@ -550,36 +550,51 @@ Connect [StringToCurves] (text `TiXL`) -> [MergeCurves] -> [ExtrudeCurves] and l
 - Xor turns overlaps into holes; Intersect keeps only the overlapping areas.
 - A [CubeGeometry] as input passes through with the warning that there are no closed curves.
 
-## Step: Simple extrude without triangulation
+## Step: Extrude with polygon caps
 
 **Action:**
-Connect two overlapping `[NGonCurve]` through `[CombineGeometry]` -> `[MergeCurves]`, insert `[Extrude]` and look at
-its Stats. Compare the same input through `[ExtrudeCurves]`. Then switch `Front`, `Back` and `Sides` off one at a time
-and set `Depth` to 0.
+Connect two overlapping `[NGonCurve]` through `[CombineGeometry]` -> `[ExtrudeCurves]`, set `Caps` to `Polygons` and look
+at its Stats. Then switch `Front`, `Back` and `Sides` off one at a time and set `Depth` to 0 and to -0.2.
 
 **Expected:**
-- `[Extrude]` outputs 2 cap polygons plus one quad per outline segment (12 polygons for a 10-point outline); no
-  triangles.
-- Boundary edges 0, non-manifold edges 0, and Volume = outline area × Depth; the solid runs from Z 0 to −Depth.
-- Caps stay single N-gons and walls stay quads, so a `[BevelGeometry]` after it bevels whole edges instead of triangle
-  edges.
-- `Front`, `Back` and `Sides` off remove the respective faces; `Depth` 0 gives the flat caps only; a `[CubeGeometry]`
-  as input reports “No closed curves to extrude.”
-- A glyph with a hole (`o`) renders with a real through-hole: the hole contour is spliced into the outline, so the cap
-  stays one N-gon. The stats stay watertight (0 boundary and 0 non-manifold edges) and Volume is that of the ring; the
-  two bridge slits show as thin seams on the caps. An `8` has two holes. `[ExtrudeCurves]` gives the same holes without
-  the slits.
-- The two bridge edges per hole carry the `IsBridge` edge attribute and no walls are built there; a shape without
-  holes has no `IsBridge` attribute and 0 boundary edges.
-- Set `Segments` to 3 and `GainAndBias` to 0.2 / 0.8: each wall quad is split into three rings along Z, and the two
-  intermediate rings sit near the back cap instead of evenly spaced. Polygon count grows by two per wall and Volume
-  stays the same. Caps stay N-gons so they can be beveled or inset; on a holed shape the keyhole bridge slit shows as
-  open edges with more than one segment. Back at 1 / 0.5 / 0.5 the output matches the unsegmented version.
-- The bridge slits stay a modeling artifact of `[Extrude]`; `[VoronoiFracture]` resolves them into real holes (one per
-  spliced hole) before clipping, so cells at a hole bridge no longer inherit the slit.
-- A concave outline renders without folds: `[GeometryToMesh]` triangulates concave N-gons with a constrained Delaunay
-  triangulation instead of a fan, so a cap like the merged outline keeps its notch. `[TriangulateGeometry]` with its
-  default Mode `Delaunay` gives the same result when inserted before `[GeometryToMesh]`; Mode `Fan` folds there.
+- 2 cap polygons plus one quad per outline segment; no triangles. With `Caps` at `Triangles` the Volume is the same.
+- Boundary edges 0, non-manifold edges 0, and Volume = outline area × Depth.
+- The solid runs from the curves at Z 0 to +Depth, towards the viewer in the default camera; with -0.2 it runs from
+  -0.2 to 0.
+- `Front`, `Back` and `Sides` off remove the respective faces; `Depth` 0 gives the flat front caps only.
+- `Lattice` above 0 has no effect with polygon caps and warns.
+
+## Step: Polygon caps with holes, bevel and segments
+
+**Action:**
+Connect [StringToCurves] (text `B8@%`) -> [ExtrudeCurves] (Caps `Polygons`) -> [GeometryToMesh] -> [DrawMesh]. Set
+Bevel to 0.004 with BevelSegments 3, then Segments to 4, then GainAndBias to 0.5 / 0.2. Then turn EvenOdd on.
+
+**Expected:**
+- The holes are open and the island of `@` is filled. Boundary edges stay 0 after every change, and `Volume` doesn't
+  change with Segments and GainAndBias.
+- Each hole has one slit on the front and back cap; its edges carry the `IsBridge` edge attribute. Slits cross neither
+  outlines nor each other.
+- With GainAndBias at 0.5 / 0.5 the wall rings are evenly spaced between the bevels; with 0.5 / 0.2 they move towards
+  the back.
+- [BevelGeometry] after it bevels whole edges instead of triangle edges.
+- [VoronoiFracture] after it resolves the slits into real holes before clipping, so cells at a hole don't inherit them.
+
+## Step: Extrude slices at their height
+
+**Action:**
+Connect [CubeGeometry] -> [SliceGeometryToCurves] (Slice Count 3) -> [ExtrudeCurves] (Depth 0.05).
+
+**Expected:**
+- Three slabs, each starting at the height of its slice. The table lists the vertex attribute `TexCoord`.
+
+## Step: Obsolete Extrude
+
+**Action:**
+Open a project from before v4.5 that uses [Extrude].
+
+**Expected:**
+- It looks as before and still extrudes towards -Z. The description of [Extrude] points to [ExtrudeCurves].
 
 ## Step: Weld duplicated points
 
@@ -726,7 +741,7 @@ For parts, connect [StringToCurves] -> [SelectGeometry] (Domain Parts, Every 2) 
 
 **Action:**
 Connect [StringToCurves] (text `BOX`) -> [SelectGeometry] (Domain Parts, Every 2) -> [ExtrudeCurves] -> [GeometryToMesh]
--> [DrawMesh]. Then set Selection to `<All>`. Repeat with [Extrude].
+-> [DrawMesh]. Then set Selection to `<All>`. Repeat with Caps at `Polygons`.
 
 **Expected:**
 - `B` and `X` are solid with their holes, `O` stays flat.
@@ -750,13 +765,13 @@ Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [Beve
 
 **Action:**
 Connect [NGonCurve] -> [SelectGeometry] (Set, Attribute `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
-the geometry table view of [MergeCurves]. Then put [SelectGeometry] in front of [Extrude], [SliceGeometryToCurves],
+the geometry table view of [MergeCurves]. Then put [SelectGeometry] in front of [ExtrudeCurves] (Caps `Polygons`), [SliceGeometryToCurves],
 [BevelGeometry] and [VoronoiFracture] (on a [CubeGeometry] for the polygon ops) and compare their tables.
 
 **Expected:**
 - [MergeCurves] keeps `MyValue` on the points: 1 on the selected corners, 0 on the others. Where two overlapping
   shapes cross, the new point blends both curves' values.
-- [Extrude] has `MyValue` on the front and back ring points; every cap and wall face keeps the curve's primitive
+- [ExtrudeCurves] has `MyValue` on the front and back ring points; every cap and wall face keeps the curve's primitive
   attributes.
 - [SliceGeometryToCurves] interpolates point and vertex attributes onto the cut points, and each curve keeps the
   primitive attributes of the face it starts on.
