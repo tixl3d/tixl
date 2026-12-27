@@ -204,11 +204,15 @@ public sealed partial class Symbol : IDisposable, IResource
             }
 
             var isAnimated = Animator.IsAnimated(connection.TargetParentOrChildId, connection.TargetSlotId);
+            var pending = new List<Instance>();
             foreach (var child in _childrenCreatedFromMe.Values)
-                child.AddConnectionToInstances(connection, multiInputIndex, isAnimated);
+                child.AddConnectionToInstances(connection, multiInputIndex, isAnimated, pending);
 
+            // Rebuilding a parent may create or reconnect siblings. Finish incremental edits first.
             var connectionCountBeforeRebuild = Connections.Count;
-            ReconnectAll();
+            foreach (var instance in pending)
+                instance.ReconnectChildren();
+
             if (Connections.Count == connectionCountBeforeRebuild)
                 return;
 

@@ -66,7 +66,6 @@ public abstract partial class Instance
         static void CreateConnectionsForInstance(Instance instance)
         {
             // create connections between child instances populated with CreateAndAddNewChildInstance
-            var child = instance.SymbolChild;
             var symbol = instance.Symbol;
             var connections = symbol.Connections;
         
@@ -84,6 +83,10 @@ public abstract partial class Instance
 
                     if (!instance.TryAddConnection(connection, count, true))
                     {
+                        // A child can fail to instantiate even though its wire is still valid for other instances.
+                        if (instance.SymbolChild.HasConnectionEndpoints(connection))
+                            continue;
+
                         Log.Warning($"Removing obsolete connection in {symbol}...");
                         // todo: this removal should be moved into the Symbol class
                         connections.RemoveAt(index);
@@ -98,11 +101,6 @@ public abstract partial class Instance
             // connect animations if available
             // note: by accessing the Values property, all children are guaranteed to be created, even if they are not connected to anything
             symbol.Animator.CreateUpdateActionsForExistingCurves(instance.Children.Values);
-
-            if (!instance.Initialized && child.IsBypassed && !child.IsMainOutputDisabled)
-            {
-                SetBypassFor(instance, true, invalidate: false);
-            }
         }
     }
 

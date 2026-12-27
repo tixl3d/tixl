@@ -2,8 +2,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using T3.Core.Animation;
-using T3.Core.DataTypes;
 using T3.Core.Compilation;
+using T3.Core.DataTypes;
 using T3.Core.Model;
 using T3.Core.Operator;
 using T3.Core.Operator.Attributes;
@@ -118,12 +118,15 @@ public sealed class MultiInputConnectionTests
         }
     }
 
-    [Fact]
-    public void PruningAnObsoleteWirePreservesTheAppendAcrossInstances()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AppendingAfterAMissingSourceOnlyPrunesObsoleteWires(bool obsolete)
     {
         using var package = new Package();
         using var node = package.CreateSymbol<Node>();
         using var graph = package.CreateSymbol<Graph>();
+        using var wrapper = package.CreateSymbol<Effect>();
         using var host = package.CreateSymbol<Host>();
         var input = node.InputDefinitions.Single().Id;
         var output = node.OutputDefinitions.Single().Id;
@@ -131,21 +134,33 @@ public sealed class MultiInputConnectionTests
         var second = graph.AddChild(node, Guid.NewGuid()).Id;
         var mixer = graph.AddChild(node, Guid.NewGuid()).Id;
         graph.AddConnection(new Symbol.Connection(first, output, mixer, input));
-        var child = host.AddChild(graph, Guid.NewGuid());
+        var nested = wrapper.AddChild(graph, Guid.NewGuid()).Id;
+        var left = host.AddChild(wrapper, Guid.NewGuid()).Id;
+        var right = host.AddChild(wrapper, Guid.NewGuid());
         Assert.True(graph.TryGetParentlessInstance(out var live));
         Assert.True(host.TryGetParentlessInstance(out var parent));
-        var sibling = parent.Children[child.Id];
-        var mixers = new[] { (Node)live.Children[mixer], (Node)sibling.Children[mixer] };
+        var sibling = parent.Children[left].Children[nested];
 
-        // Simulate a source slot disappearing between edits. Only the dirty sibling will detect it.
+        if (obsolete)
+            graph.Connections[0] = new Symbol.Connection(first, Guid.NewGuid(), mixer, input);
+        else
+            ((Node)sibling.Children[first]).Result.Id = Guid.NewGuid(); // Missing only in this instance.
+
+        // Reconnecting the left branch also recreates the right one during the edit.
+        right.DestroyAllInstances();
         sibling.MarkNeedsConnections();
-        graph.Connections[0] = new Symbol.Connection(first, Guid.NewGuid(), mixer, input);
         var added = new Symbol.Connection(second, output, mixer, input);
         graph.AddConnection(added, 1);
 
-        Assert.Same(added, Assert.Single(graph.Connections));
-        foreach (var instance in mixers)
-            Assert.Equal(second, Assert.Single(instance.Layers.GetCollectedTypedInputs(true)).Parent.SymbolChildId);
+        Guid[] expected = obsolete ? [second] : [first, second];
+        Assert.Same(added, graph.Connections[^1]);
+        Assert.Equal(expected, graph.Connections.Select(c => c.SourceParentOrChildId));
+        Assert.Equal(expected, Sources(live));
+        Assert.Equal(expected, Sources(Assert.Single(right.Instances).Children[nested]));
+        Assert.Equal(second, Assert.Single(Sources(sibling)));
+
+        IEnumerable<Guid> Sources(Instance instance)
+            => ((Node)instance.Children[mixer]).Layers.GetCollectedTypedInputs(true).Select(s => s.Parent.SymbolChildId);
     }
 
     [Fact]
@@ -206,13 +221,13 @@ public sealed class MultiInputConnectionTests
         var outgoing = new Symbol.Connection(fx, output, Guid.Empty, output);
         graph.AddConnection(incoming);
         graph.AddConnection(outgoing);
-        var child = host.AddChild(graph, Guid.NewGuid());
+        var child = host.AddChild(graph, Guid.NewGuid(), isBypassed: bypassed);
+        child.Outputs[output].DirtyFlagTrigger = DirtyFlagTrigger.Animated;
         Assert.True(host.TryGetParentlessInstance(out var parent));
         var live = (Graph)parent.Children[child.Id];
         var sourceSlot = ((Node)live.Children[source]).Result;
         sourceSlot.Value = 42;
         live.Source.SetTypedInputValue(7);
-        child.IsBypassed = bypassed;
         child.IsDisabled = disabled;
         Assert.Equal(expected, live.Result.GetValue(null!));
 
@@ -229,6 +244,7 @@ public sealed class MultiInputConnectionTests
         // Rebuild with the bridge still connected. Removing it once must clear the output.
         live.MarkNeedsConnections();
         graph.ReconnectAll();
+        Assert.Equal(DirtyFlagTrigger.Animated, live.Result.DirtyFlag.Trigger);
         Assert.Equal(expected, live.Result.GetValue(null!));
 
         sourceSlot.Value = 89;

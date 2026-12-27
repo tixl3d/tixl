@@ -545,6 +545,10 @@ public partial class Symbol
                     outputSlot.IsDisabled = symbolChildOutput.IsDisabled;
                 }
 
+                // Bypass saves the configured dirty trigger along with the output's update action.
+                if (IsBypassed && !IsMainOutputDisabled)
+                    Instance.SetBypassFor(newInstance, true, invalidate: false);
+
                 ApplyTimeClipRemapToSiblingOutputs(childOutputs);
 
                 return true;
@@ -602,18 +606,35 @@ public partial class Symbol
             }
         }
 
-        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, bool isAnimated)
+        internal bool HasConnectionEndpoints(Connection connection)
+        {
+            var hasSource = connection.IsConnectedToSymbolInput
+                                ? Inputs.ContainsKey(connection.SourceSlotId)
+                                : Symbol.Children.TryGetValue(connection.SourceParentOrChildId, out var source)
+                                  && source.Outputs.ContainsKey(connection.SourceSlotId);
+            var hasTarget = connection.IsConnectedToSymbolOutput
+                                ? Outputs.ContainsKey(connection.TargetSlotId)
+                                : Symbol.Children.TryGetValue(connection.TargetParentOrChildId, out var target)
+                                  && target.Inputs.ContainsKey(connection.TargetSlotId);
+            return hasSource && hasTarget;
+        }
+
+        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, bool isAnimated, List<Instance> pending)
         {
             lock (_creationLock)
             {
                 foreach (var instance in _instancesOfSelf.Values)
                 {
-                    if (instance.NeedsInternalReconnections)
-                        continue;
+                    if (!instance.NeedsInternalReconnections)
+                    {
+                        // Creating a child can trigger a rebuild. Animations must be installed after wiring.
+                        if (!isAnimated && instance.TryAddConnection(connection, multiInputIndex, allowCreate: false))
+                            continue;
 
-                    // Creating a child can rebuild siblings mid-edit. Rebuilds also install animations after wiring.
-                    if (isAnimated || !instance.TryAddConnection(connection, multiInputIndex, allowCreate: false))
                         instance.MarkNeedsConnections();
+                    }
+
+                    pending.Add(instance);
                 }
             }
         }
@@ -912,10 +933,9 @@ public partial class Symbol
         {
             lock (_creationLock)
             {
-                foreach (var inst in _instancesOfSelf.Values)
-                {
+                // Reconnecting a parent can create another instance of this child.
+                foreach (var inst in _instancesOfSelf.Values.ToArray())
                     inst.ReconnectChildren();
-                }
             }
         }
         
