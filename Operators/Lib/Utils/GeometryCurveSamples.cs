@@ -99,11 +99,60 @@ internal sealed class GeometryCurveSamples
         if (sample < 0 || weight <= 0)
             return;
 
+        // Crossings of crossings keep referring to the same few vertices. Repeating them would multiply the entries with
+        // every generation until memory runs out.
+        var blendStart = _starts[^1];
         for (var entry = _starts[sample]; entry < _starts[sample + 1]; entry++)
-            Push(_vertices[entry], _weights[entry] * weight);
+        {
+            var existing = blendStart;
+            while (existing < _vertices.Count && _vertices[existing] != _vertices[entry])
+                existing++;
+
+            if (existing < _vertices.Count)
+                _weights[existing] += _weights[entry] * weight;
+            else
+                Push(_vertices[entry], _weights[entry] * weight);
+        }
     }
 
-    public void EndBlend() => _starts.Add(_vertices.Count);
+    public void EndBlend()
+    {
+        KeepStrongestOfBlend();
+        _starts.Add(_vertices.Count);
+    }
+
+    /** Drops the smallest contributions of the current blend and hands their weight to the others, so the sum stays the same. */
+    private void KeepStrongestOfBlend()
+    {
+        var start = _starts[^1];
+        if (_vertices.Count - start <= MaxVerticesPerBlend)
+            return;
+
+        var totalWeight = 0f;
+        for (var entry = start; entry < _vertices.Count; entry++)
+            totalWeight += _weights[entry];
+
+        var keptWeight = 0f;
+        for (var target = start; target < start + MaxVerticesPerBlend; target++)
+        {
+            var strongest = target;
+            for (var entry = target + 1; entry < _vertices.Count; entry++)
+            {
+                if (_weights[entry] > _weights[strongest])
+                    strongest = entry;
+            }
+
+            (_vertices[target], _vertices[strongest]) = (_vertices[strongest], _vertices[target]);
+            (_weights[target], _weights[strongest]) = (_weights[strongest], _weights[target]);
+            keptWeight += _weights[target];
+        }
+
+        var end = start + MaxVerticesPerBlend;
+        _vertices.RemoveRange(end, _vertices.Count - end);
+        _weights.RemoveRange(end, _weights.Count - end);
+        for (var entry = start; entry < end; entry++)
+            _weights[entry] *= totalWeight / keptWeight;
+    }
 
     /// <summary>
     /// Adds one output element that takes its values from a sample: through the source points (point domain) or the
@@ -158,6 +207,9 @@ internal sealed class GeometryCurveSamples
         _vertices.Add(vertex);
         _weights.Add(weight);
     }
+
+    /** A plain crossing has four; more only appear where crossings are crossed again. */
+    private const int MaxVerticesPerBlend = 48;
 
     /** Per sample plus one: start of its entries in _vertices and _weights. */
     private readonly List<int> _starts = [0];
