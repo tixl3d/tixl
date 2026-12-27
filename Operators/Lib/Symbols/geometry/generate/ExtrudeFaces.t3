@@ -23,7 +23,7 @@
       "DefaultValue": null
     },
     {
-      "Id": "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27"/*PositionAttribute*/,
+      "Id": "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27"/*SetPosition*/,
       "DefaultValue": ""
     },
     {
@@ -91,6 +91,14 @@
           ]
         }
       }
+    },
+    {
+      "Id": "d18f3b6a-72c4-4e59-a0b7-95e2c46f7d01"/*SetCap*/,
+      "DefaultValue": "Selection"
+    },
+    {
+      "Id": "f5c9027d-1e6b-43a8-8d92-3b70e4a8c516"/*SetSides*/,
+      "DefaultValue": "IsSide"
     }
   ],
   "Children": [],

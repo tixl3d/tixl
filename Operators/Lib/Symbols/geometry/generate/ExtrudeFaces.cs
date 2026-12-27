@@ -7,9 +7,9 @@ namespace Lib.geometry.generate;
 /// Extrudes the polygons of a Geometry along their normals, with quad walls. KeepTogether extrudes neighboring faces
 /// whose normals differ by at most NormalThreshold as one group with walls only around its border; Individual extrudes
 /// every face on its own. Without the start cap, extrusions share the points at their start, so they connect to one
-/// surface. Faces outside the Selection are copied unchanged. Inset and Scale taper the extrusion along the Profile, TwistAngle twists it, and
-/// PositionAttribute stores where along it a point is. The moved faces stay selected, the walls are not. Every Depth gives the same faces.
-/// Curves stay as they are; use [ExtrudeCurves] for them.
+/// surface. Faces outside the Selection are copied unchanged. Inset and Scale taper the extrusion along the Profile,
+/// TwistAngle twists it, and every Depth gives the same faces. SetCap and SetSides name the attributes that mark the moved faces and the walls,
+/// and SetPosition stores where along the extrusion a point is. Curves stay as they are; use [ExtrudeCurves] for them.
 /// </summary>
 [Guid("64b69f74-aeb3-4775-8fa7-8e676f50a898")]
 internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, ICustomDropdownHolder
@@ -27,7 +27,9 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         var source = Geometry.GetValue(context);
         var depth = Depth.GetValue(context);
         var depthAttribute = DepthAttribute.GetValue(context);
-        var positionAttribute = PositionAttribute.GetValue(context)?.Trim() ?? string.Empty;
+        var positionAttribute = SetPosition.GetValue(context)?.Trim() ?? string.Empty;
+        var capAttribute = SetCap.GetValue(context)?.Trim() ?? string.Empty;
+        var sideAttribute = SetSides.GetValue(context)?.Trim() ?? string.Empty;
         var keepTogether = (Modes)Mode.GetValue(context) == Modes.KeepTogether;
         var normalThreshold = Math.Clamp(NormalThreshold.GetValue(context), 0f, 180f);
         var options = new GeometryExtrusionBuilder.Options(Math.Clamp(Segments.GetValue(context), 1, 64),
@@ -56,6 +58,9 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
             _statusMessage = $"No float attribute '{_selection.MissingName}'; nothing is extruded.";
 
         _builder.Begin(source, options);
+        if (_statusMessage.Length == 0 && _builder.IsProfileFlat && (options.Inset != 0 || options.EndScale != 1))
+            _statusMessage = "Inset and Scale have no effect because Profile stays at 1.\nLet the curve fall to 0, or reset it.";
+
         var minCos = normalThreshold <= 0f ? 1f - 1e-6f : MathF.Cos(normalThreshold * MathF.PI / 180f);
         _partSources.Clear();
         var hasParts = source.Parts.Length > 0;
@@ -100,14 +105,24 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
             }
         }
 
-        // Other named attributes belong to the user and stay as they are
-        var usesFlowingSelection = string.IsNullOrWhiteSpace(selectionValue) || GeometryAttributeChoices.WritesSelection(selectionValue);
-        var writesSelection = usesFlowingSelection
-                              && !GeometryAttributeChoices.WritesSelection(positionAttribute)
-                              && GeometryAttributeChoices.HasFloatAttribute(source, GeometryAttributeNames.Selection);
-        _builder.Finish(positionAttribute, writesSelection ? _selection : null);
+        // A Selection without any selected face would silently disable the ops that follow
+        if (!options.EndCap && GeometryAttributeChoices.WritesSelection(capAttribute))
+            capAttribute = string.Empty;
+
+        if (!options.Sides && GeometryAttributeChoices.WritesSelection(sideAttribute))
+            sideAttribute = string.Empty;
+
+        if (positionAttribute.Length > 0 && (IsSameName(positionAttribute, capAttribute) || IsSameName(positionAttribute, sideAttribute)))
+        {
+            _statusMessage = $"'{positionAttribute}' is set for both points and faces. Use different names in Set Attributes.";
+            positionAttribute = string.Empty;
+        }
+
+        _builder.Finish(positionAttribute, capAttribute, sideAttribute);
         Result.Value = _passThrough.AddCurves(_builder.Output, source, _partSources);
     }
+
+    private static bool IsSameName(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Normals of all polygons; curves and polygons without an area are marked as done.</summary>
     private void CollectFaceNormals(Geometry source)
@@ -272,9 +287,6 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         [Input(Guid = "88bb2788-b55e-4a22-a3f6-eb83c2eaa1dc")]
         public readonly InputSlot<System.Numerics.Vector2> Distribution = new InputSlot<System.Numerics.Vector2>();
 
-        [Input(Guid = "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27")]
-        public readonly InputSlot<string> PositionAttribute = new InputSlot<string>();
-
         [Input(Guid = "cc5beeab-8eeb-43e7-b76a-dc27d496559e")]
         public readonly InputSlot<T3.Core.DataTypes.Curve> Profile = new InputSlot<T3.Core.DataTypes.Curve>();
 
@@ -295,4 +307,13 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         [Input(Guid = "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5")]
         public readonly InputSlot<float> NormalThreshold = new InputSlot<float>();
+
+        [Input(Guid = "d18f3b6a-72c4-4e59-a0b7-95e2c46f7d01")]
+        public readonly InputSlot<string> SetCap = new InputSlot<string>();
+
+        [Input(Guid = "f5c9027d-1e6b-43a8-8d92-3b70e4a8c516")]
+        public readonly InputSlot<string> SetSides = new InputSlot<string>();
+
+        [Input(Guid = "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27")]
+        public readonly InputSlot<string> SetPosition = new InputSlot<string>();
 }

@@ -658,6 +658,10 @@ Connect [QuadGeometry] (Segments 5, 5) -> [SelectGeoByIndex] (Domain Points, Cou
 **Expected:**
 - All faces around the selected points are extruded, and the whole moved faces are highlighted; the walls are not.
 - The second [ExtrudeFaces] extrudes the moved faces further and leaves the walls alone.
+- Open the collapsed group `Set Attributes...` of the first one: `SetCap` is `Selection` and `SetSides` is `IsSide`. With
+  `SetSides` at `Selection` and `SetCap` empty, only its walls are highlighted, and the second one extrudes those.
+- Without [SelectGeoByIndex], the moved faces are highlighted too. With `SetCap` empty nothing is.
+- With `SetSides` at `Walls1` and `Walls2`, the Selection of a following [ColorGeometry] offers both, one per extrusion.
 
 ## Step: Extrude a mix of curves and polygons
 
@@ -696,13 +700,14 @@ draw a rounded `Profile` curve from 1 to 0.
   also on the square sides.
 - With `Inset` 5 the long sides end in a ridge like a roof, and the square sides in a point.
 - The curve rounds the sides like a bevel; with `Scale` 1 and `Inset` 0 it has no effect.
+- A flat curve at 1 disables `Inset` and `Scale`, and the operator warns about it.
 - Boundary edges stay 0, also with more segments on the [CubeGeometry].
 
 ## Step: Attributes of extruded faces
 
 **Action:**
 Insert [CustomAttribute] (Domain Primitives, Name `Rnd`, code `return MathUtils.Hash01(i);`) before
-[ExtrudeFaces], set `Mode` to `Individual` and pick `Rnd` as `DepthAttribute`. Set `PositionAttribute` to `Pos` and add
+[ExtrudeFaces], set `Mode` to `Individual` and pick `Rnd` as `DepthAttribute`. Set `SetPosition` to `Pos` and add
 [TransformGeometry] with Selection `Pos` after it.
 
 **Expected:**

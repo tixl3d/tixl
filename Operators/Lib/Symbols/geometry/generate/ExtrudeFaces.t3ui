@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "64b69f74-aeb3-4775-8fa7-8e676f50a898"/*ExtrudeFaces*/,
-  "Description": "Extrudes the polygons of a Geometry along their normals, so a [CubeGeometry] becomes a 3D cross.\n\nBy default, neighboring faces in the same plane are extruded together, with walls only around them. Raise NormalThreshold to also keep bent surfaces together, or set Mode to Individual to extrude every face on its own. Neighboring extrusions connect to one surface; with StartCap, each one is a closed solid instead. Inset and Scale taper the extrusions along the Profile curve, TwistAngle twists them, DepthAttribute varies their Depth, and PositionAttribute stores the position along the extrusion for later operators.\n\nCurves in the input stay as they are; use [ExtrudeCurves] for them. If a Selection limits the operator, the moved faces are selected afterwards, so another [ExtrudeFaces] continues from them. Faces and walls keep the attributes of the face they come from, and the primitive attribute IsSide marks the walls.\n\nAKA: extrude faces, inset faces, extrude polygons, region extrude, inflate, shell, spikes, 3D cross",
+  "Description": "Extrudes the polygons of a Geometry along their normals, so a [CubeGeometry] becomes a 3D cross.\n\nBy default, neighboring faces in the same plane are extruded together, with walls only around them. Raise NormalThreshold to also keep bent surfaces together, or set Mode to Individual to extrude every face on its own. Neighboring extrusions connect to one surface; with StartCap, each one is a closed solid instead. Inset and Scale taper the extrusions along the Profile curve, TwistAngle twists them, DepthAttribute varies their Depth, and SetPosition stores the position along the extrusion for later operators.\n\nCurves in the input stay as they are; use [ExtrudeCurves] for them. Faces and walls keep the attributes of the face they come from. The moved faces are selected afterwards, so another [ExtrudeFaces] continues from them, and the primitive attribute IsSide marks the walls. Set Attributes changes these names.\n\nAKA: extrude faces, inset faces, extrude polygons, region extrude, inflate, shell, spikes, 3D cross",
   "SymbolTags": "192",
   "InputUis": [
     {
@@ -57,12 +57,12 @@
       "Description": "Geometry whose polygons are extruded along their face normals. Curves are ignored."
     },
     {
-      "InputId": "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27"/*PositionAttribute*/,
+      "InputId": "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27"/*SetPosition*/,
       "Position": {
         "X": 0.0,
-        "Y": 285.0
+        "Y": 585.0
       },
-      "Description": "Optional name for a new point attribute with the position along the extrusion: 0 at the original faces, 1 at the end. Use it as a Selection to affect only the tips, or to color the extrusion with [ColorGeometry].",
+      "Description": "Name for a point attribute with the position along the extrusion: 0 at the original faces, 1 at the end. Use it as a Selection to affect only the tips, or to color the extrusion with [ColorGeometry].",
       "Usage": "Default"
     },
     {
@@ -162,6 +162,25 @@
       "Description": "Shape of the sides from the original faces on the left to the end on the right. At 1 the outline is unchanged, at 0 Inset and Scale apply fully. A straight line makes flat slopes, a rounded curve a rounded bevel. Has no effect while Inset is 0 and Scale is 1. Curved shapes need more Segments.",
       "AddPadding": "True",
       "Range": "NormalizedXY"
+    },
+    {
+      "InputId": "d18f3b6a-72c4-4e59-a0b7-95e2c46f7d01"/*SetCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 495.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the moved faces with 1. The default Selection selects them and nothing else, so operators that follow only affect them; set their Selection to <All> to affect everything. Leave empty to mark nothing and pass an incoming selection on. Other names keep the marks from earlier operators.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "f5c9027d-1e6b-43a8-8d92-3b70e4a8c516"/*SetSides*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 540.0
+      },
+      "Description": "Name of the primitive attribute that marks the walls with 1. Use it in the Selection of a later operator, e.g. to color only the walls. Names like Walls1 and Walls2 tell the walls of several extrusions apart. Set it to Selection to select the walls. [UnwrapGeometry] needs the default IsSide for its Text mode. Leave empty to mark nothing.",
+      "Usage": "Default"
     }
   ],
   "SymbolChildUis": [],
