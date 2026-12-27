@@ -174,6 +174,9 @@ public sealed partial class Symbol : IDisposable, IResource
     /// </remarks>
     public void AddConnection(Connection connection, int multiInputIndex = 0)
     {
+        // Rebuilding one instance can also rebuild its siblings. All must see the graph before this insertion.
+        ReconnectAll();
+
         var isMultiInput = IsTargetMultiInput(connection);
 
         // Check if another connection is already existing to the target input, ignoring multi inputs for now
@@ -189,44 +192,23 @@ public sealed partial class Symbol : IDisposable, IResource
             return;
         }
 
-        if (!isMultiInput)
+        lock (_creationLock)
         {
-            // Replace existing on single inputs
-            if (connectionsAtInput.Count > 0)
-            {
+            if (!isMultiInput && connectionsAtInput.Count > 0)
                 RemoveConnection(connectionsAtInput[0]);
-            }
 
-            Connections.Add(connection);
-        }
-        else
-        {
-            var append = multiInputIndex == connectionsAtInput.Count;
-            if (append)
+            if (isMultiInput && multiInputIndex < connectionsAtInput.Count)
             {
-                if (connectionsAtInput.Count == 0)
-                {
-                    Connections.Add(connection);
-                }
-                else
-                {
-                    Connections.Add( connection);
-                }
+                // Value-equal duplicates must stay in order, so locate the successor by reference.
+                var existingConnection = connectionsAtInput[multiInputIndex];
+                var insertIndex = Connections.FindIndex(c => ReferenceEquals(c, existingConnection));
+                Connections.Insert(insertIndex, connection);
             }
             else
             {
-                // Use the target index to find the existing successor among the connections.
-                // Compare by reference: duplicate connections from the same source are value-equal,
-                // so == would match the first duplicate and insert at the wrong position.
-                var existingConnection = connectionsAtInput[multiInputIndex];
-                var insertIndex = Connections.FindIndex(c => ReferenceEquals(c, existingConnection));
-
-                Connections.Insert(insertIndex, connection);
+                Connections.Add(connection);
             }
-        }
 
-        lock (_creationLock)
-        {
             foreach (var child in _childrenCreatedFromMe.Values)
             {
                 child.AddConnectionToInstances(connection, multiInputIndex, true);

@@ -29,8 +29,23 @@ public abstract partial class Instance
         _status |= InstanceStatus.ConnectedInternally;
         _status |= InstanceStatus.IsReconnecting;
 
-        // first removes all connections from direct children
-        // we do this so we can blindly re-apply all of our connections
+        // Internal wires terminate on child inputs or on this composition's own outputs.
+        // Disable and bypass wrap the connected update action, so unwrap them before removing it.
+        if (Initialized)
+        {
+            if ((_status & InstanceStatus.Bypassed) != 0)
+                SetBypassFor(this, false, invalidate: false);
+
+            foreach (var output in Outputs)
+            {
+                if (!output.HasInputConnections)
+                    continue;
+
+                output.IsDisabled = false;
+                output.RemoveConnection();
+            }
+        }
+
         foreach (var childInst in Children.PreExistingValues)
         {
             childInst.DisconnectInputs();
@@ -52,6 +67,15 @@ public abstract partial class Instance
         
         // actually create the connections for this instance and its children
         CreateConnectionsForInstance(this);
+        if (Initialized)
+        {
+            foreach (var output in Outputs)
+            {
+                if (SymbolChild.Outputs.TryGetValue(output.Id, out var definition) && definition.IsDisabled)
+                    output.IsDisabled = true;
+            }
+        }
+
         _status &= ~InstanceStatus.IsReconnecting; // clear reconnecting status
         return;
         
