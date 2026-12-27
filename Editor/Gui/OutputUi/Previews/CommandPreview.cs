@@ -30,17 +30,20 @@ internal sealed class CommandPreview<T>
             return false;
 
         // Reconnecting marks the input as changed, which would hide the transform gizmos upstream of it: they are only shown
-        // for inputs whose value is in use. Versions are unique across slots, so this one only matches for the same value.
-        _input!.AddConnection(valueSlot);
-        _input.DirtyFlag.ValueVersion = _renderedVersion;
+        // for inputs whose value is in use. Versions are unique across slots, so the last one only matches for the same value.
+        // It has to stay with the input, because all views of a type share the preview op's only parentless instance.
+        var renderedVersion = _input!.DirtyFlag.ValueVersion;
+        _input.AddConnection(valueSlot);
+        _input.DirtyFlag.ValueVersion = renderedVersion;
         try
         {
             _commandRenderer.RenderForeignOutput(_output!, context);
         }
         finally
         {
-            _renderedVersion = _input.DirtyFlag.ValueVersion;
+            renderedVersion = _input.DirtyFlag.ValueVersion;
             _input.RemoveConnection();
+            _input.DirtyFlag.ValueVersion = renderedVersion;
         }
 
         return true;
@@ -113,7 +116,6 @@ internal sealed class CommandPreview<T>
         _instance = null;
         _input = null;
         _output = null;
-        _renderedVersion = -1;
     }
 
     private readonly Guid _symbolId;
@@ -123,7 +125,6 @@ internal sealed class CommandPreview<T>
     private readonly Action<IResourceConsumer> _onInstanceDisposed;
     private Instance? _instance;
     private InputSlot<T>? _input;
-    private int _renderedVersion = -1;
     private Slot<Command>? _output;
     private bool _hasWarnedAboutMissingSymbol;
 }

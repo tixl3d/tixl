@@ -67,3 +67,13 @@ Insert [Camera] -> [RenderTarget] after the [DrawMesh], pin the [RenderTarget] a
 
 **Expected:**
 - The gizmo is shown at the mesh, as seen by the [Camera].
+
+## Step: Switching between geometry previews
+
+**Action:**
+Connect [QuadGeometry] -> [CustomGeometryAttribute] -> [ExtrudeCurves]. Select and pin each of them in this order, then
+go back to [CustomGeometryAttribute] and [QuadGeometry] the same way.
+
+**Expected:**
+- [ExtrudeCurves] shows nothing, and its warning explains that the input has polygons instead of closed curves.
+- The other two show the quad again right away, without changing a parameter.
