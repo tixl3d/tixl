@@ -5,7 +5,7 @@ namespace Lib.geometry.transform;
 
 /// <summary>
 /// Copies a prototype geometry to every point of another geometry, one part per point. The Orientation and Scale point
-/// attributes place the copy; without an Orientation it follows the curve or polygon the point belongs to. The other
+/// attributes place the copy, and the Scale input resizes all of them; without an Orientation it follows the curve or polygon the point belongs to. The other
 /// point attributes become part attributes of the copies, and the point's index is kept as the SourcePoint part
 /// attribute. Prototype parts are flattened into the copy.
 /// </summary>
@@ -28,6 +28,7 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
     {
         var prototype = Geometry.GetValue(context);
         var points = Points.GetValue(context);
+        var scale = Scale.GetValue(context);
         var useOrientation = UseOrientation.GetValue(context);
         var useScale = UseScale.GetValue(context);
         var useColor = UseColor.GetValue(context);
@@ -53,7 +54,7 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
             return;
         }
 
-        CollectPlacements(points, useOrientation, useScale);
+        CollectPlacements(points, scale, useOrientation, useScale);
         RepeatTopology(prototype, points, count);
 
         _output.Attributes.Clear();
@@ -72,7 +73,7 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
         InstanceCount.Value = count;
     }
 
-    private void CollectPlacements(Geometry points, bool useOrientation, bool useScale)
+    private void CollectPlacements(Geometry points, float scale, bool useOrientation, bool useScale)
     {
         var count = points.PointCount;
         if (_rotations.Length < count)
@@ -91,18 +92,19 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
             Array.Fill(_rotations, Quaternion.Identity, 0, count);
         }
 
-        Array.Fill(_scales, Vector3.One, 0, count);
+        Array.Fill(_scales, new Vector3(scale), 0, count);
         if (!useScale)
             return;
 
         if (points.Attributes.TryGet<Vector3>(GeometryAttributeNames.Scale, AttributeDomain.Point, out var scales))
         {
-            Array.Copy(scales.Values, _scales, count);
+            for (var copy = 0; copy < count; copy++)
+                _scales[copy] = scales.Values[copy] * scale;
         }
         else if (points.Attributes.TryGet<float>(GeometryAttributeNames.Scale, AttributeDomain.Point, out var uniformScales))
         {
             for (var copy = 0; copy < count; copy++)
-                _scales[copy] = new Vector3(uniformScales.Values[copy]);
+                _scales[copy] = new Vector3(uniformScales.Values[copy] * scale);
         }
     }
 
@@ -278,11 +280,14 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
     private Vector3[] _scales = [];
     private string _statusMessage = string.Empty;
 
+    [Input(Guid = "0f6b2c8e-71d4-4a39-95e7-b3d8f1a06c52")]
+    public readonly InputSlot<Geometry> Points = new();
+
     [Input(Guid = "2c9e7b41-d5a3-4f80-b6e1-8a0f3d7c2e59")]
     public readonly InputSlot<Geometry> Geometry = new();
 
-    [Input(Guid = "0f6b2c8e-71d4-4a39-95e7-b3d8f1a06c52")]
-    public readonly InputSlot<Geometry> Points = new();
+    [Input(Guid = "e6d20b7a-4c93-4f15-8b7e-35a1c9f0d264")]
+    public readonly InputSlot<float> Scale = new();
 
     [Input(Guid = "7e3b9f52-a8c1-4d06-9b4e-d6f2a1c7e380")]
     public readonly InputSlot<bool> UseOrientation = new();

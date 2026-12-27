@@ -12,7 +12,8 @@ namespace Lib.geometry.modify;
 ///
 /// Point and vertex attributes are interpolated along the source curves, and points where curves cross blend the
 /// crossing curves. Each outline takes the primitive attributes of the curve its first point came from, and part
-/// attributes follow the parts. Curve handles are dropped, since the result is straight.
+/// attributes follow the parts. Curve handles are dropped, since the result is straight. Points in the middle of
+/// straight edges are left out by default.
 /// </summary>
 [Guid("edfa6c74-9efb-4209-b099-2c8d20cb3e37")]
 [ExportDependencies("LibTessDotNet.Double.dll")]
@@ -38,6 +39,8 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
         var source = Curves.GetValue(context);
         var mode = (Modes)Math.Clamp(Mode.GetValue(context), 0, 2);
         var tolerance = MathF.Max(Tolerance.GetValue(context), 1e-5f);
+        _removeStraightPoints = RemoveStraightPoints.GetValue(context);
+        _straightTolerance = tolerance * StraightToleranceShare;
         _statusMessage = string.Empty;
         if (source == null)
         {
@@ -291,6 +294,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     {
         _positions.Clear();
         _pointSamples.Clear();
+        _outlineSamples.Clear();
         _offsets.Clear();
         _parts.Clear();
         _partStencil.Clear();
@@ -399,10 +403,10 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
             _samples.AddToStencil(sample, _vertexStencil, source, AttributeDomain.Vertex);
         }
 
-        foreach (var offset in _offsets)
+        foreach (var sample in _outlineSamples)
         {
             _primitiveStencil.Begin();
-            var primitive = _samples.GetStrongestPrimitive(_pointSamples[offset], source);
+            var primitive = _samples.GetStrongestPrimitive(sample, source);
             if (primitive >= 0)
                 _primitiveStencil.Push(primitive, 1);
         }
@@ -477,11 +481,95 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
     private void AddLoop(int loopIndex)
     {
+        var loop = _loops[loopIndex];
+        var samples = _loopSamples[loopIndex];
         _offsets.Add(_positions.Count);
-        foreach (var point in _loops[loopIndex])
-            _positions.Add(new Vector3(point.X, point.Y, _z));
+        _outlineSamples.Add(samples[0]);
 
-        _pointSamples.AddRange(_loopSamples[loopIndex]);
+        // Only here, because sorting the shapes into islands compares the points of touching outlines
+        var keepsAll = !_removeStraightPoints || !FindCorners(loop);
+        for (var index = 0; index < loop.Count; index++)
+        {
+            if (!keepsAll && !_isCorner[index])
+                continue;
+
+            _positions.Add(new Vector3(loop[index].X, loop[index].Y, _z));
+            _pointSamples.Add(samples[index]);
+        }
+    }
+
+    /// <summary>
+    /// Marks the points that shape the outline. An edge is extended as long as all points it skips stay on it, so many
+    /// slight bends can't add up to a visible change.
+    /// </summary>
+    /// <returns>False when nothing should be removed, e.g. for slivers thinner than the tolerance.</returns>
+    private bool FindCorners(List<Vector2> loop)
+    {
+        var count = loop.Count;
+        _isCorner.Clear();
+        var min = loop[0];
+        var max = loop[0];
+        foreach (var point in loop)
+        {
+            _isCorner.Add(false);
+            min = Vector2.Min(min, point);
+            max = Vector2.Max(max, point);
+        }
+
+        // The point farthest from any place is always a corner
+        var start = 0;
+        var largestDistance = -1f;
+        for (var index = 0; index < count; index++)
+        {
+            var distance = Vector2.DistanceSquared(loop[index], min);
+            if (distance <= largestDistance)
+                continue;
+
+            largestDistance = distance;
+            start = index;
+        }
+
+        // Large shapes need more room for rounding errors
+        var tolerance = MathF.Max(_straightTolerance, Vector2.Distance(min, max) * 1e-6f);
+        var cornerCount = 1;
+        _isCorner[start] = true;
+        var corner = 0;
+        for (var step = 2; step <= count; step++)
+        {
+            if (AreOnEdge(loop, start, corner, step, tolerance))
+                continue;
+
+            corner = step - 1;
+            _isCorner[(start + corner) % count] = true;
+            cornerCount++;
+        }
+
+        return cornerCount >= 3 && cornerCount < count;
+    }
+
+    /** True when the points between two steps lie on the line connecting these, in order. */
+    private static bool AreOnEdge(List<Vector2> loop, int start, int firstStep, int lastStep, float tolerance)
+    {
+        var from = loop[(start + firstStep) % loop.Count];
+        var edge = loop[(start + lastStep) % loop.Count] - from;
+        var length = edge.Length();
+        if (length <= tolerance)
+            return false;
+
+        var direction = edge / length;
+        var previous = 0f;
+        for (var step = firstStep + 1; step < lastStep; step++)
+        {
+            var offset = loop[(start + step) % loop.Count] - from;
+            var along = Vector2.Dot(offset, direction);
+            var across = direction.X * offset.Y - direction.Y * offset.X;
+            if (MathF.Abs(across) > tolerance || along < previous - tolerance || along > length + tolerance)
+                return false;
+
+            previous = MathF.Max(previous, along);
+        }
+
+        return true;
     }
 
     private static Vector3 GetCentroid(List<Vector2> loop)
@@ -530,6 +618,9 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
     private static readonly string[] HandleNames = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut];
 
+    /** Far below what flattening leaves between the points of an arc, so round shapes keep all of them. */
+    private const float StraightToleranceShare = 0.01f;
+
     private readonly Geometry _output = new();
     private readonly GeometryCurvePassThrough _passThrough = new();
     private readonly GeometryAttributeStencil _partStencil = new();
@@ -546,6 +637,12 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
     private readonly GeometryCurveSamples _samples = new();
     private readonly List<int> _scratchSamples = [];
     private readonly List<int> _pointSamples = [];
+
+    /** The first point of each outline, even if that isn't in the result: it defines the primitive attributes. */
+    private readonly List<int> _outlineSamples = [];
+    private readonly List<bool> _isCorner = [];
+    private bool _removeStraightPoints;
+    private float _straightTolerance;
     private readonly List<object> _boxedSamples = [];
     private CombineCallback? _combineSamples;
     private readonly List<bool> _isOuter = [];
@@ -568,4 +665,7 @@ internal sealed class MergeCurves : Instance<MergeCurves>, IStatusProvider
 
     [Input(Guid = "ad16ec6a-842a-44fd-9fd0-4212be66d128")]
     public readonly InputSlot<float> Tolerance = new();
+
+    [Input(Guid = "c3a7f1d4-58be-4d29-a6c0-9e2b7d41f583")]
+    public readonly InputSlot<bool> RemoveStraightPoints = new();
 }

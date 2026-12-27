@@ -8,7 +8,7 @@
       "Relevancy": "Required",
       "Position": {
         "X": 0.0,
-        "Y": 45.0
+        "Y": 0.0
       },
       "Description": "The geometry whose points get a copy each. Its polygons and curves only define the direction of the copies."
     },
@@ -17,14 +17,14 @@
       "Relevancy": "Required",
       "Position": {
         "X": 0.0,
-        "Y": 0.0
+        "Y": 45.0
       }
     },
     {
       "InputId": "5a1f7c3e-9d62-4b08-a3e5-f0b8d4c6e271"/*UseColor*/,
       "Position": {
         "X": 0.0,
-        "Y": 180.0
+        "Y": 225.0
       },
       "Description": "Gives each copy the Color attribute of its point."
     },
@@ -32,7 +32,7 @@
       "InputId": "7e3b9f52-a8c1-4d06-9b4e-d6f2a1c7e380"/*UseOrientation*/,
       "Position": {
         "X": 0.0,
-        "Y": 90.0
+        "Y": 135.0
       },
       "Description": "Rotates each copy by the Orientation attribute of its point, or along the curve or surface the point belongs to."
     },
@@ -40,9 +40,19 @@
       "InputId": "b4d8e2a7-3f19-4c65-8e0a-1c7f5b9d3a46"/*UseScale*/,
       "Position": {
         "X": 0.0,
-        "Y": 135.0
+        "Y": 180.0
       },
       "Description": "Scales each copy by the Scale attribute of its point."
+    },
+    {
+      "InputId": "e6d20b7a-4c93-4f15-8b7e-35a1c9f0d264"/*Scale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Uniform scale of each copy, on top of the Scale attribute of its point.",
+      "Min": 0.0,
+      "Max": 2.0
     }
   ],
   "SymbolChildUis": [],

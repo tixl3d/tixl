@@ -21,6 +21,10 @@
     {
       "Id": "b4d8e2a7-3f19-4c65-8e0a-1c7f5b9d3a46"/*UseScale*/,
       "DefaultValue": true
+    },
+    {
+      "Id": "e6d20b7a-4c93-4f15-8b7e-35a1c9f0d264"/*Scale*/,
+      "DefaultValue": 1.0
     }
   ],
   "Children": [],

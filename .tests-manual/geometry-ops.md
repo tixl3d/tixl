@@ -237,6 +237,7 @@ into a `[RepeatAtGeoPoints]`, connect `[ScatterPointsInVolume]` (Count 40, Size 
 - Feeding points with orientation and scale (e.g. `[RadialCPoints]`) rotates and
   scales the copies; `UseOrientation` / `UseScale` off places them axis-aligned
   at unit size.
+- `Scale` resizes all copies around their points, also with `UseScale` off.
 - Colored input points color the copies when `UseColor` is on.
 - With `[StringToCurves]` (text `O`) as Points, the cubes follow the letter's outline: X runs along it.
 - With `[CubeGeometry]` as Points and a small `[StringToCurves]` as Geometry, the text is repeated at the 8 corners as
@@ -542,6 +543,8 @@ Connect [StringToCurves] (text `TiXL`) -> [MergeCurves] -> [ExtrudeCurves] and l
 
 **Expected:**
 - Without overlaps, [MergeCurves] keeps 5 curves in 4 parts; the dot of the `i` stays in the `i`'s part.
+- With [SubdivideCurves] in front of [MergeCurves], `RemoveStraightPoints` leaves points only at corners and along
+  round shapes; turning it off brings back the points on straight edges. The outline looks the same.
 - With LetterSpacing -0.2 on [StringToCurves], the letters merge into one outline in one part, and the extrusion is
   closed (Boundary edges 0) without walls inside the overlaps.
 - Xor turns overlaps into holes; Intersect keeps only the overlapping areas.
