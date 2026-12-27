@@ -8,7 +8,7 @@ namespace T3.Editor.UiModel.Commands.Graph;
 /// <summary>
 /// Removes inputs and/or outputs from an editable operator. Removing a slot recompiles the operator
 /// (which also prunes the connections that referenced it). Undo re-adds the slots with their original
-/// ids, default values, and connections.
+/// ids, positions, default values, and connections.
 /// </summary>
 /// <remarks>
 /// Connections are captured in <see cref="Do"/> rather than the constructor: when this runs inside a
@@ -30,11 +30,18 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
         }
 
         var symbol = symbolUi.Symbol;
-        _defaults.Clear();
-        foreach (var input in symbol.InputDefinitions)
+        _inputs.Clear();
+        foreach (var id in inputIds)
         {
-            if (inputIds.Contains(input.Id) && input.DefaultValue != null)
-                _defaults.Add(input.Id, input.DefaultValue.Clone());
+            if (symbolUi.InputUis.TryGetValue(id, out var input))
+                _inputs[id] = (input.PosOnCanvas, input.InputDefinition.DefaultValue?.Clone());
+        }
+
+        _outputs.Clear();
+        foreach (var id in outputIds)
+        {
+            if (symbolUi.OutputUis.TryGetValue(id, out var output))
+                _outputs[id] = output.PosOnCanvas;
         }
 
         _removedConnections.Clear();
@@ -68,10 +75,20 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
 
         var symbol = symbolUi.Symbol;
 
-        foreach (var input in symbol.InputDefinitions)
+        foreach (var (id, state) in _inputs)
         {
-            if (_defaults.TryGetValue(input.Id, out var value))
-                input.DefaultValue = value.Clone();
+            if (!symbolUi.InputUis.TryGetValue(id, out var input))
+                continue;
+
+            input.PosOnCanvas = state.Position;
+            if (state.DefaultValue != null)
+                input.InputDefinition.DefaultValue = state.DefaultValue.Clone();
+        }
+
+        foreach (var (id, position) in _outputs)
+        {
+            if (symbolUi.OutputUis.TryGetValue(id, out var output))
+                output.PosOnCanvas = position;
         }
 
         // Replay in original order so each saved index is valid, including repeated sources.
@@ -83,7 +100,8 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
         symbolUi.FlagAsModified();
     }
 
-    private readonly Dictionary<Guid, InputValue> _defaults = [];
+    private readonly Dictionary<Guid, (Vector2 Position, InputValue? DefaultValue)> _inputs = [];
+    private readonly Dictionary<Guid, Vector2> _outputs = [];
     private readonly List<InputsAndOutputs.RemovedSlot> _removedSlots = [];
     private readonly List<ConnectionEntry> _removedConnections = [];
 

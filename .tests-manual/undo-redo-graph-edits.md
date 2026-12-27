@@ -85,7 +85,7 @@ with [RadialGradient] in the middle. Select the input or output node and press
 
 **Expected:**
 - The node and its cable(s) disappear on delete.
-- `Ctrl+Z` restores the node and all its cables. On [BlendImages], [RadialGradient] stays in the middle.
+- `Ctrl+Z` restores the node at its original position with all its cables. On [BlendImages], [RadialGradient] stays in the middle.
 - The restored input keeps the value it had before.
 - `Ctrl+Y` removes it again.
 
