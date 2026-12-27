@@ -158,6 +158,11 @@ public sealed class MultiInputConnectionTests
         graph.AddConnection(bridge);
         Assert.Equal(expected, live.Result.GetValue(null!));
 
+        // Rebuild with the bridge still connected. Removing it once must clear the output.
+        graph.AddChild(node, Guid.NewGuid());
+        graph.ReconnectAll();
+        Assert.Equal(expected, live.Result.GetValue(null!));
+
         sourceSlot.Value = 89;
         child.IsDisabled = false;
         if (bypassed)
@@ -166,40 +171,5 @@ public sealed class MultiInputConnectionTests
         Assert.Equal(89, live.Result.GetValue(null!));
         graph.RemoveConnection(bridge);
         Assert.False(live.Result.HasInputConnections);
-    }
-
-    [Fact]
-    public void RebuildingCompositionPreservesOutputModesAndLeavesOnlyOneWireToRemove()
-    {
-        using var package = new Package();
-        using var node = package.CreateSymbol<Node>();
-        using var effect = package.CreateSymbol<Effect>();
-        using var host = package.CreateSymbol<Host>();
-        var source = effect.AddChild(node, Guid.NewGuid());
-        var wire = new Symbol.Connection(source.Id, node.OutputDefinitions.Single().Id, Guid.Empty, effect.OutputDefinitions.Single().Id);
-        effect.AddConnection(wire);
-        var child = host.AddChild(effect, Guid.NewGuid());
-        Assert.True(host.TryGetParentlessInstance(out var parent));
-        var live = (Effect)parent.Children[child.Id];
-        var result = live.Result;
-        ((Node)live.Children[source.Id]).Result.Value = 42;
-        live.Source.SetTypedInputValue(7);
-
-        child.IsDisabled = true;
-        effect.AddChild(node, Guid.NewGuid());
-        effect.ReconnectAll();
-        Assert.Equal(0, result.GetValue(null!));
-        child.IsDisabled = false;
-        Assert.Equal(42, result.GetValue(null!));
-
-        child.IsBypassed = true;
-        effect.AddChild(node, Guid.NewGuid());
-        effect.ReconnectAll();
-        Assert.Equal(7, result.GetValue(null!));
-        child.IsBypassed = false;
-        Assert.Equal(42, result.GetValue(null!));
-
-        effect.RemoveConnection(wire);
-        Assert.False(result.HasInputConnections);
     }
 }
