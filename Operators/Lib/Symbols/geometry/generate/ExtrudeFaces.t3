@@ -7,31 +7,6 @@
       "DefaultValue": 0.2
     },
     {
-      "Id": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*MappingCurve*/,
-      "DefaultValue": {
-        "Curve": {
-          "PreCurve": "Constant",
-          "PostCurve": "Constant",
-          "Keys": [
-            {
-              "Time": 0.0,
-              "Value": 1.0,
-              "InInterpolation": "Smooth",
-              "OutInterpolation": "Smooth",
-              "OutTangentAngle": 3.141592653589793
-            },
-            {
-              "Time": 1.0,
-              "Value": 1.0,
-              "InInterpolation": "Smooth",
-              "OutInterpolation": "Smooth",
-              "OutTangentAngle": -3.141592653589793
-            }
-          ]
-        }
-      }
-    },
-    {
       "Id": "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5"/*NormalThreshold*/,
       "DefaultValue": 0.0
     },
@@ -65,6 +40,31 @@
     {
       "Id": "cb2d2b98-f070-4817-af43-1b8174267153"/*SourceCap*/,
       "DefaultValue": true
+    },
+    {
+      "Id": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*MappingCurve*/,
+      "DefaultValue": {
+        "Curve": {
+          "PreCurve": "Constant",
+          "PostCurve": "Constant",
+          "Keys": [
+            {
+              "Time": 0.0,
+              "Value": 1.0,
+              "InInterpolation": "Smooth",
+              "OutInterpolation": "Smooth",
+              "OutTangentAngle": 3.141592653589793
+            },
+            {
+              "Time": 1.0,
+              "Value": 1.0,
+              "InInterpolation": "Smooth",
+              "OutInterpolation": "Smooth",
+              "OutTangentAngle": -3.141592653589793
+            }
+          ]
+        }
+      }
     }
   ],
   "Children": [],
