@@ -38,7 +38,7 @@ The following is a list of the **default keyboard** short-cuts. With v4.0.4 you 
 | Select to Left / Right    | Left / Right (focus)                                 |
 | Duplicate                 | Ctrl + D (focus)                                     |
 | Duplicate with Connections| Ctrl + Shift + D (focus)                             |
-| Delete Selection          | Delete or Backspace (focus)                          |
+| Delete Selection          | Delete or Backspace (focus), reconnects compatible operators |
 | Delete and Disconnect     | Ctrl + Delete or Ctrl + Backspace (focus)            |
 | Copy to Clipboard         | Ctrl + C (focus)                                     |
 | Paste from Clipboard      | Ctrl + V (focus)                                     |
@@ -56,8 +56,6 @@ The following is a list of the **default keyboard** short-cuts. With v4.0.4 you 
 | Clear Background Image    | Ctrl + Shift + P (focus) or use the Clear BG button  |
 | Add Route Point           | Alt + Click on a connection line, see [Routing connections](RoutingConnections.md) |
 | Remove Route Point        | Alt + Click on a route point                         |
-
-Press `Delete` to remove an operator and reconnect its neighbors if the types match. On a multi-input, the connection keeps its place in the list. Use `Ctrl+Delete` to remove the operator and its connections instead.
 
 ### Playback and Timeline
 
