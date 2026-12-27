@@ -630,7 +630,9 @@ output. Look at the Stats while changing the parameters.
 - The cube becomes a 3D cross: each side forms one arm with walls only around it, and its caps keep the 2x2 grid.
 - `Mode` at `Individual` gives every quad its own arm.
 - The arms connect to one closed surface: Boundary edges is 0. With `StartCap` on, every arm is a closed solid of its
-  own. With `EndCap` off the tips are open. `Depth` 0 returns the cube.
+  own. With `EndCap` off the tips are open.
+- At `Depth` 0 it looks like the cube, but the numbers of points and polygons are the same as with a depth.
+  `SkipZeroDepth` returns the plain cube. A negative `Depth` pushes the sides in.
 - Back at `KeepTogether`, `NormalThreshold` 90 keeps the whole cube together, so it grows evenly and has no arms.
 - [StringToCurves] (text `B8@`) -> [ExtrudeCurves] -> [ExtrudeFaces]: Boundary and non-manifold edges are 0 with both
   `Caps` types, and the holes stay open.
@@ -665,12 +667,23 @@ with [ExtrudeFaces] and with [FillCurves].
 ## Step: Shape extruded faces
 
 **Action:**
-Set `Segments` of [ExtrudeFaces] to 12, `TwistAngle` to 90 and `Scale` to a curve from 1 to 0. Then reset both and drag
+Set `Segments` of [ExtrudeFaces] to 12, `TwistAngle` to 90 and `ScaleCurve` to a curve from 1 to 0. Then reset both and drag
 `Distribution`.
 
 **Expected:**
 - The arms twist around their centers and end in a point. Boundary edges stay 0.
 - `Distribution` moves the rings towards one end; the overall shape stays the same.
+
+## Step: Inset faces with an even border
+
+**Action:**
+Connect [CubeGeometry] (Size 2, 1, 1) -> [ExtrudeFaces] (Depth 0, Scale 0.6) -> [GeometryToMesh] -> [DrawMesh]. Switch
+`ScaleMode` between `Uniform` and `EvenBorder`, then set `Scale` to 0 and `Depth` to 0.3.
+
+**Expected:**
+- `Uniform` makes the border of the long sides wider at their short ends. With `EvenBorder` it has the same width all around.
+- With `EvenBorder` and `Scale` 0 the long sides end in a ridge like a roof, and the square sides in a point.
+- Boundary edges stay 0, also with `Segments` 3 and more segments on the [CubeGeometry].
 
 ## Step: Attributes of extruded faces
 

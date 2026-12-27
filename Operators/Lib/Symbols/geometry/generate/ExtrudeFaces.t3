@@ -11,6 +11,10 @@
       "DefaultValue": 0.0
     },
     {
+      "Id": "1b6d94e2-7a3c-4f58-b0c9-5e82d1f7a463"/*Scale*/,
+      "DefaultValue": 1.0
+    },
+    {
       "Id": "21db3864-f5b2-4b68-94c9-2a585a32d54e"/*Segments*/,
       "DefaultValue": 1
     },
@@ -50,6 +54,10 @@
       }
     },
     {
+      "Id": "9c40e7b5-2d18-4e6a-8f73-a6b1c95d0e28"/*ScaleMode*/,
+      "DefaultValue": 0
+    },
+    {
       "Id": "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5"/*DepthAttribute*/,
       "DefaultValue": ""
     },
@@ -58,7 +66,7 @@
       "DefaultValue": false
     },
     {
-      "Id": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*Scale*/,
+      "Id": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*ScaleCurve*/,
       "DefaultValue": {
         "Curve": {
           "PreCurve": "Constant",
@@ -81,6 +89,10 @@
           ]
         }
       }
+    },
+    {
+      "Id": "e3a75c16-48f9-4d02-9b6e-17c0f28ad54b"/*SkipZeroDepth*/,
+      "DefaultValue": false
     }
   ],
   "Children": [],

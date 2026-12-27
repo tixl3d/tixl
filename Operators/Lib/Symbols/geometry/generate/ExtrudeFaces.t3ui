@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "64b69f74-aeb3-4775-8fa7-8e676f50a898"/*ExtrudeFaces*/,
-  "Description": "Extrudes the polygons of a Geometry along their normals, so a [CubeGeometry] becomes a 3D cross.\n\nBy default, neighboring faces in the same plane are extruded together, with walls only around them. Raise NormalThreshold to also keep bent surfaces together, or set Mode to Individual to extrude every face on its own. Neighboring extrusions connect to one surface; with StartCap, each one is a closed solid instead. Scale and TwistAngle shape the extrusions, DepthAttribute varies their Depth, and PositionAttribute stores the position along the extrusion for later operators.\n\nCurves in the input stay as they are; use [ExtrudeCurves] for them. Faces and walls keep the attributes of the face they come from, and the primitive attribute IsSide marks the walls.\n\nAKA: extrude faces, extrude polygons, region extrude, inflate, shell, spikes, 3D cross",
+  "Description": "Extrudes the polygons of a Geometry along their normals, so a [CubeGeometry] becomes a 3D cross.\n\nBy default, neighboring faces in the same plane are extruded together, with walls only around them. Raise NormalThreshold to also keep bent surfaces together, or set Mode to Individual to extrude every face on its own. Neighboring extrusions connect to one surface; with StartCap, each one is a closed solid instead. Scale, ScaleCurve and TwistAngle shape the extrusions, DepthAttribute varies their Depth, and PositionAttribute stores the position along the extrusion for later operators.\n\nCurves in the input stay as they are; use [ExtrudeCurves] for them. Faces and walls keep the attributes of the face they come from, and the primitive attribute IsSide marks the walls.\n\nAKA: extrude faces, inset faces, extrude polygons, region extrude, inflate, shell, spikes, 3D cross",
   "SymbolTags": "192",
   "InputUis": [
     {
@@ -10,7 +10,7 @@
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "How far the faces move along their normals. 0 returns the faces unchanged."
+      "Description": "How far the faces move along their normals. Negative values push them in. With 0 they stay in place but keep their walls and segments, so Scale insets them; SkipZeroDepth leaves them unchanged instead."
     },
     {
       "InputId": "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5"/*NormalThreshold*/,
@@ -25,13 +25,25 @@
       "ClampMax": true
     },
     {
+      "InputId": "1b6d94e2-7a3c-4f58-b0c9-5e82d1f7a463"/*Scale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 75.0
+      },
+      "Description": "Size of the faces at the end of the extrusion: 0.5 shrinks them to half, 0 closes them to a point, and values above 1 widen them. With Depth 0 this insets the faces. ScaleCurve multiplies it.",
+      "Min": 0.0,
+      "Max": 2.0,
+      "Scale": 0.0,
+      "ClampMin": true
+    },
+    {
       "InputId": "21db3864-f5b2-4b68-94c9-2a585a32d54e"/*Segments*/,
       "Position": {
         "X": 0.0,
         "Y": 225.0
       },
       "GroupTitle": "Segments",
-      "Description": "Number of segments along the extrusion, for Scale, TwistAngle or deforming it later.",
+      "Description": "Number of segments along the extrusion, for ScaleCurve, TwistAngle or deforming it later.",
       "Min": 1,
       "ClampMin": true
     },
@@ -113,12 +125,21 @@
       "UseVec2Control": "GainAndBias"
     },
     {
+      "InputId": "9c40e7b5-2d18-4e6a-8f73-a6b1c95d0e28"/*ScaleMode*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 80.0
+      },
+      "Description": "Uniform: scales around the center of each face or group, so long shapes get a wider border at their short ends. EvenBorder: moves the border by the same distance everywhere, like a bevel. Scale 0 then closes the narrowest part, so a rectangle ends in a ridge like a roof. Groups without a border, such as a whole cube, always scale uniformly.",
+      "AddPadding": "True"
+    },
+    {
       "InputId": "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5"/*DepthAttribute*/,
       "Position": {
         "X": 0.0,
         "Y": 60.0
       },
-      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [CustomAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less stay as they are.",
+      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [CustomAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less are not moved.",
       "Usage": "CustomDropdown"
     },
     {
@@ -131,14 +152,22 @@
       "Description": "Closes each extrusion at the original faces, so it is a solid of its own. When off, neighboring extrusions and unselected faces connect to one surface. Turn it on to close flat inputs, such as a [QuadGeometry]."
     },
     {
-      "InputId": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*Scale*/,
+      "InputId": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*ScaleCurve*/,
       "Position": {
         "X": 0.0,
         "Y": 90.0
       },
-      "Description": "Size of the cross-section along the extrusion, from 0 at the original faces to 1 at the end. A curve from 1 to 0 makes pyramids. Curved shapes need more Segments.",
+      "Description": "Size of the cross-section along the extrusion, from 0 at the original faces to 1 at the end, multiplied with Scale. It follows ScaleMode too, so a rounded curve with EvenBorder makes a rounded bevel. Curved shapes need more Segments.",
       "AddPadding": "True",
       "Range": "NormalizedXY"
+    },
+    {
+      "InputId": "e3a75c16-48f9-4d02-9b6e-17c0f28ad54b"/*SkipZeroDepth*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 420.0
+      },
+      "Description": "Leaves faces with a depth of 0 as they are, without walls or segments, e.g. where DepthAttribute is 0. When off, every face gets the same walls and segments for any Depth, so the number of points stays constant while Depth is animated."
     }
   ],
   "SymbolChildUis": [],

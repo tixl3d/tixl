@@ -14,9 +14,13 @@ namespace Lib.Utils;
 /// </summary>
 internal sealed class GeometryExtrusionBuilder
 {
-    /// <param name="ScaleCurve">Size of the cross-section, from 0 at the source faces to 1 at the end.</param>
+    /// <param name="EndScale">Size of the cross-section at the end.</param>
+    /// <param name="ScaleCurve">Multiplies the size, from 0 at the source faces to 1 at the end.</param>
+    /// <param name="UseEvenBorder">Moves the border by the same distance everywhere instead of scaling around the center.</param>
     /// <param name="Twist">Rotation of the end around the group's normal, in radians.</param>
-    public readonly record struct Options(int Segments, Vector2 Distribution, Curve? ScaleCurve, float Twist, bool StartCap, bool EndCap, bool Sides);
+    /// <param name="SkipZeroDepth">Copies groups without a depth instead of giving them walls without a height.</param>
+    public readonly record struct Options(int Segments, Vector2 Distribution, float EndScale, Curve? ScaleCurve, bool UseEvenBorder, float Twist,
+                                          bool SkipZeroDepth, bool StartCap, bool EndCap, bool Sides);
 
     public Geometry Output => _output;
     public int PrimitiveCount => _faceOffsets.Count - 1;
@@ -90,37 +94,67 @@ internal sealed class GeometryExtrusionBuilder
     }
 
     /// <param name="faceNormals">Normalized normals of all source primitives.</param>
+    /// <param name="depth">A negative depth pushes the faces in.</param>
     public void AddGroup(List<int> faces, Vector3[] faceNormals, float depth)
     {
-        var isFlat = depth <= MinDepth;
-        _depth = isFlat ? 0 : depth;
+        var isSkipped = _options.SkipZeroDepth && MathF.Abs(depth) <= MinDepth;
+        _depth = isSkipped ? 0 : depth;
         CollectGroup(faces, faceNormals);
         ClearRings();
 
-        var lastRing = _ringHeights.Count - 1;
-        if (isFlat)
+        if (isSkipped)
         {
-            // Without a depth both caps are the source faces, which must not leave a hole
+            // Both caps would be the source faces, which must not leave a hole
             if (_options.StartCap || _options.EndCap)
                 AddCap(faces, faceNormals, ring: 0, reverse: false);
         }
         else
         {
+            CollectEvenBorder(faces);
+
+            // Pushed in, a closed solid lies behind its faces
+            var isInverted = _options.StartCap && _depth < 0;
             if (_options.StartCap)
-                AddCap(faces, faceNormals, ring: 0, reverse: true);
+                AddCap(faces, faceNormals, ring: 0, reverse: !isInverted);
 
             if (_options.EndCap)
-                AddCap(faces, faceNormals, lastRing, reverse: false);
+                AddCap(faces, faceNormals, _ringHeights.Count - 1, reverse: isInverted);
 
             if (_options.Sides)
-                AddWalls(faces, faceNormals);
+                AddWalls(faces, faceNormals, isInverted);
         }
 
         EndGroup();
     }
 
+    /// <summary>Positions of all rings with an even border, if that is wanted and the group has a border.</summary>
+    private void CollectEvenBorder(List<int> faces)
+    {
+        if (!_options.UseEvenBorder || !_hasScaledRings)
+            return;
+
+        _groupPositions.Clear();
+        foreach (var point in _groupPoints)
+            _groupPositions.Add(_source.Positions[point]);
+
+        _borderEdges.Clear();
+        foreach (var face in faces)
+        {
+            var start = _source.PrimitiveVertexOffsets[face];
+            var end = _source.PrimitiveVertexOffsets[face + 1];
+            for (var corner = start; corner < end; corner++)
+            {
+                if (_edgeUses[_edges.CornerEdgeIndices[corner]] == 1)
+                    _borderEdges.Add((_localPoints[_source.VertexPoints[corner]], _localPoints[_source.VertexPoints[corner + 1 == end ? start : corner + 1]]));
+            }
+        }
+
+        _hasEvenBorder = _borderInset.TryCompute(_groupPositions, _borderEdges, _center, _axis, _ringScales, _evenBorderPositions, _evenBorderMergedPoints);
+    }
+
     private void ClearRings()
     {
+        _hasEvenBorder = false;
         _ringPoints.Clear();
         for (var index = 0; index < _groupPoints.Count * _ringHeights.Count; index++)
             _ringPoints.Add(-1);
@@ -177,9 +211,18 @@ internal sealed class GeometryExtrusionBuilder
 
         _ringHeights.Add(1);
         _ringScales.Clear();
+        _hasScaledRings = false;
         var curve = _options.ScaleCurve;
         foreach (var height in _ringHeights)
-            _ringScales.Add(curve != null && curve.Table.Count > 0 ? MathF.Max((float)curve.GetSampledValue(height), 0) : 1);
+        {
+            var scale = MathUtils.Lerp(1, _options.EndScale, height);
+            if (curve != null && curve.Table.Count > 0)
+                scale *= (float)curve.GetSampledValue(height);
+
+            scale = MathF.Max(scale, 0);
+            _ringScales.Add(scale);
+            _hasScaledRings |= scale != 1;
+        }
     }
 
     /// <summary>Points, edge uses, center and directions of a group.</summary>
@@ -292,7 +335,7 @@ internal sealed class GeometryExtrusionBuilder
     /// <summary>Whether a single face uses an edge twice, which connects a hole to its outline.</summary>
     private bool IsSlit(int edge) => _edges.Edges[edge].Face1 < 0 && _edgeUses[edge] > 1;
 
-    private void AddWalls(List<int> faces, Vector3[] faceNormals)
+    private void AddWalls(List<int> faces, Vector3[] faceNormals, bool isInverted)
     {
         var vertexPoints = _source.VertexPoints;
         foreach (var face in faces)
@@ -307,15 +350,24 @@ internal sealed class GeometryExtrusionBuilder
                 var nextCorner = corner + 1 == end ? start : corner + 1;
                 var from = _localPoints[vertexPoints[corner]];
                 var to = _localPoints[vertexPoints[nextCorner]];
+
+                // Walls without a height face where they would with one
+                var outward = Vector3.Cross(_source.Positions[vertexPoints[nextCorner]] - _source.Positions[vertexPoints[corner]], faceNormals[face]);
+                var fallbackNormal = outward.LengthSquared() > 1e-24f ? Vector3.Normalize(outward) : faceNormals[face];
+                if (_depth < 0 && !isInverted)
+                    fallbackNormal = -fallbackNormal;
+
                 for (var ring = 0; ring < _ringHeights.Count - 1; ring++)
                 {
                     // The face lies on the left of its edges and the rings rise along its normal, so this faces outwards
+                    var lowerRing = isInverted ? ring + 1 : ring;
+                    var upperRing = isInverted ? ring : ring + 1;
                     BeginFace();
-                    AddFaceCorner(GetRingPoint(ring, from), corner);
-                    AddFaceCorner(GetRingPoint(ring, to), nextCorner);
-                    AddFaceCorner(GetRingPoint(ring + 1, to), nextCorner);
-                    AddFaceCorner(GetRingPoint(ring + 1, from), corner);
-                    TryEndFace(face, faceNormals[face], isSide: true);
+                    AddFaceCorner(GetRingPoint(lowerRing, from), corner);
+                    AddFaceCorner(GetRingPoint(lowerRing, to), nextCorner);
+                    AddFaceCorner(GetRingPoint(upperRing, to), nextCorner);
+                    AddFaceCorner(GetRingPoint(upperRing, from), corner);
+                    TryEndFace(face, fallbackNormal, isSide: true);
                 }
             }
         }
@@ -328,8 +380,12 @@ internal sealed class GeometryExtrusionBuilder
         if (_ringPoints[slot] >= 0)
             return _ringPoints[slot];
 
+        // Corners meet where a short side has shrunk to nothing
+        if (_hasEvenBorder && _evenBorderMergedPoints[slot] != local)
+            return _ringPoints[slot] = GetRingPoint(ring, _evenBorderMergedPoints[slot]);
+
         var scale = _isUnchanged ? 1 : _ringScales[ring];
-        var isCollapsed = scale <= 0;
+        var isCollapsed = scale <= 0 && !_hasEvenBorder;
         int point;
         if (isCollapsed && _collapsedPoints[ring] >= 0)
         {
@@ -344,7 +400,7 @@ internal sealed class GeometryExtrusionBuilder
                 point = _positions.Count;
                 _positions.Add(position);
                 _pointSources.Add(_groupPoints[local]);
-                _pointHeights.Add(_depth > 0 ? _ringHeights[ring] : 0);
+                _pointHeights.Add(_ringHeights[ring]);
                 if (sharesPoints)
                     _sharedSourcePoints[position] = point;
             }
@@ -366,7 +422,7 @@ internal sealed class GeometryExtrusionBuilder
         // Unchanged points keep their exact position, so neighboring extrusions can share them
         if (scale != 1)
         {
-            position = _center + (position - _center) * scale;
+            position = _hasEvenBorder ? _evenBorderPositions[ring * _groupPoints.Count + local] : _center + (position - _center) * scale;
             direction = Vector3.Lerp(_axis, direction, MathF.Min(scale, 1));
         }
 
@@ -489,6 +545,15 @@ internal sealed class GeometryExtrusionBuilder
     private readonly Dictionary<int, int> _edgeUses = [];
     private readonly List<int> _ringPoints = [];
     private readonly List<int> _collapsedPoints = [];
+    private readonly GeometryBorderInset _borderInset = new();
+    private readonly List<Vector3> _groupPositions = [];
+    private readonly List<(int From, int To)> _borderEdges = [];
+    private bool _hasEvenBorder;
+
+    /** Per ring and group point. */
+    private readonly List<Vector3> _evenBorderPositions = [];
+
+    private readonly List<int> _evenBorderMergedPoints = [];
     private int _faceStart;
 
     /** Per source point: its index in the current group, or -1. */
@@ -496,6 +561,7 @@ internal sealed class GeometryExtrusionBuilder
 
     private readonly List<float> _ringHeights = [];
     private readonly List<float> _ringScales = [];
+    private bool _hasScaledRings;
     private readonly Dictionary<Vector3, int> _sharedSourcePoints = [];
 
     private readonly List<Vector3> _positions = [];
