@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "351c58d2-bb46-415d-871c-ae1c3db97444"/*SurfaceGeometry*/,
+  "Id": "351c58d2-bb46-415d-871c-ae1c3db97444"/*OutputSurfaceGeometry*/,
   "Inputs": [
     {
       "Id": "51069c93-bbfa-46c4-a98a-e4b2503060a2"/*Surface*/,
