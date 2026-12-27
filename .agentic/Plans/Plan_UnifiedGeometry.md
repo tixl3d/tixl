@@ -224,7 +224,7 @@ message must name what was expected.
   Catmull-Clark. Parts keep their ranges and curves pass through unchanged.
 - **Attribute name inputs** (done 2026-11-21): selection, attribute and name inputs of TransformGeometry,
   CustomGeometryAttribute, AttributeFromField and ColorGeometry are type-ahead dropdowns of the input's attributes (`Lib/Utils/GeometryAttributeChoices`).
-  An empty selection shows as `<Auto: Selection>` or `<Auto: All>`; the reserved value `<All>` (or a plain `All` stored earlier) ignores any selection.
+  An empty selection shows as `<Auto: Selection>` or `<Auto>` (affects everything), in the field and in its list; the reserved value `<All>` (or a plain `All` stored earlier) ignores any selection.
   Still to do: SelectGeometry's Name and the remaining ops with attribute names.
 - **Snippet attributes** (done 2026-11-21): snippets of `SelectGeometry` and `CustomGeometryAttribute` read `@Name`
   through `Lib/Utils/GeometrySnippetAttributes`: typed array fields of the generated class, same domain passed through,

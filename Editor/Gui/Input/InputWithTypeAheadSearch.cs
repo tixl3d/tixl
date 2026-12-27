@@ -120,8 +120,16 @@ internal static class InputWithTypeAheadSearch
         {
             _activeInputId = inputId;
 
+            if (justOpened || filterInputChanged)
+            {
+                // Reset the list selection when typing: a stale index would hijack Return
+                // and prevent committing names that aren't defined in the list yet.
+                _selectedResultIndex = -1;
+                FilterItems(items, searchString, justOpened, ref _lastTypeAheadResults);
+            }
+
             var listArea = ImGuiUtils.PlaceDropDownList(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(),
-                                                        new Vector2(450, 300) * T3Ui.UiScaleFactor);
+                                                        new Vector2(450 * T3Ui.UiScaleFactor, GetListHeight(_lastTypeAheadResults.Count)));
             if (ImGui.IsItemFocused() && ImGui.IsKeyPressed(Key.Return.ToImGuiKey()))
             {
                 wasSelected = true;
@@ -140,14 +148,6 @@ internal static class InputWithTypeAheadSearch
             {
                 //_lastTypeAheadResults.Clear();
                 ImGui.PushStyleColor(ImGuiCol.ButtonHovered, UiColors.Gray.Rgba);
-                
-                if(justOpened || filterInputChanged)
-                {
-                    // Reset the list selection when typing: a stale index would hijack Return
-                    // and prevent committing names that aren't defined in the list yet.
-                    _selectedResultIndex = -1;
-                    FilterItems(items, searchString, ref _lastTypeAheadResults);
-                }
                 
                 var index = 0;
                 //var lastProjectGroup = string.Empty;
@@ -195,7 +195,7 @@ internal static class InputWithTypeAheadSearch
                         selected = item;
                     }
                     
-                    if (++index > 100)
+                    if (++index >= MaxShownItems)
                         break;
                 }
                 
@@ -223,12 +223,23 @@ internal static class InputWithTypeAheadSearch
         return wasSelected;
     }
     
-    private static void FilterItems(IEnumerable<string?> allItems, string filter, ref List<string> filteredItems)
+    /** Fits the rows, so a short list doesn't open a mostly empty popup. */
+    private static float GetListHeight(int itemCount)
+    {
+        var style = ImGui.GetStyle();
+        var rowCount = Math.Clamp(itemCount, 1, MaxShownItems);
+        var contentHeight = rowCount * ImGui.GetTextLineHeightWithSpacing() + 2 * style.WindowPadding.Y;
+        return MathF.Min(MathF.Ceiling(contentHeight), 300 * T3Ui.UiScaleFactor);
+    }
+
+    private static void FilterItems(IEnumerable<string?> allItems, string filter, bool isOpening, ref List<string> filteredItems)
     {
         filteredItems.Clear();
         
         List<string> allValidItems = allItems.Where(i => i != null).ToList()!;
-        if (string.IsNullOrWhiteSpace(filter))
+        // Opening on an existing choice offers the alternatives, not just the items that contain its name
+        var opensOnListItem = isOpening && allValidItems.Count <= MaxShownItems && allValidItems.Contains(filter);
+        if (opensOnListItem || string.IsNullOrWhiteSpace(filter))
         {
             filteredItems.AddRange(allValidItems);
             return;
@@ -269,6 +280,7 @@ internal static class InputWithTypeAheadSearch
 
     private sealed record ResultWithRelevancy(string Word, float Relevancy);
 
+    private const int MaxShownItems = 100;
     private static List<string> _lastTypeAheadResults = [];
     private static int _selectedResultIndex;
     private static uint _activeInputId;

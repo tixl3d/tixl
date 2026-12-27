@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "d7e8318c-b5d2-4ca1-b228-bb70d6add820"/*ColorFromField*/,
-  "Description": "Writes a vertex Color attribute by sampling a ScalarField at each vertex position, remapping from ValueRange and blending ColorA to ColorB.\n\nNote: the built-in mesh shaders don't display vertex colors yet.",
+  "Description": "Writes a vertex Color attribute by sampling a ScalarField at each vertex position, remapping from ValueRange and blending ColorA to ColorB.",
   "InputUis": [
     {
       "InputId": "3f412276-cbc9-4b0d-a5a5-5a02ef1ac230"/*ColorB*/,
@@ -41,6 +41,15 @@
         "X": 0.0,
         "Y": 90.0
       }
+    },
+    {
+      "InputId": "c81f4d26-3ab7-45e9-8d60-7f92e1a5c34b"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Name of a float selection attribute whose weight blends the new color over the old one. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise colors everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
     }
   ],
   "SymbolChildUis": [],

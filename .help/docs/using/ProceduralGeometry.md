@@ -68,7 +68,7 @@ Fields describe a value that varies through space. Build one, optionally reshape
 
 [DisplaceGeometry] moves each point along its normal by the field value times **Amount**. Displacement needs enough points to show detail — a plain cube only has eight corners, so subdivide or bevel first.
 
-[ColorFromField] writes a color attribute from a field. [DrawMesh] multiplies it with the material color.
+[ColorFromField] writes a color attribute from a field. Both can be limited with a selection, see [Attributes and domains](#attributes-and-domains). [DrawMesh] multiplies it with the material color.
 
 ## Attributes and domains
 
@@ -84,6 +84,8 @@ An **attribute** is a named value stored for every element of one **domain**: po
 [ColorGeometry], [ColorFacesFromAttribute] and [FilterGeometry] show a tip when they converted the attribute. Edge attributes can't be converted, and points without any primitive get 0.
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
+
+**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face from 0.5 on.
 
 **Converting one permanently.** Use [CustomGeometryAttribute]: set **Domain** to where the values should go, **Name** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
 
@@ -117,7 +119,7 @@ Many operators produce geometry with several parts: one per glyph, OBJ group or 
 ```
 
 - [ScatterPointsInVolume] places a fixed number of points inside a box or a closed geometry. The same **Seed** always gives the same points.
-- [VoronoiFracture] cuts the geometry into one cell per seed point. Cut faces are marked, so they can be styled separately from the outer surface.
+- [VoronoiFracture] cuts the geometry into one cell per seed point. Cut faces are marked with the attribute `IsCut`; pick it as **Selection** in a later operator to style them separately from the outer surface.
 
 **How VoronoiFracture works**
 

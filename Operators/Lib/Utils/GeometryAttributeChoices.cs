@@ -23,7 +23,7 @@ internal static class GeometryAttributeChoices
         return string.Equals(trimmed, All, StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, LegacyAll, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Shows what an empty selection input resolves to, so the default is visible and can be changed.</summary>
+    /// <summary>Shows whether an empty selection input picks up a flowing Selection. The list offers the same text, so the shown value is one of its entries.</summary>
     public static string GetSelectionDisplayValue(string? value, Geometry? lastSource)
     {
         if (!string.IsNullOrWhiteSpace(value))
@@ -31,12 +31,12 @@ internal static class GeometryAttributeChoices
 
         return lastSource != null && HasFloatAttribute(lastSource, GeometryAttributeNames.Selection)
                    ? "<Auto: Selection>"
-                   : "<Auto: All>";
+                   : Auto;
     }
 
     public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource)
     {
-        yield return Auto;
+        yield return GetSelectionDisplayValue(null, lastSource);
         yield return All;
         foreach (var name in GetAttributeNames(lastSource, null, floatsOnly: true))
             yield return name;

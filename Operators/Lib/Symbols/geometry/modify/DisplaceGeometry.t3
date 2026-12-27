@@ -3,6 +3,10 @@
   "Id": "155cdda5-b4f0-4a9b-8ee5-fc4047bb7751"/*DisplaceGeometry*/,
   "Inputs": [
     {
+      "Id": "5b0e7a93-6c1d-4f28-9e4a-d1837c52b6f0"/*Selection*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "a235cfd2-f2bd-4a0a-91e1-0cbcce9e2961"/*Geometry*/,
       "DefaultValue": null
     },

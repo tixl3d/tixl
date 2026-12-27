@@ -7,6 +7,10 @@
       "DefaultValue": 0
     },
     {
+      "Id": "2d7c5f1b-e834-4b96-a7d2-08f6b39c4ea1"/*Selection*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "9d3b6e58-1c47-4fa2-b8e0-73a5c9d2f614"/*Geometry*/,
       "DefaultValue": null
     },
@@ -19,10 +23,6 @@
       "DefaultValue": {
         "Values": []
       }
-    },
-    {
-      "Id": "f5b29a64-08d7-4e1c-a3f9-6c0b4d8e2a17"/*OnlySelected*/,
-      "DefaultValue": true
     }
   ],
   "Children": [],

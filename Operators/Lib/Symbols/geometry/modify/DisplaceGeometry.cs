@@ -1,19 +1,21 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
+using Lib.Utils;
 
 namespace Lib.geometry.modify;
 
 /// <summary>
 /// Displaces geometry points along their geometric normals by a ScalarField sampled
-/// at each point, scaled by Amount. If the input carries a Normal attribute, smooth
+/// at each point, scaled by Amount and the weight of a selection. If the input carries a Normal attribute, smooth
 /// normals are recomputed from the displaced shape; otherwise the output stays
 /// faceted like its input.
 /// </summary>
 [Guid("155cdda5-b4f0-4a9b-8ee5-fc4047bb7751")]
-internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>
+internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>, IStatusProvider, ICustomDropdownHolder
 {
     [Output(Guid = "3d41a807-3e7a-406c-aed8-7967e9712f90")]
-    public readonly Slot<Geometry> Result = new();
+    public readonly Slot<Geometry?> Result = new();
 
     public DisplaceGeometry()
     {
@@ -25,12 +27,19 @@ internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>
         var source = Geometry.GetValue(context);
         var field = Field.GetValue(context);
         var amount = Amount.GetValue(context);
+        var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
+        _lastSource = source;
+        _statusMessage = string.Empty;
 
         if (source == null || field == null || amount == 0)
         {
             Result.Value = source;
             return;
         }
+
+        _selection.Collect(source, AttributeDomain.Point, selectionName);
+        if (_selection.MissingName.Length > 0)
+            _statusMessage = $"No float attribute '{_selection.MissingName}'; nothing is displaced.";
 
         var positions = source.Positions;
         var pointCount = positions.Length;
@@ -50,7 +59,7 @@ internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>
                 direction /= length;
 
             var sample = new FieldSample(positions[i]);
-            _output.Positions[i] = positions[i] + direction * (evaluate(in sample) * amount);
+            _output.Positions[i] = positions[i] + direction * (evaluate(in sample) * amount * _selection.GetWeight(i));
         }
 
         // Topology and attributes are shared - except Normal, which displacement invalidates
@@ -126,7 +135,29 @@ internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>
         }
     }
 
+    public IStatusProvider.StatusLevel GetStatusLevel()
+    {
+        return _statusMessage.Length > 0 ? IStatusProvider.StatusLevel.Warning : IStatusProvider.StatusLevel.Success;
+    }
+
+    public string GetStatusMessage() => _statusMessage;
+
+    #region ICustomDropdownHolder - the float attributes of the last input as selections
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+
+    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
+
+    void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
+    {
+        if (inputId == Selection.Input.InputDefinition.Id && selected != null)
+            Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
+    }
+    #endregion
+
     private readonly Geometry _output = new();
+    private readonly GeometrySelection _selection = new();
+    private Geometry? _lastSource;
+    private string _statusMessage = string.Empty;
     private readonly List<GeometryAttribute> _sharedAttributes = [];
     private Vector3[] _pointNormals = [];
 
@@ -138,4 +169,7 @@ internal sealed class DisplaceGeometry : Instance<DisplaceGeometry>
 
     [Input(Guid = "efd37892-17d1-463e-a4a4-75584127b6e2")]
     public readonly InputSlot<float> Amount = new();
+
+    [Input(Guid = "5b0e7a93-6c1d-4f28-9e4a-d1837c52b6f0")]
+    public readonly InputSlot<string> Selection = new();
 }
