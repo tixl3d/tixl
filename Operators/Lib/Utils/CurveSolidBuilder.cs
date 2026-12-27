@@ -27,7 +27,7 @@ internal sealed class CurveSolidBuilder
     /// Leaves parts that already have polygons alone, e.g. extruded text whose curves were kept: filling them again would
     /// duplicate its front cap.
     /// </param>
-    public void FillFlat(Geometry curves, float tolerance, float weight, WindingRule windingRule, bool keepCurves, Geometry target,
+    public void FillFlat(Geometry curves, float tolerance, float weight, WindingRule windingRule, Geometry target,
                          bool skipPartsWithPolygons = false, float inset = 0, bool constrainedDelaunay = false)
     {
         Begin();
@@ -45,7 +45,7 @@ internal sealed class CurveSolidBuilder
                 continue;
 
             BuildPart(curves, curveViews, primitiveStart, primitiveEnd, tolerance, depth: 0, bevel: 0, bevelSegments: 1, weight,
-                      flatShading: false, smoothAngle: 40, front: true, back: false, sides: false, windingRule, keepCurves, pivot, id, seed, inset,
+                      flatShading: false, smoothAngle: 40, front: true, back: false, sides: false, windingRule, partIndex, pivot, id, seed, inset,
                       constrainedDelaunay);
         }
 
@@ -89,6 +89,9 @@ internal sealed class CurveSolidBuilder
     /// <summary>Also interpolates the vertex attributes of the curves, e.g. TexCoord of slices.</summary>
     public bool CarryVertexAttributes { get; set; }
 
+    /// <summary>Per output part: the index of its source part, 0 if the source has no parts.</summary>
+    public List<int> PartSources { get; } = [];
+
     /// <summary>Why the last build ignored <see cref="Lattice"/>, or null.</summary>
     public string? LatticeIssue { get; private set; }
 
@@ -114,9 +117,7 @@ internal sealed class CurveSolidBuilder
         _isSide.Clear();
         _isInset.Clear();
         _parts.Clear();
-        _kinds.Clear();
-        _closed.Clear();
-        _curvePointHandles.Clear();
+        PartSources.Clear();
         _ringZeroSeed.Clear();
         _innerLoops.Clear();
         _innerAlignedIds.Clear();
@@ -132,14 +133,12 @@ internal sealed class CurveSolidBuilder
         var pointCount = _positions.Count;
         var primitiveCount = _faceOffsets.Count - 1;
         var vertexCount = _corners.Count;
-        PadPolygonKinds(primitiveCount);
 
         target.Resize(pointCount, primitiveCount, vertexCount);
         _positions.CopyTo(target.Positions);
         _corners.CopyTo(target.VertexPoints);
         _faceOffsets.CopyTo(target.PrimitiveVertexOffsets);
-        _kinds.CopyTo(target.PrimitiveKind);
-        _closed.CopyTo(target.PrimitiveClosed);
+        target.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
         target.Parts = _parts.ToArray();
         target.Attributes.Clear();
 
@@ -149,19 +148,6 @@ internal sealed class CurveSolidBuilder
         _isSide.CopyTo(isSide.Values);
         var isInset = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsInset, AttributeDomain.Primitive, primitiveCount);
         _isInset.CopyTo(isInset.Values);
-
-        if (_curvePointHandles.Count > 0)
-        {
-            var handlesIn = target.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.HandleIn, AttributeDomain.Point, pointCount).Values;
-            var handlesOut = target.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.HandleOut, AttributeDomain.Point, pointCount).Values;
-            Array.Clear(handlesIn);
-            Array.Clear(handlesOut);
-            foreach (var (point, handleIn, handleOut) in _curvePointHandles)
-            {
-                handlesIn[point] = handleIn;
-                handlesOut[point] = handleOut;
-            }
-        }
 
         if (_carriesAttributes && _pointSources.Count == pointCount && _primitiveSources.Count == primitiveCount)
             CarryAttributes(source, target);
@@ -232,12 +218,6 @@ internal sealed class CurveSolidBuilder
         for (var index = 0; index < _corners.Count; index++)
             _corners[index] = _pointRemap[_corners[index]];
 
-        for (var index = 0; index < _curvePointHandles.Count; index++)
-        {
-            var (point, handleIn, handleOut) = _curvePointHandles[index];
-            _curvePointHandles[index] = (_pointRemap[point], handleIn, handleOut);
-        }
-
         if (_bridgeEdges.Count == 0)
             return;
 
@@ -251,10 +231,10 @@ internal sealed class CurveSolidBuilder
     private int[] _pointRemap = [];
 
     /// <param name="depth">Extrudes towards +Z from the curves, or towards -Z if negative. The front cap always faces +Z.</param>
-    /// <param name="selection">Selection of primitives: only selected curves become faces, the others stay curves of the part.</param>
+    /// <param name="selection">Selection of primitives: only selected curves become faces.</param>
     public void BuildPart(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance, float depth,
                           float bevel, int bevelSegments, float weight, bool flatShading, float smoothAngle, bool front, bool back, bool sides,
-                          WindingRule windingRule, bool keepCurves, Vector3 pivot, int id, int seed, float inset = 0, bool constrainedDelaunay = false,
+                          WindingRule windingRule, int partIndex, Vector3 pivot, int id, int seed, float inset = 0, bool constrainedDelaunay = false,
                           GeometrySelection? selection = null)
     {
         var partStart = _faceOffsets.Count - 1;
@@ -266,49 +246,12 @@ internal sealed class CurveSolidBuilder
         if (_carriesAttributes)
             MapToSamples(pointStart, partStart);
 
-        if (keepCurves || selection != null)
-            AppendCurves(geometry, curveViews, primitiveStart, primitiveEnd, keepCurves ? null : selection);
-
         var primitiveCount = _faceOffsets.Count - 1 - partStart;
-        if (primitiveCount > 0)
-            _parts.Add(new PrimitivePart(partStart, primitiveCount, pivot, id, seed));
-    }
+        if (primitiveCount == 0)
+            return;
 
-    /// <summary>
-    /// Copies the part's curve primitives after its polygons, with their handles; without the selected ones if there is a
-    /// <paramref name="skippedSelection"/>.
-    /// </summary>
-    private void AppendCurves(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd,
-                              GeometrySelection? skippedSelection)
-    {
-        for (var primitive = primitiveStart; primitive < primitiveEnd; primitive++)
-        {
-            if (geometry.PrimitiveKind[primitive] != PrimitiveKinds.Curve || (skippedSelection != null && skippedSelection.IsSelected(primitive)))
-                continue;
-
-            PadPolygonKinds(_faceOffsets.Count - 1);
-            var curve = curveViews[primitive];
-            for (var index = 0; index < curve.VertexCount; index++)
-            {
-                var position = curve.GetPosition(index);
-                if (_carriesAttributes)
-                    _pointSources.Add(new PointSource(curve.GetPointIndex(index), curve.GetPointIndex(index), 0));
-
-                _curvePointHandles.Add((_positions.Count, curve.GetHandleInPosition(index) - position, curve.GetHandleOutPosition(index) - position));
-                _corners.Add(_positions.Count);
-                _normals.Add(Vector3.Zero);
-                _positions.Add(position);
-            }
-
-            _faceOffsets.Add(_corners.Count);
-            _isSide.Add(0);
-            _isInset.Add(0);
-            if (_carriesAttributes)
-                _primitiveSources.Add(primitive);
-
-            _kinds.Add(PrimitiveKinds.Curve);
-            _closed.Add(curve.IsClosed);
-        }
+        _parts.Add(new PrimitivePart(partStart, primitiveCount, pivot, id, seed));
+        PartSources.Add(partIndex);
     }
 
     /// <summary>
@@ -708,16 +651,6 @@ internal sealed class CurveSolidBuilder
     private readonly GeometryAttributeStencil _primitiveStencil = new();
     private readonly GeometryAttributeStencil _vertexStencil = new();
     private int[] _vertexByPoint = [];
-
-    /** Faces are added without a kind; everything up to <paramref name="primitiveCount"/> not yet tagged is a closed polygon. */
-    private void PadPolygonKinds(int primitiveCount)
-    {
-        while (_kinds.Count < primitiveCount)
-        {
-            _kinds.Add(PrimitiveKinds.Polygon);
-            _closed.Add(true);
-        }
-    }
 
     private void BuildFaces(Geometry geometry, Geometry.CurveEnumerable curveViews, int primitiveStart, int primitiveEnd, float tolerance, float depth,
                             float bevel, int bevelSegments, float weight, bool flatShading, float smoothAngle, bool front, bool back, bool sides,
@@ -2539,7 +2472,4 @@ internal sealed class CurveSolidBuilder
     private readonly List<float> _isSide = [];
     private readonly List<float> _isInset = [];
     private readonly List<PrimitivePart> _parts = [];
-    private readonly List<PrimitiveKinds> _kinds = [];
-    private readonly List<bool> _closed = [];
-    private readonly List<(int Point, Vector3 HandleIn, Vector3 HandleOut)> _curvePointHandles = [];
 }

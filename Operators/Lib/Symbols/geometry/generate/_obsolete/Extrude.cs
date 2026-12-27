@@ -76,7 +76,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider, ICustomDropd
         Build(source, depth, tolerance, front, back, sides, segments, gainAndBias);
         if (_output.PrimitiveCount == 0)
         {
-            _statusMessage = ExtrusionStatus.DescribeEmptyResult(source, front, back, sides);
+            _statusMessage = ExtrusionStatus.DescribeEmptyResult(source, front, back, sides, _selection);
             Result.Value = null;
             return;
         }

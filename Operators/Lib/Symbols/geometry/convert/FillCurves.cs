@@ -7,7 +7,7 @@ namespace Lib.geometry.convert;
 /// <summary>
 /// Fills the closed curves of a Geometry with flat polygons, holes included, so they can be modelled further or
 /// rendered; the flat counterpart of [ExtrudeCurves] (Houdini's PolyFill). One output part per input part, with the
-/// input's part attributes. Polygons in the input are not passed through. Optionally insets the outline into a ring
+/// input's part attributes. Polygons and open curves stay in their part. Optionally insets the outline into a ring
 /// of quads with a smaller cap inside, for a boundary edge loop; the ring faces carry the IsInset primitive attribute.
 /// The caps can be triangulated with a constrained Delaunay triangulation instead of the plain fill, using the
 /// lattice's points when both are on.
@@ -40,14 +40,17 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
         }
 
         _builder.Lattice = MathF.Max(Lattice.GetValue(context), 0);
-        _builder.FillFlat(curves, tolerance, weight, windingRule, keepCurves, _output, inset: inset,
-                          constrainedDelaunay: constrainedDelaunay);
+        _builder.FillFlat(curves, tolerance, weight, windingRule, _output, inset: inset, constrainedDelaunay: constrainedDelaunay);
         _statusMessage = _builder.LatticeIssue ?? string.Empty;
         if (!string.IsNullOrEmpty(_builder.InsetIssue))
             _statusMessage = string.IsNullOrEmpty(_statusMessage) ? _builder.InsetIssue : $"{_statusMessage} {_builder.InsetIssue}";
         if (!string.IsNullOrEmpty(_builder.DelaunayIssue))
             _statusMessage = string.IsNullOrEmpty(_statusMessage) ? _builder.DelaunayIssue : $"{_statusMessage} {_builder.DelaunayIssue}";
-        Result.Value = _output;
+
+        if (_output.PrimitiveCount == 0 && string.IsNullOrEmpty(_statusMessage))
+            _statusMessage = "No closed curves to fill.";
+
+        Result.Value = _passThrough.AddAllButClosedCurves(_output, curves, _builder.PartSources, keepCurves);
     }
 
     public IStatusProvider.StatusLevel GetStatusLevel()
@@ -59,6 +62,7 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
 
     private string _statusMessage = string.Empty;
     private readonly CurveSolidBuilder _builder = new();
+    private readonly GeometryPassThrough _passThrough = new();
     private readonly Geometry _output = new();
 
     [Input(Guid = "2b970621-dc0a-41d8-9220-3dd19a707af1")]

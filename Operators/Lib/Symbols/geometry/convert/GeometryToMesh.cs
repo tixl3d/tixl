@@ -53,7 +53,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
 
         if (FillCurves.GetValue(context) && HasClosedCurves(geometry))
         {
-            _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, keepCurves: false, _filled, skipPartsWithPolygons: true);
+            _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, _filled, skipPartsWithPolygons: true);
             _fillCompiler.Compile(_filled, relativeToPartPivots: false, selectionName, missingSelection);
             hasSelection |= _fillCompiler.HasSelection;
             Append(_compiler, _fillCompiler);

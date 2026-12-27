@@ -8,7 +8,7 @@ namespace Lib.geometry.generate;
 /// whose normals differ by at most NormalThreshold as one group with walls only around its border; Individual extrudes
 /// every face on its own. Without the start cap, extrusions share the points at their start, so they connect to one
 /// surface. Faces outside the Selection are copied unchanged. Scale and TwistAngle shape the extrusion, and PositionAttribute stores where along it a point is. Curves
-/// are ignored; use [ExtrudeCurves] for them.
+/// stay as they are; use [ExtrudeCurves] for them.
 /// </summary>
 [Guid("64b69f74-aeb3-4775-8fa7-8e676f50a898")]
 internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, ICustomDropdownHolder
@@ -53,6 +53,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         _builder.Begin(source, options);
         var minCos = normalThreshold <= 0f ? 1f - 1e-6f : MathF.Cos(normalThreshold * MathF.PI / 180f);
+        _partSources.Clear();
         var hasParts = source.Parts.Length > 0;
         var partCount = hasParts ? source.Parts.Length : 1;
         for (var partIndex = 0; partIndex < partCount; partIndex++)
@@ -76,8 +77,11 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
             }
 
             var count = _builder.PrimitiveCount - outputStart;
-            if (count > 0)
-                _builder.AddPart(new PrimitivePart(outputStart, count, part.Pivot, part.Id, part.SeedIndex), partIndex);
+            if (count == 0)
+                continue;
+
+            _builder.AddPart(new PrimitivePart(outputStart, count, part.Pivot, part.Id, part.SeedIndex), partIndex);
+            _partSources.Add(partIndex);
         }
 
         if (_builder.PrimitiveCount == 0)
@@ -85,12 +89,15 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
             _statusMessage = options is { StartCap: false, EndCap: false, Sides: false }
                                  ? "StartCap, EndCap and Sides are all off."
                                  : "No polygons to extrude.";
-            Result.Value = null;
-            return;
+            if (!source.HasCurves())
+            {
+                Result.Value = null;
+                return;
+            }
         }
 
         _builder.Finish(positionAttribute);
-        Result.Value = _builder.Output;
+        Result.Value = _passThrough.AddCurves(_builder.Output, source, _partSources);
     }
 
     /// <summary>Normals of all polygons; curves and polygons without an area are marked as done.</summary>
@@ -216,7 +223,12 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
     private readonly GeometryExtrusionBuilder _builder = new();
     private readonly GeometrySelection _selection = new();
+    private readonly GeometryPassThrough _passThrough = new();
     private readonly List<int> _group = [];
+
+    /** Per output part: its index in the source. */
+    private readonly List<int> _partSources = [];
+
     private Vector3[] _faceNormals = [];
     private float[] _depthFactors = [];
     private float[] _pointWeights = [];

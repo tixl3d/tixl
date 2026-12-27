@@ -11,8 +11,8 @@ namespace Lib.geometry.modify;
 /// and side walls with a rounded or chamfered bevel, in one op because the bevel needs the cap boundary and the walls
 /// to agree. One output part per input part (glyph), with the input's part attributes, so per-character selection and
 /// coloring keep working. A selection limits which curves are extruded; the others stay curves of their part. With
-/// KeepCurves all source curves stay in each part, after its polygons. Polygons in the
-/// input are not passed through. The caps are triangles, or one polygon per outline for further modelling.
+/// KeepCurves all source curves stay in each part, after its polygons. Polygons and open curves in the
+/// input stay in their part. The caps are triangles, or one polygon per outline for further modelling.
 /// </summary>
 [Guid("b6e3f8d1-4a27-4c95-9d0e-7f2c5a1b8e63")]
 [ExportDependencies("LibTessDotNet.dll", "CDT.Core.dll")]
@@ -80,17 +80,17 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
             // A bevel that doesn't fit into the depth is halved from both ends
             var partBevel = MathF.Min(bevel, MathF.Abs(partDepth) * 0.5f);
             _builder.BuildPart(curves, curveViews, primitiveStart, primitiveEnd, tolerance, partDepth, partBevel, bevelSegments, weight, flatShading,
-                               smoothAngle, front, back, sides, windingRule, keepCurves, pivot, id, seed, selection: _selection);
+                               smoothAngle, front, back, sides, windingRule, partIndex, pivot, id, seed, selection: _selection);
         }
 
         _builder.Finish(_output, curves);
         if (_builder.LatticeIssue != null && _statusMessage.Length == 0)
             _statusMessage = _builder.LatticeIssue;
 
-        if (_output.PrimitiveCount == 0)
-            _statusMessage = ExtrusionStatus.DescribeEmptyResult(curves, front, back, sides);
+        if (_output.PrimitiveCount == 0 && _statusMessage.Length == 0)
+            _statusMessage = ExtrusionStatus.DescribeEmptyResult(curves, front, back, sides, _selection);
 
-        Result.Value = _output;
+        Result.Value = _passThrough.AddAllButClosedCurves(_output, curves, _builder.PartSources, keepCurves, _selection);
     }
 
     /// <summary>
@@ -178,6 +178,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     private string _statusMessage = string.Empty;
     private readonly GeometrySelection _selection = new();
     private readonly CurveSolidBuilder _builder = new();
+    private readonly GeometryPassThrough _passThrough = new();
     private readonly Geometry _output = new();
 
         [Input(Guid = "4a7e2c9f-6d15-4b83-a0e6-9c3f8b1d5e27")]

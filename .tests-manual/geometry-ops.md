@@ -615,6 +615,21 @@ Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [Extr
   the rest of the cube has 4 boundary edges.
 - `<All>` extrudes every side. An unknown name extrudes none and warns.
 
+## Step: Extrude a mix of curves and polygons
+
+**Action:**
+Connect [CubeGeometry] and [StringToCurves] (text `B8`) to [CombineGeometry] -> [ExtrudeCurves] -> [GeometryToMesh] ->
+[DrawMesh] and look at the Stats of [ExtrudeCurves]. Turn `KeepCurves` on and off again, then replace [ExtrudeCurves]
+with [ExtrudeFaces] and with [FillCurves].
+
+**Expected:**
+- [ExtrudeCurves] shows the cube and the solid letters, with one part each and 0 boundary edges. `KeepCurves` adds the
+  outlines of the letters.
+- [ExtrudeFaces] extrudes the cube; the letters stay curves, and [GeometryToMesh] fills them flat.
+- [FillCurves] shows the cube and flat letters.
+- With only the cube connected, the cube is unchanged, and [ExtrudeCurves] and [FillCurves] warn that there is nothing
+  for them to do.
+
 ## Step: Shape extruded faces
 
 **Action:**
