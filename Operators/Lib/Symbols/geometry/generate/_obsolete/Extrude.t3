@@ -3,6 +3,10 @@
   "Id": "29b77355-3eb3-4d56-a75d-6d129c2e684e"/*Extrude*/,
   "Inputs": [
     {
+      "Id": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
+      "DefaultValue": 1
+    },
+    {
       "Id": "5722145b-471e-4fa5-95c4-0308b155a096"/*Tolerance*/,
       "DefaultValue": 0.002
     },
@@ -13,10 +17,6 @@
     {
       "Id": "6256a7bd-bd12-4d43-a5f2-21d0c674e225"/*Depth*/,
       "DefaultValue": 0.2
-    },
-    {
-      "Id": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
-      "DefaultValue": 1
     },
     {
       "Id": "7a4c1e93-5d28-4b06-9f71-3e8a2c5d0b46"/*GainAndBias*/,

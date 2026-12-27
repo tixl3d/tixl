@@ -2,15 +2,17 @@
   "FormatVersion": 3,
   "Id": "29b77355-3eb3-4d56-a75d-6d129c2e684e"/*Extrude*/,
   "Description": "Obsolete. Use [ExtrudeCurves] with Caps set to Polygons instead. It extrudes towards +Z; use a negative Depth for the old direction.\n\nExtrudes the closed curves of a Geometry straight along -Z into a solid, keeping the caps as N-gons and the walls as quads.\n\nUnlike [ExtrudeCurves] it does not fill, resolve overlaps, bevel or triangulate: every contour becomes one cap polygon, so a shape can be modelled further without its outline being split into triangles. Nested contours become holes by splicing each one into its outline at the closest pair of points, like a keyhole: the part keeps one cap N-gon, the hole is cut correctly, and the two bridge edges carry the IsBridge edge attribute and get no walls. Contours are oriented by nesting (outlines counter-clockwise, holes clockwise); overlapping contours are not resolved, so use [MergeCurves] first. Only closed curves are extruded; open curves and polygons are ignored. A Selection limits which curves are extruded. Depth 0 keeps the flat caps only. With Segments > 1 the side walls are split along Z into several rings; GainAndBias shifts where those rings sit, using the same curve as [LinePoints]. Caps stay N-gons even with segments, so they can still be beveled or inset; on a shape with holes the keyhole slit of the cap is exposed by the extra rings.\n\nAKA: extrude shape, extrude outlines, solid from curves",
+  "SymbolTags": "4096",
   "InputUis": [
     {
-      "InputId": "c94a6f1e-08d7-4b53-b2e6-3d7f5a81c0e9"/*Selection*/,
+      "InputId": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
       "Position": {
         "X": 0.0,
-        "Y": 360.0
+        "Y": 270.0
       },
-      "Description": "Name of a float selection attribute: only curves that are at least half selected are extruded, the others stay curves in their part. A curve counts as selected if one of its points is, and a hole needs to be selected too; select in the Parts domain to get whole letters. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise extrudes everything. <All> ignores any selection.",
-      "Usage": "CustomDropdown"
+      "Description": "Number of wall segments along the extrusion. 1 keeps one quad per side; higher values add rings for deformation or smoother profiles.",
+      "Min": 1,
+      "ClampMin": true
     },
     {
       "InputId": "5722145b-471e-4fa5-95c4-0308b155a096"/*Tolerance*/,
@@ -39,16 +41,6 @@
       "Description": "Extrusion depth along -Z. 0 extrudes the flat caps only."
     },
     {
-      "InputId": "2f6d8c41-9b3e-4a72-8d05-6c1e7f2a9b34"/*Segments*/,
-      "Position": {
-        "X": 0.0,
-        "Y": 270.0
-      },
-      "Description": "Number of wall segments along the extrusion. 1 keeps one quad per side; higher values add rings for deformation or smoother profiles.",
-      "Min": 1.0,
-      "ClampMin": true
-    },
-    {
       "InputId": "7a4c1e93-5d28-4b06-9f71-3e8a2c5d0b46"/*GainAndBias*/,
       "Position": {
         "X": 0.0,
@@ -63,6 +55,15 @@
         "X": 0.0,
         "Y": 0.0
       }
+    },
+    {
+      "InputId": "c94a6f1e-08d7-4b53-b2e6-3d7f5a81c0e9"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "Description": "Name of a float selection attribute: only curves that are at least half selected are extruded, the others stay curves in their part. A curve counts as selected if one of its points is, and a hole needs to be selected too; select in the Parts domain to get whole letters. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise extrudes everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
     },
     {
       "InputId": "d827b3e9-301b-4024-9ee4-7ea3f7a1a69f"/*Front*/,

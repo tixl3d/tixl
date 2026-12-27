@@ -568,14 +568,14 @@ at its Stats. Then switch `Front`, `Back` and `Sides` off one at a time and set 
 
 **Action:**
 Connect [StringToCurves] (text `B8@%`) -> [ExtrudeCurves] (Caps `Polygons`) -> [GeometryToMesh] -> [DrawMesh]. Set
-Bevel to 0.004 with BevelSegments 3, then Segments to 4, then GainAndBias to 0.5 / 0.2. Then turn EvenOdd on.
+Bevel to 0.004 with BevelSegments 3, then Segments to 4, then Distribution to 0.5 / 0.2. Then turn EvenOdd on.
 
 **Expected:**
 - The holes are open and the island of `@` is filled. Boundary edges stay 0 after every change, and `Volume` doesn't
-  change with Segments and GainAndBias.
+  change with Segments and Distribution.
 - Each hole has one slit on the front and back cap; its edges carry the `IsBridge` edge attribute. Slits cross neither
   outlines nor each other.
-- With GainAndBias at 0.5 / 0.5 the wall rings are evenly spaced between the bevels; with 0.5 / 0.2 they move towards
+- With Distribution at 0.5 / 0.5 the wall rings are evenly spaced between the bevels; with 0.5 / 0.2 they move towards
   the back.
 - [BevelGeometry] after it bevels whole edges instead of triangle edges.
 - [VoronoiFracture] after it resolves the slits into real holes before clipping, so cells at a hole don't inherit them.
@@ -587,6 +587,55 @@ Connect [CubeGeometry] -> [SliceGeometryToCurves] (Slice Count 3) -> [ExtrudeCur
 
 **Expected:**
 - Three slabs, each starting at the height of its slice. The table lists the vertex attribute `TexCoord`.
+
+## Step: Extrude faces
+
+**Action:**
+Connect [CubeGeometry] (Segments 2, 2, 2) -> [ExtrudeFaces] (Depth 0.5) -> [GeometryToMesh] -> [DrawMesh] and pin the
+output. Look at the Stats while changing the parameters.
+
+**Expected:**
+- The cube becomes a 3D cross: each side forms one arm with walls only around it, and its caps keep the 2x2 grid.
+- `Mode` at `Individual` gives every quad its own arm.
+- With `SourceCap` off, the arms connect to one closed surface. Boundary edges stay 0. With `EndCap` off the tips are
+  open. `Depth` 0 returns the cube.
+- Back at `KeepTogether`, `NormalThreshold` 90 keeps the whole cube together, so it grows evenly and has no arms.
+- [StringToCurves] (text `B8@`) -> [ExtrudeCurves] -> [ExtrudeFaces]: Boundary and non-manifold edges are 0 with both
+  `Caps` types, and the holes stay open.
+
+## Step: Extrude selected faces
+
+**Action:**
+Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [ExtrudeFaces] -> [GeometryToMesh] ->
+[DrawMesh]. Turn `SourceCap` off, then set Selection to `<All>`.
+
+**Expected:**
+- Only one side of the cube is extruded; the others stay as they are.
+- With `SourceCap` off the result is one closed surface with 0 boundary edges. With it on, the arm is a solid of its own
+  and the rest of the cube has 4 boundary edges.
+- `<All>` extrudes every side. An unknown name extrudes none and warns.
+
+## Step: Shape extruded faces
+
+**Action:**
+Set `Segments` of [ExtrudeFaces] to 12, `TwistAngle` to 90 and `Scale` to a curve from 1 to 0. Then reset both and drag
+`Distribution`.
+
+**Expected:**
+- The arms twist around their centers and end in a point. Boundary edges stay 0.
+- `Distribution` moves the rings towards one end; the overall shape stays the same.
+
+## Step: Attributes of extruded faces
+
+**Action:**
+Insert [CustomGeometryAttribute] (Domain Primitives, Name `Rnd`, code `return MathUtils.Hash01(i);`) before
+[ExtrudeFaces], set `Mode` to `Individual` and pick `Rnd` as `DepthAttribute`. Set `PositionAttribute` to `Pos` and add
+[TransformGeometry] with Selection `Pos` after it.
+
+**Expected:**
+- Every arm has its own depth. An unknown DepthAttribute warns and uses the full Depth.
+- The table lists `Pos` for points, from 0 at the original faces to 1 at the end. Moving [TransformGeometry] bends the
+  arms: the original faces stay, the ends move fully.
 
 ## Step: Obsolete Extrude
 

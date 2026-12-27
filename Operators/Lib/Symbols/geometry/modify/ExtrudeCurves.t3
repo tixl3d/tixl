@@ -11,7 +11,7 @@
       "DefaultValue": 1
     },
     {
-      "Id": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*GainAndBias*/,
+      "Id": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*Distribution*/,
       "DefaultValue": {
         "X": 0.5,
         "Y": 0.5

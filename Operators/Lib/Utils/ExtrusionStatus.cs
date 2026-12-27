@@ -25,6 +25,6 @@ internal static class ExtrusionStatus
 
         return hasCurves
                    ? "All curves are open. Only closed curves can be extruded."
-                   : "The input has polygons, but only closed curves can be extruded.\nFor a rectangle, use [NGonCurve] with 4 sides instead of [QuadGeometry].";
+                   : "The input has polygons, but only closed curves can be extruded.\nUse [ExtrudeFaces] for polygons.";
     }
 }

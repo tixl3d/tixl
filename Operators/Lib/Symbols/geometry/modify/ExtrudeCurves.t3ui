@@ -24,12 +24,18 @@
       "ClampMax": true
     },
     {
-      "InputId": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*GainAndBias*/,
+      "InputId": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*Distribution*/,
       "Position": {
         "X": 0.0,
         "Y": 75.0
       },
-      "Description": "Distributes the wall segments from the curves outwards, as [LinePoints] distributes its points. 0.5 / 0.5 is even."
+      "Description": "Distributes the wall segments from the curves outwards with gain and bias, as [LinePoints] distributes its points. 0.5 / 0.5 is even.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "Scale": 0.001,
+      "ClampMin": true,
+      "ClampMax": true,
+      "UseVec2Control": "GainAndBias"
     },
     {
       "InputId": "7b3e9d52-41fa-4c86-a90d-c5e8267f1b34"/*Selection*/,

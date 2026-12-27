@@ -55,7 +55,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         _builder.Lattice = MathF.Max(Lattice.GetValue(context), 0);
         _builder.UsePolygonCaps = (CapTypes)Caps.GetValue(context) == CapTypes.Polygons;
         _builder.WallSegments = Math.Clamp(Segments.GetValue(context), 1, 64);
-        _builder.WallGainAndBias = GainAndBias.GetValue(context);
+        _builder.WallGainAndBias = Distribution.GetValue(context);
         _builder.KeepHeight = true;
         _builder.CarryVertexAttributes = true;
         _builder.Begin();
@@ -193,7 +193,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         public readonly InputSlot<int> Segments = new InputSlot<int>();
 
         [Input(Guid = "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174")]
-        public readonly InputSlot<System.Numerics.Vector2> GainAndBias = new InputSlot<System.Numerics.Vector2>();
+        public readonly InputSlot<System.Numerics.Vector2> Distribution = new InputSlot<System.Numerics.Vector2>();
 
         [Input(Guid = "9e3a7d1c-5b48-4f26-b9c0-1a6e4d8f3c72")]
         public readonly InputSlot<float> Bevel = new InputSlot<float>();
