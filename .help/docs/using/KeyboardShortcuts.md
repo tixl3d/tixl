@@ -57,6 +57,8 @@ The following is a list of the **default keyboard** short-cuts. With v4.0.4 you 
 | Add Route Point           | Alt + Click on a connection line, see [Routing connections](RoutingConnections.md) |
 | Remove Route Point        | Alt + Click on a route point                         |
 
+Press `Delete` to remove an operator and reconnect its neighbors if the types match. On a multi-input, the connection keeps its place in the list. Use `Ctrl+Delete` to remove the operator and its connections instead.
+
 ### Playback and Timeline
 
 | Action                          | Key                  |
