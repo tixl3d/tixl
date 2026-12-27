@@ -34,9 +34,12 @@ internal static class GeometryAttributeChoices
                    : Auto;
     }
 
-    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource)
+    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource) => GetSelectionOptions(lastSource, lastSource);
+
+    /// <param name="autoSource">What the Auto entry refers to; null for ops that currently affect everything by default.</param>
+    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource, Geometry? autoSource)
     {
-        yield return GetSelectionDisplayValue(null, lastSource);
+        yield return GetSelectionDisplayValue(null, autoSource);
         yield return All;
         foreach (var name in GetAttributeNames(lastSource, null, floatsOnly: true))
             yield return name;

@@ -71,8 +71,8 @@ Insert [Camera] -> [RenderTarget] after the [DrawMesh], pin the [RenderTarget] a
 ## Step: Switching between geometry previews
 
 **Action:**
-Connect [QuadGeometry] -> [CustomGeometryAttribute] -> [ExtrudeCurves]. Select and pin each of them in this order, then
-go back to [CustomGeometryAttribute] and [QuadGeometry] the same way.
+Connect [QuadGeometry] -> [CustomAttribute] -> [ExtrudeCurves]. Select and pin each of them in this order, then
+go back to [CustomAttribute] and [QuadGeometry] the same way.
 
 **Expected:**
 - [ExtrudeCurves] shows nothing, and its warning explains that the input has polygons instead of closed curves.

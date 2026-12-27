@@ -177,8 +177,8 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
         return inputId == Selection.Input.InputDefinition.Id
-                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource)
-                   : Attribute.Value;
+                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
+                   : Attribute.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)

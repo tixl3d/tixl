@@ -9,7 +9,7 @@
         "X": 0.0,
         "Y": 135.0
       },
-      "Description": "Name of a float selection attribute whose weight scales the displacement per point. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise displaces every point. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute whose weight scales the displacement per point. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise displaces every point. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {

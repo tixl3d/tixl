@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "c8554f60-1c63-4d29-bea0-9f243e2044f9"/*FilterGeometry*/,
-  "Description": "Keeps the points, primitives or parts of a geometry whose float attribute is above a threshold, e.g. only what [SelectGeometry] selected; Invert removes them instead.\n\nA primitive stays only with all its points. Kept points that lose their primitives stay as loose points, parts are rebuilt from what remains, and the attributes of the kept elements come along.\n\nAKA: blast, delete, keep, isolate, remove selection, filter by attribute",
+  "Description": "Keeps the points, primitives or parts of a geometry whose float attribute is above a threshold, e.g. only what [SelectGeoByIndex] selected; Invert removes them instead.\n\nA primitive stays only with all its points. Kept points that lose their primitives stay as loose points, parts are rebuilt from what remains, and the attributes of the kept elements come along.\n\nAKA: blast, delete, keep, isolate, remove selection, filter by attribute",
   "InputUis": [
     {
       "InputId": "0147ca4d-7cd7-4380-a08d-8648bcde9ee8"/*WhenMissing*/,
@@ -50,7 +50,7 @@
         "X": 0.0,
         "Y": 90.0
       },
-      "Description": "Float attribute to test, e.g. the Selection from [SelectGeometry].",
+      "Description": "Float attribute to test, e.g. the Selection from [SelectGeoByIndex].",
       "Usage": "CustomDropdown"
     },
     {

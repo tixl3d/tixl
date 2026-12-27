@@ -9,7 +9,7 @@
         "X": 0.0,
         "Y": 405.0
       },
-      "Description": "Name of a float selection attribute that limits which edges are beveled, from a weight of 0.5 on. A selection of points bevels the edges with both ends selected; a selection of faces, such as IsCut after [VoronoiFracture], bevels all edges of these faces. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise bevels every edge. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute that limits which edges are beveled, from a weight of 0.5 on. A selection of points bevels the edges with both ends selected; a selection of faces, such as IsCut after [VoronoiFracture], bevels all edges of these faces. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise bevels every edge. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {

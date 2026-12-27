@@ -67,7 +67,7 @@
         "X": 0.0,
         "Y": 450.0
       },
-      "Description": "Name of a float selection attribute: only faces that are at least half selected are extruded, the others stay as they are. A face counts as selected if one of its points is; select in the Primitives domain to pick single faces. Leave StartCap off to keep everything one surface. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise extrudes everything. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute: only faces that are at least half selected are extruded, the others stay as they are. A face counts as selected if one of its points is; select in the Primitives domain to pick single faces. Leave StartCap off to keep everything one surface. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise extrudes everything. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {
@@ -118,7 +118,7 @@
         "X": 0.0,
         "Y": 60.0
       },
-      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [CustomGeometryAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less stay as they are.",
+      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [CustomAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less stay as they are.",
       "Usage": "CustomDropdown"
     },
     {

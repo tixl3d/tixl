@@ -43,7 +43,7 @@
         "X": 0.0,
         "Y": 495.0
       },
-      "Description": "Name of a float selection attribute: only curves that are at least half selected are extruded, the others stay curves in their part. A curve counts as selected if one of its points is, and a hole needs to be selected too; select in the Parts domain to get whole letters. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise extrudes everything. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute: only curves that are at least half selected are extruded, the others stay curves in their part. A curve counts as selected if one of its points is, and a hole needs to be selected too; select in the Parts domain to get whole letters. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise extrudes everything. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {
@@ -105,7 +105,7 @@
         "X": 0.0,
         "Y": 0.0
       },
-      "Description": "Optional float attribute that scales Depth per part, e.g. Depth written per letter by [CustomGeometryAttribute] for a depth wave across a text. A primitive or point attribute uses the part's largest value; a missing one leaves Depth as it is.",
+      "Description": "Optional float attribute that scales Depth per part, e.g. Depth written per letter by [CustomAttribute] for a depth wave across a text. A primitive or point attribute uses the part's largest value; a missing one leaves Depth as it is.",
       "Usage": "CustomDropdown"
     },
     {

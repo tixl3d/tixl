@@ -48,7 +48,7 @@
         "X": 0.0,
         "Y": 225.0
       },
-      "Description": "Name of a float selection attribute whose weight blends the new color over the old one. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise colors everything. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute whose weight blends the new color over the old one. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise colors everything. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     }
   ],

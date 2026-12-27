@@ -147,8 +147,8 @@ internal sealed class AttributeFromField : Instance<AttributeFromField>, IStatus
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
         return inputId == Selection.Input.InputDefinition.Id
-                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource)
-                   : Name.Value;
+                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
+                   : Name.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)

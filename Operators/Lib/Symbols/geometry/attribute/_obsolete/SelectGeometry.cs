@@ -2,7 +2,7 @@
 using Lib.Utils;
 using T3.Core.Utils;
 
-namespace Lib.geometry.attribute;
+namespace Lib.geometry.attribute._obsolete;
 
 /// <summary>
 /// Writes a float selection attribute (0..1) on one domain of a Geometry, by index pattern or by a C# snippet, and

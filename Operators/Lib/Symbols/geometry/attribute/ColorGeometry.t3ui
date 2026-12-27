@@ -36,7 +36,7 @@
         "X": 0.0,
         "Y": 135.0
       },
-      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [CustomGeometryAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
+      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [CustomAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
       "Usage": "CustomDropdown"
     },
     {
@@ -81,7 +81,7 @@
         "X": 0.0,
         "Y": 585.0
       },
-      "Description": "Name of a float selection whose weight blends the new color over the old one. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise colors every element. <All> ignores any selection.",
+      "Description": "Name of a float selection whose weight blends the new color over the old one. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise colors every element. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {
