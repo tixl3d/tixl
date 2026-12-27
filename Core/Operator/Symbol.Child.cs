@@ -619,7 +619,8 @@ public partial class Symbol
             {
                 foreach (var instance in _instancesOfSelf.Values)
                 {
-                    instance.RemoveConnection(connection, multiInputIndex);
+                    if (instance.TryGetTargetSlot(connection, out var targetSlot, allowCreate: false))
+                        instance.ChangeConnection(targetSlot, sourceSlot: null, multiInputIndex);
                 }
             }
         }

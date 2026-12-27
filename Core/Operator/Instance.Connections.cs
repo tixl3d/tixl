@@ -34,9 +34,8 @@ public abstract partial class Instance
         {
             foreach (var output in Outputs)
             {
-                SuspendOutputMode(output);
                 if (output.HasInputConnections)
-                    output.RemoveConnection();
+                    ChangeConnection(output, sourceSlot: null, multiInputIndex: 0);
             }
         }
 
@@ -61,18 +60,13 @@ public abstract partial class Instance
         
         // actually create the connections for this instance and its children
         CreateConnectionsForInstance(this);
-        if (Initialized || SymbolChild.IsBypassed)
-        {
-            foreach (var output in Outputs)
-                RestoreOutputMode(output);
-        }
-
         _status &= ~InstanceStatus.IsReconnecting; // clear reconnecting status
         return;
         
         static void CreateConnectionsForInstance(Instance instance)
         {
             // create connections between child instances populated with CreateAndAddNewChildInstance
+            var child = instance.SymbolChild;
             var symbol = instance.Symbol;
             var connections = symbol.Connections;
         
@@ -104,6 +98,11 @@ public abstract partial class Instance
             // connect animations if available
             // note: by accessing the Values property, all children are guaranteed to be created, even if they are not connected to anything
             symbol.Animator.CreateUpdateActionsForExistingCurves(instance.Children.Values);
+
+            if (!instance.Initialized && child.IsBypassed && !child.IsMainOutputDisabled)
+            {
+                SetBypassFor(instance, true, invalidate: false);
+            }
         }
     }
 
@@ -125,7 +124,7 @@ public abstract partial class Instance
         return disconnectCount;
     }
 
-    private bool TryGetTargetSlot(Symbol.Connection connection, [NotNullWhen(true)] out ISlot targetSlot, bool allowCreate)
+    internal bool TryGetTargetSlot(Symbol.Connection connection, [NotNullWhen(true)] out ISlot targetSlot, bool allowCreate)
     {
         // Get target Instance
         var targetParentOrChildId = connection.TargetParentOrChildId;
@@ -239,46 +238,29 @@ public abstract partial class Instance
         return true;
     }
 
-    internal void RemoveConnection(Symbol.Connection connection, int multiInputIndex)
+    internal void ChangeConnection(ISlot targetSlot, ISlot sourceSlot, int multiInputIndex)
     {
-        if (TryGetTargetSlot(connection, out var targetSlot, allowCreate: false))
-            ChangeConnection(targetSlot, null, multiInputIndex);
-    }
+        // Disable and bypass save the output's update action. Rewire the action underneath them.
+        var isOutput = Initialized && targetSlot.Parent == this;
+        var bypassed = isOutput && targetSlot == Outputs[0] && (_status & InstanceStatus.Bypassed) != 0;
+        var disabled = isOutput && SymbolChild.Outputs.TryGetValue(targetSlot.Id, out var output) && output.IsDisabled;
 
-    private void ChangeConnection(ISlot targetSlot, ISlot sourceSlot, int multiInputIndex)
-    {
-        // Only composition outputs belong to this instance. A full rebuild already wraps the entire batch.
-        var editingOutput = targetSlot.Parent == this && !IsReconnecting;
-        if (editingOutput)
-            SuspendOutputMode(targetSlot);
+        if (bypassed)
+            SetBypassFor(this, false, invalidate: false);
+        if (disabled)
+            targetSlot.IsDisabled = false;
 
         if (sourceSlot == null)
             targetSlot.RemoveConnection(multiInputIndex);
         else
             targetSlot.AddConnection(sourceSlot, multiInputIndex);
 
-        if (editingOutput)
-            RestoreOutputMode(targetSlot);
+        if (disabled)
+            targetSlot.IsDisabled = true;
+        if (bypassed)
+            SetBypassFor(this, true, invalidate: false);
 
         targetSlot.InvalidateGraph();
-    }
-
-    // Both modes save the current update action. Change the wire underneath, not the wrapper.
-    private void SuspendOutputMode(ISlot output)
-    {
-        if (output == Outputs[0] && (_status & InstanceStatus.Bypassed) != 0)
-            SetBypassFor(this, false, invalidate: false);
-
-        output.IsDisabled = false;
-    }
-
-    private void RestoreOutputMode(ISlot output)
-    {
-        // On first creation Symbol.Child applies disabled flags after setting up the output data.
-        if (Initialized && SymbolChild.Outputs.TryGetValue(output.Id, out var definition) && definition.IsDisabled)
-            output.IsDisabled = true;
-        else if (output == Outputs[0] && SymbolChild.IsBypassed && !SymbolChild.IsMainOutputDisabled)
-            SetBypassFor(this, true, invalidate: false);
     }
 
     private protected void SetupInputAndOutputsFromType()
