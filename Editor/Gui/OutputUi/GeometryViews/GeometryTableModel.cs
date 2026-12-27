@@ -32,6 +32,9 @@ internal abstract class GeometryTableModel
     public float GetValue(int row, int column) => _values[row * ColumnCount + column];
     public float GetPreviousValue(int row, int column) => _previousValues[row * ColumnCount + column];
 
+    /// <summary>Custom attributes fill the first columns, up to the first built-in one.</summary>
+    public bool IsCustomAttribute(int column) => column < _firstBuiltInColumn;
+
     protected readonly record struct Column(string Name, ColumnKinds Kind);
 
     /// <param name="domainIndex">Identifies the subclass's domain, so switching domains resets the columns.</param>

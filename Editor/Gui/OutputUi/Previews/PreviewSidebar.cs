@@ -2,6 +2,7 @@
 using ImGuiNET;
 using T3.Core.Operator;
 using T3.Core.DataTypes.Vector;
+using T3.Editor.Gui.Input;
 using T3.Editor.Gui.Interaction.Camera;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Gui.UiHelpers;
@@ -18,7 +19,8 @@ namespace T3.Editor.Gui.OutputUi.Previews;
 /// </summary>
 internal sealed class PreviewSidebar
 {
-    public readonly record struct Segment(Icon Icon, string Tooltip);
+    /// <param name="Explanation">Shown small and muted at the end of the tooltip.</param>
+    public readonly record struct Segment(Icon Icon, string Tooltip, string? Explanation = null);
 
     /// <summary>Kept per kind of view, so all geometry outputs (or all point buffers) share their layout.</summary>
     public sealed class State
@@ -31,6 +33,7 @@ internal sealed class PreviewSidebar
     public PreviewSidebar(State state)
     {
         _state = state;
+        _drawTooltip = DrawTooltip;
     }
 
     /// <summary>0 is hidden; otherwise the index into the segments.</summary>
@@ -101,9 +104,9 @@ internal sealed class PreviewSidebar
     /// Hidden is disabled.
     /// </param>
     /// <param name="markerCounts">Dots drawn after a segment's count, at most <see cref="MaxMarkers"/>.</param>
-    /// <param name="notes">Extra tooltip text per segment, null for none. Cache the strings.</param>
+    /// <param name="drawTooltipDetails">Draws more into the tooltip of the segment with the given index. Cache the delegate.</param>
     public bool Begin(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask = 0, bool hasNoPreview = false,
-                      ReadOnlySpan<int> markerCounts = default, ReadOnlySpan<string?> notes = default)
+                      ReadOnlySpan<int> markerCounts = default, Action<int>? drawTooltipDetails = null)
     {
         var scale = T3Ui.UiScaleFactor;
         _origin = ImGui.GetCursorScreenPos();
@@ -118,7 +121,7 @@ internal sealed class PreviewSidebar
         if (!IsOpen)
         {
             ImGui.SetCursorScreenPos(_origin + new Vector2(ControlsPadding, ControlsPadding) * scale);
-            DrawSegments(segments, counts, disabledMask, markerCounts, notes);
+            DrawSegments(segments, counts, disabledMask, markerCounts, drawTooltipDetails);
             return false;
         }
 
@@ -131,7 +134,7 @@ internal sealed class PreviewSidebar
 
         ImGui.BeginChild("##previewSidebar", new Vector2(_width, _size.Y), ImGuiChildFlags.None, ImGuiWindowFlags.NoScrollbar);
         ImGui.SetCursorPos(new Vector2(ControlsPadding, ControlsPadding) * scale);
-        DrawSegments(segments, counts, disabledMask, markerCounts, notes);
+        DrawSegments(segments, counts, disabledMask, markerCounts, drawTooltipDetails);
 
         // Maximize toggle at the right end of the control row
         if (!hasNoPreview)
@@ -211,7 +214,7 @@ internal sealed class PreviewSidebar
 
     /** Like <see cref="CustomComponents.SegmentedButton{T}"/>, with an icon and an optional count per segment. */
     private void DrawSegments(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask,
-                              ReadOnlySpan<int> markerCounts, ReadOnlySpan<string?> notes)
+                              ReadOnlySpan<int> markerCounts, Action<int>? drawTooltipDetails)
     {
         var scale = T3Ui.UiScaleFactor;
         var height = ImGui.GetFrameHeight();
@@ -252,7 +255,10 @@ internal sealed class PreviewSidebar
                 _state.Selected = index;
 
             ImGui.PopID();
-            CustomComponents.TooltipForLastItem(segment.Tooltip, index < notes.Length ? notes[index] : null);
+            _tooltipSegment = segment;
+            _tooltipSegmentIndex = index;
+            _drawTooltipDetails = drawTooltipDetails;
+            CustomComponents.TooltipForLastItem(_drawTooltip);
             var isHovered = !isDisabled && ImGui.IsItemHovered();
             var segmentMin = new Vector2(x, start.Y);
             if (isSelected || isHovered)
@@ -280,6 +286,23 @@ internal sealed class PreviewSidebar
         }
 
         ImGui.PopID();
+        ImGui.PopFont();
+    }
+
+    private void DrawTooltip()
+    {
+        // The segments push the small font, which would otherwise apply here too
+        ImGui.PushFont(Fonts.FontNormal);
+        ImGui.PushTextWrapPos(TooltipWidth * T3Ui.UiScaleFactor);
+        ImGui.TextUnformatted(_tooltipSegment.Tooltip);
+        _drawTooltipDetails?.Invoke(_tooltipSegmentIndex);
+        if (_tooltipSegment.Explanation != null)
+        {
+            FormInputs.AddVerticalSpace(8);
+            CustomComponents.StylizedText(_tooltipSegment.Explanation, Fonts.FontSmall, UiColors.TextMuted);
+        }
+
+        ImGui.PopTextWrapPos();
         ImGui.PopFont();
     }
 
@@ -321,7 +344,13 @@ internal sealed class PreviewSidebar
     private const float MinViewWidth = 120;
     private const float MinRenderSize = 16;
 
+    private const float TooltipWidth = 260;
+
     private readonly State _state;
+    private readonly Action _drawTooltip;
+    private Segment _tooltipSegment;
+    private int _tooltipSegmentIndex;
+    private Action<int>? _drawTooltipDetails;
     private Vector2 _origin;
     private Vector2 _size;
     private float _width;

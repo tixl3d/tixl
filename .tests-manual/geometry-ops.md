@@ -676,6 +676,20 @@ Connect [CubeGeometry] -> [SelectGeometry] -> [FilterGeometry] and look at the S
 - Domain Primitives, Offset 4, Count 1: the top face with its 4 points remains; Invert keeps the other 5 faces.
 - A misspelled Attribute warns and passes the geometry through.
 
+## Step: Attributes from another domain
+
+**Action:**
+Connect [CubeGeometry] -> [CustomGeometryAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
+[ColorGeometry] (Domain Primitives, Attribute `Wave`, Mapping FromStart, Range 8). Then replace [ColorGeometry] with
+[ColorFacesFromAttribute] (Attribute `Wave`) and with [FilterGeometry] (Domain Primitives, Attribute `Wave`,
+Threshold 6.5).
+
+**Expected:**
+- [ColorGeometry] gives every face one flat color and shows the tip `Wave averaged from points`. With Domain Auto it
+  colors the points and shows no tip.
+- [ColorFacesFromAttribute] lists `Wave` in its dropdown and colors all faces; an unknown attribute name warns.
+- [FilterGeometry] keeps the 3 faces around the last point, although no face has all its points above the threshold.
+
 ## Step: Attributes survive rebuilding ops
 
 **Action:**

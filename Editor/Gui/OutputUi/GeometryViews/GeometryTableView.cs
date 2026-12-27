@@ -84,7 +84,7 @@ internal sealed class GeometryTableView
             ImGui.TableSetupColumn(model.GetColumnName(column), ImGuiTableColumnFlags.WidthFixed, width * scale);
         }
 
-        ImGui.TableHeadersRow();
+        DrawHeaderRow(model);
 
         unsafe
         {
@@ -104,6 +104,27 @@ internal sealed class GeometryTableView
 
         ImGui.PopFont();
         ImGui.EndTable();
+    }
+
+    /** Like ImGui's TableHeadersRow, with custom attributes shaded in the color of the dots on the domain segments. */
+    private static void DrawHeaderRow(GeometryTableModel model)
+    {
+        ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
+        ImGui.TableNextColumn();
+        ImGui.TableHeader("#");
+        for (var column = 0; column < model.ColumnCount; column++)
+        {
+            // False for columns scrolled out of view
+            if (!ImGui.TableNextColumn())
+                continue;
+
+            if (model.IsCustomAttribute(column))
+                ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, UiColors.StatusControlled.Fade(0.4f));
+
+            ImGui.PushID(column);
+            ImGui.TableHeader(model.GetColumnName(column));
+            ImGui.PopID();
+        }
     }
 
     private void DrawRow(GeometryTableModel model, int row)

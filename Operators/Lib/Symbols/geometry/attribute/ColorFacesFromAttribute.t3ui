@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "5f2a7c19-83d4-4e6b-a0c8-b7e1d9f3a256"/*ColorFacesFromAttribute*/,
-  "Description": "Colors faces by picking from a color list with an attribute as index.\n\nThe Attribute dropdown offers the part index, the part's seed index (one color per fracture chunk) and every face attribute of the incoming geometry. With OnlySelected, only faces with Selection > 0.5 are colored - so the cut faces of a [VoronoiFracture] get one color per chunk while the outer surface keeps its color. Wrap repeats or clamps the list.\n\nAKA: palette, tint chunks, color by id, ColorFromAttribute",
+  "Description": "Colors faces by picking from a color list with an attribute as index.\n\nThe Attribute dropdown offers the part index, the part's seed index (one color per fracture chunk) and every float or integer attribute of the incoming geometry. Values from points, vertices or parts are averaged per face; integers take the first one. With OnlySelected, only faces with Selection > 0.5 are colored - so the cut faces of a [VoronoiFracture] get one color per chunk while the outer surface keeps its color. Wrap repeats or clamps the list.\n\nAKA: palette, tint chunks, color by id, ColorFromAttribute",
   "SmartTitle": {
     "Template": "@{a6c48e21-3d9f-4b75-8f0a-2e7d1c9b5348}"
   },
@@ -45,7 +45,7 @@
         "X": 0.0,
         "Y": 180.0
       },
-      "Description": "Only colors faces with a Selection attribute above 0.5."
+      "Description": "Only colors faces with a Selection above 0.5. A selected point or part selects all its faces. Without a Selection, all faces are colored."
     }
   ],
   "SymbolChildUis": [],

@@ -101,8 +101,10 @@ one, hover the domain segments and open the points and primitives tables.
 **Expected:**
 - The first op shows one green dot next to the points count, the second one next to points and one next to
   primitives. Vertices show no dot, as normals and texture coordinates are standard attributes.
-- Hovering points lists `Wave (float)` under custom attributes; hovering vertices lists the standard attributes.
-- `Wave` is the first column of the points table, before `Pos.X`, and of the primitives table, before `Kind`.
+- Hovering points lists `<float> @Wave` under custom attributes, the type muted and the name tinted green; hovering
+  vertices lists the standard attributes untinted. A short explanation of the domain follows in small, muted text.
+- `Wave` is the first column of the points table, before `Pos.X`, and of the primitives table, before `Kind`. Its header
+  is shaded green, the other headers are not.
 - On primitives, `Wave` is the average of the indices of the face's four points.
 - The [StringToCurves] shows three dots next to parts, although its tooltip lists more attributes.
 

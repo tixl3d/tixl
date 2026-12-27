@@ -1,11 +1,14 @@
 #nullable enable
-using System.Text;
+using ImGuiNET;
 using T3.Core.DataTypes;
+using T3.Editor.Gui.Input;
+using T3.Editor.Gui.Styling;
+using Color = T3.Core.DataTypes.Vector.Color;
 
 namespace T3.Editor.Gui.OutputUi.GeometryViews;
 
 /// <summary>
-/// How many custom attributes each domain segment carries and a tooltip text listing all of them. Rebuilt only when
+/// How many custom attributes each domain segment carries, and a list of all of them for its tooltip. Rebuilt only when
 /// attributes are added, removed or change their type, so animated values don't allocate.
 /// </summary>
 internal sealed class DomainAttributeNotes
@@ -13,13 +16,13 @@ internal sealed class DomainAttributeNotes
     public DomainAttributeNotes(int segmentCount)
     {
         _customCounts = new int[segmentCount];
-        _notes = new string?[segmentCount];
+        DrawList = DrawAttributes;
     }
 
     public ReadOnlySpan<int> CustomCounts => _customCounts;
 
-    /// <summary>The attributes per segment; null for segments without any.</summary>
-    public ReadOnlySpan<string?> Notes => _notes;
+    /// <summary>Draws the attributes of a segment into the current tooltip. Kept as a delegate, so passing it doesn't allocate.</summary>
+    public readonly Action<int> DrawList;
 
     /// <param name="segmentDomains">The domain of each segment, null for segments that don't show one.</param>
     public void Update(GeometryAttributes attributes, ReadOnlySpan<AttributeDomain?> segmentDomains)
@@ -37,21 +40,19 @@ internal sealed class DomainAttributeNotes
             return;
 
         _signature = hash;
-        for (var segment = 0; segment < segmentDomains.Length; segment++)
+        _entries.Clear();
+        Array.Clear(_customCounts);
+        for (var index = 0; index < attributes.Count; index++)
         {
-            _customCounts[segment] = 0;
-            _notes[segment] = null;
-            if (segmentDomains[segment] is not { } domain)
+            var attribute = attributes[index];
+            var segment = segmentDomains.IndexOf(attribute.Domain);
+            if (segment < 0)
                 continue;
 
-            _builder.Clear();
-            _customCounts[segment] = AppendAttributes(attributes, domain, isCustom: true, "Custom attributes:");
-            if (_customCounts[segment] > 0 && domain != AttributeDomain.Edge)
-                _builder.Append("\nSnippets on any domain can read them as @Name.");
-
-            AppendAttributes(attributes, domain, isCustom: false, "Standard attributes:");
-            if (_builder.Length > 0)
-                _notes[segment] = _builder.ToString();
+            var isCustom = IsCustom(attribute.Name);
+            _entries.Add(new Entry(segment, isCustom, $"<{GeometryStatsPanel.GetTypeName(attribute)}>", "@" + attribute.Name));
+            if (isCustom)
+                _customCounts[segment]++;
         }
     }
 
@@ -70,26 +71,34 @@ internal sealed class DomainAttributeNotes
         return true;
     }
 
-    /// <returns>The number of attributes listed.</returns>
-    private int AppendAttributes(GeometryAttributes attributes, AttributeDomain domain, bool isCustom, string title)
+    private void DrawAttributes(int segment)
     {
-        var count = 0;
-        for (var index = 0; index < attributes.Count; index++)
+        DrawGroup(segment, isCustom: true, "Custom attributes", Color.Mix(UiColors.Text, UiColors.StatusControlled, 0.6f));
+        DrawGroup(segment, isCustom: false, "Standard attributes", UiColors.Text);
+    }
+
+    private void DrawGroup(int segment, bool isCustom, string title, Color nameColor)
+    {
+        var hasTitle = false;
+        foreach (var entry in _entries)
         {
-            var attribute = attributes[index];
-            if (attribute.Domain != domain || IsCustom(attribute.Name) != isCustom)
+            if (entry.Segment != segment || entry.IsCustom != isCustom)
                 continue;
 
-            if (count++ == 0)
-                _builder.Append(_builder.Length > 0 ? "\n\n" : "").Append(title);
+            if (!hasTitle)
+            {
+                FormInputs.AddVerticalSpace(8);
+                CustomComponents.StylizedText(title, Fonts.FontSmall, UiColors.TextMuted);
+                hasTitle = true;
+            }
 
-            // ImGui reads tooltip text as a format string, and attribute names are user input
-            _builder.Append("\n  ").Append(attribute.Name.Replace("%", "%%"))
-                    .Append(" (").Append(GeometryStatsPanel.GetTypeName(attribute)).Append(')');
+            CustomComponents.StylizedText(entry.TypeLabel, Fonts.FontNormal, UiColors.TextMuted);
+            ImGui.SameLine(0, 5 * T3Ui.UiScaleFactor);
+            CustomComponents.StylizedText(entry.NameLabel, Fonts.FontNormal, nameColor);
         }
-
-        return count;
     }
+
+    private readonly record struct Entry(int Segment, bool IsCustom, string TypeLabel, string NameLabel);
 
     private static readonly string[] StandardNames =
         [
@@ -103,7 +112,6 @@ internal sealed class DomainAttributeNotes
         ];
 
     private readonly int[] _customCounts;
-    private readonly string?[] _notes;
-    private readonly StringBuilder _builder = new();
+    private readonly List<Entry> _entries = [];
     private int _signature;
 }
