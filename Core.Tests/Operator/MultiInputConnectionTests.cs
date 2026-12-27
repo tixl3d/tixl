@@ -28,7 +28,14 @@ public sealed class MultiInputConnectionTests
     private sealed class Host : Instance<Host> { }
 
     [Guid("eb6fadcc-30bd-4bef-81f9-b742a7e8e94c")]
-    private sealed class Graph : Instance<Graph> { }
+    private sealed class Graph : Instance<Graph>
+    {
+        [Input(Guid = "efe6c0dc-19cf-4374-ac8e-028498938ce1")]
+        public readonly InputSlot<float> Source = new();
+
+        [Output(Guid = "4b4f8157-fc38-4e31-8e14-d8ac4194b979")]
+        public readonly Slot<float> Result = new();
+    }
 
     [Guid("93e6c6d6-f454-47c2-a600-1119616b5ec7")]
     private sealed class Node : Instance<Node>
@@ -106,6 +113,59 @@ public sealed class MultiInputConnectionTests
                 Assert.Equal(expected, layers.Select(s => s.Parent.SymbolChildId));
             }
         }
+    }
+
+    [Theory]
+    [InlineData(true, false, 0f)]
+    [InlineData(false, true, 7f)]
+    [InlineData(true, true, 0f)]
+    public void BridgingDeletedCompositionToOutputPreservesDisableOrBypass(bool disabled, bool bypassed, float expected)
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateSymbol<Effect>();
+        using var graph = package.CreateSymbol<Graph>();
+        using var host = package.CreateSymbol<Host>();
+        var input = node.InputDefinitions.Single().Id;
+        var output = node.OutputDefinitions.Single().Id;
+        var inner = effect.AddChild(node, Guid.NewGuid()).Id;
+        effect.AddConnection(new Symbol.Connection(Guid.Empty, input, inner, input));
+        effect.AddConnection(new Symbol.Connection(inner, output, Guid.Empty, output));
+
+        var source = graph.AddChild(node, Guid.NewGuid()).Id;
+        var fx = graph.AddChild(effect, Guid.NewGuid()).Id;
+        var incoming = new Symbol.Connection(source, output, fx, input);
+        var outgoing = new Symbol.Connection(fx, output, Guid.Empty, output);
+        graph.AddConnection(incoming);
+        graph.AddConnection(outgoing);
+        var child = host.AddChild(graph, Guid.NewGuid());
+        Assert.True(host.TryGetParentlessInstance(out var parent));
+        var live = (Graph)parent.Children[child.Id];
+        var sourceSlot = ((Node)live.Children[source]).Result;
+        sourceSlot.Value = 42;
+        live.Source.SetTypedInputValue(7);
+        child.IsBypassed = bypassed;
+        child.IsDisabled = disabled;
+        Assert.Equal(expected, live.Result.GetValue(null!));
+
+        graph.RemoveConnection(outgoing);
+        Assert.False(live.Result.HasInputConnections);
+        Assert.Equal(expected, live.Result.GetValue(null!));
+        graph.RemoveConnection(incoming);
+        graph.RemoveChild(fx);
+        Assert.True(live.NeedsInternalReconnections);
+        var bridge = new Symbol.Connection(source, output, Guid.Empty, output);
+        graph.AddConnection(bridge);
+        Assert.Equal(expected, live.Result.GetValue(null!));
+
+        sourceSlot.Value = 89;
+        child.IsDisabled = false;
+        if (bypassed)
+            Assert.Equal(7, live.Result.GetValue(null!));
+        child.IsBypassed = false;
+        Assert.Equal(89, live.Result.GetValue(null!));
+        graph.RemoveConnection(bridge);
+        Assert.False(live.Result.HasInputConnections);
     }
 
     [Fact]

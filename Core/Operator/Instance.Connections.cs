@@ -30,19 +30,13 @@ public abstract partial class Instance
         _status |= InstanceStatus.IsReconnecting;
 
         // Internal wires terminate on child inputs or on this composition's own outputs.
-        // Disable and bypass wrap the connected update action, so unwrap them before removing it.
         if (Initialized)
         {
-            if ((_status & InstanceStatus.Bypassed) != 0)
-                SetBypassFor(this, false, invalidate: false);
-
             foreach (var output in Outputs)
             {
-                if (!output.HasInputConnections)
-                    continue;
-
-                output.IsDisabled = false;
-                output.RemoveConnection();
+                SuspendOutputMode(output);
+                if (output.HasInputConnections)
+                    output.RemoveConnection();
             }
         }
 
@@ -51,7 +45,7 @@ public abstract partial class Instance
             childInst.DisconnectInputs();
         }
 
-        // ensure all of our children have their own internall connections connected (recursive)
+        // Reconnect children recursively before wiring this composition.
         foreach (var child in SymbolChild.Symbol.Children.Values)
         {
             if (Children.TryGetChildInstance(child.Id, out var childInst) )
@@ -67,13 +61,10 @@ public abstract partial class Instance
         
         // actually create the connections for this instance and its children
         CreateConnectionsForInstance(this);
-        if (Initialized)
+        if (Initialized || SymbolChild.IsBypassed)
         {
             foreach (var output in Outputs)
-            {
-                if (SymbolChild.Outputs.TryGetValue(output.Id, out var definition) && definition.IsDisabled)
-                    output.IsDisabled = true;
-            }
+                RestoreOutputMode(output);
         }
 
         _status &= ~InstanceStatus.IsReconnecting; // clear reconnecting status
@@ -82,7 +73,6 @@ public abstract partial class Instance
         static void CreateConnectionsForInstance(Instance instance)
         {
             // create connections between child instances populated with CreateAndAddNewChildInstance
-            var child = instance.SymbolChild;
             var symbol = instance.Symbol;
             var connections = symbol.Connections;
         
@@ -114,11 +104,6 @@ public abstract partial class Instance
             // connect animations if available
             // note: by accessing the Values property, all children are guaranteed to be created, even if they are not connected to anything
             symbol.Animator.CreateUpdateActionsForExistingCurves(instance.Children.Values);
-
-            if (child.IsBypassed && !child.IsMainOutputDisabled)
-            {
-                SetBypassFor(instance, true, invalidate: false);
-            }
         }
     }
 
@@ -140,7 +125,7 @@ public abstract partial class Instance
         return disconnectCount;
     }
 
-    internal bool TryGetTargetSlot(Symbol.Connection connection, [NotNullWhen(true)] out ISlot targetSlot, bool allowCreate)
+    private bool TryGetTargetSlot(Symbol.Connection connection, [NotNullWhen(true)] out ISlot targetSlot, bool allowCreate)
     {
         // Get target Instance
         var targetParentOrChildId = connection.TargetParentOrChildId;
@@ -250,9 +235,50 @@ public abstract partial class Instance
             !TryGetTargetSlot(connection, out var targetSlot, allowCreate))
             return false;
 
-        targetSlot.AddConnection(sourceSlot, multiInputIndex);
-        targetSlot.InvalidateGraph();
+        ChangeConnection(targetSlot, sourceSlot, multiInputIndex);
         return true;
+    }
+
+    internal void RemoveConnection(Symbol.Connection connection, int multiInputIndex)
+    {
+        if (TryGetTargetSlot(connection, out var targetSlot, allowCreate: false))
+            ChangeConnection(targetSlot, null, multiInputIndex);
+    }
+
+    private void ChangeConnection(ISlot targetSlot, ISlot sourceSlot, int multiInputIndex)
+    {
+        // Only composition outputs belong to this instance. A full rebuild already wraps the entire batch.
+        var editingOutput = targetSlot.Parent == this && !IsReconnecting;
+        if (editingOutput)
+            SuspendOutputMode(targetSlot);
+
+        if (sourceSlot == null)
+            targetSlot.RemoveConnection(multiInputIndex);
+        else
+            targetSlot.AddConnection(sourceSlot, multiInputIndex);
+
+        if (editingOutput)
+            RestoreOutputMode(targetSlot);
+
+        targetSlot.InvalidateGraph();
+    }
+
+    // Both modes save the current update action. Change the wire underneath, not the wrapper.
+    private void SuspendOutputMode(ISlot output)
+    {
+        if (output == Outputs[0] && (_status & InstanceStatus.Bypassed) != 0)
+            SetBypassFor(this, false, invalidate: false);
+
+        output.IsDisabled = false;
+    }
+
+    private void RestoreOutputMode(ISlot output)
+    {
+        // On first creation Symbol.Child applies disabled flags after setting up the output data.
+        if (Initialized && SymbolChild.Outputs.TryGetValue(output.Id, out var definition) && definition.IsDisabled)
+            output.IsDisabled = true;
+        else if (output == Outputs[0] && SymbolChild.IsBypassed && !SymbolChild.IsMainOutputDisabled)
+            SetBypassFor(this, true, invalidate: false);
     }
 
     private protected void SetupInputAndOutputsFromType()
