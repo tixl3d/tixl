@@ -139,7 +139,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
         // Without a name the flowing Selection applies when there is one, as in TransformGeometry. A new Selection
         // replaces the old one instead of being limited by it.
         var isNamed = !string.IsNullOrWhiteSpace(selectionName);
-        if (!isNamed && WritesSelection(name))
+        if (!isNamed && GeometryAttributeChoices.WritesSelection(name))
             return false;
 
         if (GeometryElements.TryGetWeights(source, domain, isNamed ? selectionName! : GeometryAttributeNames.Selection, _weights, _pointWeights))
@@ -151,11 +151,6 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
         _statusMessage = $"No float attribute '{selectionName}'; nothing is changed.";
         Array.Clear(_weights, 0, count);
         return true;
-    }
-
-    private static bool WritesSelection(string? name)
-    {
-        return string.Equals(name, GeometryAttributeNames.Selection, StringComparison.OrdinalIgnoreCase);
     }
 
     /** Runs the snippet per element; without a working snippet the old values stay. */
@@ -422,7 +417,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
     }
 
     /** Null when an empty Selection input means everything, so the dropdown doesn't promise a selection. */
-    private Geometry? GetAutoSelectionSource() => WritesSelection(Name.GetCurrentValue()) ? null : _lastSource;
+    private Geometry? GetAutoSelectionSource() => GeometryAttributeChoices.WritesSelection(Name.GetCurrentValue()) ? null : _lastSource;
 
     void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
     {

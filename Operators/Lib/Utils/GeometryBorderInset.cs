@@ -12,14 +12,15 @@ namespace Lib.Utils;
 internal sealed class GeometryBorderInset
 {
     /// <summary>
-    /// Calculates the positions for a list of sizes: 1 is the original, 0 the point where the narrowest part closes.
+    /// Calculates the positions for a list of insets. The border stops where the narrowest part closes.
     /// Returns false if the group has no usable border, for example because it is closed.
     /// </summary>
+    /// <param name="insets">Distances that the border moves in; negative ones widen the group.</param>
     /// <param name="borderEdges">Indices into <paramref name="positions"/>, with the faces on the left.</param>
-    /// <param name="results">The positions for the first size, followed by those for the next one.</param>
+    /// <param name="results">The positions for the first inset, followed by those for the next one.</param>
     /// <param name="mergedPoints">In the same order, the index of the point that each one is merged into, or its own.</param>
-    public bool TryCompute(List<Vector3> positions, List<(int From, int To)> borderEdges, Vector3 center, Vector3 normal, List<float> sizes, List<Vector3> results,
-                           List<int> mergedPoints)
+    public bool TryCompute(List<Vector3> positions, List<(int From, int To)> borderEdges, Vector3 center, Vector3 normal, List<float> insets,
+                           List<Vector3> results, List<int> mergedPoints)
     {
         results.Clear();
         mergedPoints.Clear();
@@ -38,17 +39,24 @@ internal sealed class GeometryBorderInset
         if (!float.IsFinite(closingDistance) || closingDistance <= 0)
             return false;
 
-        for (var index = 0; index < sizes.Count * positions.Count; index++)
+        _sizes.Clear();
+        foreach (var inset in insets)
+            _sizes.Add(MathF.Max(1 - inset / closingDistance, 0));
+
+        for (var index = 0; index < insets.Count * positions.Count; index++)
         {
             results.Add(positions[index % positions.Count]);
             mergedPoints.Add(index % positions.Count);
         }
 
         CollectInnerPoints();
-        AddSizes(sizes, closingDistance, isGrowing: false, results, mergedPoints);
-        AddSizes(sizes, closingDistance, isGrowing: true, results, mergedPoints);
+        AddSizes(closingDistance, isGrowing: false, results, mergedPoints);
+        AddSizes(closingDistance, isGrowing: true, results, mergedPoints);
         return true;
     }
+
+    /// <summary>Per inset of the last call, the size that is left: 1 is the original, 0 where the narrowest part closes.</summary>
+    public List<float> Sizes => _sizes;
 
     /// <summary>Connects the border edges to loops: the outline and its holes.</summary>
     private void CollectLoops(List<(int From, int To)> borderEdges)
@@ -165,13 +173,13 @@ internal sealed class GeometryBorderInset
         }
     }
 
-    private void AddSizes(List<float> sizes, float closingDistance, bool isGrowing, List<Vector3> results, List<int> mergedPoints)
+    private void AddSizes(float closingDistance, bool isGrowing, List<Vector3> results, List<int> mergedPoints)
     {
         _sortedSizes.Clear();
-        for (var index = 0; index < sizes.Count; index++)
+        for (var index = 0; index < _sizes.Count; index++)
         {
-            if (isGrowing ? sizes[index] > 1 : sizes[index] < 1)
-                _sortedSizes.Add((MathF.Abs(1 - sizes[index]) * closingDistance, index));
+            if (isGrowing ? _sizes[index] > 1 : _sizes[index] < 1)
+                _sortedSizes.Add((MathF.Abs(1 - _sizes[index]) * closingDistance, index));
         }
 
         if (_sortedSizes.Count == 0)
@@ -192,7 +200,7 @@ internal sealed class GeometryBorderInset
                 reachedDistance = isBlocked ? MathF.Max(reachedDistance, limit) : distance;
             }
 
-            WritePositions(reachedDistance, sizes[sizeIndex], distance >= closingDistance && !isGrowing, sizeIndex * _positions.Count, results);
+            WritePositions(reachedDistance, _sizes[sizeIndex], distance >= closingDistance && !isGrowing, sizeIndex * _positions.Count, results);
             CollectMergedPoints(sizeIndex * _positions.Count, mergedPoints);
         }
     }
@@ -389,6 +397,7 @@ internal sealed class GeometryBorderInset
     private List<Vector3> _positions = [];
     private Vector3 _normal;
     private float _centerHeight;
+    private readonly List<float> _sizes = [];
 
     /** Per point its last border edge, and per border edge the one before it at the same point, or -1. */
     private readonly Dictionary<int, int> _firstEdges = [];

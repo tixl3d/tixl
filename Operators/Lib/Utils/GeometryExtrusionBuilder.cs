@@ -15,12 +15,12 @@ namespace Lib.Utils;
 internal sealed class GeometryExtrusionBuilder
 {
     /// <param name="EndScale">Size of the cross-section at the end.</param>
-    /// <param name="ScaleCurve">Multiplies the size, from 0 at the source faces to 1 at the end.</param>
-    /// <param name="UseEvenBorder">Moves the border by the same distance everywhere instead of scaling around the center.</param>
+    /// <param name="Inset">Distance that the border moves in until the end, before it is scaled.</param>
+    /// <param name="Profile">Shape of the sides, from 0 at the source faces to 1 at the end: at a value of 1 the outline is
+    /// unchanged, at 0 the scale and inset apply fully. A straight line if empty.</param>
     /// <param name="Twist">Rotation of the end around the group's normal, in radians.</param>
-    /// <param name="SkipZeroDepth">Copies groups without a depth instead of giving them walls without a height.</param>
-    public readonly record struct Options(int Segments, Vector2 Distribution, float EndScale, Curve? ScaleCurve, bool UseEvenBorder, float Twist,
-                                          bool SkipZeroDepth, bool StartCap, bool EndCap, bool Sides);
+    public readonly record struct Options(int Segments, Vector2 Distribution, float EndScale, float Inset, Curve? Profile, float Twist,
+                                          bool StartCap, bool EndCap, bool Sides);
 
     public Geometry Output => _output;
     public int PrimitiveCount => _faceOffsets.Count - 1;
@@ -40,6 +40,7 @@ internal sealed class GeometryExtrusionBuilder
         _faceOffsets.Add(0);
         _faceSources.Clear();
         _isSide.Clear();
+        _isSelectable.Clear();
         _parts.Clear();
         _partAttributes.Clear();
         _bridgeEdges.Clear();
@@ -75,7 +76,7 @@ internal sealed class GeometryExtrusionBuilder
         ClearRings();
         var firstCorner = _corners.Count;
         var firstFace = PrimitiveCount;
-        AddCap(faces, faceNormals, ring: 0, reverse: false);
+        AddCap(faces, faceNormals, ring: 0, reverse: false, isSelectable: true);
 
         if (_source.Attributes.TryGet<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, out var normals))
         {
@@ -97,40 +98,29 @@ internal sealed class GeometryExtrusionBuilder
     /// <param name="depth">A negative depth pushes the faces in.</param>
     public void AddGroup(List<int> faces, Vector3[] faceNormals, float depth)
     {
-        var isSkipped = _options.SkipZeroDepth && MathF.Abs(depth) <= MinDepth;
-        _depth = isSkipped ? 0 : depth;
+        _depth = depth;
         CollectGroup(faces, faceNormals);
         ClearRings();
+        CollectInset(faces);
 
-        if (isSkipped)
-        {
-            // Both caps would be the source faces, which must not leave a hole
-            if (_options.StartCap || _options.EndCap)
-                AddCap(faces, faceNormals, ring: 0, reverse: false);
-        }
-        else
-        {
-            CollectEvenBorder(faces);
+        // Pushed in, a closed solid lies behind its faces
+        var isInverted = _options.StartCap && _depth < 0;
+        if (_options.StartCap)
+            AddCap(faces, faceNormals, ring: 0, reverse: !isInverted, isSelectable: false);
 
-            // Pushed in, a closed solid lies behind its faces
-            var isInverted = _options.StartCap && _depth < 0;
-            if (_options.StartCap)
-                AddCap(faces, faceNormals, ring: 0, reverse: !isInverted);
+        if (_options.EndCap)
+            AddCap(faces, faceNormals, _ringHeights.Count - 1, reverse: isInverted, isSelectable: true);
 
-            if (_options.EndCap)
-                AddCap(faces, faceNormals, _ringHeights.Count - 1, reverse: isInverted);
-
-            if (_options.Sides)
-                AddWalls(faces, faceNormals, isInverted);
-        }
+        if (_options.Sides)
+            AddWalls(faces, faceNormals, isInverted);
 
         EndGroup();
     }
 
-    /// <summary>Positions of all rings with an even border, if that is wanted and the group has a border.</summary>
-    private void CollectEvenBorder(List<int> faces)
+    /// <summary>Positions of all rings with the border moved in, if there is an inset and the group has a border.</summary>
+    private void CollectInset(List<int> faces)
     {
-        if (!_options.UseEvenBorder || !_hasScaledRings)
+        if (_options.Inset == 0)
             return;
 
         _groupPositions.Clear();
@@ -149,12 +139,12 @@ internal sealed class GeometryExtrusionBuilder
             }
         }
 
-        _hasEvenBorder = _borderInset.TryCompute(_groupPositions, _borderEdges, _center, _axis, _ringScales, _evenBorderPositions, _evenBorderMergedPoints);
+        _hasInset = _borderInset.TryCompute(_groupPositions, _borderEdges, _center, _axis, _ringInsets, _insetPositions, _insetMergedPoints);
     }
 
     private void ClearRings()
     {
-        _hasEvenBorder = false;
+        _hasInset = false;
         _ringPoints.Clear();
         for (var index = 0; index < _groupPoints.Count * _ringHeights.Count; index++)
             _ringPoints.Add(-1);
@@ -171,7 +161,9 @@ internal sealed class GeometryExtrusionBuilder
     }
 
     /// <param name="heightAttribute">Name for a point attribute with the position along the extrusion, or empty.</param>
-    public void Finish(string heightAttribute)
+    /// <param name="faceSelection">If set, the Selection is written per face: moved and unchanged faces keep their weight,
+    /// so a following extrusion continues from the end instead of also extruding the walls.</param>
+    public void Finish(string heightAttribute, GeometrySelection? faceSelection)
     {
         var pointCount = _positions.Count;
         var primitiveCount = PrimitiveCount;
@@ -183,12 +175,19 @@ internal sealed class GeometryExtrusionBuilder
         _output.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
         _output.Parts = _parts.ToArray();
         _output.Attributes.Clear();
-        CarryAttributes(heightAttribute);
+        CarryAttributes(heightAttribute, faceSelection != null);
 
         var normals = _output.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, vertexCount);
         _normals.CopyTo(normals.Values);
         var isSide = _output.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsSide, AttributeDomain.Primitive, primitiveCount);
         _isSide.CopyTo(isSide.Values);
+        if (faceSelection != null)
+        {
+            var weights = _output.Attributes.GetOrCreate<float>(GeometryAttributeNames.Selection, AttributeDomain.Primitive, primitiveCount).Values;
+            for (var face = 0; face < primitiveCount; face++)
+                weights[face] = _isSelectable[face] ? faceSelection.GetWeight(_faceSources[face]) : 0;
+        }
+
         if (heightAttribute.Length > 0)
             _pointHeights.CopyTo(_output.Attributes.GetOrCreate<float>(heightAttribute, AttributeDomain.Point, pointCount).Values);
 
@@ -211,17 +210,13 @@ internal sealed class GeometryExtrusionBuilder
 
         _ringHeights.Add(1);
         _ringScales.Clear();
-        _hasScaledRings = false;
-        var curve = _options.ScaleCurve;
+        _ringInsets.Clear();
+        var profile = _options.Profile;
         foreach (var height in _ringHeights)
         {
-            var scale = MathUtils.Lerp(1, _options.EndScale, height);
-            if (curve != null && curve.Table.Count > 0)
-                scale *= (float)curve.GetSampledValue(height);
-
-            scale = MathF.Max(scale, 0);
-            _ringScales.Add(scale);
-            _hasScaledRings |= scale != 1;
+            var amount = profile != null && profile.Table.Count > 0 ? 1 - (float)profile.GetSampledValue(height) : height;
+            _ringScales.Add(MathF.Max(MathUtils.Lerp(1, _options.EndScale, amount), 0));
+            _ringInsets.Add(_options.Inset * amount);
         }
     }
 
@@ -303,7 +298,7 @@ internal sealed class GeometryExtrusionBuilder
         return MathF.Atan2(Vector3.Cross(a, b).Length(), Vector3.Dot(a, b));
     }
 
-    private void AddCap(List<int> faces, Vector3[] faceNormals, int ring, bool reverse)
+    private void AddCap(List<int> faces, Vector3[] faceNormals, int ring, bool reverse, bool isSelectable)
     {
         var vertexPoints = _source.VertexPoints;
         foreach (var face in faces)
@@ -317,7 +312,7 @@ internal sealed class GeometryExtrusionBuilder
                 AddFaceCorner(GetRingPoint(ring, _localPoints[vertexPoints[corner]]), corner);
             }
 
-            if (!TryEndFace(face, reverse ? -faceNormals[face] : faceNormals[face], isSide: false))
+            if (!TryEndFace(face, reverse ? -faceNormals[face] : faceNormals[face], isSide: false, isSelectable))
                 continue;
 
             for (var corner = start; corner < end; corner++)
@@ -367,7 +362,7 @@ internal sealed class GeometryExtrusionBuilder
                     AddFaceCorner(GetRingPoint(lowerRing, to), nextCorner);
                     AddFaceCorner(GetRingPoint(upperRing, to), nextCorner);
                     AddFaceCorner(GetRingPoint(upperRing, from), corner);
-                    TryEndFace(face, fallbackNormal, isSide: true);
+                    TryEndFace(face, fallbackNormal, isSide: true, isSelectable: false);
                 }
             }
         }
@@ -381,11 +376,11 @@ internal sealed class GeometryExtrusionBuilder
             return _ringPoints[slot];
 
         // Corners meet where a short side has shrunk to nothing
-        if (_hasEvenBorder && _evenBorderMergedPoints[slot] != local)
-            return _ringPoints[slot] = GetRingPoint(ring, _evenBorderMergedPoints[slot]);
+        if (_hasInset && _insetMergedPoints[slot] != local)
+            return _ringPoints[slot] = GetRingPoint(ring, _insetMergedPoints[slot]);
 
         var scale = _isUnchanged ? 1 : _ringScales[ring];
-        var isCollapsed = scale <= 0 && !_hasEvenBorder;
+        var isCollapsed = scale <= 0;
         int point;
         if (isCollapsed && _collapsedPoints[ring] >= 0)
         {
@@ -413,6 +408,7 @@ internal sealed class GeometryExtrusionBuilder
         return point;
     }
 
+    /// <param name="scale">Scale around the center, after the border was moved.</param>
     private Vector3 GetPosition(int ring, int local, float scale)
     {
         var position = _source.Positions[_groupPoints[local]];
@@ -420,11 +416,18 @@ internal sealed class GeometryExtrusionBuilder
         var height = _ringHeights[ring];
 
         // Unchanged points keep their exact position, so neighboring extrusions can share them
-        if (scale != 1)
+        var size = scale;
+        if (_hasInset)
         {
-            position = _hasEvenBorder ? _evenBorderPositions[ring * _groupPoints.Count + local] : _center + (position - _center) * scale;
-            direction = Vector3.Lerp(_axis, direction, MathF.Min(scale, 1));
+            position = _insetPositions[ring * _groupPoints.Count + local];
+            size *= _borderInset.Sizes[ring];
         }
+
+        if (scale != 1)
+            position = _center + (position - _center) * scale;
+
+        if (size != 1)
+            direction = Vector3.Lerp(_axis, direction, MathF.Min(size, 1));
 
         if (_options.Twist != 0 && height > 0 && _axis != Vector3.Zero)
         {
@@ -448,7 +451,7 @@ internal sealed class GeometryExtrusionBuilder
         _cornerSources.Add(sourceCorner);
     }
 
-    private bool TryEndFace(int sourceFace, Vector3 fallbackNormal, bool isSide)
+    private bool TryEndFace(int sourceFace, Vector3 fallbackNormal, bool isSide, bool isSelectable)
     {
         while (_corners.Count - _faceStart > 1 && _corners[^1] == _corners[_faceStart])
         {
@@ -477,10 +480,11 @@ internal sealed class GeometryExtrusionBuilder
         _faceOffsets.Add(_corners.Count);
         _faceSources.Add(sourceFace);
         _isSide.Add(isSide ? 1 : 0);
+        _isSelectable.Add(isSelectable);
         return true;
     }
 
-    private void CarryAttributes(string heightAttribute)
+    private void CarryAttributes(string heightAttribute, bool skipSelection)
     {
         _pointStencil.Clear();
         foreach (var point in _pointSources)
@@ -499,6 +503,9 @@ internal sealed class GeometryExtrusionBuilder
         _writtenAttributes.Add(GeometryAttributeNames.HandleOut);
         _writtenAttributes.Add(GeometryAttributeNames.Normal);
         _writtenAttributes.Add(GeometryAttributeNames.IsSide);
+        if (skipSelection)
+            _writtenAttributes.Add(GeometryAttributeNames.Selection);
+
         if (heightAttribute.Length > 0)
             _writtenAttributes.Add(heightAttribute);
 
@@ -523,7 +530,6 @@ internal sealed class GeometryExtrusionBuilder
         }
     }
 
-    private const float MinDepth = 1e-6f;
     private const float MinRingDistance = 1e-5f;
     private const float MinAngle = 1e-4f;
 
@@ -548,12 +554,12 @@ internal sealed class GeometryExtrusionBuilder
     private readonly GeometryBorderInset _borderInset = new();
     private readonly List<Vector3> _groupPositions = [];
     private readonly List<(int From, int To)> _borderEdges = [];
-    private bool _hasEvenBorder;
+    private bool _hasInset;
 
     /** Per ring and group point. */
-    private readonly List<Vector3> _evenBorderPositions = [];
+    private readonly List<Vector3> _insetPositions = [];
 
-    private readonly List<int> _evenBorderMergedPoints = [];
+    private readonly List<int> _insetMergedPoints = [];
     private int _faceStart;
 
     /** Per source point: its index in the current group, or -1. */
@@ -561,7 +567,7 @@ internal sealed class GeometryExtrusionBuilder
 
     private readonly List<float> _ringHeights = [];
     private readonly List<float> _ringScales = [];
-    private bool _hasScaledRings;
+    private readonly List<float> _ringInsets = [];
     private readonly Dictionary<Vector3, int> _sharedSourcePoints = [];
 
     private readonly List<Vector3> _positions = [];
@@ -573,6 +579,10 @@ internal sealed class GeometryExtrusionBuilder
     private readonly List<int> _faceOffsets = [0];
     private readonly List<int> _faceSources = [];
     private readonly List<float> _isSide = [];
+
+    /** Per face: false for walls and start caps, which are never selected. */
+    private readonly List<bool> _isSelectable = [];
+
     private readonly List<PrimitivePart> _parts = [];
     private readonly HashSet<(int A, int B)> _bridgeEdges = [];
     private readonly GeometryAttributeStencil _pointStencil = new();

@@ -23,6 +23,15 @@ internal static class GeometryAttributeChoices
         return string.Equals(trimmed, All, StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, LegacyAll, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Whether an op that writes this attribute creates a new Selection. That replaces a flowing one instead of being
+    /// limited by it, so Auto then means everything.
+    /// </summary>
+    public static bool WritesSelection(string? attributeName)
+    {
+        return string.Equals(attributeName, GeometryAttributeNames.Selection, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Shows whether an empty selection input picks up a flowing Selection. The list offers the same text, so the shown value is one of its entries.</summary>
     public static string GetSelectionDisplayValue(string? value, Geometry? lastSource)
     {

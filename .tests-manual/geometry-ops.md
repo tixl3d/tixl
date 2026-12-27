@@ -631,8 +631,8 @@ output. Look at the Stats while changing the parameters.
 - `Mode` at `Individual` gives every quad its own arm.
 - The arms connect to one closed surface: Boundary edges is 0. With `StartCap` on, every arm is a closed solid of its
   own. With `EndCap` off the tips are open.
-- At `Depth` 0 it looks like the cube, but the numbers of points and polygons are the same as with a depth.
-  `SkipZeroDepth` returns the plain cube. A negative `Depth` pushes the sides in.
+- At `Depth` 0 it looks like the cube, but the numbers of points and polygons are the same as with a depth. A
+  negative `Depth` pushes the sides in.
 - Back at `KeepTogether`, `NormalThreshold` 90 keeps the whole cube together, so it grows evenly and has no arms.
 - [StringToCurves] (text `B8@`) -> [ExtrudeCurves] -> [ExtrudeFaces]: Boundary and non-manifold edges are 0 with both
   `Caps` types, and the holes stay open.
@@ -648,6 +648,16 @@ Connect [CubeGeometry] -> [SelectGeoByIndex] (Domain Primitives) -> [ExtrudeFace
 - The result is one closed surface with 0 boundary edges. With `StartCap` on, the arm is a solid of its own and
   the rest of the cube has 4 boundary edges.
 - `<All>` extrudes every side. An unknown name extrudes none and warns.
+
+## Step: Continue from extruded faces
+
+**Action:**
+Connect [QuadGeometry] (Segments 5, 5) -> [SelectGeoByIndex] (Domain Points, Count 4, Scatter 1) -> [ExtrudeFaces]
+(Inset 0.03) and select the [ExtrudeFaces]. Then add a second [ExtrudeFaces] after it.
+
+**Expected:**
+- All faces around the selected points are extruded, and the whole moved faces are highlighted; the walls are not.
+- The second [ExtrudeFaces] extrudes the moved faces further and leaves the walls alone.
 
 ## Step: Extrude a mix of curves and polygons
 
@@ -667,23 +677,26 @@ with [ExtrudeFaces] and with [FillCurves].
 ## Step: Shape extruded faces
 
 **Action:**
-Set `Segments` of [ExtrudeFaces] to 12, `TwistAngle` to 90 and `ScaleCurve` to a curve from 1 to 0. Then reset both and drag
+Set `Segments` of [ExtrudeFaces] to 12, `TwistAngle` to 90 and `Scale` to 0. Then reset both and drag
 `Distribution`.
 
 **Expected:**
 - The arms twist around their centers and end in a point. Boundary edges stay 0.
 - `Distribution` moves the rings towards one end; the overall shape stays the same.
 
-## Step: Inset faces with an even border
+## Step: Inset faces
 
 **Action:**
-Connect [CubeGeometry] (Size 2, 1, 1) -> [ExtrudeFaces] (Depth 0, Scale 0.6) -> [GeometryToMesh] -> [DrawMesh]. Switch
-`ScaleMode` between `Uniform` and `EvenBorder`, then set `Scale` to 0 and `Depth` to 0.3.
+Connect [CubeGeometry] (Size 2, 1, 1) -> [ExtrudeFaces] (Depth 0) -> [GeometryToMesh] -> [DrawMesh]. Set `Scale` to 0.6, then
+back to 1 and `Inset` to 0.1. Then set `Depth` to 0.3 and `Inset` to 5. Finally set `Inset` to 0.2, `Segments` to 12 and
+draw a rounded `Profile` curve from 1 to 0.
 
 **Expected:**
-- `Uniform` makes the border of the long sides wider at their short ends. With `EvenBorder` it has the same width all around.
-- With `EvenBorder` and `Scale` 0 the long sides end in a ridge like a roof, and the square sides in a point.
-- Boundary edges stay 0, also with `Segments` 3 and more segments on the [CubeGeometry].
+- `Scale` makes the border of the long sides wider at their short ends. With `Inset` it has the same width all around, and
+  also on the square sides.
+- With `Inset` 5 the long sides end in a ridge like a roof, and the square sides in a point.
+- The curve rounds the sides like a bevel; with `Scale` 1 and `Inset` 0 it has no effect.
+- Boundary edges stay 0, also with more segments on the [CubeGeometry].
 
 ## Step: Attributes of extruded faces
 

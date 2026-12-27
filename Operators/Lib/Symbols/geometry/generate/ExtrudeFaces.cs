@@ -7,8 +7,8 @@ namespace Lib.geometry.generate;
 /// Extrudes the polygons of a Geometry along their normals, with quad walls. KeepTogether extrudes neighboring faces
 /// whose normals differ by at most NormalThreshold as one group with walls only around its border; Individual extrudes
 /// every face on its own. Without the start cap, extrusions share the points at their start, so they connect to one
-/// surface. Faces outside the Selection are copied unchanged. Scale, ScaleCurve and TwistAngle shape the extrusion, and
-/// PositionAttribute stores where along it a point is. Every Depth gives the same faces, unless SkipZeroDepth is on.
+/// surface. Faces outside the Selection are copied unchanged. Inset and Scale taper the extrusion along the Profile, TwistAngle twists it, and
+/// PositionAttribute stores where along it a point is. The moved faces stay selected, the walls are not. Every Depth gives the same faces.
 /// Curves stay as they are; use [ExtrudeCurves] for them.
 /// </summary>
 [Guid("64b69f74-aeb3-4775-8fa7-8e676f50a898")]
@@ -33,10 +33,9 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         var options = new GeometryExtrusionBuilder.Options(Math.Clamp(Segments.GetValue(context), 1, 64),
                                                            Distribution.GetValue(context),
                                                            Scale.GetValue(context),
-                                                           ScaleCurve.GetValue(context),
-                                                           (ScaleModes)ScaleMode.GetValue(context) == ScaleModes.EvenBorder,
+                                                           Inset.GetValue(context),
+                                                           Profile.GetValue(context),
                                                            TwistAngle.GetValue(context) * MathF.PI / 180f,
-                                                           SkipZeroDepth.GetValue(context),
                                                            StartCap.GetValue(context),
                                                            EndCap.GetValue(context),
                                                            Sides.GetValue(context));
@@ -51,7 +50,8 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         CollectFaceNormals(source);
         CollectDepthFactors(source, depthAttribute);
-        _selection.Collect(source, AttributeDomain.Primitive, GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty));
+        var selectionValue = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
+        _selection.Collect(source, AttributeDomain.Primitive, selectionValue);
         if (_selection.MissingName.Length > 0)
             _statusMessage = $"No float attribute '{_selection.MissingName}'; nothing is extruded.";
 
@@ -100,7 +100,12 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
             }
         }
 
-        _builder.Finish(positionAttribute);
+        // Other named attributes belong to the user and stay as they are
+        var usesFlowingSelection = string.IsNullOrWhiteSpace(selectionValue) || GeometryAttributeChoices.WritesSelection(selectionValue);
+        var writesSelection = usesFlowingSelection
+                              && !GeometryAttributeChoices.WritesSelection(positionAttribute)
+                              && GeometryAttributeChoices.HasFloatAttribute(source, GeometryAttributeNames.Selection);
+        _builder.Finish(positionAttribute, writesSelection ? _selection : null);
         Result.Value = _passThrough.AddCurves(_builder.Output, source, _partSources);
     }
 
@@ -225,12 +230,6 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         Individual,
     }
 
-    private enum ScaleModes
-    {
-        Uniform,
-        EvenBorder,
-    }
-
     private readonly GeometryExtrusionBuilder _builder = new();
     private readonly GeometrySelection _selection = new();
     private readonly GeometryPassThrough _passThrough = new();
@@ -261,11 +260,11 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         [Input(Guid = "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5")]
         public readonly InputSlot<string> DepthAttribute = new InputSlot<string>();
 
+        [Input(Guid = "4c1e8d73-95b2-4fa6-8d30-b7a2e5c60f19")]
+        public readonly InputSlot<float> Inset = new InputSlot<float>();
+
         [Input(Guid = "1b6d94e2-7a3c-4f58-b0c9-5e82d1f7a463")]
         public readonly InputSlot<float> Scale = new InputSlot<float>();
-
-        [Input(Guid = "9c40e7b5-2d18-4e6a-8f73-a6b1c95d0e28", MappedType = typeof(ScaleModes))]
-        public readonly InputSlot<int> ScaleMode = new InputSlot<int>();
 
         [Input(Guid = "21db3864-f5b2-4b68-94c9-2a585a32d54e")]
         public readonly InputSlot<int> Segments = new InputSlot<int>();
@@ -277,7 +276,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         public readonly InputSlot<string> PositionAttribute = new InputSlot<string>();
 
         [Input(Guid = "cc5beeab-8eeb-43e7-b76a-dc27d496559e")]
-        public readonly InputSlot<T3.Core.DataTypes.Curve> ScaleCurve = new InputSlot<T3.Core.DataTypes.Curve>();
+        public readonly InputSlot<T3.Core.DataTypes.Curve> Profile = new InputSlot<T3.Core.DataTypes.Curve>();
 
         [Input(Guid = "6fd80b3a-19e5-4c72-b4d6-a27e05c8f913")]
         public readonly InputSlot<float> TwistAngle = new InputSlot<float>();
@@ -290,9 +289,6 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         [Input(Guid = "7fde32fa-85c5-4afe-94b8-b544e1571546")]
         public readonly InputSlot<bool> Sides = new InputSlot<bool>();
-
-        [Input(Guid = "e3a75c16-48f9-4d02-9b6e-17c0f28ad54b")]
-        public readonly InputSlot<bool> SkipZeroDepth = new InputSlot<bool>();
 
         [Input(Guid = "81c6e4f9-a35b-4d20-97fe-5b0d2c7a8e36", MappedType = typeof(Modes))]
         public readonly InputSlot<int> Mode = new InputSlot<int>();
