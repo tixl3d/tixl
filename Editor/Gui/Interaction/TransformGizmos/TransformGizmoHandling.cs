@@ -47,7 +47,7 @@ internal static class TransformGizmoHandling
 
     public static void ClearDeselectedTransformableNode(ITransformable transformable)
     {
-        if (_selectedTransformables.Contains(transformable))
+        if (!_selectedTransformables.Contains(transformable))
         {
             Log.Warning("trying to deselect an unregistered transformable?");
             return;
@@ -75,6 +75,16 @@ internal static class TransformGizmoHandling
         _drawList = drawList;
         _isDrawListValid = true;
 
+        _shownInView.Clear();
+        if (_selectedTransformables.Count > 0)
+        {
+            CachedGizmos.BeginView(_showCachedGizmo);
+        }
+        else
+        {
+            CachedGizmos.EndView();
+        }
+
         if (_dragNotStopped)
         {
             if (!ImGui.IsMouseDown(ImGuiMouseButton.Left))
@@ -101,6 +111,18 @@ internal static class TransformGizmoHandling
     public static void RestoreDrawList()
     {
         _isDrawListValid = false;
+        CachedGizmos.EndView();
+    }
+
+    /** Operators whose gizmo was already handled in the current view, by updating or from their cached output. */
+    private static readonly HashSet<ITransformable> _shownInView = [];
+
+    private static readonly Action<Instance, EvaluationContext> _showCachedGizmo = ShowCachedGizmo;
+
+    private static void ShowCachedGizmo(Instance instance, EvaluationContext context)
+    {
+        if (instance is ITransformable transformable && !_shownInView.Contains(transformable))
+            TransformCallback(instance, context);
     }
 
     private static Vector3 _selectedCenter;
@@ -141,6 +163,8 @@ internal static class TransformGizmoHandling
             Log.Warning("transform-callback from non-selected node?" + _transformable);
             return;
         }
+
+        _shownInView.Add(_transformable);
 
         _objectToWorld = context.ObjectToWorld;
         // TXAA jitters the projection each frame, but the gizmo is drawn over the resolved, unjittered image.

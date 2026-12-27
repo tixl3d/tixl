@@ -37,6 +37,8 @@ public sealed class ChangeInputValueCommand : ICommand
 
     public void Undo()
     {
+        _isNewValueApplied = false;
+
         if(!SymbolUiRegistry.TryGetSymbolUi(_inputParentSymbolId, out var inputParentSymbolUi))
             throw new Exception("Symbol not found: " + _inputParentSymbolId);
             
@@ -87,12 +89,26 @@ public sealed class ChangeInputValueCommand : ICommand
     public void Do()
     {
         AssignValue(_newValue);
+        _isNewValueApplied = true;
     }
         
-    public void AssignNewValue(InputValue valueToSet)
+    /// <summary>
+    /// Controls keep reporting changes while they are dragged, even if the value stays the same. Such repetitions are
+    /// skipped, so the operator and everything after it isn't recomputed.
+    /// </summary>
+    /// <returns>False if the value was already applied.</returns>
+    public bool AssignNewValue(InputValue valueToSet)
     {
-        _newValue.Assign(valueToSet);
+        var isChanged = _newValue.Assign(valueToSet);
+
+        // Gradients, curves and lists are edited in place, so they always look unchanged.
+        var isComparable = valueToSet.ValueType.IsValueType || valueToSet.ValueType == typeof(string);
+        if (_isNewValueApplied && isComparable && !isChanged)
+            return false;
+
         AssignValue(valueToSet);
+        _isNewValueApplied = true;
+        return true;
     }
 
     private void AssignValue(InputValue valueToSet)
@@ -153,6 +169,7 @@ public sealed class ChangeInputValueCommand : ICommand
 
     private InputValue OriginalValue { get; set; }
     private readonly InputValue _newValue;
+    private bool _isNewValueApplied;
     private readonly Guid _inputParentSymbolId;
     private readonly Guid _childId;
     private readonly Guid _inputId;

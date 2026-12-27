@@ -97,7 +97,6 @@ public static partial class T3Ui
             // Set selected id so operator can check if they are selected or not  
             var selectedInstance = nodeSelection.GetSelectedInstanceWithoutComposition();
             MouseInput.SelectedChildId = selectedInstance?.SymbolChildId ?? Guid.Empty;
-            NodeSelection.InvalidateSelectedOpsForTransformGizmo(nodeSelection);
         }
 
         // Playback shortcuts are global and must fire once per frame, no matter how many timelines are shown.

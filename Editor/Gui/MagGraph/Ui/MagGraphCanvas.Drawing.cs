@@ -1,6 +1,5 @@
 using ImGuiNET;
 using T3.Core.DataTypes.Vector;
-using T3.Core.Operator.Interfaces;
 using T3.Core.Stats;
 using T3.Core.Utils;
 using T3.Editor.Gui.MagGraph.Interaction;
@@ -134,8 +133,6 @@ internal sealed partial class MagGraphView
             foreach (var item in _context.Layout.Items.Values)
             {
                 DrawNode(item, drawList, _context);
-
-                InvalidateSelectedGizmoProviders(item);
             }
 
             Fonts.FontSmall.Scale = 1; // WTF. Some of the drawNode seems to spill out fontSize
@@ -362,20 +359,6 @@ internal sealed partial class MagGraphView
         drawList.PathLineTo(corner);
         drawList.PathLineTo(targetPosOnScreen);
         drawList.PathStroke(color, ImDrawFlags.None, thickness);
-    }
-
-    /// <summary>
-    /// Transform gizmos of cached operators like [Point] might not be visible in the output window.
-    /// This method force-invalidates them, if selected. 
-    /// </summary>
-    private void InvalidateSelectedGizmoProviders(MagGraphItem item)
-    {
-        if (item.Variant == MagGraphItem.Variants.Operator
-            && item.Instance is ITransformable && _context.Selector.IsSelected(item)
-            && item.Instance.Inputs.Count > 0)
-        {
-            item.Instance.Inputs[0].DirtyFlag.ForceInvalidate();
-        }
     }
 
     /// <summary>

@@ -177,6 +177,9 @@ public sealed class TimeClipSlot<T> : Slot<T>, ITimeClipProvider, IOutputDataUse
         _isDisabled = isDisabled;
     }
 
+    /** The inputs of a suspended clip are neither walked nor evaluated. */
+    private protected override bool ReadsInputs => HasInputConnections || LastUpdateStatus != UpdateStates.Suspended;
+
     protected override int InvalidationOverride()
     {
         // Slot is an output of a composition op
