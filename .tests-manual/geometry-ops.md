@@ -703,6 +703,17 @@ For parts, connect [StringToCurves] -> [SelectGeometry] (Domain Parts, Every 2) 
 - [ColorFromField] fades the color in the same way and keeps an upstream [ColorGeometry]'s colors elsewhere.
 - Every second letter moves away. `<All>` moves all of them, and an unknown name moves none and warns.
 
+## Step: Extrude only selected letters
+
+**Action:**
+Connect [StringToCurves] (text `BOX`) -> [SelectGeometry] (Domain Parts, Every 2) -> [ExtrudeCurves] -> [GeometryToMesh]
+-> [DrawMesh]. Then set Selection to `<All>`. Repeat with [Extrude].
+
+**Expected:**
+- `B` and `X` are solid with their holes, `O` stays flat.
+- The table of [ExtrudeCurves] has three parts; the second contains only curves.
+- `<All>` extrudes every letter. An unknown name extrudes none and warns.
+
 ## Step: Attributes survive rebuilding ops
 
 **Action:**

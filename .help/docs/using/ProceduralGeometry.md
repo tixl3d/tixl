@@ -85,7 +85,9 @@ An **attribute** is a named value stored for every element of one **domain**: po
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
 
-**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face from 0.5 on.
+**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [Extrude] and [ExtrudeCurves] extrude a curve, from 0.5 on.
+
+Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of [SelectGeometry] to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
 
 **Converting one permanently.** Use [CustomGeometryAttribute]: set **Domain** to where the values should go, **Name** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
 

@@ -10,7 +10,8 @@ namespace Lib.geometry.modify;
 /// Fills the closed curve primitives of a Geometry with polygons and optionally extrudes them: front cap, back cap
 /// and side walls with a rounded or chamfered bevel, in one op because the bevel needs the cap boundary and the walls
 /// to agree. One output part per input part (glyph), with the input's part attributes, so per-character selection and
-/// coloring keep working. With KeepCurves the source curves stay in each part, after its polygons. Polygons in the
+/// coloring keep working. A selection limits which curves are extruded; the others stay curves of their part. With
+/// KeepCurves all source curves stay in each part, after its polygons. Polygons in the
 /// input are not passed through.
 /// </summary>
 [Guid("b6e3f8d1-4a27-4c95-9d0e-7f2c5a1b8e63")]
@@ -41,6 +42,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         var smoothAngle = Math.Clamp(SmoothAngle.GetValue(context), 0f, 180f);
         var keepCurves = KeepCurves.GetValue(context);
         var depthAttribute = DepthAttribute.GetValue(context);
+        var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
         _statusMessage = string.Empty;
         _lastSource = curves;
 
@@ -55,6 +57,10 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
 
         var parts = curves.Parts;
         var hasDepthFactors = CollectDepthFactors(curves, depthAttribute);
+        _selection.Collect(curves, AttributeDomain.Primitive, selectionName);
+        if (_selection.MissingName.Length > 0)
+            _statusMessage = $"No float attribute '{_selection.MissingName}'; nothing is extruded.";
+
         var curveViews = curves.Curves;
         var partCount = parts.Length > 0 ? parts.Length : 1;
         for (var partIndex = 0; partIndex < partCount; partIndex++)
@@ -69,7 +75,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
             // A bevel that doesn't fit into the depth is halved from both ends
             var partBevel = partDepth > 0 ? MathF.Min(bevel, partDepth * 0.5f) : 0;
             _builder.BuildPart(curves, curveViews, primitiveStart, primitiveEnd, tolerance, partDepth, partBevel, bevelSegments, weight, flatShading,
-                               smoothAngle, front, back, sides, windingRule, keepCurves, pivot, id, seed);
+                               smoothAngle, front, back, sides, windingRule, keepCurves, pivot, id, seed, selection: _selection);
         }
 
         _builder.Finish(_output, curves);
@@ -125,14 +131,29 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     public string GetStatusMessage() => _statusMessage;
 
     #region ICustomDropdownHolder - float attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => DepthAttribute.Value;
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId)
+    {
+        return inputId == Selection.Input.InputDefinition.Id
+                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource)
+                   : DepthAttribute.Value;
+    }
 
-    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: true);
+    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
+    {
+        return inputId == Selection.Input.InputDefinition.Id
+                   ? GeometryAttributeChoices.GetSelectionOptions(_lastSource)
+                   : GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: true);
+    }
 
     void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
     {
-        if (inputId == DepthAttribute.Input.InputDefinition.Id && selected != null)
+        if (selected == null)
+            return;
+
+        if (inputId == DepthAttribute.Input.InputDefinition.Id)
             DepthAttribute.SetTypedInputValue(selected);
+        else if (inputId == Selection.Input.InputDefinition.Id)
+            Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
     }
     #endregion
 
@@ -140,6 +161,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     private float[] _pointWeights = [];
     private Geometry? _lastSource;
     private string _statusMessage = string.Empty;
+    private readonly GeometrySelection _selection = new();
     private readonly CurveSolidBuilder _builder = new();
     private readonly Geometry _output = new();
 
@@ -187,4 +209,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
 
         [Input(Guid = "9bf01fa0-e722-4caa-9130-18578a0db485")]
         public readonly InputSlot<float> Lattice = new InputSlot<float>();
+
+        [Input(Guid = "7b3e9d52-41fa-4c86-a90d-c5e8267f1b34")]
+        public readonly InputSlot<string> Selection = new InputSlot<string>();
 }

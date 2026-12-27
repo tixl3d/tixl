@@ -64,7 +64,7 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
 
         for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
         {
-            if (_selection.GetWeight(faceIndex) < 0.5f)
+            if (!_selection.IsSelected(faceIndex))
                 continue;
 
             int index;

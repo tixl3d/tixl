@@ -37,6 +37,9 @@ internal sealed class GeometrySelection
     /// <summary>The weight of an element after <see cref="Collect"/>, 1 when nothing limits the op.</summary>
     public float GetWeight(int element) => _selectsEverything ? 1 : _weights[element];
 
+    /// <summary>For ops that can't fade their effect: whether an element is at least half selected.</summary>
+    public bool IsSelected(int element) => GetWeight(element) >= 0.5f;
+
     private bool _selectsEverything = true;
     private float[] _weights = [];
     private float[] _pointWeights = [];

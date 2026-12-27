@@ -35,6 +35,10 @@
       "DefaultValue": false
     },
     {
+      "Id": "7b3e9d52-41fa-4c86-a90d-c5e8267f1b34"/*Selection*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "7d4c1a9e-8f52-4b37-9e6a-3c1b5d7f2a80"/*Tolerance*/,
       "DefaultValue": 0.002
     },
