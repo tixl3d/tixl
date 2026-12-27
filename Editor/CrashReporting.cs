@@ -115,15 +115,17 @@ internal static class CrashReporting
                 PendingCrashReports.Remember(sentryEvent, reportPath);
             }
 
-            var lastBackupTime = AutoBackup.GetTimeOfLastBackup().GetReadableRelativeTime();
+            var lastBackup = AutoBackup.GetTimeOfLastBackup();
+            var lastBackupInfo = lastBackup == null
+                                     ? "No backup was found."
+                                     : $"The last backup was saved **{lastBackup.GetReadableRelativeTime()}**.";
 
             var message = $"""
                            TiXL crashed. We're really sorry.
 
-                           The last backup was saved {lastBackupTime}.
-                           Backups live inside each user project at <project>/{AutoBackup.BackupSubFolder}/.
+                           {lastBackupInfo} Each project keeps its backups in `<project>/{AutoBackup.BackupSubFolder}/`.
 
-                           Please refer to Help > Using Backups on what to do next.
+                           Please refer to **Help → Documentation → Using Backups** on what to do next.
                            """;
 
             if (json != null)
@@ -134,13 +136,25 @@ internal static class CrashReporting
                            """;
             }
 
-            message += "\n\n" + (sentryEvent.Exception?.ToString() ?? Environment.StackTrace);
+            var completeStack = sentryEvent.Exception?.ToString() ?? Environment.StackTrace;
+            string details;
+            try
+            {
+                details = CrashDetails.Format(sentryEvent.Exception);
+            }
+            catch (Exception e)
+            {
+                Log.Warning($"Failed to condense the call stack: {e.Message}");
+                details = completeStack;
+            }
 
-            const string confirmation = "Send crash report (it really helps!)";
-            var result = BlockingWindow.Instance.ShowMessageBox(message,
-                                                                @"☠🙈 Damn!",
-                                                                confirmation,
-                                                                "No thanks");
+            const string confirmation = "Send crash report";
+            var result = BlockingWindow.Instance.ShowMessageBoxWithDetails(message,
+                                                                           @"☠🙈 Damn!",
+                                                                           details,
+                                                                           $"{message.Replace("**", "").Replace("`", "")}\n\n{completeStack}",
+                                                                           confirmation,
+                                                                           "No thanks");
 
             if (json != null)
             {

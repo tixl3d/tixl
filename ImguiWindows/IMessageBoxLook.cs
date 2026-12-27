@@ -15,4 +15,7 @@ public interface IMessageBoxLook
 
     /** The primary button is the one the box suggests; the others are drawn as secondary. */
     public bool DrawButton(string label, bool isPrimary);
+
+    /** An icon in place of a label; the box adds the tooltip. */
+    public bool DrawCopyButton(Vector2 size);
 }

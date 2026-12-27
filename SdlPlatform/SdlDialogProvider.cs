@@ -58,6 +58,18 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
         return Show(title, new MessageBox<T>(text, buttons, toString, _sharedFonts != null ? _look : null));
     }
 
+    public string? ShowMessageBoxWithDetails(string text, string title, string details, string clipboardText, params string[] buttons)
+    {
+        if (!CanShowWindows())
+        {
+            Log.Warning($"Message box '{title}' could not be shown here: {text}\n{details}");
+            return null;
+        }
+
+        return Show(title, new MessageBox<string>(text, buttons, null, _sharedFonts != null ? _look : null, details, clipboardText),
+                    new SimpleWindowOptions(new Vector2(DetailsWidth, DetailsHeight), 60, true, true));
+    }
+
     /// <summary>Shows a modal dialog and returns its drawer's result: what the drawer chose, or its default when closed.</summary>
     /// <param name="options">Size (at 96 dpi) and behaviour. Its position, if given, picks the display to center on.</param>
     public TData? Show<TData>(string title, IImguiDrawer<TData> drawer, SimpleWindowOptions? options = null)
@@ -195,6 +207,9 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
             ImGui.StyleColorsDark();
             ImGui.GetStyle().ScaleAllSizes(displayScale);
         }
+
+        // SDL's software renderer loses horizontal lines that ImGui draws from its line texture, e.g. button outlines.
+        ImGui.GetStyle().AntiAliasedLinesUseTex = false;
 
         if (_sharedFonts != null)
             return _sharedFonts;
@@ -390,6 +405,10 @@ public sealed unsafe class SdlDialogProvider : IMessageBoxProvider
 
     private const int DefaultWidth = 624;
     private const int DefaultHeight = 360;
+
+    /** Wide enough for a call stack's method and file names side by side. */
+    private const int DetailsWidth = 800;
+    private const int DetailsHeight = 480;
     private const int MinimumWidth = 320;
     private const int MinimumHeight = 240;
     private const int MaxKeptForeignEvents = 1024;
