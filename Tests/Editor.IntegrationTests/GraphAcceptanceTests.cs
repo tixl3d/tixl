@@ -112,10 +112,17 @@ public sealed class GraphAcceptanceTests(EditorFixture editor)
         }
         finally
         {
-            // Six operators, five connections and one delete.
-            for (var i = 0; i < 12 && client.GetGraphState()["children"]!.Count() > baseline.Children; i++)
-                client.Undo();
-            Assert.Equal(baseline.Children, client.GetGraphState()["children"]!.Count());
+            var state = client.GetGraphState();
+            while (state["children"]!.Count() > baseline.Children)
+            {
+                var undo = client.Call("undo").Require("undo");
+                state = client.GetGraphState();
+                if (!undo.Value<bool>("canUndo"))
+                    break;
+            }
+
+            Assert.Equal(baseline.Children, state["children"]!.Count());
+            Assert.Equal(baseline.Connections, state["connections"]!.Count());
         }
     }
 
