@@ -16,7 +16,7 @@ internal sealed class GeometryExtrusionBuilder
 {
     /// <param name="ScaleCurve">Size of the cross-section, from 0 at the source faces to 1 at the end.</param>
     /// <param name="Twist">Rotation of the end around the group's normal, in radians.</param>
-    public readonly record struct Options(int Segments, Vector2 Distribution, Curve? ScaleCurve, float Twist, bool SourceCap, bool EndCap, bool Sides);
+    public readonly record struct Options(int Segments, Vector2 Distribution, Curve? ScaleCurve, float Twist, bool StartCap, bool EndCap, bool Sides);
 
     public Geometry Output => _output;
     public int PrimitiveCount => _faceOffsets.Count - 1;
@@ -48,7 +48,7 @@ internal sealed class GeometryExtrusionBuilder
         CollectRingHeights();
     }
 
-    /// <summary>Closes a part; without a source cap, only extrusions of the same part share their source points.</summary>
+    /// <summary>Closes a part; without a start cap, only extrusions of the same part share their source points.</summary>
     public void AddPart(PrimitivePart part, int sourcePartIndex)
     {
         _parts.Add(part);
@@ -101,12 +101,12 @@ internal sealed class GeometryExtrusionBuilder
         if (isFlat)
         {
             // Without a depth both caps are the source faces, which must not leave a hole
-            if (_options.SourceCap || _options.EndCap)
+            if (_options.StartCap || _options.EndCap)
                 AddCap(faces, faceNormals, ring: 0, reverse: false);
         }
         else
         {
-            if (_options.SourceCap)
+            if (_options.StartCap)
                 AddCap(faces, faceNormals, ring: 0, reverse: true);
 
             if (_options.EndCap)
@@ -338,7 +338,7 @@ internal sealed class GeometryExtrusionBuilder
         else
         {
             var position = GetPosition(ring, local, scale);
-            var sharesPoints = ring == 0 && !_options.SourceCap;
+            var sharesPoints = ring == 0 && !_options.StartCap;
             if (!sharesPoints || !_sharedSourcePoints.TryGetValue(position, out point))
             {
                 point = _positions.Count;

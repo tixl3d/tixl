@@ -6,7 +6,7 @@ namespace Lib.geometry.generate;
 /// <summary>
 /// Extrudes the polygons of a Geometry along their normals, with quad walls. KeepTogether extrudes neighboring faces
 /// whose normals differ by at most NormalThreshold as one group with walls only around its border; Individual extrudes
-/// every face on its own. Without the source cap, extrusions share the points at their source, so they connect to one
+/// every face on its own. Without the start cap, extrusions share the points at their start, so they connect to one
 /// surface. Faces outside the Selection are copied unchanged. Scale and TwistAngle shape the extrusion, and PositionAttribute stores where along it a point is. Curves
 /// are ignored; use [ExtrudeCurves] for them.
 /// </summary>
@@ -33,7 +33,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
                                                            Distribution.GetValue(context),
                                                            Scale.GetValue(context),
                                                            TwistAngle.GetValue(context) * MathF.PI / 180f,
-                                                           SourceCap.GetValue(context),
+                                                           StartCap.GetValue(context),
                                                            EndCap.GetValue(context),
                                                            Sides.GetValue(context));
         _statusMessage = string.Empty;
@@ -82,8 +82,8 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         if (_builder.PrimitiveCount == 0)
         {
-            _statusMessage = options is { SourceCap: false, EndCap: false, Sides: false }
-                                 ? "SourceCap, EndCap and Sides are all off."
+            _statusMessage = options is { StartCap: false, EndCap: false, Sides: false }
+                                 ? "StartCap, EndCap and Sides are all off."
                                  : "No polygons to extrude.";
             Result.Value = null;
             return;
@@ -230,6 +230,9 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         [Input(Guid = "2d7529ce-dca5-4bc4-a4df-682482ea1ff2")]
         public readonly InputSlot<T3.Core.DataTypes.Geometry> Geometry = new InputSlot<T3.Core.DataTypes.Geometry>();
 
+        [Input(Guid = "5a2f8e17-0b9d-4c64-83a1-d7e60f4b9c28")]
+        public readonly InputSlot<string> Selection = new InputSlot<string>();
+
         [Input(Guid = "032ecbda-2acb-4c8a-8a9d-dd569b87779c")]
         public readonly InputSlot<float> Depth = new InputSlot<float>();
 
@@ -252,7 +255,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         public readonly InputSlot<float> TwistAngle = new InputSlot<float>();
 
         [Input(Guid = "cb2d2b98-f070-4817-af43-1b8174267153")]
-        public readonly InputSlot<bool> SourceCap = new InputSlot<bool>();
+        public readonly InputSlot<bool> StartCap = new InputSlot<bool>();
 
         [Input(Guid = "4a86f5d9-a6cd-4343-8e07-051aaa53d15f")]
         public readonly InputSlot<bool> EndCap = new InputSlot<bool>();
@@ -265,7 +268,4 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         [Input(Guid = "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5")]
         public readonly InputSlot<float> NormalThreshold = new InputSlot<float>();
-
-        [Input(Guid = "5a2f8e17-0b9d-4c64-83a1-d7e60f4b9c28")]
-        public readonly InputSlot<string> Selection = new InputSlot<string>();
 }

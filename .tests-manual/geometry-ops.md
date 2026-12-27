@@ -597,8 +597,8 @@ output. Look at the Stats while changing the parameters.
 **Expected:**
 - The cube becomes a 3D cross: each side forms one arm with walls only around it, and its caps keep the 2x2 grid.
 - `Mode` at `Individual` gives every quad its own arm.
-- With `SourceCap` off, the arms connect to one closed surface. Boundary edges stay 0. With `EndCap` off the tips are
-  open. `Depth` 0 returns the cube.
+- The arms connect to one closed surface: Boundary edges is 0. With `StartCap` on, every arm is a closed solid of its
+  own. With `EndCap` off the tips are open. `Depth` 0 returns the cube.
 - Back at `KeepTogether`, `NormalThreshold` 90 keeps the whole cube together, so it grows evenly and has no arms.
 - [StringToCurves] (text `B8@`) -> [ExtrudeCurves] -> [ExtrudeFaces]: Boundary and non-manifold edges are 0 with both
   `Caps` types, and the holes stay open.
@@ -607,12 +607,12 @@ output. Look at the Stats while changing the parameters.
 
 **Action:**
 Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [ExtrudeFaces] -> [GeometryToMesh] ->
-[DrawMesh]. Turn `SourceCap` off, then set Selection to `<All>`.
+[DrawMesh]. Turn `StartCap` on and off again, then set Selection to `<All>`.
 
 **Expected:**
 - Only one side of the cube is extruded; the others stay as they are.
-- With `SourceCap` off the result is one closed surface with 0 boundary edges. With it on, the arm is a solid of its own
-  and the rest of the cube has 4 boundary edges.
+- The result is one closed surface with 0 boundary edges. With `StartCap` on, the arm is a solid of its own and
+  the rest of the cube has 4 boundary edges.
 - `<All>` extrudes every side. An unknown name extrudes none and warns.
 
 ## Step: Shape extruded faces
