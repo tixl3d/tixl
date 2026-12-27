@@ -63,18 +63,20 @@ internal sealed class RemoveInputsOrOutputsCommand : ICommand
         _removedConnections.Clear();
         foreach (var con in symbol.Connections)
         {
-            var willBePruned = _inputs.Any(i => i.Id == con.SourceSlotId) || _outputs.Any(o => o.Id == con.TargetSlotId);
+            var willBePruned = (con.IsConnectedToSymbolInput && _inputs.Any(i => i.Id == con.SourceSlotId))
+                               || (con.IsConnectedToSymbolOutput && _outputs.Any(o => o.Id == con.TargetSlotId));
             if (!willBePruned)
                 continue;
 
             _removedConnections.Add(new ConnectionEntry(con, symbol.GetMultiInputIndexFor(con)));
         }
 
-        _removedConnections.Reverse(); // restore in reverse to preserve multi-input order
-
-        InputsAndOutputs.RemoveInputsAndOutputsFromSymbol(_inputs.Select(i => i.Id).ToArray(),
-                                                          _outputs.Select(o => o.Id).ToArray(),
-                                                          symbol);
+        if (!InputsAndOutputs.RemoveInputsAndOutputsFromSymbol(_inputs.Select(i => i.Id).ToArray(),
+                                                               _outputs.Select(o => o.Id).ToArray(),
+                                                               symbol))
+        {
+            _removedConnections.Clear();
+        }
     }
 
     public void Undo()
@@ -107,10 +109,10 @@ internal sealed class RemoveInputsOrOutputsCommand : ICommand
                 def.DefaultValue = e.DefaultValue.Clone();
         }
 
+        // Replay in original order so each saved index is valid, including repeated sources.
         foreach (var ce in _removedConnections)
         {
-            if (!symbol.Connections.Contains(ce.Connection))
-                symbol.AddConnection(ce.Connection, ce.MultiInputIndex);
+            symbol.AddConnection(ce.Connection, ce.MultiInputIndex);
         }
 
         symbolUi.FlagAsModified();

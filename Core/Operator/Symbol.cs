@@ -139,9 +139,7 @@ public sealed partial class Symbol : IDisposable, IResource
 
     public int GetMultiInputIndexFor(Connection con)
     {
-        return Connections.FindAll(c => c.TargetParentOrChildId == con.TargetParentOrChildId
-                                        && c.TargetSlotId == con.TargetSlotId)
-                          .FindIndex(cc => cc == con); // todo: fix this mess! connection rework!
+        return TryGetMultiInputIndexOf(con, out _, out var index) ? index : -1;
     }
 
 

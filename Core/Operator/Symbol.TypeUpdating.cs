@@ -194,7 +194,8 @@ public sealed partial class Symbol
 
     private bool TryGetMultiInputIndexOf(Connection con, out int foundAtConnectionIndex, out int multiInputIndex)
     {
-        multiInputIndex = 0;
+        var slotIndex = 0;
+        multiInputIndex = -1;
         foundAtConnectionIndex = -1;
         var connectionCount = Connections.Count;
         for (int i = 0; i < connectionCount; i++)
@@ -203,19 +204,24 @@ public sealed partial class Symbol
             if (con.TargetParentOrChildId != other.TargetParentOrChildId || con.TargetSlotId != other.TargetSlotId)
                 continue;
 
-            if (other == con)
+            // A detached copy can only match by value. Prefer the exact occurrence for live wires.
+            if (ReferenceEquals(other, con))
             {
                 foundAtConnectionIndex = i;
-                break;
+                multiInputIndex = slotIndex;
+                return true;
             }
 
-            multiInputIndex++;
+            if (foundAtConnectionIndex < 0 && other == con)
+            {
+                foundAtConnectionIndex = i;
+                multiInputIndex = slotIndex;
+            }
+
+            slotIndex++;
         }
 
-        if (foundAtConnectionIndex != -1) return true;
-
-        Log.Error("Could not find connection in symbol");
-        return false;
+        return foundAtConnectionIndex >= 0;
     }
 
     private static void UpdateSymbolChildIO(Child symbolChild, SlotChangeInfo slotChangeInfo)

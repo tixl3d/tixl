@@ -69,6 +69,56 @@ public sealed class GraphAcceptanceTests(EditorFixture editor)
         Assert.True(errors.Count == 0, "errors during run: " + string.Join(" | ", errors.Select(e => e["message"])));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DeleteEffects_PreservesMultiInputOrderThroughUndoAndRedo(bool adjacent)
+    {
+        var client = editor.Client;
+        var baseline = editor.OpenPlayground();
+        try
+        {
+            var a = client.AddOp("CheckerBoard");
+            var b = client.AddOp("RadialGradient", posY: 200);
+            var c = client.AddOp("NGon", posY: 400);
+            var first = client.AddOp("AdjustColors", 250);
+            var second = client.AddOp("AdjustColors", 250, adjacent ? 200 : 400);
+            var mixer = client.AddOp("BlendImages", 500);
+            client.ConnectOps(a, "TextureOutput", first, "Texture2d");
+            client.ConnectOps(adjacent ? b : c, "TextureOutput", second, "Texture2d");
+            Guid[] original = adjacent ? [first, second, c] : [first, b, second];
+            for (var i = 0; i < original.Length; i++)
+                client.Call("connect", new { sourceChildId = original[i], targetChildId = mixer, targetInput = "Input", multiInputIndex = i })
+                      .Require("connect");
+
+            // Rebuild the graph view so the editor can select the nodes added via the protocol.
+            editor.OpenPlayground();
+            client.Call("select", new { childIds = new[] { second, first } }).Require("select");
+            client.PumpFrames(2);
+            client.Call("deleteSelection").Require("deleteSelection");
+            AssertOrder(a, b, c);
+            client.Undo();
+            AssertOrder(original);
+            client.Call("redo").Require("redo");
+            AssertOrder(a, b, c);
+
+            void AssertOrder(params Guid[] expected)
+            {
+                var sources = client.GetGraphState()["connections"]!
+                                    .Where(w => w["targetParentOrChildId"]!.Value<string>() == mixer.ToString())
+                                    .Select(w => Guid.Parse(w["sourceParentOrChildId"]!.Value<string>()!));
+                Assert.Equal(expected, sources);
+            }
+        }
+        finally
+        {
+            // Six operators, five connections and one delete.
+            for (var i = 0; i < 12 && client.GetGraphState()["children"]!.Count() > baseline.Children; i++)
+                client.Undo();
+            Assert.Equal(baseline.Children, client.GetGraphState()["children"]!.Count());
+        }
+    }
+
     [Fact]
     public void AddOp_UnknownSymbol_ReturnsNotFound()
     {

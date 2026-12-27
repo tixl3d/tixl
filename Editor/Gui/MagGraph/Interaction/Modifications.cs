@@ -562,24 +562,9 @@ internal static class Modifications
             }
         }
 
-        // Several bridges into one multi-input: each earlier insertion shifts the later ones by one
-        var orderedBridges = bridges.OrderBy(b => b.OutConnection.TargetItem.Id)
-                                    .ThenBy(b => b.OutConnection.TargetInput.Id)
-                                    .ThenBy(b => b.MultiInputIndex)
-                                    .ToList();
-        for (var index = 1; index < orderedBridges.Count; index++)
-        {
-            var previous = orderedBridges[index - 1];
-            var current = orderedBridges[index];
-            if (previous.OutConnection.TargetItem == current.OutConnection.TargetItem
-                && previous.OutConnection.TargetInput.Id == current.OutConnection.TargetInput.Id
-                && current.MultiInputIndex <= previous.MultiInputIndex)
-            {
-                orderedBridges[index] = current with { MultiInputIndex = previous.MultiInputIndex + 1 };
-            }
-        }
-
-        return orderedBridges;
+        // Insert from the last original row up. Adjacent deletions share a surviving index.
+        bridges.Sort(static (a, b) => b.OutConnection.MultiInputIndex.CompareTo(a.OutConnection.MultiInputIndex));
+        return bridges;
     }
 
     /// <summary>
