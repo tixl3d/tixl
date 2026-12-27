@@ -113,7 +113,8 @@ Replaces the "retire CPoints" section of `Plan_ProceduralGeometry.md`.
 | `GeometryToMesh`, `GeometryToMeshChunks` | same names | Polygons only; curves ignored |
 | `TransformGeometry` | same name | Attribute type info; gains Selection and Space (Object/Point) |
 | `ScatterPointsInVolume` | same name | Outputs geometry points |
-| `PlaceGeometryAtPoints`, `VoronoiFracture` seeds, `DistanceToPointsField`, `CustomScalarField` | same names | Take geometry points; connections from CPoints break (see Migration) |
+| `PlaceGeometryAtPoints` | `RepeatAtGeoPoints` | Done 2026-12-27: takes geometry points, repeats curves, point attributes become part attributes |
+| `VoronoiFracture` seeds, `DistanceToPointsField`, `CustomScalarField` | same names | Take geometry points; connections from CPoints break (see Migration) |
 | new | `SelectGeometry` | Domain, modes from `Plan_ProceduralGeometry.md`, plus Custom (C# snippet, as `[CustomScalarField]`) |
 | new | `DeleteGeometry`, `StoreSelection` | From `Plan_ShapeEditing.md` |
 
@@ -186,7 +187,7 @@ message must name what was expected.
   `EdgeTopology` has its own file; `MeshGeometryStats` became `GeometryStats` (polygons only). `GeometryToMesh` is back
   to one input on its original id. Bevel, Triangulate, SeparateLooseParts and VoronoiFracture work on polygons through
   `Lib/Utils/GeometryPolygonFilter` and leave curves out (pass-through is a follow-up); `GeometryPartSubset` keeps
-  primitive kinds. The CPoint inputs of PlaceGeometryAtPoints, VoronoiFracture and the field ops stay for Phase 3.
+  primitive kinds. The CPoint inputs of VoronoiFracture and the field ops stay for Phase 3.
 - **Flat fill without extrusion** (done 2026-11-21: `Lib/Utils/CurveSolidBuilder` is the builder moved out of
   `ExtrudeCurves`; `FillCurves` and `GeometryToMesh.FillCurves` use its `FillFlat`, which skips parts that already have
   polygons so kept curves don't double a front cap) (maintainer, 2026-11-20): curves must become a surface without an op named
@@ -256,8 +257,9 @@ message must name what was expected.
 - Known: `BevelGeometry` outputs no parts.
 
 ### Phase 3: Points bridge
-- Geometry points in `ScatterPointsInVolume`, `PlaceGeometryAtPoints` and the field ops, `GeometryToPointBuffer`,
-  `PointsToGeometry`, string attributes, obsolete tags on CPoint generators.
+- `RepeatAtGeoPoints` and `PointsToGeometry` are done. Copies are real geometry, so there is no instance primitive and
+  no realize op; instancing happens when drawing.
+- Geometry points in `ScatterPointsInVolume`, `VoronoiFracture` and the field ops, `GeometryToPointBuffer`, string attributes, obsolete tags on CPoint generators.
 
 ### Phase 4: Docs and tests
 - `.help/docs/using/ProceduralGeometry.md` with the Houdini terms, a geometry test set, release notes.

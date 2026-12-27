@@ -141,7 +141,17 @@ To animate parts on the GPU instead of rebuilding geometry every frame, compile 
 
 ## Copying geometry to points
 
-[PlaceGeometryAtPoints] copies a prototype geometry to every point of a CPU point list, using each point's position, orientation and scale. It works with any CPU point source, such as [ScatterPointsInVolume], [LineCPoints], [RadialCPoints], or GPU points read back with [ReadPointsFromGpu]. Each copy becomes a part, so the fracture and chunk operators above work on the result.
+[RepeatAtGeoPoints] copies a geometry to every point of another geometry. The points can be the corners of a mesh, the anchor points of a curve, or loose points without any polygons:
+
+```
+[ScatterPointsInVolume] -> [PointsToGeometry] -> [RepeatAtGeoPoints] -> [GeometryToMesh] -> [DrawMesh]
+```
+
+[PointsToGeometry] converts a CPU point list, such as [ScatterPointsInVolume], [RadialCPoints], or GPU points read back with [ReadPointsFromGpu], into geometry points.
+
+- The point attributes `Orientation` and `Scale` place each copy. Without an `Orientation`, copies follow the curve or stand on the surface their point belongs to.
+- All other point attributes become part attributes of the copies. For example, a `Color` tints each copy, and a **Selection** made on the points lets a following operator change only some copies.
+- Each copy becomes a part, so the fracture and chunk operators above work on the result.
 
 ## Performance
 

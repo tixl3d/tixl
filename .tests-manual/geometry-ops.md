@@ -228,8 +228,8 @@ between `GPoints` and the draw op and raise its `Scale` to ~1.8.
 
 **Action:**
 Scale the beveled cube down with a `[TransformGeometry]` (Scale ~0.15), feed it
-into a `[PlaceGeometryAtPoints]` together with a `[ScatterPointsInVolume]`
-(Count 40, Size 2), and render the result through `[GeometryToMesh]`.
+into a `[RepeatAtGeoPoints]`, connect `[ScatterPointsInVolume]` (Count 40, Size 2) ->
+`[PointsToGeometry]` to its Points, and render the result through `[GeometryToMesh]`.
 
 **Expected:**
 - 40 small cubes appear at the scattered positions; the output view shows 40
@@ -238,6 +238,11 @@ into a `[PlaceGeometryAtPoints]` together with a `[ScatterPointsInVolume]`
   scales the copies; `UseOrientation` / `UseScale` off places them axis-aligned
   at unit size.
 - Colored input points color the copies when `UseColor` is on.
+- With `[StringToCurves]` (text `O`) as Points, the cubes follow the letter's outline: X runs along it.
+- With `[CubeGeometry]` as Points and a small `[StringToCurves]` as Geometry, the text is repeated at the 8 corners as
+  round, unbroken curves.
+- `[SelectGeometry]` (Every 2) between `[PointsToGeometry]` and `[RepeatAtGeoPoints]`, followed by a
+  `[TransformGeometry]` (Translation Y 1): every second cube moves up.
 
 ## Step: Isolating a single chunk
 
