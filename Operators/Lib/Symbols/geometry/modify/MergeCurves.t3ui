@@ -12,6 +12,14 @@
       "Description": "Maximum deviation when flattening the curves before merging. Smaller values keep round shapes rounder; the result consists of straight segments."
     },
     {
+      "InputId": "c3a7f1d4-58be-4d29-a6c0-9e2b7d41f583"/*RemoveStraightPoints*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Leaves out points in the middle of straight edges, including the ones where merged shapes met or that [SubdivideCurves] added. Turn it off to keep them, e.g. to displace the outline or when their attributes matter."
+    },
+    {
       "InputId": "d5994346-fa1f-4152-9bd4-a0e15a6122af"/*Mode*/,
       "Position": {
         "X": 0.0,

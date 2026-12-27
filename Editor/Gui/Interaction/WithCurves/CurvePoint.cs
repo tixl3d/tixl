@@ -74,6 +74,8 @@ internal static class CurvePoint
         curveEditing?.HandleCurvePointDragging(compositionSymbolId, _vDef, isSelected);
     }
 
+    internal static bool IsDraggingTangent => _isDraggingTangent;
+
     private enum TangentSide { In, Out }
 
     private static void DrawTangentHandle(Vector2 pCenter, TangentSide side, bool dimmed = false)

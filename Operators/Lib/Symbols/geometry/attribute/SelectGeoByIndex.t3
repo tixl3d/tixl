@@ -1,0 +1,60 @@
+{
+  "FormatVersion": 3,
+  "Id": "617dcaf4-4925-4ffe-acb2-c4438ec2453f"/*SelectGeoByIndex*/,
+  "Inputs": [
+    {
+      "Id": "0901bf24-0f24-4c9b-b0e3-987a1b1fd76d"/*Name*/,
+      "DefaultValue": "Selection"
+    },
+    {
+      "Id": "30a62f8e-9b0b-4e1c-a4da-8063d8ec78bd"/*Pattern*/,
+      "DefaultValue": "0-10:2"
+    },
+    {
+      "Id": "3519e568-f75a-4432-a9a4-6e6a85a31b7c"/*Seed*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "372240ef-b7ed-4639-acd1-6a189fc2be56"/*Scatter*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "382e6369-2a13-4b4a-a2d8-64c5abac9979"/*Combine*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "455386a1-8a7b-4974-a37a-67a35d807c6a"/*Invert*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "486839e5-e4ce-4f6b-8b16-f133570c74ff"/*Step*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "4cde5a39-5af7-403a-977e-9114cde30182"/*Count*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "5964c39f-4906-452a-be71-f2e0d89419cb"/*Domain*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "755523ef-459b-4c15-88cf-4a7a8fa16790"/*Mode*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "a575d7ef-57fc-4179-a6a4-aae7c1a0eb81"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "b06a1d4b-3ab3-485f-a2e9-51af35f1d3e4"/*Start*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "b89c27ba-8ed9-483f-9bb9-c90878a414ea"/*Percentage*/,
+      "DefaultValue": 0.5
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

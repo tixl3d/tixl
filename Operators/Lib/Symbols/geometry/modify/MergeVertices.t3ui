@@ -30,7 +30,7 @@
         "X": 0.0,
         "Y": 120.0
       },
-      "Description": "Name of a float selection attribute that scales the tolerance per point: two points merge within Tolerance times the smaller of their weights, and points weighted 0 are never merged. Vertex, primitive and part selections apply to their points. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise welds everything with the full tolerance. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute that scales the tolerance per point: two points merge within Tolerance times the smaller of their weights, and points weighted 0 are never merged. Vertex, primitive and part selections apply to their points. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise welds everything with the full tolerance. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {

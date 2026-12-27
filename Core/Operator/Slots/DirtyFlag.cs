@@ -110,6 +110,11 @@ public sealed class DirtyFlag
 
     internal int InvalidationTick = -1;
 
+    /// <summary>Whether a selected operator with a transform gizmo is upstream. See <see cref="CachedGizmos"/>.</summary>
+    internal bool LeadsToGizmo;
+    internal int LastGizmoReportView;
+    internal int LastGizmoUpdateView;
+
     /// <summary>
     /// The <see cref="GlobalInvalidationTick"/> of the last invalidation pass that reached this slot. A pass walks
     /// everything it evaluates, unchanged parts included, so this tells whether anything still pulls the slot even

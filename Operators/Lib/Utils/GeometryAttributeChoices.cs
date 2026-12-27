@@ -23,6 +23,15 @@ internal static class GeometryAttributeChoices
         return string.Equals(trimmed, All, StringComparison.OrdinalIgnoreCase) || string.Equals(trimmed, LegacyAll, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Whether an op that writes this attribute creates a new Selection. That replaces a flowing one instead of being
+    /// limited by it, so Auto then means everything.
+    /// </summary>
+    public static bool WritesSelection(string? attributeName)
+    {
+        return string.Equals(attributeName, GeometryAttributeNames.Selection, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Shows whether an empty selection input picks up a flowing Selection. The list offers the same text, so the shown value is one of its entries.</summary>
     public static string GetSelectionDisplayValue(string? value, Geometry? lastSource)
     {
@@ -34,9 +43,12 @@ internal static class GeometryAttributeChoices
                    : Auto;
     }
 
-    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource)
+    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource) => GetSelectionOptions(lastSource, lastSource);
+
+    /// <param name="autoSource">What the Auto entry refers to; null for ops that currently affect everything by default.</param>
+    public static IEnumerable<string> GetSelectionOptions(Geometry? lastSource, Geometry? autoSource)
     {
-        yield return GetSelectionDisplayValue(null, lastSource);
+        yield return GetSelectionDisplayValue(null, autoSource);
         yield return All;
         foreach (var name in GetAttributeNames(lastSource, null, floatsOnly: true))
             yield return name;
@@ -81,7 +93,8 @@ internal static class GeometryAttributeChoices
         return false;
     }
 
-    private static bool HasFloatAttribute(Geometry geometry, string name)
+    /// <summary>Whether any domain has a float attribute of that name, ignoring case.</summary>
+    public static bool HasFloatAttribute(Geometry geometry, string name)
     {
         var attributes = geometry.Attributes;
         for (var index = 0; index < attributes.Count; index++)

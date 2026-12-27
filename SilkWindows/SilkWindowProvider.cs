@@ -23,6 +23,11 @@ public sealed class SilkWindowProvider : IImguiWindowProvider, IMessageBoxProvid
     {
         return Show(title, new MessageBox<T>(text, buttons, toString));
     }
+
+    public string? ShowMessageBoxWithDetails(string text, string title, string details, string clipboardText, params string[] buttons)
+    {
+        return Show(title, new MessageBox<string>(text, buttons, null, null, details, clipboardText));
+    }
     
     public TData? Show<TData>(string title, IImguiDrawer<TData> drawer, in SimpleWindowOptions? options = null)
     {

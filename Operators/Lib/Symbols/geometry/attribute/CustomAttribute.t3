@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "2e781d86-2a24-4ee9-95fd-26a051e0aeff"/*CustomGeometryAttribute*/,
+  "Id": "2e781d86-2a24-4ee9-95fd-26a051e0aeff"/*CustomAttribute*/,
   "Inputs": [
     {
       "Id": "19ea3de4-7a2a-4368-9360-a50123280689"/*Selection*/,

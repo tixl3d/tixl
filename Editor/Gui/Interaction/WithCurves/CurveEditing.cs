@@ -508,7 +508,7 @@ internal abstract class CurveEditing
             curve.BeginBatchEdit();
             foreach (var (u, vDef) in curve.Table.ToList()) // Copy before modifications
             {
-                if (Math.Abs(u - vDef.U) > 0.001f)
+                if (Math.Abs(u - vDef.U) > MinKeyTimeOffset)
                 {
                     curve.MoveKey(u, vDef.U);
                 }
@@ -541,6 +541,9 @@ internal abstract class CurveEditing
 
         return foundOneOrMoreKeys;
     }
+
+    /** Half the precision of key times, so that even the smallest move reaches the table. */
+    private const double MinKeyTimeOffset = 0.00005;
 
     // Parallel arrays instead of Enum.GetValues + ToString(): the menu redraws every frame while open,
     // and enum-to-string allocates. The labels also need spacing that the enum names don't carry.

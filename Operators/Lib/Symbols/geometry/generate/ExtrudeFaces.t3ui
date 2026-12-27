@@ -1,0 +1,196 @@
+{
+  "FormatVersion": 3,
+  "Id": "64b69f74-aeb3-4775-8fa7-8e676f50a898"/*ExtrudeFaces*/,
+  "Description": "Extrudes the polygons of a Geometry along their normals, so a [CubeGeometry] becomes a 3D cross.\n\nBy default, neighboring faces in the same plane are extruded together, with walls only around them. Raise NormalThreshold to also keep bent surfaces together, or set Mode to Individual to extrude every face on its own. Neighboring extrusions connect to one surface; with StartCap, each one is a closed solid instead. Inset and Scale taper the extrusions along the Profile curve, TwistAngle twists them, DepthAttribute varies their Depth, and SetPosition stores the position along the extrusion for later operators.\n\nCurves in the input stay as they are; use [ExtrudeCurves] for them. Faces and walls keep the attributes of the face they come from. The moved faces are selected afterwards, so another [ExtrudeFaces] continues from them, and the primitive attribute IsSide marks the walls. Set Attributes changes these names.\n\nAKA: extrude faces, inset faces, extrude polygons, region extrude, inflate, shell, spikes, 3D cross",
+  "SymbolTags": "192",
+  "InputUis": [
+    {
+      "InputId": "032ecbda-2acb-4c8a-8a9d-dd569b87779c"/*Depth*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "How far the faces move along their normals. Negative values push them in. With 0 they stay in place but keep their walls and segments, so Inset or Scale insets them."
+    },
+    {
+      "InputId": "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5"/*NormalThreshold*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Only for Mode KeepTogether: the largest angle in degrees between two neighboring faces to extrude them together. 0 connects only faces in the same plane, e.g. the grid on one side of a [CubeGeometry]. With 90 all sides of a cube stay connected, so it grows instead of getting arms.",
+      "Min": 0.0,
+      "Max": 180.0,
+      "ClampMin": true,
+      "ClampMax": true
+    },
+    {
+      "InputId": "1b6d94e2-7a3c-4f58-b0c9-5e82d1f7a463"/*Scale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 75.0
+      },
+      "Description": "Size of the faces at the end of the extrusion: 0.5 shrinks them to half, 0 closes them to a point, and values above 1 widen them. Scales around the center of each face or group; use Inset for a border that is equally wide on all sides. Profile shapes the way there.",
+      "Min": 0.0,
+      "Max": 2.0,
+      "Scale": 0.0,
+      "ClampMin": true
+    },
+    {
+      "InputId": "21db3864-f5b2-4b68-94c9-2a585a32d54e"/*Segments*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "GroupTitle": "Segments",
+      "Description": "Number of segments along the extrusion, for Profile, TwistAngle or deforming it later.",
+      "Min": 1,
+      "ClampMin": true
+    },
+    {
+      "InputId": "2d7529ce-dca5-4bc4-a4df-682482ea1ff2"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "Geometry whose polygons are extruded along their face normals. Curves are ignored."
+    },
+    {
+      "InputId": "3e7a51d8-c2f4-4b96-8a0d-f51b9e6c4d27"/*SetPosition*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 585.0
+      },
+      "Description": "Name for a point attribute with the position along the extrusion: 0 at the original faces, 1 at the end. Use it as a Selection to affect only the tips, or to color the extrusion with [ColorGeometry].",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "4a86f5d9-a6cd-4343-8e07-051aaa53d15f"/*EndCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "Description": "Generates the moved faces at the end of the extrusion."
+    },
+    {
+      "InputId": "4c1e8d73-95b2-4fa6-8d30-b7a2e5c60f19"/*Inset*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 70.0
+      },
+      "Description": "Distance in scene units by which the border moves in towards the end of the extrusion. It is the same on all sides and for all faces, whatever their size, like the width of a bevel. Stops where the narrowest part closes. Negative values widen the faces. Scale is applied on top, and a rounded Profile makes a rounded bevel. Has no effect on groups without a border, such as a whole cube.",
+      "Min": -0.5,
+      "Max": 0.5,
+      "Scale": 0.0
+    },
+    {
+      "InputId": "5a2f8e17-0b9d-4c64-83a1-d7e60f4b9c28"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "Description": "Name of a float selection attribute: only faces that are at least half selected are extruded, the others stay as they are. A face counts as selected if one of its points is; select in the Primitives domain to pick single faces. Leave StartCap off to keep everything one surface. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise extrudes everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    },
+    {
+      "InputId": "6fd80b3a-19e5-4c72-b4d6-a27e05c8f913"/*TwistAngle*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 105.0
+      },
+      "Description": "Rotates the end of each extrusion around its center, in degrees. Needs several Segments to look smooth.",
+      "Min": -180.0,
+      "Max": 180.0,
+      "Format": "{0:0.0}°"
+    },
+    {
+      "InputId": "7fde32fa-85c5-4afe-94b8-b544e1571546"/*Sides*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "Generates the walls around each face or group."
+    },
+    {
+      "InputId": "81c6e4f9-a35b-4d20-97fe-5b0d2c7a8e36"/*Mode*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "KeepTogether: extrudes neighboring faces as one, with walls only around them; NormalThreshold decides which ones. Individual: extrudes every face on its own.",
+      "AddPadding": "True"
+    },
+    {
+      "InputId": "88bb2788-b55e-4a22-a3f6-eb83c2eaa1dc"/*Distribution*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Distributes the segments along the extrusion with gain and bias, as [LinePoints] distributes its points. 0.5 / 0.5 is even.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "Scale": 0.001,
+      "ClampMin": true,
+      "ClampMax": true,
+      "UseVec2Control": "GainAndBias"
+    },
+    {
+      "InputId": "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5"/*DepthAttribute*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 60.0
+      },
+      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [CustomAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less are not moved but still get walls; use Selection to leave faces out.",
+      "Usage": "CustomDropdown"
+    },
+    {
+      "InputId": "cb2d2b98-f070-4817-af43-1b8174267153"/*StartCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 315.0
+      },
+      "GroupTitle": "Geometry",
+      "Description": "Closes each extrusion at the original faces, so it is a solid of its own. When off, neighboring extrusions and unselected faces connect to one surface. Turn it on to close flat inputs, such as a [QuadGeometry]."
+    },
+    {
+      "InputId": "cc5beeab-8eeb-43e7-b76a-dc27d496559e"/*Profile*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Shape of the sides from the original faces on the left to the end on the right. At 1 the outline is unchanged, at 0 Inset and Scale apply fully. A straight line makes flat slopes, a rounded curve a rounded bevel. Has no effect while Inset is 0 and Scale is 1. Curved shapes need more Segments.",
+      "AddPadding": "True",
+      "Range": "NormalizedXY"
+    },
+    {
+      "InputId": "d18f3b6a-72c4-4e59-a0b7-95e2c46f7d01"/*SetCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 495.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the moved faces with 1. The default Selection selects them and nothing else, so operators that follow only affect them; set their Selection to <All> to affect everything. Leave empty to mark nothing and pass an incoming selection on. Other names keep the marks from earlier operators.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "f5c9027d-1e6b-43a8-8d92-3b70e4a8c516"/*SetSides*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 540.0
+      },
+      "Description": "Name of the primitive attribute that marks the walls with 1. Use it in the Selection of a later operator, e.g. to color only the walls. Names like Walls1 and Walls2 tell the walls of several extrusions apart. Set it to Selection to select the walls. [UnwrapGeometry] needs the default IsSide for its Text mode. Leave empty to mark nothing.",
+      "Usage": "Default"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "5519e1de-c1d5-41c3-ad6f-e32e0c7f689d"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

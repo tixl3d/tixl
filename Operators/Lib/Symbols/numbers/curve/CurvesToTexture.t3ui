@@ -34,7 +34,8 @@
       "Position": {
         "X": 36.0,
         "Y": 334.0
-      }
+      },
+      "Range": "NormalizedX"
     }
   ],
   "SymbolChildUis": [],

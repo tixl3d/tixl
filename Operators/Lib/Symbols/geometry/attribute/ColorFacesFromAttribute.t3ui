@@ -20,7 +20,7 @@
         "X": 0.0,
         "Y": 180.0
       },
-      "Description": "Name of a float selection attribute; faces with a weight of at least 0.5 are colored, e.g. IsCut for the cut faces of a [VoronoiFracture]. A selected point or part selects all its faces. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise colors every face. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute; faces with a weight of at least 0.5 are colored, e.g. IsCut for the cut faces of a [VoronoiFracture]. A selected point or part selects all its faces. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise colors every face. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {

@@ -70,7 +70,7 @@ internal sealed class CSharpSnippetCompiler<TDelegate> where TDelegate : Delegat
         return true;
     }
 
-    /** The runtime, numerics and Lib itself, so snippets can use Lib's static helpers. */
+    /** The runtime, numerics, Core for MathUtils and Lib itself, so snippets can use their static helpers. */
     private static List<MetadataReference> GetReferences()
     {
         var references = new List<MetadataReference>();
@@ -81,6 +81,7 @@ internal sealed class CSharpSnippetCompiler<TDelegate> where TDelegate : Delegat
 
             var name = assembly.GetName().Name;
             if (name is "System.Private.CoreLib" or "System.Runtime" or "System.Numerics.Vectors"
+                || assembly == typeof(T3.Core.Utils.MathUtils).Assembly
                 || assembly == typeof(CSharpSnippetCompiler<>).Assembly)
             {
                 references.Add(MetadataReference.CreateFromFile(assembly.Location));

@@ -1,0 +1,12 @@
+{
+  "FormatVersion": 3,
+  "Id": "1e8d4b67-c2f5-4093-a7b1-5d9e0c36f284"/*PointsToGeometry*/,
+  "Inputs": [
+    {
+      "Id": "b85c1f39-04ae-4d7b-9c62-e1f7a3d8054b"/*Points*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

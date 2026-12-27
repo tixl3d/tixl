@@ -10,7 +10,8 @@
         "X": -119.75375,
         "Y": 1416.2874
       },
-      "Description": "Defines the actual remapping curve. \nNote that only the x-range between 0 and 1 is used."
+      "Description": "Defines the actual remapping curve. \nNote that only the x-range between 0 and 1 is used.",
+      "Range": "NormalizedX"
     },
     {
       "InputId": "38046ede-e786-4cb1-ac17-de6cb7b91c32"/*Range*/,

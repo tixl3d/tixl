@@ -7,12 +7,12 @@ using Lib.Utils;
 namespace Lib.geometry.modify;
 
 /// <summary>
-/// Fills the closed curve primitives of a Geometry with polygons and optionally extrudes them: front cap, back cap
+/// Fills the closed curve primitives of a Geometry with polygons and optionally extrudes them towards +Z: front cap, back cap
 /// and side walls with a rounded or chamfered bevel, in one op because the bevel needs the cap boundary and the walls
 /// to agree. One output part per input part (glyph), with the input's part attributes, so per-character selection and
 /// coloring keep working. A selection limits which curves are extruded; the others stay curves of their part. With
-/// KeepCurves all source curves stay in each part, after its polygons. Polygons in the
-/// input are not passed through.
+/// KeepCurves all source curves stay in each part, after its polygons. Polygons and open curves in the
+/// input stay in their part. The caps are triangles, or one polygon per outline for further modelling.
 /// </summary>
 [Guid("b6e3f8d1-4a27-4c95-9d0e-7f2c5a1b8e63")]
 [ExportDependencies("LibTessDotNet.dll", "CDT.Core.dll")]
@@ -29,7 +29,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     private void Update(EvaluationContext context)
     {
         var curves = Curves.GetValue(context);
-        var depth = MathF.Max(Depth.GetValue(context), 0);
+        var depth = Depth.GetValue(context);
         var bevel = MathF.Max(Bevel.GetValue(context), 0);
         var bevelSegments = Math.Clamp(BevelSegments.GetValue(context), 1, 16);
         var tolerance = MathF.Max(Tolerance.GetValue(context), 1e-5f);
@@ -53,6 +53,11 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         }
 
         _builder.Lattice = MathF.Max(Lattice.GetValue(context), 0);
+        _builder.UsePolygonCaps = (CapTypes)Caps.GetValue(context) == CapTypes.Polygons;
+        _builder.WallSegments = Math.Clamp(Segments.GetValue(context), 1, 64);
+        _builder.WallGainAndBias = Distribution.GetValue(context);
+        _builder.KeepHeight = true;
+        _builder.CarryVertexAttributes = true;
         _builder.Begin();
 
         var parts = curves.Parts;
@@ -70,18 +75,22 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
             var pivot = parts.Length > 0 ? parts[partIndex].Pivot : Vector3.Zero;
             var id = parts.Length > 0 ? parts[partIndex].Id : 0;
             var seed = parts.Length > 0 ? parts[partIndex].SeedIndex : 0;
-            var partDepth = hasDepthFactors ? MathF.Max(depth * _depthFactors[partIndex], 0) : depth;
+            var partDepth = hasDepthFactors ? depth * MathF.Max(_depthFactors[partIndex], 0) : depth;
 
             // A bevel that doesn't fit into the depth is halved from both ends
-            var partBevel = partDepth > 0 ? MathF.Min(bevel, partDepth * 0.5f) : 0;
+            var partBevel = MathF.Min(bevel, MathF.Abs(partDepth) * 0.5f);
             _builder.BuildPart(curves, curveViews, primitiveStart, primitiveEnd, tolerance, partDepth, partBevel, bevelSegments, weight, flatShading,
-                               smoothAngle, front, back, sides, windingRule, keepCurves, pivot, id, seed, selection: _selection);
+                               smoothAngle, front, back, sides, windingRule, partIndex, pivot, id, seed, selection: _selection);
         }
 
         _builder.Finish(_output, curves);
         if (_builder.LatticeIssue != null && _statusMessage.Length == 0)
             _statusMessage = _builder.LatticeIssue;
-        Result.Value = _output;
+
+        if (_output.PrimitiveCount == 0 && _statusMessage.Length == 0)
+            _statusMessage = ExtrusionStatus.DescribeEmptyResult(curves, front, back, sides, _selection);
+
+        Result.Value = _passThrough.AddAllButClosedCurves(_output, curves, _builder.PartSources, keepCurves, _selection);
     }
 
     /// <summary>
@@ -134,8 +143,8 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
         return inputId == Selection.Input.InputDefinition.Id
-                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource)
-                   : DepthAttribute.Value;
+                   ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
+                   : DepthAttribute.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -157,12 +166,19 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     }
     #endregion
 
+    private enum CapTypes
+    {
+        Triangles,
+        Polygons,
+    }
+
     private float[] _depthFactors = [];
     private float[] _pointWeights = [];
     private Geometry? _lastSource;
     private string _statusMessage = string.Empty;
     private readonly GeometrySelection _selection = new();
     private readonly CurveSolidBuilder _builder = new();
+    private readonly GeometryPassThrough _passThrough = new();
     private readonly Geometry _output = new();
 
         [Input(Guid = "4a7e2c9f-6d15-4b83-a0e6-9c3f8b1d5e27")]
@@ -173,6 +189,12 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
 
         [Input(Guid = "5c7feaba-714e-4134-bc65-e8438ef6839d")]
         public readonly InputSlot<string> DepthAttribute = new InputSlot<string>();
+
+        [Input(Guid = "d3a96b07-52ce-4f1b-8d74-1be0c7f5a392")]
+        public readonly InputSlot<int> Segments = new InputSlot<int>();
+
+        [Input(Guid = "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174")]
+        public readonly InputSlot<System.Numerics.Vector2> Distribution = new InputSlot<System.Numerics.Vector2>();
 
         [Input(Guid = "9e3a7d1c-5b48-4f26-b9c0-1a6e4d8f3c72")]
         public readonly InputSlot<float> Bevel = new InputSlot<float>();
@@ -200,6 +222,9 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
 
         [Input(Guid = "a8e1c4f7-2b93-4d58-9a6c-0e5d3b7f1c29")]
         public readonly InputSlot<bool> Sides = new InputSlot<bool>();
+
+        [Input(Guid = "24e7b5c1-8f3a-4d09-a6be-9c10d7f3e258", MappedType = typeof(CapTypes))]
+        public readonly InputSlot<int> Caps = new InputSlot<int>();
 
         [Input(Guid = "6c2f9b5e-7d31-4a84-b1e0-4f8c2a6d9e75")]
         public readonly InputSlot<bool> EvenOdd = new InputSlot<bool>();

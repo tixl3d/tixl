@@ -25,7 +25,7 @@
         "X": 0.0,
         "Y": 225.0
       },
-      "Description": "Name of a float selection attribute whose weight scales Distance and Shrink per part. A part takes the largest weight of its points. Empty uses the Selection from an upstream [SelectGeometry] if there is one, and otherwise moves every part. <All> ignores any selection.",
+      "Description": "Name of a float selection attribute whose weight scales Distance and Shrink per part. A part takes the largest weight of its points. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise moves every part. <All> ignores any selection.",
       "Usage": "CustomDropdown"
     },
     {

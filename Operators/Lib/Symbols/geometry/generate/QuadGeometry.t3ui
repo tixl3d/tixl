@@ -1,0 +1,69 @@
+{
+  "FormatVersion": 3,
+  "Id": "b81f4c6d-27e9-4a53-9d0c-6e5a3f7b1c28"/*QuadGeometry*/,
+  "Description": "Generates a flat rectangle as CPU-side procedural geometry: a grid of quads in the XY plane facing +Z, with normals and UVs.\n\nUse [TransformGeometry] to rotate it, e.g. by -90° around X for a floor, and [GeometryToMesh] to compile it for rendering with [DrawMesh]. For a rectangle as a curve, use [NGonCurve] with 4 sides.\n\nAKA: plane, rectangle, grid, floor, sheet\n\nTips\n- Raise Segments before [DisplaceGeometry], so there are enough points to bend.",
+  "SmartTitle": {
+    "Template": "{72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913}"
+  },
+  "InputUis": [
+    {
+      "InputId": "1d7b5e93-6a2f-4c08-b4d9-f3e18a70c5b6"/*Segments*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Number of quads along X and Y.",
+      "AddPadding": "True",
+      "Min": 1,
+      "Max": 30,
+      "ClampMin": true
+    },
+    {
+      "InputId": "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913"/*Size*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "Width along X and height along Y."
+    },
+    {
+      "InputId": "a5f36b1e-c8d7-4290-9e4b-2b7c60d1f83a"/*UniformScale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Min": 0.0,
+      "Max": 5.0,
+      "Format": "{0:0.000} ×"
+    },
+    {
+      "InputId": "c47e19d2-8b36-4fa0-95d1-7e2a0c6b84f3"/*Center*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Position of the pivot point."
+    },
+    {
+      "InputId": "e90d4a28-3f7c-4b61-8a15-d6c2f95e7b04"/*Pivot*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Moves the quad relative to its size: 0, 0 is centered, 0.5, 0.5 puts the bottom left corner at Center.",
+      "Min": -0.5,
+      "Max": 0.5,
+      "UseVec2Control": "Position"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "4e9c2a75-d13b-4f86-a7e0-c85b1d3f6924"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

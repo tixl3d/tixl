@@ -2270,14 +2270,14 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 var start = offsets[faceIndex];
                 var end = offsets[faceIndex + 1];
 
-                // A concave face or one that uses an edge twice (the bridge slit [Extrude] splices between a
+                // A concave face or one that uses an edge twice (the slit [ExtrudeCurves] splices between a
                 // cap and its holes) is weakly simple: a cut through the slit or a notch can leave its two
                 // halves unpaired, and the open edge then shows up as surface in empty space. Splitting such
                 // faces into triangles first avoids that. The pieces keep the source face for attribute
                 // interpolation; convex faces keep their corners, so common quad meshes are untouched.
                 var cornerCount = end - start;
 
-                // A cap spliced by [Extrude] has a zero-width keyhole slit instead of a real hole.
+                // A polygon cap of [ExtrudeCurves] has a zero-width keyhole slit instead of a real hole.
                 // Rebuild it as triangles around an actual hole first, so the surface is closed with
                 // the hole wall and cells near the old slit don't inherit that degenerate topology.
                 if (cornerCount > 4 && TrySplitKeyholeCap(source, corners, cornerNormals, start, end, faceIndex, polygons))

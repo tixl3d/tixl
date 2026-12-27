@@ -305,7 +305,7 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
     public string GetStatusMessage() => _statusMessage.Length > 0 ? _statusMessage : _conversionNote;
 
     #region ICustomDropdownHolder - float attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => Attribute.Value;
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => Attribute.GetCurrentValue();
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: true);
 

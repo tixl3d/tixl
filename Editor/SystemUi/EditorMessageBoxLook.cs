@@ -1,4 +1,7 @@
+using ImGuiNET;
 using SilkWindows;
+using T3.Core.DataTypes.Vector;
+using T3.Core.Utils;
 using T3.Editor.Gui.Styling;
 using T3.Editor.Gui.Styling.Markdown;
 
@@ -19,6 +22,24 @@ internal sealed class EditorMessageBoxLook : IMessageBoxLook
         return CustomComponents.DrawCtaButton(label, Icon.None,
                                               isPrimary ? CustomComponents.ButtonStates.Activated : CustomComponents.ButtonStates.Default);
     }
+
+    public bool DrawCopyButton(Vector2 size)
+    {
+        var clicked = CustomComponents.IconButton(Icon.CopyToClipboard, size, Color.Transparent);
+
+        // Icons only come in whole multiples of their size, which is too small next to the large buttons at scales in between.
+        Icons.GetGlyphDefinition(Icon.CopyToClipboard, out _, out var nativeSize);
+        var iconSize = nativeSize * MathF.Max(1, Fonts.FontNormal.FontSize * CopyIconSizeInFontSizes / nativeSize.Y);
+        var center = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f;
+        Icons.DrawIconAtScreenPosition(Icon.CopyToClipboard,
+                                       (center - iconSize * 0.5f).Floor(),
+                                       iconSize.Floor(),
+                                       ImGui.GetWindowDrawList(),
+                                       ImGui.IsItemHovered() ? UiColors.ForegroundFull : UiColors.TextMuted);
+        return clicked;
+    }
+
+    private const float CopyIconSizeInFontSizes = 1.25f;
 
     private readonly MarkdownView _markdown = new(new MarkdownView.Options());
 }

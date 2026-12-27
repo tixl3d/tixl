@@ -670,7 +670,7 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
     }
 
     #region ICustomDropdownHolder - float attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => inputId == IterationsAttribute.Input.InputDefinition.Id ? IterationsAttribute.Value : SmoothnessAttribute.Value;
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => inputId == IterationsAttribute.Input.InputDefinition.Id ? IterationsAttribute.GetCurrentValue() : SmoothnessAttribute.GetCurrentValue();
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: true);
 

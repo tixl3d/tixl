@@ -1,0 +1,25 @@
+{
+  "FormatVersion": 3,
+  "Id": "1e8d4b67-c2f5-4093-a7b1-5d9e0c36f284"/*PointsToGeometry*/,
+  "Description": "Turns a CPU point list into geometry points, so geometry operators can work on them.\n\nThe result has points but no polygons or curves. The fields of each point become the point attributes Orientation, Scale, Color, F1 and F2, which [RepeatAtGeoPoints] uses to place copies. Works with every CPU point source, such as [ScatterPointsInVolume], [RadialCPoints] or [ReadPointsFromGpu]. Separator points are skipped.\n\nAKA: CPointsToGeometry, points to geo, convert points",
+  "InputUis": [
+    {
+      "InputId": "b85c1f39-04ae-4d7b-9c62-e1f7a3d8054b"/*Points*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "93a7f0d5-6b1e-4c82-8e4f-27c5b9d10a36"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

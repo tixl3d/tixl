@@ -7,6 +7,10 @@
       "DefaultValue": 0.002
     },
     {
+      "Id": "c3a7f1d4-58be-4d29-a6c0-9e2b7d41f583"/*RemoveStraightPoints*/,
+      "DefaultValue": true
+    },
+    {
       "Id": "d5994346-fa1f-4152-9bd4-a0e15a6122af"/*Mode*/,
       "DefaultValue": 0
     },

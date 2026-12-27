@@ -53,7 +53,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
 
         if (FillCurves.GetValue(context) && HasClosedCurves(geometry))
         {
-            _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, keepCurves: false, _filled, skipPartsWithPolygons: true);
+            _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, _filled, skipPartsWithPolygons: true);
             _fillCompiler.Compile(_filled, relativeToPartPivots: false, selectionName, missingSelection);
             hasSelection |= _fillCompiler.HasSelection;
             Append(_compiler, _fillCompiler);
@@ -220,7 +220,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
     public string GetStatusMessage() => _statusMessage;
 
     #region ICustomDropdownHolder - selection choices from the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource);
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
 

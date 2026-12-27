@@ -6,12 +6,12 @@ namespace Lib.geometry.generate;
 /// square rotated by 45° into a rectangle.
 /// </summary>
 [Guid("6dbc0a61-951c-4df1-b145-04df58aebca2")]
-internal sealed class NGonCurves : Instance<NGonCurves>
+internal sealed class NGonCurve : Instance<NGonCurve>
 {
     [Output(Guid = "7989acc2-66f4-4e55-84f2-326daa44182b")]
     public readonly Slot<Geometry> Result = new();
 
-    public NGonCurves()
+    public NGonCurve()
     {
         Result.UpdateAction = Update;
     }

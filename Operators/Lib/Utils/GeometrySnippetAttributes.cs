@@ -225,7 +225,7 @@ internal sealed partial class GeometrySnippetAttributes
         }
 
         if (count == 0)
-            builder.Append(" It has none; write one upstream, e.g. with [CustomGeometryAttribute] or [SelectGeometry].");
+            builder.Append(" It has none; write one upstream, e.g. with [CustomAttribute].");
 
         _missingGeometry = geometry;
         _missingVersion = geometry.Version;

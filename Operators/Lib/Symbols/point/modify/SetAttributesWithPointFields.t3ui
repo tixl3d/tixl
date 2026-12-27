@@ -107,7 +107,8 @@
       "Position": {
         "X": -314.44363,
         "Y": 1415.1472
-      }
+      },
+      "Range": "NormalizedX"
     },
     {
       "InputId": "df08c590-c398-4b92-aa09-ab57abc42aaf"/*FieldPoints*/,

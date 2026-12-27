@@ -1,8 +1,17 @@
 {
   "FormatVersion": 3,
   "Id": "dbaeebea-8d46-416f-9624-867af10d9c07"/*BevelGeometry*/,
-  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. Method decides how short edges and thin faces limit the width. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet",
+  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. A Selection limits the bevel to some edges; where it ends, the untouched edges get shorter. Method decides how short edges and thin faces limit the width. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet",
   "InputUis": [
+    {
+      "InputId": "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "Name of a float selection attribute that limits which edges are beveled, from a weight of 0.5 on. A selection of points bevels the edges with both ends selected; a selection of faces, such as IsCut after [VoronoiFracture], bevels all edges of these faces. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise bevels every edge. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    },
     {
       "InputId": "091c932c-a7bb-487e-97c5-093e9838a700"/*Roundness*/,
       "Position": {
@@ -33,7 +42,7 @@
         "X": 0.0,
         "Y": 315.0
       },
-      "Description": "Fast limits the width per point: a corner uses at most about half of each adjacent edge, so a short edge only narrows the bevel around it. Straight Skeleton shrinks each face and removes edges that shrink to nothing, so the bevel keeps its full width past short edges; slower, and concave faces stop short where a corner would split them.",
+      "Description": "Fast limits the width per point: a corner uses at most about half of each adjacent edge, so a short edge only narrows the bevel around it. Straight Skeleton shrinks each face and removes edges that shrink to nothing, so the bevel keeps its full width past short edges; slower, and concave faces stop short where a corner would split them. With a selection that leaves out edges, both work like Fast.",
       "DisplayAs": "SegmentedSwitch"
     },
     {

@@ -36,7 +36,7 @@ internal sealed class CurvesToCPoints : Instance<CurvesToCPoints>, IStatusProvid
     public string GetStatusMessage() => _sampler.MissingAttributeName == null ? string.Empty : $"No float or int attribute '{_sampler.MissingAttributeName}'; its field keeps the default.";
 
     #region ICustomDropdownHolder - keywords and the float and int attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => CurvePointSampler.FieldSource.GetDisplayValue(inputId == SetF1To.Input.InputDefinition.Id ? SetF1To.Value : SetF2To.Value);
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => CurvePointSampler.FieldSource.GetDisplayValue(inputId == SetF1To.Input.InputDefinition.Id ? SetF1To.GetCurrentValue() : SetF2To.GetCurrentValue());
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => CurvePointSampler.FieldSource.GetOptions(_lastSource);
 

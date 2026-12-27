@@ -7,7 +7,7 @@ namespace Lib.Utils;
 /// Shrinks a polygon with its straight skeleton: every edge moves inward at unit speed, a corner follows the
 /// miter of its two edges, and an edge that shrinks to nothing is removed by merging its two corners. A concave
 /// corner that would reach a non-adjacent edge (a split event) stops the inset before it happens, so the
-/// result stays a simple polygon. Used per face by [BevelGeometry] and per outline loop by [FillCurves].
+/// result stays a simple polygon. Several loops, such as an outline and its holes, can shrink together. Used per face by [BevelGeometry] and per outline loop by [FillCurves].
 /// </summary>
 internal sealed class StraightSkeletonInset
 {
@@ -65,13 +65,14 @@ internal sealed class StraightSkeletonInset
         var time = 0f;
         var limit = width;
         var guard = 0;
+        CollectSplits(faceNormal, time);
         while (_aliveCount > 2)
         {
             if ((guard++ & 255) == 0)
                 token.ThrowIfCancellationRequested();
 
             var collapseSlot = FindNextEdgeCollapse(time, out var collapseTime);
-            var splitTime = FindFirstSplit(faceNormal, time);
+            var splitTime = FindFirstSplit(time);
             if (splitTime < limit && splitTime <= collapseTime)
             {
                 limit = time + (splitTime - time) * SplitSafety;
@@ -81,12 +82,19 @@ internal sealed class StraightSkeletonInset
             if (collapseSlot < 0 || collapseTime >= limit)
                 break;
 
+            var removedSlot = _vertices[collapseSlot].Next;
             MergeWithNext(collapseSlot, collapseTime);
             time = collapseTime;
+
+            // The loop shrank to a ridge or a point - moving on would cross it
+            if (_vertices[_vertices[collapseSlot].Next].Next == collapseSlot)
+                return time;
+
+            UpdateSplits(collapseSlot, removedSlot, faceNormal, time);
         }
 
         if (_aliveCount <= 2)
-            limit = time; // the polygon shrank to a ridge or a point - moving on would cross it
+            limit = time;
 
         return limit;
     }
@@ -120,46 +128,100 @@ internal sealed class StraightSkeletonInset
     }
 
     /// <summary>The time a concave corner first reaches a non-adjacent edge (a split event), or infinity.</summary>
-    private float FindFirstSplit(Vector3 faceNormal, float time)
+    private float FindFirstSplit(float time)
     {
         var splitTime = float.PositiveInfinity;
-        for (var slot = 0; slot < _vertices.Count; slot++)
+        for (var slot = 0; slot < _splits.Count; slot++)
         {
-            var vertex = _vertices[slot];
-            if (!vertex.Alive || Vector3.Dot(Vector3.Cross(vertex.PreviousNormal, vertex.NextNormal), faceNormal) >= -1e-6f)
-                continue; // only concave corners can split a polygon
-
-            for (var edgeSlot = 0; edgeSlot < _vertices.Count; edgeSlot++)
-            {
-                var edgeStart = _vertices[edgeSlot];
-                if (!edgeStart.Alive || edgeSlot == slot || edgeStart.Next == slot)
-                    continue;
-
-                // Signed distance of the corner to the edge's line, which moves inward at unit speed
-                var approachRate = Vector3.Dot(vertex.Velocity - edgeStart.Velocity, edgeStart.NextNormal);
-                if (approachRate >= -1e-6f)
-                    continue;
-
-                var t = -Vector3.Dot(vertex.Origin - edgeStart.Origin, edgeStart.NextNormal) / approachRate;
-                if (t <= time || t >= splitTime)
-                    continue;
-
-                var edgeEnd = _vertices[edgeStart.Next];
-                var a = edgeStart.Origin + edgeStart.Velocity * t;
-                var b = edgeEnd.Origin + edgeEnd.Velocity * t;
-                var hit = vertex.Origin + vertex.Velocity * t;
-                var ab = b - a;
-                var lengthSq = ab.LengthSquared();
-                if (lengthSq < 1e-20f)
-                    continue;
-
-                var along = Vector3.Dot(hit - a, ab) / lengthSq;
-                if (along >= 0 && along <= 1)
-                    splitTime = t;
-            }
+            if (_vertices[slot].Alive && _splits[slot].Time > time)
+                splitTime = MathF.Min(splitTime, _splits[slot].Time);
         }
 
         return splitTime;
+    }
+
+    private void CollectSplits(Vector3 faceNormal, float time)
+    {
+        _splits.Clear();
+        for (var slot = 0; slot < _vertices.Count; slot++)
+            _splits.Add(FindSplit(slot, faceNormal, time));
+    }
+
+    /// <summary>A merge only changes the edges at the merged corner, so most splits stay valid.</summary>
+    private void UpdateSplits(int mergedSlot, int removedSlot, Vector3 faceNormal, float time)
+    {
+        var previousSlot = _vertices[mergedSlot].Previous;
+        var nextSlot = _vertices[mergedSlot].Next;
+        for (var slot = 0; slot < _splits.Count; slot++)
+        {
+            if (!_vertices[slot].Alive)
+                continue;
+
+            var split = _splits[slot];
+            if (slot == mergedSlot || slot == previousSlot || slot == nextSlot || split.EdgeSlot == mergedSlot || split.EdgeSlot == previousSlot
+                || split.EdgeSlot == removedSlot || split.Time <= time)
+            {
+                _splits[slot] = FindSplit(slot, faceNormal, time);
+                continue;
+            }
+
+            if (!IsConcave(slot, faceNormal))
+                continue;
+
+            TestSplit(slot, previousSlot, time, ref split);
+            TestSplit(slot, mergedSlot, time, ref split);
+            _splits[slot] = split;
+        }
+    }
+
+    /// <summary>The first edge that a corner reaches after <paramref name="time"/>.</summary>
+    private (float Time, int EdgeSlot) FindSplit(int slot, Vector3 faceNormal, float time)
+    {
+        var split = (Time: float.PositiveInfinity, EdgeSlot: -1);
+        if (!_vertices[slot].Alive || !IsConcave(slot, faceNormal))
+            return split;
+
+        for (var edgeSlot = 0; edgeSlot < _vertices.Count; edgeSlot++)
+            TestSplit(slot, edgeSlot, time, ref split);
+
+        return split;
+    }
+
+    /// <summary>Only concave corners can split a polygon.</summary>
+    private bool IsConcave(int slot, Vector3 faceNormal)
+    {
+        var vertex = _vertices[slot];
+        return Vector3.Dot(Vector3.Cross(vertex.PreviousNormal, vertex.NextNormal), faceNormal) < -1e-6f;
+    }
+
+    private void TestSplit(int slot, int edgeSlot, float time, ref (float Time, int EdgeSlot) split)
+    {
+        var vertex = _vertices[slot];
+        var edgeStart = _vertices[edgeSlot];
+        if (!edgeStart.Alive || edgeSlot == slot || edgeStart.Next == slot)
+            return;
+
+        // Signed distance of the corner to the edge's line, which moves inward at unit speed
+        var approachRate = Vector3.Dot(vertex.Velocity - edgeStart.Velocity, edgeStart.NextNormal);
+        if (approachRate >= -1e-6f)
+            return;
+
+        var t = -Vector3.Dot(vertex.Origin - edgeStart.Origin, edgeStart.NextNormal) / approachRate;
+        if (t <= time || t >= split.Time)
+            return;
+
+        var edgeEnd = _vertices[edgeStart.Next];
+        var a = edgeStart.Origin + edgeStart.Velocity * t;
+        var b = edgeEnd.Origin + edgeEnd.Velocity * t;
+        var hit = vertex.Origin + vertex.Velocity * t;
+        var ab = b - a;
+        var lengthSq = ab.LengthSquared();
+        if (lengthSq < 1e-20f)
+            return;
+
+        var along = Vector3.Dot(hit - a, ab) / lengthSq;
+        if (along >= 0 && along <= 1)
+            split = (t, edgeSlot);
     }
 
     /// <summary>Removes the edge after <paramref name="slot"/>: both of its corners continue as one.</summary>
@@ -224,5 +286,9 @@ internal sealed class StraightSkeletonInset
 
     private readonly List<Vertex> _vertices = [];
     private readonly List<int> _aliases = [];
+
+    /** Per slot the first edge its corner reaches; infinity if none. */
+    private readonly List<(float Time, int EdgeSlot)> _splits = [];
+
     private int _aliveCount;
 }

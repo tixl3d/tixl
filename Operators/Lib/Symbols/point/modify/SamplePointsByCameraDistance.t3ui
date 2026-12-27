@@ -11,7 +11,8 @@
         "Y": 1060.177
       },
       "Description": "Curve mapping the normalized distance (0 at NearRange, 1 at FarRange) to a factor for F1.",
-      "AddPadding": "True"
+      "AddPadding": "True",
+      "Range": "NormalizedX"
     },
     {
       "InputId": "57b87561-626c-44a9-ac81-393ede887c67"/*Points*/,

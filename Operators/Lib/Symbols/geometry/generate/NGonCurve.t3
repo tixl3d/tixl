@@ -1,6 +1,6 @@
 {
   "FormatVersion": 3,
-  "Id": "6dbc0a61-951c-4df1-b145-04df58aebca2"/*NGonCurves*/,
+  "Id": "6dbc0a61-951c-4df1-b145-04df58aebca2"/*NGonCurve*/,
   "Inputs": [
     {
       "Id": "13e778b9-95b6-424a-8bdf-e794caf8f7b7"/*Rotation*/,

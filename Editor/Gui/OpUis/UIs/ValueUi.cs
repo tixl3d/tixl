@@ -97,8 +97,11 @@ internal static class ValueUi
                                                             false, 
                                                             false,
                                                             0.025f);
-                        inputSlot.SetTypedInputValue((float)value);
-                        inputSlot.DirtyFlag.ForceInvalidate();
+                        if (inputSlot.TypedInputValue.Value != (float)value)
+                        {
+                            inputSlot.SetTypedInputValue((float)value);
+                            inputSlot.DirtyFlag.ForceInvalidate();
+                        }
                     }
                     else
                     {

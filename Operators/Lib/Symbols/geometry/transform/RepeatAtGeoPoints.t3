@@ -1,7 +1,11 @@
 {
   "FormatVersion": 3,
-  "Id": "8d5f3a27-b9c4-4e61-a0d2-6f7e1c8b3a95"/*PlaceGeometryAtPoints*/,
+  "Id": "8d5f3a27-b9c4-4e61-a0d2-6f7e1c8b3a95"/*RepeatAtGeoPoints*/,
   "Inputs": [
+    {
+      "Id": "0f6b2c8e-71d4-4a39-95e7-b3d8f1a06c52"/*Points*/,
+      "DefaultValue": null
+    },
     {
       "Id": "2c9e7b41-d5a3-4f80-b6e1-8a0f3d7c2e59"/*Geometry*/,
       "DefaultValue": null
@@ -19,8 +23,8 @@
       "DefaultValue": true
     },
     {
-      "Id": "f1a6d3c8-4e27-4b95-a0d7-c3b9e5f8a162"/*Points*/,
-      "DefaultValue": null
+      "Id": "e6d20b7a-4c93-4f15-8b7e-35a1c9f0d264"/*Scale*/,
+      "DefaultValue": 1.0
     }
   ],
   "Children": [],

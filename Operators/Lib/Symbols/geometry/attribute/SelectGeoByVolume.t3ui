@@ -1,0 +1,152 @@
+{
+  "FormatVersion": 3,
+  "Id": "9d44fc12-3582-4d05-9c62-226c4dd4fe5b"/*SelectGeoByVolume*/,
+  "Description": "Selects the points, vertices, primitives or parts of a geometry inside a sphere or box, or on one side of a plane. FallOff fades the selection out towards the surface.\n\nThe selection is a float attribute (default `Selection`) that flows with the geometry, so downstream operators such as [TransformGeometry] or [ExtrudeFaces] affect only what is selected. The volume can be moved, rotated and scaled with the gizmo in the output window.\n\nPrimitives are selected by their center and parts by their pivot.\n\nAKA: select geometry, select by position, soft selection, sphere, box, plane, falloff, group by bounding box, SelectGeometry\n\nTips\n- With FallOff 1, [TransformGeometry] or [ExplodeGeometry] pull hardest at the center of the volume and not at all at its surface.\n- For noise or the distance to other shapes, use [AttributeFromField] with the Name `Selection`.\n- Use [SelectGeoByIndex] to select by index, and [CustomAttribute] to select with code.",
+  "SmartTitle": {
+    "Template": "Set @{5f8a754b-a603-438c-837e-862f1075b200} / Domain {2e52bd26-e7b7-489d-83e1-9e640ece8ee4}"
+  },
+  "InputUis": [
+    {
+      "InputId": "2a2ee375-408d-43f6-8409-99c8647f29af"/*UniformScale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Scales Size in all directions."
+    },
+    {
+      "InputId": "2ad3f954-c434-49f5-aa56-83764f2b7fc1"/*GainAndBias*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "Description": "Shapes the fade: gain (X) and bias (Y). 0.5 leaves it linear.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true,
+      "ClampMax": true,
+      "Format": "{0:0.000}",
+      "UseVec2Control": "GainAndBias"
+    },
+    {
+      "InputId": "2e52bd26-e7b7-489d-83e1-9e640ece8ee4"/*Domain*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Which elements to select: points, vertices, primitives (polygons and curves) or parts.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "3eec455f-66a8-4057-a189-710acb359427"/*Size*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Diameter of the sphere or edge lengths of the box."
+    },
+    {
+      "InputId": "5f8a754b-a603-438c-837e-862f1075b200"/*Name*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 585.0
+      },
+      "Description": "Name of the float attribute to write. Selection inputs of downstream operators use `Selection` by default.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "7274a6de-c8c2-4794-9c5e-6b50a320698a"/*Shape*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "GroupTitle": "Volume",
+      "Description": "Sphere and Box select what is inside. Plane selects everything below it, towards its negative Y direction, and ignores Size.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "8d09ae28-d709-463c-bdf3-b3c25d07448b"/*Invert*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 540.0
+      },
+      "Description": "Selects everything else instead."
+    },
+    {
+      "InputId": "9e811d9c-b622-451e-9abe-c0aed07bc72b"/*Scatter*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "Moves the surface randomly for each element, so the edge of the selection gets ragged. In the same unit as FallOff.",
+      "Min": 0.0,
+      "Max": 1.0
+    },
+    {
+      "InputId": "bc372762-3423-46d4-a5da-7a81060cf1b2"/*Rotation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Rotation in degrees around X, Y and Z.",
+      "Min": -180.0,
+      "Max": 180.0,
+      "Format": "{0:0.0}°"
+    },
+    {
+      "InputId": "c28954e2-a652-4174-b5d5-d400cc685603"/*Center*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Center of the volume, or a point on the plane."
+    },
+    {
+      "InputId": "c8398d71-8a10-4936-8f92-2c36cab8e162"/*Seed*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "Description": "Changes the random pattern of Scatter."
+    },
+    {
+      "InputId": "c9b64234-aaf2-4255-8707-3ff2982e747c"/*Combine*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 495.0
+      },
+      "GroupTitle": "Result",
+      "Description": "How the new selection combines with an existing one of the same name: Replace, Add (maximum), Remove or Intersect (minimum). An existing selection on another domain is converted."
+    },
+    {
+      "InputId": "ee57819c-6e40-4cb1-9370-fca5744325a6"/*FallOff*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 315.0
+      },
+      "GroupTitle": "Weight",
+      "Description": "How far the selection fades in from the surface. At 0 everything inside is fully selected. At 1 only the center of a sphere or box is. For a plane, this is the distance in scene units.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true
+    },
+    {
+      "InputId": "f044029d-013c-4b0c-8cfd-1fbdab07ec3b"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "608bd9b9-0578-428a-bf16-b2bf45388d53"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

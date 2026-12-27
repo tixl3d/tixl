@@ -1066,8 +1066,8 @@ internal sealed class ParameterWindow : Window
                 _inputSlotForActiveCommand = inputSlot;
             }
 
-            _inputValueCommandInFlight.AssignNewValue(inputSlot.Input.Value);
-            inputSlot.DirtyFlag.Invalidate();
+            if (_inputValueCommandInFlight.AssignNewValue(inputSlot.Input.Value))
+                inputSlot.DirtyFlag.Invalidate();
         }
 
         if ((editState & InputEditStateFlags.Finished) != 0)

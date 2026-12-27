@@ -16,6 +16,12 @@ using T3.Core.Utils;
 
 namespace T3.Core.Operator.Slots;
 
+/// <summary>Lets <see cref="CachedGizmos"/> walk upstream without knowing the slots' generic types.</summary>
+internal interface ICachedGizmoSlot
+{
+    void ReportCachedGizmos(EvaluationContext context);
+}
+
 /// <summary>
 /// Lets instantiation code hand a child's <see cref="Animation.TimeClip"/> to its non-clip output
 /// slots without knowing the slot's generic type. See <see cref="TimeClipSlot{T}"/>.
@@ -25,7 +31,7 @@ internal interface ITimeClipRemapTarget
     void SetTimeClipForOutputRemap(Animation.TimeClip timeClip);
 }
 
-public class Slot<T> : ISlot, ITimeClipRemapTarget
+public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
 {
     public Guid Id;
     private readonly Type _valueType;
@@ -206,6 +212,128 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget
             _dirtyFlag.Clear();
             _dirtyFlag.SetUpdated();
         }
+        else if (_dirtyFlag.LeadsToGizmo && CachedGizmos.IsActive && context.ShowGizmos != GizmoVisibility.Off)
+        {
+            ReportCachedGizmos(context);
+        }
+    }
+
+    private void ReportCachedGizmos(EvaluationContext context)
+    {
+        if (!_dirtyFlag.LeadsToGizmo || _dirtyFlag.LastGizmoReportView == CachedGizmos.ViewIndex)
+            return;
+
+        // A dirty slot was not read when the cached value was computed, e.g. the unused branch of a switch.
+        // Commands are evaluated on every read, with a context that isn't known here.
+        if (_valueIsCommand || _dirtyFlag.IsDirty)
+            return;
+
+        _dirtyFlag.LastGizmoReportView = CachedGizmos.ViewIndex;
+
+        if (IsGizmoOutput)
+            CachedGizmos.ShowGizmo?.Invoke(_parent, context);
+
+        if (_targetInputForBypass != null)
+        {
+            ((ICachedGizmoSlot)_targetInputForBypass).ReportCachedGizmos(context);
+            return;
+        }
+
+        if (_isMultiInput)
+        {
+            var collectedInputs = _thisAsMultiInputSlot.CollectedInputs;
+            var limitToIndices = _thisAsMultiInputSlot.LimitMultiInputInvalidationToIndices;
+            var count = limitToIndices?.Length ?? collectedInputs.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var index = limitToIndices?[i] ?? i;
+                if (index < collectedInputs.Count)
+                    collectedInputs[index].ReportCachedGizmos(context);
+            }
+
+            return;
+        }
+
+        if (InputConnections.Length > 0)
+        {
+            InputConnections[0].ReportCachedGizmos(context);
+            return;
+        }
+
+        if (_isInputSlot)
+            return;
+
+        var parentInputs = _parent.Inputs;
+        for (var i = 0; i < parentInputs.Count; i++)
+        {
+            (parentInputs[i] as ICachedGizmoSlot)?.ReportCachedGizmos(context);
+        }
+    }
+
+    void ICachedGizmoSlot.ReportCachedGizmos(EvaluationContext context) => ReportCachedGizmos(context);
+
+    private bool IsGizmoOutput => !_isInputSlot && !_isDisabled && _targetInputForBypass == null
+                                  && _parent is ITransformable { TransformCallback: not null };
+
+    private protected virtual bool ReadsInputs => true;
+
+    /// <summary>
+    /// Passes the mark of the slots that were just walked on to this one. An output that evaluates a marked command
+    /// also gets a new version, because only updating it shows the gizmo.
+    /// </summary>
+    private int UpdateLeadsToGizmo(int version)
+    {
+        var leadsToGizmo = false;
+        var evaluatesCommandWithGizmo = false;
+
+        if (_targetInputForBypass != null)
+        {
+            leadsToGizmo = _targetInputForBypass._dirtyFlag.LeadsToGizmo;
+        }
+        else if (!_isDisabled && ReadsInputs)
+        {
+            leadsToGizmo = IsGizmoOutput;
+
+            if (_isMultiInput)
+            {
+                var collectedInputs = _thisAsMultiInputSlot.CollectedInputs;
+                var limitToIndices = _thisAsMultiInputSlot.LimitMultiInputInvalidationToIndices;
+                var count = limitToIndices?.Length ?? collectedInputs.Count;
+                for (var i = 0; i < count; i++)
+                {
+                    var index = limitToIndices?[i] ?? i;
+                    if (index < collectedInputs.Count)
+                        leadsToGizmo |= collectedInputs[index]._dirtyFlag.LeadsToGizmo;
+                }
+            }
+            else if (InputConnections.Length > 0)
+            {
+                leadsToGizmo |= InputConnections[0]._dirtyFlag.LeadsToGizmo;
+            }
+            else if (!_isInputSlot)
+            {
+                var parentInputs = _parent.Inputs;
+                for (var i = 0; i < parentInputs.Count; i++)
+                {
+                    var input = parentInputs[i];
+                    if (!input.DirtyFlag.LeadsToGizmo)
+                        continue;
+
+                    leadsToGizmo = true;
+                    evaluatesCommandWithGizmo |= !_valueIsCommand && input.ValueType == typeof(Command);
+                }
+            }
+        }
+
+        _dirtyFlag.LeadsToGizmo = leadsToGizmo;
+
+        // Loops walk their subgraph repeatedly within a view
+        if (!evaluatesCommandWithGizmo || _dirtyFlag.LastGizmoUpdateView == CachedGizmos.ViewIndex)
+            return version;
+
+        _dirtyFlag.LastGizmoUpdateView = CachedGizmos.ViewIndex;
+        _dirtyFlag.ForceInvalidate();
+        return _dirtyFlag.SourceVersion;
     }
 
     void ITimeClipRemapTarget.SetTimeClipForOutputRemap(Animation.TimeClip timeClip)
@@ -357,6 +485,12 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget
 
         DirtyFlag.InvalidationVisits++;
 
+        var version = InvalidateUpstream(globalTick);
+        return CachedGizmos.IsActive ? UpdateLeadsToGizmo(version) : version;
+    }
+
+    private int InvalidateUpstream(int globalTick)
+    {
         // Must precede the connected and override branches: those copy the version of the graph the bypassed op
         // no longer reads, which drops the toggle's ForceInvalidate and hides upstream changes from consumers.
         if (_targetInputForBypass != null)

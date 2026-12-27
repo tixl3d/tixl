@@ -105,6 +105,7 @@ internal sealed class CustomScalarField : Instance<CustomScalarField>
                        using System;
                        using System.Numerics;
                        using static System.MathF;
+                       using T3.Core.Utils;
                        using static Lib.geometry.field.FieldCode;
 
                        public static class __CustomScalarField

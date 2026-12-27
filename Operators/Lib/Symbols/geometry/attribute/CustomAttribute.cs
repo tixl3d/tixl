@@ -11,7 +11,7 @@ namespace Lib.geometry.attribute;
 /// </summary>
 [Guid("2e781d86-2a24-4ee9-95fd-26a051e0aeff")]
 [ExportDependencies("Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll")]
-internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
+internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
 {
     private enum Domains
     {
@@ -33,7 +33,7 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
     [Output(Guid = "e90cfe0e-c1e8-461e-b755-431b9929f017")]
     public readonly TransformCallbackSlot<Geometry?> Result = new();
 
-    public CustomGeometryAttribute()
+    public CustomAttribute()
     {
         Result.TransformableOp = this;
         Result.UpdateAction = Update;
@@ -106,7 +106,7 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
         }
 
         var isSnippetReady = PrepareSnippet(code, type, source, domain);
-        var hasSelection = CollectWeights(source, domain, selectionName, count);
+        var hasSelection = CollectWeights(source, domain, name, selectionName, count);
         ReadValues(existing, _oldValues, count);
         ComputeValues(source, domain, a, b, offset, count, isSnippetReady);
 
@@ -131,13 +131,17 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
     }
 
     /// <returns>False when every element gets the new value.</returns>
-    private bool CollectWeights(Geometry source, AttributeDomain domain, string? selectionName, int count)
+    private bool CollectWeights(Geometry source, AttributeDomain domain, string name, string? selectionName, int count)
     {
         if (GeometryAttributeChoices.IsAll(selectionName))
             return false;
 
-        // Without a name the flowing Selection applies when there is one, as in TransformGeometry
+        // Without a name the flowing Selection applies when there is one, as in TransformGeometry. A new Selection
+        // replaces the old one instead of being limited by it.
         var isNamed = !string.IsNullOrWhiteSpace(selectionName);
+        if (!isNamed && GeometryAttributeChoices.WritesSelection(name))
+            return false;
+
         if (GeometryElements.TryGetWeights(source, domain, isNamed ? selectionName! : GeometryAttributeNames.Selection, _weights, _pointWeights))
             return true;
 
@@ -283,7 +287,7 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
         return _snippetAttributes.Bind(source, domain);
     }
 
-    /// <summary>The snippet returns the attribute's type (a float for Float and Int); it is wrapped into a Vector4.</summary>
+    /// <summary>The snippet returns the attribute's type (a float or bool for Float and Int); it is wrapped into a Vector4.</summary>
     private void Compile(string code, Types type)
     {
         _compiledCode = code;
@@ -299,12 +303,45 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
                                          Types.Vector4 => ("Vector4", "return Snippet(i, count, p, A, B, Offset);"),
                                          _             => ("float", "return new Vector4(Snippet(i, count, p, A, B, Offset), 0, 0, 0);"),
                                      };
+        if (TryCompile(_snippetAttributes.Code, returnType, wrap))
+            return;
+
+        var errorLine = _compiler.FirstErrorLine;
+        if (type is Types.Float or Types.Int)
+        {
+            _firstErrors.Clear();
+            _firstErrors.AddRange(_compileErrors);
+            if (TryCompile(_snippetAttributes.Code, "bool", "return new Vector4(Snippet(i, count, p, A, B, Offset) ? 1 : 0, 0, 0, 0);"))
+                return;
+
+            // Report whichever attempt failed less, which is the one matching what the snippet returns
+            if (_firstErrors.Count <= _compileErrors.Count)
+            {
+                _compileErrors.Clear();
+                _compileErrors.AddRange(_firstErrors);
+            }
+            else
+            {
+                errorLine = _compiler.FirstErrorLine;
+            }
+        }
+
+        _snippetAttributes.SetCompiledType(null);
+        _compileErrorLine = errorLine;
+        _compileError = _compileErrors.Count > 0 ? $"Snippet {_compileErrors[0]}" : "Snippet failed to compile";
+        foreach (var error in _compileErrors)
+            Log.Warning($"CustomAttribute {error}", this);
+    }
+
+    private bool TryCompile(string code, string returnType, string wrap)
+    {
         var source = $$"""
                        using System;
                        using System.Numerics;
                        using static System.MathF;
+                       using T3.Core.Utils;
 
-                       public static class __CustomGeometryAttribute
+                       public static class __CustomAttribute
                        {
                        {{_snippetAttributes.GetFieldDeclarations()}}
                            public static Vector4 Evaluate(int i, int count, Vector3 p, float A, float B, Vector3 Offset)
@@ -315,22 +352,15 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
                            private static {{returnType}} Snippet(int i, int count, Vector3 p, float A, float B, Vector3 Offset)
                            {
                        #line 1
-                       {{_snippetAttributes.Code}}
+                       {{code}}
                            }
                        }
                        """;
-        if (_compiler.TryCompile(source, "__CustomGeometryAttribute", "Evaluate", "CustomGeometryAttributeSnippet", _compileErrors))
-        {
-            _snippetAttributes.SetCompiledType(_compiler.Delegate?.Method.DeclaringType);
-            return;
-        }
+        if (!_compiler.TryCompile(source, "__CustomAttribute", "Evaluate", "CustomAttributeSnippet", _compileErrors))
+            return false;
 
-        _snippetAttributes.SetCompiledType(null);
-
-        _compileErrorLine = _compiler.FirstErrorLine;
-        _compileError = _compileErrors.Count > 0 ? $"Snippet {_compileErrors[0]}" : "Snippet failed to compile";
-        foreach (var error in _compileErrors)
-            Log.Warning($"CustomGeometryAttribute {error}", this);
+        _snippetAttributes.SetCompiledType(_compiler.Delegate?.Method.DeclaringType);
+        return true;
     }
 
     public IStatusProvider.StatusLevel GetStatusLevel()
@@ -374,17 +404,20 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
     string ICustomDropdownHolder.GetValueForInput(Guid inputId)
     {
         if (inputId == Selection.Input.InputDefinition.Id)
-            return GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+            return GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), GetAutoSelectionSource());
 
-        return Name.Value;
+        return Name.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
     {
         return inputId == Selection.Input.InputDefinition.Id
-                   ? GeometryAttributeChoices.GetSelectionOptions(_lastSource)
+                   ? GeometryAttributeChoices.GetSelectionOptions(_lastSource, GetAutoSelectionSource())
                    : GeometryAttributeChoices.GetAttributeNames(_lastSource, _lastDomain, floatsOnly: false);
     }
+
+    /** Null when an empty Selection input means everything, so the dropdown doesn't promise a selection. */
+    private Geometry? GetAutoSelectionSource() => GeometryAttributeChoices.WritesSelection(Name.GetCurrentValue()) ? null : _lastSource;
 
     void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
     {
@@ -405,6 +438,7 @@ internal sealed class CustomGeometryAttribute : Instance<CustomGeometryAttribute
     private readonly Geometry _output = new();
     private readonly CSharpSnippetCompiler<SnippetFn> _compiler = new();
     private readonly List<string> _compileErrors = [];
+    private readonly List<string> _firstErrors = [];
     private GeometryAttribute? _target;
     private Types _targetType;
     private Vector4[] _values = [];

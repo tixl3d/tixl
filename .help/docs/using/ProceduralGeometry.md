@@ -9,7 +9,7 @@ TiXL can build and modify meshes on the CPU before turning them into GPU buffers
 
 Most mesh operators in TiXL work on **MeshBuffers** — packed GPU vertex and index buffers that are fast to draw but hard to restructure. The geometry operators work on CPU-side data instead:
 
-- **Geometry** — points, and **primitives** that connect them through **vertices**: polygons with any number of corners, and cubic-bezier curves, open or closed (for example the glyphs of a text). Both kinds flow through the same connection, so selections and transforms work on either, and [ExtrudeCurves] can keep its source outline next to the solid. Quads stay quads, which is what makes modeling operations like beveling possible. Geometry can be split into **parts** (one per glyph, fracture chunk or copy), each with its own pivot. Attributes live on points, vertices, primitives, edges or parts, the terms Houdini uses.
+- **Geometry** — points, and **primitives** that connect them through **vertices**: polygons with any number of corners, and cubic-bezier curves, open or closed (for example the glyphs of a text). Both kinds flow through the same connection, so selections and transforms work on either. Operators for one kind, such as [ExtrudeCurves] or [ExtrudeFaces], leave the other as it is. Quads stay quads, which is what makes modeling operations like beveling possible. Geometry can be split into **parts** (one per glyph, fracture chunk or copy), each with its own pivot. Attributes live on points, vertices, primitives, edges or parts, the terms Houdini uses.
 - **Fields** — functions that return a value for any position in space, such as noise or the distance to a set of points. They don't hold data; operators like [DisplaceGeometry] sample them where they need them.
 
 You can tell them apart by wire color: geometry and curves are teal-green, fields are a lighter yellow-green, and GPU mesh buffers stay red.
@@ -23,6 +23,7 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 ```
 
 - [CubeGeometry] generates a box with hard edges and per-face UVs. **Size** sets its dimensions.
+- [QuadGeometry] generates a flat rectangle instead, e.g. for a floor or a sheet to displace. **Segments** splits it into a grid.
 - [BevelGeometry] rounds all edges — see below.
 - [GeometryToMesh] compiles the result for rendering. Connect its output to any operator that accepts a mesh, such as [DrawMesh] or [TransformMesh].
 
@@ -30,13 +31,14 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 
 ## Beveling
 
-[BevelGeometry] replaces every edge with a profile strip and every corner with a patch:
+By default, [BevelGeometry] replaces every edge with a profile strip and every corner with a patch:
 
 - **Width** — the size of the bevel in world units. It is limited to a share of the shortest edge so opposite bevels cannot cross; very large values stop growing at some point.
 - **Segments** — how many faces make up each rounded edge. `1` gives a chamfer, higher values a smoother curve.
 - **Roundness** — blends between a straight chamfer profile (`0`) and a circular arc (`1`).
 - **RoundCorners** — builds rounded patches at the corners instead of flat fans. Needs more than one segment.
 - **FlatShading** — by default bevels are smoothly shaded so the strips blend into the flat faces. Enable it for hard, faceted shading where every segment reads as its own plane.
+- **Selection** — limits the bevel to some edges: those with both end points selected, or all edges of selected faces. For example, `IsCut` after a [VoronoiFracture] bevels only the edges of the cuts.
 
 Animating **Width** is cheap on simple shapes — the geometry rebuilds in real time.
 
@@ -85,11 +87,20 @@ An **attribute** is a named value stored for every element of one **domain**: po
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
 
-**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [Extrude] and [ExtrudeCurves] extrude a curve, from 0.5 on.
+**Selecting elements.** A selection is a float attribute, by default called `Selection`, with a weight from 0 to 1 per element:
 
-Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of [SelectGeometry] to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
+- [SelectGeoByVolume] selects what is inside a sphere or box, or on one side of a plane. **FallOff** fades it out.
+- [SelectGeoByIndex] selects a range, a percentage or a text pattern such as `0-10:2 15`. **Scatter** makes it random.
+- [CustomAttribute] with the **Name** `Selection` selects with code, e.g. `return p.Y > A;`.
+- [AttributeFromField] with the same Name selects with a field, e.g. noise.
 
-**Converting one permanently.** Use [CustomGeometryAttribute]: set **Domain** to where the values should go, **Name** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
+The first two can also add to, remove from or intersect an earlier selection (**Combine**).
+
+**Limiting an operator to a selection.** Operators with a **Selection** input use an upstream `Selection` by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, [ExtrudeCurves] extrudes a curve, and [ExtrudeFaces] a face, from 0.5 on. [BevelGeometry] does the same with edges.
+
+Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of the selection to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
+
+**Converting one permanently.** Use [CustomAttribute]: set **Domain** to where the values should go, **Name** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
 
 ```
 Domain: Primitives    Name: Wave    Type: Float    Code: return @Wave;
@@ -106,8 +117,9 @@ The curve operators turn fonts into 3D text:
 ```
 
 - [StringToCurves] lays out text with a TrueType or OpenType font and outputs each glyph as a curve part. Variable fonts respond to **Weight** and one additional axis. **LetterSpacing** adds tracking relative to the size, and **Position** (with a move gizmo) places the text block.
-- [ExtrudeCurves] fills the outlines. With **Depth** above 0 it extrudes them into solid letters; **Bevel** and **BevelSegments** round or chamfer the edges. Keep the bevel below half the thinnest stroke, otherwise the surface folds over itself.
-- [Extrude] extrudes the same outlines without filling, resolving overlaps or triangulating: front and back caps stay single N-gons and the walls stay quads, so the result is a good starting point for further modelling. Holes are spliced into their outline at the closest points, so a cap with holes stays one N-gon and still cuts them properly.
+- [ExtrudeCurves] fills the outlines. With **Depth** above 0 it extrudes them towards +Z into solid letters, with a negative Depth backwards; **Bevel** and **BevelSegments** round or chamfer the edges. Keep the bevel below half the thinnest stroke, otherwise the surface folds over itself.
+- Set **Caps** of [ExtrudeCurves] to `Polygons` for further modelling: each cap stays one polygon per outline instead of triangles, and the walls are quads. Holes are connected to their outline by zero-width slits. **Segments** splits the walls along the depth, so you can bend or twist the result.
+- [ExtrudeFaces] is the counterpart for polygons: faces grow along their normals, so a [CubeGeometry] becomes a 3D cross. Neighboring faces in the same plane stay together; raise **NormalThreshold** to also keep bent surfaces together, or set **Mode** to `Individual` to extrude every face on its own. Neighboring extrusions and unselected faces connect to one surface; turn **StartCap** on to make each extrusion a closed solid, or to close flat inputs like a [QuadGeometry]. **Inset** moves the border in by the same distance on all sides, like a bevel, while **Scale** shrinks the faces around their center. The **Profile** curve shapes both: a straight line makes flat slopes, a rounded curve a rounded bevel. **TwistAngle** twists the extrusions. With **Depth** 0, the faces are only inset, and a negative **Depth** pushes them in. The moved faces are selected afterwards, so a second [ExtrudeFaces] continues from them; set the **Selection** of a later operator to `<All>` to affect everything. **DepthAttribute** varies their depth, and the group **Set Attributes** names what later operators can use: **SetCap** marks the moved faces (`Selection` by default), **SetSides** the walls (`IsSide`), and **SetPosition** stores a value from 0 at the original faces to 1 at the end, e.g. as a Selection for the tips.
 - [SubdivideCurves] splits long segments into shorter ones without changing the shape — useful before deforming outlines.
 - [OffsetCurves] grows or shrinks outlines by a distance. Sharp corners stay closed with a miter, round or bevel join, and holes shrink while outlines grow.
 - [CurvesToPoints] flattens curves into GPU points for [DrawLines] and the other point operators; [CurvesToCPoints] outputs the same as a CPU list for the CPoints operators. Each point's Z axis faces away from the filled area, so oriented sprites, ribbons and instances follow the outline.
@@ -140,7 +152,17 @@ To animate parts on the GPU instead of rebuilding geometry every frame, compile 
 
 ## Copying geometry to points
 
-[PlaceGeometryAtPoints] copies a prototype geometry to every point of a CPU point list, using each point's position, orientation and scale. It works with any CPU point source, such as [ScatterPointsInVolume], [LineCPoints], [RadialCPoints], or GPU points read back with [ReadPointsFromGpu]. Each copy becomes a part, so the fracture and chunk operators above work on the result.
+[RepeatAtGeoPoints] copies a geometry to every point of another geometry. The points can be the corners of a mesh, the anchor points of a curve, or loose points without any polygons:
+
+```
+[ScatterPointsInVolume] -> [PointsToGeometry] -> [RepeatAtGeoPoints] -> [GeometryToMesh] -> [DrawMesh]
+```
+
+[PointsToGeometry] converts a CPU point list, such as [ScatterPointsInVolume], [RadialCPoints], or GPU points read back with [ReadPointsFromGpu], into geometry points.
+
+- The point attributes `Orientation` and `Scale` place each copy. Without an `Orientation`, copies follow the curve or stand on the surface their point belongs to.
+- All other point attributes become part attributes of the copies. For example, a `Color` tints each copy, and a **Selection** made on the points lets a following operator change only some copies.
+- Each copy becomes a part, so the fracture and chunk operators above work on the result.
 
 ## Performance
 

@@ -1,0 +1,79 @@
+{
+  "FormatVersion": 3,
+  "Id": "9d44fc12-3582-4d05-9c62-226c4dd4fe5b"/*SelectGeoByVolume*/,
+  "Inputs": [
+    {
+      "Id": "2a2ee375-408d-43f6-8409-99c8647f29af"/*UniformScale*/,
+      "DefaultValue": 1.0
+    },
+    {
+      "Id": "2ad3f954-c434-49f5-aa56-83764f2b7fc1"/*GainAndBias*/,
+      "DefaultValue": {
+        "X": 0.5,
+        "Y": 0.5
+      }
+    },
+    {
+      "Id": "2e52bd26-e7b7-489d-83e1-9e640ece8ee4"/*Domain*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "3eec455f-66a8-4057-a189-710acb359427"/*Size*/,
+      "DefaultValue": {
+        "X": 1.0,
+        "Y": 1.0,
+        "Z": 1.0
+      }
+    },
+    {
+      "Id": "5f8a754b-a603-438c-837e-862f1075b200"/*Name*/,
+      "DefaultValue": "Selection"
+    },
+    {
+      "Id": "7274a6de-c8c2-4794-9c5e-6b50a320698a"/*Shape*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "8d09ae28-d709-463c-bdf3-b3c25d07448b"/*Invert*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "9e811d9c-b622-451e-9abe-c0aed07bc72b"/*Scatter*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "bc372762-3423-46d4-a5da-7a81060cf1b2"/*Rotation*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "c28954e2-a652-4174-b5d5-d400cc685603"/*Center*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "c8398d71-8a10-4936-8f92-2c36cab8e162"/*Seed*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "c9b64234-aaf2-4255-8707-3ff2982e747c"/*Combine*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "ee57819c-6e40-4cb1-9370-fca5744325a6"/*FallOff*/,
+      "DefaultValue": 0.5
+    },
+    {
+      "Id": "f044029d-013c-4b0c-8cfd-1fbdab07ec3b"/*Geometry*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

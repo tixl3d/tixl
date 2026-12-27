@@ -88,6 +88,11 @@ internal abstract class AnimationCanvas : ScalableCanvas, ITimeObjectManipulatio
             hoverTime = (float)snappedValue;
         }
 
+        double newU = hoverTime;
+        var newValue = curve.GetSampledValue(newU);
+        if (!TryLimitNewKeyframe(curve, ref newU, ref newValue))
+            return;
+
         if (ImGui.IsMouseReleased(0))
         {
             var dragDistance = ImGui.GetIO().MouseDragMaxDistanceAbs[0].Length();
@@ -95,29 +100,31 @@ internal abstract class AnimationCanvas : ScalableCanvas, ITimeObjectManipulatio
             {
                 ClearSelection();
 
-                InsertNewKeyframe(curve, hoverTime);
+                InsertNewKeyframe(curve, newU, newValue);
             }
         }
         else
         {
-            var sampledValue = (float)curve.GetSampledValue(hoverTime);
-            var posOnCanvas = new Vector2(hoverTime, sampledValue);
+            var posOnCanvas = new Vector2((float)newU, (float)newValue);
             var iconSize = Icons.FontSize;
             var posOnScreen = TransformPosition(posOnCanvas)
                               - new Vector2(iconSize/2  );
             
             Icons.DrawIconAtScreenPosition(Icon.CurveKeyframe, posOnScreen);
             var drawlist = ImGui.GetWindowDrawList();
-            drawlist.AddText(posOnScreen + Vector2.One*20, UiColors.Gray, $"Insert at\n{hoverTime:0.00}  {sampledValue:0.00}");
+            drawlist.AddText(posOnScreen + Vector2.One*20, UiColors.Gray, $"Insert at\n{newU:0.00}  {newValue:0.00}");
         }
 
         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
     }
     
-    private static void InsertNewKeyframe(Curve curve, float u)
-    {
-        var value = curve.GetSampledValue(u);
+    /// <summary>
+    /// Lets canvases with a limited range adjust a new keyframe, or reject it by returning false.
+    /// </summary>
+    protected virtual bool TryLimitNewKeyframe(Curve curve, ref double u, ref double value) => true;
 
+    private static void InsertNewKeyframe(Curve curve, double u, double value)
+    {
         var newKey = curve.TryGetPreviousKey(u, out var previousKey) 
                          ? previousKey.Clone() 
                          : new VDefinition();

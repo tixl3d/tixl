@@ -2,7 +2,7 @@
 using Lib.Utils;
 using T3.Core.Utils;
 
-namespace Lib.geometry.generate;
+namespace Lib.geometry.generate._obsolete;
 
 /// <summary>
 /// Extrudes the closed curves of a Geometry straight along Z into a solid: front and back caps stay N-gons and the
@@ -76,7 +76,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider, ICustomDropd
         Build(source, depth, tolerance, front, back, sides, segments, gainAndBias);
         if (_output.PrimitiveCount == 0)
         {
-            _statusMessage = "No closed curves to extrude.";
+            _statusMessage = ExtrusionStatus.DescribeEmptyResult(source, front, back, sides, _selection);
             Result.Value = null;
             return;
         }
@@ -590,7 +590,7 @@ internal sealed class Extrude : Instance<Extrude>, IStatusProvider, ICustomDropd
     public string GetStatusMessage() => _statusMessage;
 
     #region ICustomDropdownHolder - the float attributes of the last input as selections
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource);
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
 

@@ -151,7 +151,7 @@ internal sealed class GeometryToMeshChunks : Instance<GeometryToMeshChunks>, ISt
     public string GetStatusMessage() => _missingAttributeName == null ? string.Empty : $"No float or int attribute '{_missingAttributeName}'; its field keeps the default.";
 
     #region ICustomDropdownHolder - keywords and the float and int attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => PartField.GetDisplayValue(inputId == SetF1To.Input.InputDefinition.Id ? SetF1To.Value : SetF2To.Value);
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => PartField.GetDisplayValue(inputId == SetF1To.Input.InputDefinition.Id ? SetF1To.GetCurrentValue() : SetF2To.GetCurrentValue());
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => PartField.GetOptions(_lastGeometry);
 
