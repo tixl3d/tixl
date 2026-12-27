@@ -29,22 +29,14 @@ public abstract partial class Instance
         _status |= InstanceStatus.ConnectedInternally;
         _status |= InstanceStatus.IsReconnecting;
 
-        // Internal wires terminate on child inputs or on this composition's own outputs.
-        if (Initialized)
-        {
-            foreach (var output in Outputs)
-            {
-                if (output.HasInputConnections)
-                    ChangeConnection(output, sourceSlot: null, multiInputIndex: 0);
-            }
-        }
-
+        // first removes all connections from direct children
+        // we do this so we can blindly re-apply all of our connections
         foreach (var childInst in Children.PreExistingValues)
         {
             childInst.DisconnectInputs();
         }
 
-        // Reconnect children recursively before wiring this composition.
+        // ensure all of our children have their own internall connections connected (recursive)
         foreach (var child in SymbolChild.Symbol.Children.Values)
         {
             if (Children.TryGetChildInstance(child.Id, out var childInst) )
@@ -66,6 +58,7 @@ public abstract partial class Instance
         static void CreateConnectionsForInstance(Instance instance)
         {
             // create connections between child instances populated with CreateAndAddNewChildInstance
+            var child = instance.SymbolChild;
             var symbol = instance.Symbol;
             var connections = symbol.Connections;
         
@@ -83,11 +76,7 @@ public abstract partial class Instance
 
                     if (!instance.TryAddConnection(connection, count, true))
                     {
-                        // A child can fail to instantiate even though its wire is still valid for other instances.
-                        if (instance.SymbolChild.HasConnectionEndpoints(connection))
-                            continue;
-
-                        Log.Warning($"Removing obsolete connection in {symbol}...");
+                        Log.Warning($"Removing obsolete connecting in {symbol}...");
                         // todo: this removal should be moved into the Symbol class
                         connections.RemoveAt(index);
                         index--;
@@ -101,6 +90,11 @@ public abstract partial class Instance
             // connect animations if available
             // note: by accessing the Values property, all children are guaranteed to be created, even if they are not connected to anything
             symbol.Animator.CreateUpdateActionsForExistingCurves(instance.Children.Values);
+
+            if (child.IsBypassed && !child.IsMainOutputDisabled)
+            {
+                SetBypassFor(instance, true, invalidate: false);
+            }
         }
     }
 
@@ -232,33 +226,9 @@ public abstract partial class Instance
             !TryGetTargetSlot(connection, out var targetSlot, allowCreate))
             return false;
 
-        ChangeConnection(targetSlot, sourceSlot, multiInputIndex);
-        return true;
-    }
-
-    internal void ChangeConnection(ISlot targetSlot, ISlot sourceSlot, int multiInputIndex)
-    {
-        // Disable and bypass save the output's update action. Rewire the action underneath them.
-        var isOutput = Initialized && targetSlot.Parent == this;
-        var bypassed = isOutput && targetSlot == Outputs[0] && (_status & InstanceStatus.Bypassed) != 0;
-        var disabled = isOutput && SymbolChild.Outputs.TryGetValue(targetSlot.Id, out var output) && output.IsDisabled;
-
-        if (bypassed)
-            SetBypassFor(this, false, invalidate: false);
-        if (disabled)
-            targetSlot.IsDisabled = false;
-
-        if (sourceSlot == null)
-            targetSlot.RemoveConnection(multiInputIndex);
-        else
-            targetSlot.AddConnection(sourceSlot, multiInputIndex);
-
-        if (disabled)
-            targetSlot.IsDisabled = true;
-        if (bypassed)
-            SetBypassFor(this, true, invalidate: false);
-
+        targetSlot.AddConnection(sourceSlot, multiInputIndex);
         targetSlot.InvalidateGraph();
+        return true;
     }
 
     private protected void SetupInputAndOutputsFromType()
@@ -499,7 +469,7 @@ public abstract partial class Instance
         }
     }
 
-    internal void MarkNeedsConnections()
+    private void MarkNeedsConnections()
     {
         _status &= ~InstanceStatus.ConnectedInternally;
 

@@ -186,40 +186,49 @@ public sealed partial class Symbol : IDisposable, IResource
             return;
         }
 
-        lock (_creationLock)
+        if (!isMultiInput)
         {
-            if (!isMultiInput && connectionsAtInput.Count > 0)
-                RemoveConnection(connectionsAtInput[0]);
-
-            if (isMultiInput && multiInputIndex < connectionsAtInput.Count)
+            // Replace existing on single inputs
+            if (connectionsAtInput.Count > 0)
             {
-                // Value-equal duplicates must stay in order, so locate the successor by reference.
-                var existingConnection = connectionsAtInput[multiInputIndex];
-                var insertIndex = Connections.FindIndex(c => ReferenceEquals(c, existingConnection));
-                Connections.Insert(insertIndex, connection);
+                RemoveConnection(connectionsAtInput[0]);
+            }
+
+            Connections.Add(connection);
+        }
+        else
+        {
+            var append = multiInputIndex == connectionsAtInput.Count;
+            if (append)
+            {
+                if (connectionsAtInput.Count == 0)
+                {
+                    Connections.Add(connection);
+                }
+                else
+                {
+                    Connections.Add( connection);
+                }
             }
             else
             {
-                Connections.Add(connection);
+                // Use the target index to find the existing successor among the connections.
+                // Compare by reference: duplicate connections from the same source are value-equal,
+                // so == would match the first duplicate and insert at the wrong position.
+                var existingConnection = connectionsAtInput[multiInputIndex];
+                var insertIndex = Connections.FindIndex(c => ReferenceEquals(c, existingConnection));
+
+                Connections.Insert(insertIndex, connection);
             }
+        }
 
-            var isAnimated = Animator.IsAnimated(connection.TargetParentOrChildId, connection.TargetSlotId);
-            var pending = new List<Instance>();
+        lock (_creationLock)
+        {
             foreach (var child in _childrenCreatedFromMe.Values)
-                child.AddConnectionToInstances(connection, multiInputIndex, isAnimated, pending);
-
-            // Rebuilding a parent may create or reconnect siblings. Finish incremental edits first.
-            var connectionCountBeforeRebuild = Connections.Count;
-            foreach (var instance in pending)
-                instance.ReconnectChildren();
-
-            if (Connections.Count == connectionCountBeforeRebuild)
-                return;
-
-            // A rebuild pruned an obsolete wire. Earlier siblings still have it.
-            foreach (var instance in InstancesOfSelf)
-                instance.MarkNeedsConnections();
-            ReconnectAll();
+            {
+                // With allowCreate, even an existing child lookup can rebuild a dirty graph and add this wire twice.
+                child.AddConnectionToInstances(connection, multiInputIndex, allowCreate: !isMultiInput);
+            }
         }
     }
 
