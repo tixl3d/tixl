@@ -14,7 +14,7 @@ namespace Lib.geometry.modify;
 /// input are not passed through.
 /// </summary>
 [Guid("b6e3f8d1-4a27-4c95-9d0e-7f2c5a1b8e63")]
-[ExportDependencies("LibTessDotNet.dll")]
+[ExportDependencies("LibTessDotNet.dll", "CDT.Core.dll")]
 internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, ICustomDropdownHolder
 {
     [Output(Guid = "1c9a5e7d-3b62-4f08-a4d1-8e6b0c2f7a95")]
