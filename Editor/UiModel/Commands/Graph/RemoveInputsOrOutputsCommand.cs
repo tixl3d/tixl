@@ -1,4 +1,5 @@
 #nullable enable
+using Newtonsoft.Json.Linq;
 using T3.Core.Operator;
 using T3.Core.Operator.Slots;
 using T3.Editor.UiModel.Modification;
@@ -8,7 +9,7 @@ namespace T3.Editor.UiModel.Commands.Graph;
 /// <summary>
 /// Removes inputs and/or outputs from an editable operator. Removing a slot recompiles the operator
 /// (which also prunes the connections that referenced it). Undo re-adds the slots with their original
-/// ids, positions, default values, and connections.
+/// ids, positions, input settings, default values, and connections.
 /// </summary>
 /// <remarks>
 /// Connections are captured in <see cref="Do"/> rather than the constructor: when this runs inside a
@@ -34,7 +35,7 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
         foreach (var id in inputIds)
         {
             if (symbolUi.InputUis.TryGetValue(id, out var input))
-                _inputs[id] = (input.PosOnCanvas, input.InputDefinition.DefaultValue?.Clone());
+                _inputs[id] = (SymbolUiJson.SerializeInputUiSettings(input), input.InputDefinition.DefaultValue?.Clone());
         }
 
         _outputs.Clear();
@@ -80,7 +81,7 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
             if (!symbolUi.InputUis.TryGetValue(id, out var input))
                 continue;
 
-            input.PosOnCanvas = state.Position;
+            input.Read(state.Settings);
             if (state.DefaultValue != null)
                 input.InputDefinition.DefaultValue = state.DefaultValue.Clone();
         }
@@ -100,7 +101,7 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
         symbolUi.FlagAsModified();
     }
 
-    private readonly Dictionary<Guid, (Vector2 Position, InputValue? DefaultValue)> _inputs = [];
+    private readonly Dictionary<Guid, (JToken Settings, InputValue? DefaultValue)> _inputs = [];
     private readonly Dictionary<Guid, Vector2> _outputs = [];
     private readonly List<InputsAndOutputs.RemovedSlot> _removedSlots = [];
     private readonly List<ConnectionEntry> _removedConnections = [];

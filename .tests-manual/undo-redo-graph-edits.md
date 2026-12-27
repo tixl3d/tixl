@@ -80,13 +80,13 @@ rebuilds the operator, so expect a brief pause.)
 **Action:**
 Take an input or output that has at least one cable attached. For a multi-input
 test, connect a published image input to the first and third rows of [BlendImages]
-with [RadialGradient] in the middle. Select the input or output node and press
-`Del` to remove it, then press `Ctrl+Z`.
+with [RadialGradient] in the middle. Give the input a description and a group
+title. Select the input or output node and press `Del`, then `Ctrl+Z`.
 
 **Expected:**
 - The node and its cable(s) disappear on delete.
 - `Ctrl+Z` restores the node at its original position with all its cables. On [BlendImages], [RadialGradient] stays in the middle.
-- The restored input keeps the value it had before.
+- The restored input keeps its value, description, group title and other parameter settings.
 - `Ctrl+Y` removes it again.
 
 ## Step: Undo/redo reordering inputs
