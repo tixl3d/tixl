@@ -45,7 +45,7 @@ The following is a list of the **default keyboard** short-cuts. With v4.0.4 you 
 | Paste Values              | Ctrl + Shift + V                                     |
 | Toggle Disabled           | Shift + D (focus)                                    |
 | Toggle Bypassed           | Shift + B (focus)                                    |
-| Disconnect all wires      | Alt + D (focus)                                      |
+| Disconnect                | Alt + D (focus)                                      |
 | Layout Selection          | G                                                    |
 | Align Selection Left      | Alt + A                                              |
 | Add Section               | Shift + S, alias Shift + A (focus)                   |
