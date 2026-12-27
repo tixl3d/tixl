@@ -602,13 +602,18 @@ public partial class Symbol
             }
         }
 
-        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, bool allowCreate)
+        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, bool isAnimated)
         {
             lock (_creationLock)
             {
                 foreach (var instance in _instancesOfSelf.Values)
                 {
-                    instance.TryAddConnection(connection, multiInputIndex, allowCreate);
+                    if (instance.NeedsInternalReconnections)
+                        continue;
+
+                    // Creating a child can rebuild siblings mid-edit. Rebuilds also install animations after wiring.
+                    if (isAnimated || !instance.TryAddConnection(connection, multiInputIndex, allowCreate: false))
+                        instance.MarkNeedsConnections();
                 }
             }
         }

@@ -168,15 +168,9 @@ public sealed partial class Symbol : IDisposable, IResource
     /// <summary>
     /// Add connection to symbol and its instances
     /// </summary>
-    /// <remarks>All connections of a symbol are stored in a single List, from which sorting of multi-inputs
-    /// is define. That why inserting connections for those requires to first find the correct index within that
-    /// larger list. 
-    /// </remarks>
+    /// <remarks>Multi-input order is the order of the target's wires in the shared connection list.</remarks>
     public void AddConnection(Connection connection, int multiInputIndex = 0)
     {
-        // Rebuilding one instance can also rebuild its siblings. All must see the graph before this insertion.
-        ReconnectAll();
-
         var isMultiInput = IsTargetMultiInput(connection);
 
         // Check if another connection is already existing to the target input, ignoring multi inputs for now
@@ -209,10 +203,19 @@ public sealed partial class Symbol : IDisposable, IResource
                 Connections.Add(connection);
             }
 
+            var isAnimated = Animator.IsAnimated(connection.TargetParentOrChildId, connection.TargetSlotId);
             foreach (var child in _childrenCreatedFromMe.Values)
-            {
-                child.AddConnectionToInstances(connection, multiInputIndex, true);
-            }
+                child.AddConnectionToInstances(connection, multiInputIndex, isAnimated);
+
+            var connectionCountBeforeRebuild = Connections.Count;
+            ReconnectAll();
+            if (Connections.Count == connectionCountBeforeRebuild)
+                return;
+
+            // A rebuild pruned an obsolete wire. Earlier siblings still have it.
+            foreach (var instance in InstancesOfSelf)
+                instance.MarkNeedsConnections();
+            ReconnectAll();
         }
     }
 

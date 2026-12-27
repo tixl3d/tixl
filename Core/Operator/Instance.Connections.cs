@@ -84,7 +84,7 @@ public abstract partial class Instance
 
                     if (!instance.TryAddConnection(connection, count, true))
                     {
-                        Log.Warning($"Removing obsolete connecting in {symbol}...");
+                        Log.Warning($"Removing obsolete connection in {symbol}...");
                         // todo: this removal should be moved into the Symbol class
                         connections.RemoveAt(index);
                         index--;
@@ -501,7 +501,7 @@ public abstract partial class Instance
         }
     }
 
-    private void MarkNeedsConnections()
+    internal void MarkNeedsConnections()
     {
         _status &= ~InstanceStatus.ConnectedInternally;
 

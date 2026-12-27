@@ -1,5 +1,8 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using T3.Core.Animation;
+using T3.Core.DataTypes;
 using T3.Core.Compilation;
 using T3.Core.Model;
 using T3.Core.Operator;
@@ -115,6 +118,71 @@ public sealed class MultiInputConnectionTests
         }
     }
 
+    [Fact]
+    public void PruningAnObsoleteWirePreservesTheAppendAcrossInstances()
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var graph = package.CreateSymbol<Graph>();
+        using var host = package.CreateSymbol<Host>();
+        var input = node.InputDefinitions.Single().Id;
+        var output = node.OutputDefinitions.Single().Id;
+        var first = graph.AddChild(node, Guid.NewGuid()).Id;
+        var second = graph.AddChild(node, Guid.NewGuid()).Id;
+        var mixer = graph.AddChild(node, Guid.NewGuid()).Id;
+        graph.AddConnection(new Symbol.Connection(first, output, mixer, input));
+        var child = host.AddChild(graph, Guid.NewGuid());
+        Assert.True(graph.TryGetParentlessInstance(out var live));
+        Assert.True(host.TryGetParentlessInstance(out var parent));
+        var sibling = parent.Children[child.Id];
+        var mixers = new[] { (Node)live.Children[mixer], (Node)sibling.Children[mixer] };
+
+        // Simulate a source slot disappearing between edits. Only the dirty sibling will detect it.
+        sibling.MarkNeedsConnections();
+        graph.Connections[0] = new Symbol.Connection(first, Guid.NewGuid(), mixer, input);
+        var added = new Symbol.Connection(second, output, mixer, input);
+        graph.AddConnection(added, 1);
+
+        Assert.Same(added, Assert.Single(graph.Connections));
+        foreach (var instance in mixers)
+            Assert.Equal(second, Assert.Single(instance.Layers.GetCollectedTypedInputs(true)).Parent.SymbolChildId);
+    }
+
+    [Fact]
+    public void ReconnectingAnimatedInputMatchesCleanAndRebuiltInstances()
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateSymbol<Effect>();
+        using var graph = package.CreateSymbol<Graph>();
+        using var host = package.CreateSymbol<Host>();
+        var input = effect.InputDefinitions.Single().Id;
+        var output = node.OutputDefinitions.Single().Id;
+        var source = graph.AddChild(node, Guid.NewGuid()).Id;
+        var target = graph.AddChild(effect, Guid.NewGuid()).Id;
+        var curve = new Curve();
+        curve.AddOrUpdateV(0, new VDefinition { Value = 7 });
+        graph.Animator.AddCurvesToInput([curve], target, input);
+        var child = host.AddChild(graph, Guid.NewGuid());
+        Assert.True(graph.TryGetParentlessInstance(out var live));
+        Assert.True(host.TryGetParentlessInstance(out var parent));
+        var sibling = parent.Children[child.Id];
+        var targets = new[] { (Effect)live.Children[target], (Effect)sibling.Children[target] };
+        ((Node)live.Children[source]).Result.Value = 42;
+        ((Node)sibling.Children[source]).Result.Value = 42;
+
+        sibling.MarkNeedsConnections();
+        graph.AddConnection(new Symbol.Connection(source, output, target, input));
+
+        // The evaluation context constructor requires a graphics device. The curve only reads LocalTime.
+        var context = (EvaluationContext)RuntimeHelpers.GetUninitializedObject(typeof(EvaluationContext));
+        foreach (var instance in targets)
+        {
+            Assert.True(instance.Source.HasInputConnections);
+            Assert.Equal(7, instance.Source.GetValue(context));
+        }
+    }
+
     [Theory]
     [InlineData(true, false, 0f)]
     [InlineData(false, true, 7f)]
@@ -159,7 +227,7 @@ public sealed class MultiInputConnectionTests
         Assert.Equal(expected, live.Result.GetValue(null!));
 
         // Rebuild with the bridge still connected. Removing it once must clear the output.
-        graph.AddChild(node, Guid.NewGuid());
+        live.MarkNeedsConnections();
         graph.ReconnectAll();
         Assert.Equal(expected, live.Result.GetValue(null!));
 
