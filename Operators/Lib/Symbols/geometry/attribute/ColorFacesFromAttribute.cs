@@ -1,19 +1,20 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Lib.Utils;
 using T3.Core.Utils;
 
 namespace Lib.geometry.attribute;
 
 /// <summary>
 /// Colors faces by picking from a color list with an integer-like attribute as
-/// index: the part index or seed index (one color per fracture chunk), or any face
-/// attribute of the incoming geometry - the Attribute dropdown lists what's there.
+/// index: the part index or seed index (one color per fracture chunk), or any float or int
+/// attribute of the incoming geometry, converted to faces if it is stored on another domain.
 /// Only selected faces are touched by default, so the cut faces of a fracture can be
 /// tinted per chunk while the original surface keeps its color.
 /// </summary>
 [Guid("5f2a7c19-83d4-4e6b-a0c8-b7e1d9f3a256")]
-internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute>, ICustomDropdownHolder
+internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute>, IStatusProvider, ICustomDropdownHolder
 {
     [Output(Guid = "c81e4b70-2f95-4d3a-96b1-e0d7a5c2f849")]
     public readonly Slot<Geometry?> Result = new();
@@ -32,6 +33,8 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
         var onlySelected = OnlySelected.GetValue(context);
 
         _lastSource = source;
+        _statusMessage = string.Empty;
+        _conversionNote = string.Empty;
         if (source == null || source.PrimitiveCount == 0 || colors == null || colors.Count == 0)
         {
             Result.Value = source;
@@ -48,22 +51,31 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
         else
             Array.Fill(output.Values, Vector4.One);
 
-        GeometryAttribute<float>? selection = null;
+        // Selecting a point selects every face around it, as in the other geometry ops
+        var hasSelection = false;
         if (onlySelected)
-            source.Attributes.TryGet(GeometryAttributeNames.Selection, AttributeDomain.Primitive, out selection);
+        {
+            if (_weights.Length < source.PrimitiveCount)
+                _weights = new float[source.PrimitiveCount];
+
+            if (_pointWeights.Length < source.PointCount)
+                _pointWeights = new float[source.PointCount];
+
+            hasSelection = GeometryElements.TryGetWeights(source, AttributeDomain.Primitive, GeometryAttributeNames.Selection, _weights, _pointWeights);
+        }
 
         var usePartIndex = attributeName == PartIndexOption;
         var usePartSeed = attributeName == PartSeedIndexOption;
-        GeometryAttribute<float>? faceValues = null;
-        if (!usePartIndex && !usePartSeed && attributeName != null)
-            source.Attributes.TryGet(attributeName, AttributeDomain.Primitive, out faceValues);
+        GeometryAttribute? faceValues = null;
+        if (!usePartIndex && !usePartSeed)
+            faceValues = FindFaceValues(source, attributeName);
 
         if (usePartIndex || usePartSeed)
             BuildFaceToPart(source);
 
         for (var faceIndex = 0; faceIndex < source.PrimitiveCount; faceIndex++)
         {
-            if (selection != null && selection.Values[faceIndex] < 0.5f)
+            if (hasSelection && _weights[faceIndex] < 0.5f)
                 continue;
 
             int index;
@@ -77,7 +89,12 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
                 index = source.Parts.Length == 0 ? 0 : partIndex >= 0 ? source.Parts[partIndex].SeedIndex : -1;
             }
             else
-                index = faceValues != null ? (int)MathF.Round(faceValues.Values[faceIndex]) : -1;
+                index = faceValues switch
+                            {
+                                GeometryAttribute<float> floats when faceIndex < floats.Values.Length => (int)MathF.Round(floats.Values[faceIndex]),
+                                GeometryAttribute<int> ints when faceIndex < ints.Values.Length       => ints.Values[faceIndex],
+                                _                                                                     => -1,
+                            };
 
             if (index < 0)
                 continue;
@@ -117,6 +134,25 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
         Result.Value = _output;
     }
 
+    private GeometryAttribute? FindFaceValues(Geometry source, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            _statusMessage = "Choose an attribute; nothing is colored.";
+            return null;
+        }
+
+        var attribute = GeometryAttributeConverter.Find(source.Attributes, name, AttributeDomain.Primitive);
+        if (attribute is not (GeometryAttribute<float> or GeometryAttribute<int>))
+        {
+            _statusMessage = $"No float or int attribute '{name}'; nothing is colored.";
+            return null;
+        }
+
+        _conversionNote = _converter.GetNote(attribute, AttributeDomain.Primitive);
+        return _converter.Convert(source, attribute, AttributeDomain.Primitive, ref _convertedValues);
+    }
+
     private void BuildFaceToPart(Geometry geometry)
     {
         if (_faceToPart.Length != geometry.PrimitiveCount)
@@ -135,7 +171,17 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
         }
     }
 
-    #region ICustomDropdownHolder - lists the face attributes of the last evaluated input
+    public IStatusProvider.StatusLevel GetStatusLevel()
+    {
+        if (_statusMessage.Length > 0)
+            return IStatusProvider.StatusLevel.Warning;
+
+        return _conversionNote.Length > 0 ? IStatusProvider.StatusLevel.Tip : IStatusProvider.StatusLevel.Success;
+    }
+
+    public string GetStatusMessage() => _statusMessage.Length > 0 ? _statusMessage : _conversionNote;
+
+    #region ICustomDropdownHolder - lists the float and int attributes of the last evaluated input
     string ICustomDropdownHolder.GetValueForInput(Guid inputId) => Attribute.Value;
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -145,10 +191,10 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
         if (_lastSource == null)
             yield break;
 
-        foreach (var attribute in _lastSource.Attributes)
+        foreach (var name in GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: false))
         {
-            if (attribute.Domain == AttributeDomain.Primitive)
-                yield return attribute.Name;
+            if (GeometryAttributeConverter.Find(_lastSource.Attributes, name, AttributeDomain.Primitive) is GeometryAttribute<float> or GeometryAttribute<int>)
+                yield return name;
         }
     }
 
@@ -173,6 +219,12 @@ internal sealed class ColorFacesFromAttribute : Instance<ColorFacesFromAttribute
     private readonly Geometry _output = new();
     private readonly List<GeometryAttribute> _shared = [];
     private int[] _faceToPart = [];
+    private readonly GeometryAttributeConverter _converter = new();
+    private GeometryAttribute? _convertedValues;
+    private float[] _weights = [];
+    private float[] _pointWeights = [];
+    private string _statusMessage = string.Empty;
+    private string _conversionNote = string.Empty;
     private Geometry? _lastSource;
 
     [Input(Guid = "9d3b6e58-1c47-4fa2-b8e0-73a5c9d2f614")]

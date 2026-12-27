@@ -5,9 +5,10 @@ namespace T3.Editor.Gui.OutputUi.GeometryViews;
 
 /// <summary>
 /// One domain of a CPU geometry as a grid of floats: custom attributes first, so they are visible without scrolling,
-/// then the built-in columns (positions, topology) and the standard attributes, one column per component. Values are refilled when the geometry changes and the previous fill is
-/// kept, so the table can tint what changed. Column names are rebuilt only when the columns change, so animated
-/// geometry doesn't allocate. Subclasses define the domains and fill the built-in columns.
+/// then the built-in columns (positions, topology) and the standard attributes, one column per component. Values are
+/// refilled when the geometry changes and the previous fill is kept, so the table can tint what changed. Column names
+/// are rebuilt only when the columns change, so animated geometry doesn't allocate. Subclasses define the
+/// domains and fill the built-in columns.
 /// </summary>
 internal abstract class GeometryTableModel
 {

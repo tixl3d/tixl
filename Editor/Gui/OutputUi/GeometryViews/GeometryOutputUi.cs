@@ -35,6 +35,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
 
         public readonly PreviewSidebar Sidebar;
         public readonly string?[] Counts = new string?[Segments.Length];
+        public readonly DomainAttributeNotes AttributeNotes = new(Segments.Length);
         public bool IsPresentingRender;
 
         public readonly GeometryStatsPanel Panel = new();
@@ -112,6 +113,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
             view.LastVersion = geometry.Version;
             RebuildStats(view.Panel, geometry);
             RebuildCounts(view.Counts, geometry);
+            view.AttributeNotes.Update(geometry.Attributes, SegmentDomains);
         }
 
         if (PreviewLayout.IsCompactView())
@@ -133,7 +135,8 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         }
 
         var disabledMask = geometry.Parts.Length > 0 ? 0 : 1 << PartsSegment;
-        if (!view.Sidebar.Begin(Segments, view.Counts, disabledMask))
+        if (!view.Sidebar.Begin(Segments, view.Counts, disabledMask,
+                                markerCounts: view.AttributeNotes.CustomCounts, notes: view.AttributeNotes.Notes))
         {
             view.TableView.ClearHover();
             UpdateSummary(view);
@@ -351,6 +354,12 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
             new(Icon.DomainPrimitives, "Primitives: one row per polygon or curve, with its first vertex and vertex count."),
             new(Icon.DomainParts, "Parts: one row per part, e.g. a glyph or a fracture cell."),
             new(Icon.Info, "Stats: counts, bounds, whether the surface is closed, and the attributes."),
+        ];
+
+    /** In the order of <see cref="Segments"/>. */
+    private static readonly AttributeDomain?[] SegmentDomains =
+        [
+            null, AttributeDomain.Point, AttributeDomain.Vertex, AttributeDomain.Edge, AttributeDomain.Primitive, AttributeDomain.Part, null,
         ];
 
     private static readonly Guid PreviewSymbolId = Guid.Parse("70c1d6d4-1e97-4c9d-93c8-93702000ab5b");

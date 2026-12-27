@@ -7,7 +7,8 @@ namespace Lib.geometry.modify;
 /// Keeps the points, primitives or parts whose float attribute passes a threshold, like Houdini's Blast with the
 /// test inverted: a primitive stays only with all its points, and kept points that lose their primitives stay as loose
 /// points. Parts are rebuilt from the kept primitives; attributes of points, vertices, primitives and parts are kept
-/// for the kept elements, edge attributes are dropped.
+/// for the kept elements, edge attributes are dropped. With an explicit domain, an attribute stored elsewhere is
+/// converted, and an element is judged by the largest value it touches.
 /// </summary>
 [Guid("c8554f60-1c63-4d29-bea0-9f243e2044f9")]
 internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider, ICustomDropdownHolder
@@ -44,6 +45,7 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
         var invert = Invert.GetValue(context);
         var whenMissing = (MissingModes)Math.Clamp(WhenMissing.GetValue(context), 0, 1);
         _statusMessage = string.Empty;
+        _conversionNote = string.Empty;
         _lastSource = source;
         if (source == null)
         {
@@ -51,7 +53,7 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(name) || !TryFindWeights(source, name, domainChoice, out var weights, out var domain))
+        if (string.IsNullOrWhiteSpace(name) || !TryFindWeights(source, name, domainChoice, useAbsolute, out var weights, out var domain))
         {
             // Removing everything is a deliberate choice (e.g. showing a selection only when there is one), so no warning
             if (whenMissing == MissingModes.RemoveAll)
@@ -60,7 +62,7 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
                 return;
             }
 
-            _statusMessage = $"No float attribute '{name}'; nothing is removed.";
+            _statusMessage = $"No float or int attribute '{name}'; nothing is removed.";
             Result.Value = source;
             return;
         }
@@ -155,30 +157,42 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
                    };
     }
 
-    /** The named float or int attribute on the chosen domain, or with Auto on its own domain (points first). */
-    private static bool TryFindWeights(Geometry geometry, string name, Domains choice, out GeometryAttribute attribute, out AttributeDomain domain)
+    /** The named float or int attribute on the chosen domain, converted if it is stored elsewhere; Auto uses its own domain (points first). */
+    private bool TryFindWeights(Geometry geometry, string name, Domains choice, bool useAbsolute, out GeometryAttribute weights, out AttributeDomain domain)
     {
-        foreach (var candidate in Candidates)
-        {
-            if (choice != Domains.Auto && candidate != ToAttributeDomain(choice))
-                continue;
+        domain = ToAttributeDomain(choice);
+        weights = null!;
+        var attribute = FindScalar(geometry.Attributes, name, domain);
+        for (var index = 0; attribute == null && index < Candidates.Length; index++)
+            attribute = FindScalar(geometry.Attributes, name, Candidates[index]);
 
-            for (var index = 0; index < geometry.Attributes.Count; index++)
-            {
-                var a = geometry.Attributes[index];
-                if (a.Domain == candidate && a is GeometryAttribute<float> or GeometryAttribute<int>
-                                          && string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    attribute = a;
-                    domain = candidate;
-                    return true;
-                }
-            }
+        if (attribute == null)
+            return false;
+
+        if (choice == Domains.Auto)
+            domain = attribute.Domain;
+
+        var reduction = useAbsolute
+                            ? GeometryAttributeConverter.Reductions.LargestMagnitude
+                            : GeometryAttributeConverter.Reductions.Largest;
+        _conversionNote = _converter.GetNote(attribute, domain, reduction);
+        weights = _converter.Convert(geometry, attribute, domain, ref _convertedWeights, reduction);
+        return true;
+    }
+
+    /** Skips vectors of the same name, so a scalar on another domain is still found. */
+    private static GeometryAttribute? FindScalar(GeometryAttributes attributes, string name, AttributeDomain domain)
+    {
+        for (var index = 0; index < attributes.Count; index++)
+        {
+            var attribute = attributes[index];
+            if (attribute.Domain == domain
+                && attribute is GeometryAttribute<float> or GeometryAttribute<int>
+                && string.Equals(attribute.Name, name, StringComparison.OrdinalIgnoreCase))
+                return attribute;
         }
 
-        attribute = null!;
-        domain = AttributeDomain.Point;
-        return false;
+        return null;
     }
 
     private static AttributeDomain ToAttributeDomain(Domains domain)
@@ -282,10 +296,13 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
 
     public IStatusProvider.StatusLevel GetStatusLevel()
     {
-        return string.IsNullOrEmpty(_statusMessage) ? IStatusProvider.StatusLevel.Success : IStatusProvider.StatusLevel.Warning;
+        if (_statusMessage.Length > 0)
+            return IStatusProvider.StatusLevel.Warning;
+
+        return _conversionNote.Length > 0 ? IStatusProvider.StatusLevel.Tip : IStatusProvider.StatusLevel.Success;
     }
 
-    public string GetStatusMessage() => _statusMessage;
+    public string GetStatusMessage() => _statusMessage.Length > 0 ? _statusMessage : _conversionNote;
 
     #region ICustomDropdownHolder - float attributes of the last input
     string ICustomDropdownHolder.GetValueForInput(Guid inputId) => Attribute.Value;
@@ -310,6 +327,9 @@ internal sealed class FilterGeometry : Instance<FilterGeometry>, IStatusProvider
     private bool[] _keepPrimitive = [];
     private int[] _pointMap = [];
     private int[] _primitiveMap = [];
+    private readonly GeometryAttributeConverter _converter = new();
+    private GeometryAttribute? _convertedWeights;
+    private string _conversionNote = string.Empty;
     private Geometry? _lastSource;
     private readonly Geometry _empty = new();
     private string _statusMessage = string.Empty;

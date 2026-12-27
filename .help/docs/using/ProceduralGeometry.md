@@ -70,6 +70,32 @@ Fields describe a value that varies through space. Build one, optionally reshape
 
 [ColorFromField] writes a color attribute from a field. [DrawMesh] multiplies it with the material color.
 
+## Attributes and domains
+
+An **attribute** is a named value stored for every element of one **domain**: points, vertices, primitives, edges or parts. The same name can exist on several domains at once, and each is a separate attribute.
+
+**Finding them.** Select a geometry operator and look at the control at the top left of the output window. Green dots next to a domain mean it carries custom attributes, one dot each, up to three. Hover the domain to list all of its attributes with their types, or click it to open the table, where custom attributes are the first columns. Normals, texture coordinates, curve handles, orientation and scale count as standard attributes and get no dot.
+
+**Reading them on another domain.** Vertices link everything: each vertex belongs to one point and one primitive, and each primitive to at most one part. How a value travels along these links depends on what reads it:
+
+| Used as | What happens when the attribute is on another domain |
+| --- | --- |
+| `@Name` in a snippet ([CustomGeometryAttribute], [SelectGeometry]) | Converted. Going up averages (a primitive gets the mean of its points), going down copies (a point gets its part's value, or the mean if several share it). Integers take the first value instead of an average. |
+| Selection, or an attribute that scales an effect ([SubdivideGeometry], [ExtrudeCurves]) | Converted, float attributes only. An element takes the **largest** weight of its points, so one selected point also selects every primitive that uses it. |
+| Attribute in [ColorGeometry] | Not converted. The default Domain follows the attribute; another Domain needs an attribute stored there. |
+| Attribute in [ColorFacesFromAttribute] | Not converted. It needs a float attribute on primitives. |
+| `Color` in [GeometryToMesh] | Read from vertices, points, primitives or parts; the first of these that has it wins. |
+
+Snippets can't read edge attributes, and points without any primitive get 0 when converting.
+
+**Converting one permanently.** Use [CustomGeometryAttribute]: set **Domain** to where the values should go, **Name** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
+
+```
+Domain: Primitives    Name: Wave    Type: Float    Code: return @Wave;
+```
+
+The original stays on its domain. If the target domain already has an attribute of that name, `@Wave` reads that one, so pick a new name to convert again.
+
 ## Text and curves
 
 The curve operators turn fonts into 3D text:

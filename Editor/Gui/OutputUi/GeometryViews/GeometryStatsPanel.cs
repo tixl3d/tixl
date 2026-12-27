@@ -42,7 +42,7 @@ internal sealed class GeometryStatsPanel
                 break;
 
             _attributeNames[_attributeCount] = attribute.Name;
-            _attributeInfos[_attributeCount] = $"{TypeName(attribute)} per {attribute.Domain}";
+            _attributeInfos[_attributeCount] = $"{GetTypeName(attribute)} per {attribute.Domain}";
             _attributeCount++;
         }
     }
@@ -101,7 +101,7 @@ internal sealed class GeometryStatsPanel
         return $"{size.X:0.###} x {size.Y:0.###} x {size.Z:0.###}";
     }
 
-    private static string TypeName(GeometryAttribute attribute)
+    public static string GetTypeName(GeometryAttribute attribute)
     {
         return attribute switch
                    {

@@ -100,7 +100,10 @@ internal sealed class PreviewSidebar
     /// Nothing can be rendered (e.g. a buffer that isn't made of points): the sidebar stays open over the whole view and
     /// Hidden is disabled.
     /// </param>
-    public bool Begin(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask = 0, bool hasNoPreview = false)
+    /// <param name="markerCounts">Dots drawn after a segment's count, at most <see cref="MaxMarkers"/>.</param>
+    /// <param name="notes">Extra tooltip text per segment, null for none. Cache the strings.</param>
+    public bool Begin(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask = 0, bool hasNoPreview = false,
+                      ReadOnlySpan<int> markerCounts = default, ReadOnlySpan<string?> notes = default)
     {
         var scale = T3Ui.UiScaleFactor;
         _origin = ImGui.GetCursorScreenPos();
@@ -115,7 +118,7 @@ internal sealed class PreviewSidebar
         if (!IsOpen)
         {
             ImGui.SetCursorScreenPos(_origin + new Vector2(ControlsPadding, ControlsPadding) * scale);
-            DrawSegments(segments, counts, disabledMask);
+            DrawSegments(segments, counts, disabledMask, markerCounts, notes);
             return false;
         }
 
@@ -128,7 +131,7 @@ internal sealed class PreviewSidebar
 
         ImGui.BeginChild("##previewSidebar", new Vector2(_width, _size.Y), ImGuiChildFlags.None, ImGuiWindowFlags.NoScrollbar);
         ImGui.SetCursorPos(new Vector2(ControlsPadding, ControlsPadding) * scale);
-        DrawSegments(segments, counts, disabledMask);
+        DrawSegments(segments, counts, disabledMask, markerCounts, notes);
 
         // Maximize toggle at the right end of the control row
         if (!hasNoPreview)
@@ -207,7 +210,8 @@ internal sealed class PreviewSidebar
     }
 
     /** Like <see cref="CustomComponents.SegmentedButton{T}"/>, with an icon and an optional count per segment. */
-    private void DrawSegments(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask)
+    private void DrawSegments(ReadOnlySpan<Segment> segments, ReadOnlySpan<string?> counts, int disabledMask,
+                              ReadOnlySpan<int> markerCounts, ReadOnlySpan<string?> notes)
     {
         var scale = T3Ui.UiScaleFactor;
         var height = ImGui.GetFrameHeight();
@@ -221,7 +225,10 @@ internal sealed class PreviewSidebar
         ImGui.PushFont(Fonts.FontSmall);
         var total = 0f;
         for (var index = 0; index < segments.Length; index++)
-            total += GetSegmentWidth(segments[index].Icon, index < counts.Length ? counts[index] : null, padding, gap);
+        {
+            total += GetSegmentWidth(segments[index].Icon, index < counts.Length ? counts[index] : null, padding, gap)
+                     + GetMarkersWidth(index < markerCounts.Length ? markerCounts[index] : 0);
+        }
 
         drawList.AddRectFilled(start, start + new Vector2(total, height), UiColors.BackgroundInputField, rounding);
         if (ImGui.IsWindowHovered(ImGuiHoveredFlags.ChildWindows) && ImGui.IsMouseHoveringRect(start, start + new Vector2(total, height)))
@@ -233,7 +240,8 @@ internal sealed class PreviewSidebar
         {
             var segment = segments[index];
             var count = index < counts.Length ? counts[index] : null;
-            var width = GetSegmentWidth(segment.Icon, count, padding, gap);
+            var markerCount = index < markerCounts.Length ? markerCounts[index] : 0;
+            var width = GetSegmentWidth(segment.Icon, count, padding, gap) + GetMarkersWidth(markerCount);
             var isSelected = index == _state.Selected;
             var isDisabled = (disabledMask & (1 << index)) != 0;
             if (index > 0)
@@ -244,7 +252,7 @@ internal sealed class PreviewSidebar
                 _state.Selected = index;
 
             ImGui.PopID();
-            CustomComponents.TooltipForLastItem(segment.Tooltip);
+            CustomComponents.TooltipForLastItem(segment.Tooltip, index < notes.Length ? notes[index] : null);
             var isHovered = !isDisabled && ImGui.IsItemHovered();
             var segmentMin = new Vector2(x, start.Y);
             if (isSelected || isHovered)
@@ -267,12 +275,28 @@ internal sealed class PreviewSidebar
                 drawList.AddText(new Vector2(iconPos.X + iconSize.X + gap, segmentMin.Y + (height - textSize.Y) * 0.5f), color, count);
             }
 
+            DrawMarkers(drawList, new Vector2(segmentMin.X + width - padding, segmentMin.Y + height * 0.5f), markerCount);
             x += width;
         }
 
         ImGui.PopID();
         ImGui.PopFont();
     }
+
+    /** A column of dots, centered vertically and ending at <paramref name="rightCenter"/>. */
+    private static void DrawMarkers(ImDrawListPtr drawList, Vector2 rightCenter, int count)
+    {
+        count = Math.Min(count, MaxMarkers);
+        var scale = T3Ui.UiScaleFactor;
+        var center = new Vector2(rightCenter.X - MarkerRadius * scale, rightCenter.Y - (count - 1) * MarkerSpacing * 0.5f * scale);
+        for (var index = 0; index < count; index++)
+        {
+            drawList.AddCircleFilled(center, MarkerRadius * scale, UiColors.StatusControlled);
+            center.Y += MarkerSpacing * scale;
+        }
+    }
+
+    private static float GetMarkersWidth(int count) => count > 0 ? (MarkerGap + MarkerRadius * 2) * T3Ui.UiScaleFactor : 0;
 
     /** Call with the small font pushed. */
     private static float GetSegmentWidth(Icon icon, string? count, float padding, float gap)
@@ -284,6 +308,12 @@ internal sealed class PreviewSidebar
 
         return width;
     }
+
+    /** More don't fit the control's height; the tooltip lists them all. */
+    private const int MaxMarkers = 3;
+    private const float MarkerRadius = 2;
+    private const float MarkerSpacing = 6;
+    private const float MarkerGap = 3;
 
     private const float ControlsPadding = 6;
     private const float SplitterWidth = 4;
