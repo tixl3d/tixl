@@ -13,10 +13,11 @@ namespace Lib.geometry.modify;
 ///
 /// Every new point takes the point attributes of the source point it bevels. Inset faces keep the primitive
 /// attributes of their source face, edge strips take those of one of their two faces and corner patches those of a
-/// face at the corner. Vertex and part attributes are dropped, since the corners and parts are rebuilt.
+/// face at the corner. A selection limits which edges are beveled; other edges only get shorter where a bevel ends.
+/// Vertex and part attributes are dropped, since the corners and parts are rebuilt.
 /// </summary>
 [Guid("dbaeebea-8d46-416f-9624-867af10d9c07")]
-internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
+internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider, IStatusProvider, ICustomDropdownHolder
 {
     private enum Methods
     {
@@ -25,7 +26,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     }
 
     private readonly record struct Settings(float Width, int Segments, float Roundness, bool FlatShading, bool RoundCorners,
-                                            Methods Method, float FlatAngle);
+                                            Methods Method, float FlatAngle, string SelectionName);
 
     [Output(Guid = "48342188-0139-4ea4-943d-a5b5d59b7a4a")]
     public readonly Slot<Geometry> Result = new();
@@ -46,15 +47,29 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     {
         var original = Geometry.GetValue(context);
         var source = original != null ? _polygons.GetPolygons(original) : null;
+        var selectionValue = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
+        _lastSource = original;
+        _statusMessage = string.Empty;
+
+        // Null bevels every edge
+        var isNamed = !string.IsNullOrWhiteSpace(selectionValue) && !GeometryAttributeChoices.IsAll(selectionValue);
+        var selectionName = isNamed ? selectionValue : null;
+        if (string.IsNullOrWhiteSpace(selectionValue) && source != null && GeometryAttributeChoices.HasFloatAttribute(source, GeometryAttributeNames.Selection))
+            selectionName = GeometryAttributeNames.Selection;
+
         var settings = new Settings(Width.GetValue(context),
                                     Math.Clamp(Segments.GetValue(context), 1, 16),
                                     Math.Clamp(Roundness.GetValue(context), 0f, 1f),
                                     FlatShading.GetValue(context),
                                     RoundCorners.GetValue(context),
                                     (Methods)Math.Clamp(Method.GetValue(context), 0, (int)Methods.StraightSkeleton),
-                                    Math.Clamp(FlatAngle.GetValue(context), 0f, 90f));
+                                    Math.Clamp(FlatAngle.GetValue(context), 0f, 90f),
+                                    selectionName);
+        var isNameMissing = isNamed && source != null && !GeometryAttributeChoices.HasFloatAttribute(source, selectionValue);
+        if (isNameMissing)
+            _statusMessage = $"No float attribute '{selectionValue}'; nothing is beveled.";
 
-        if (source == null || source.PrimitiveCount == 0 || settings.Width <= 0)
+        if (source == null || source.PrimitiveCount == 0 || settings.Width <= 0 || isNameMissing)
         {
             Result.Value = original;
             _resultChange.Mark();
@@ -70,8 +85,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                                                   token =>
                                                   {
                                                       var target = new Geometry();
-                                                      Build(target, source, settings, token);
-                                                      return target;
+                                                      return Build(target, source, settings, token) ? target : source;
                                                   });
             Result.Value = result != null ? _curves.Combine(result, original) : original;
             if (_asyncComputation.HasNewResult)
@@ -81,15 +95,20 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         }
 
         _asyncComputation.WaitForPending(Result);
-        Build(_output, source, settings, CancellationToken.None);
-        Result.Value = _curves.Combine(_output, original);
+        var hasBevels = Build(_output, source, settings, CancellationToken.None);
+        Result.Value = hasBevels ? _curves.Combine(_output, original) : original;
         _resultChange.Mark();
     }
 
-    private void Build(Geometry target, Geometry source, Settings settings, CancellationToken token)
+    /// <returns>False if the selection contains no edge to bevel; the target is then untouched.</returns>
+    private bool Build(Geometry target, Geometry source, Settings settings, CancellationToken token)
     {
+        var isLimited = TryCollectBeveledPairs(source, settings);
+        if (isLimited && _beveledPairs.Count == 0)
+            return false;
+
         _meshFaceSources.Clear();
-        var mesh = settings.FlatAngle > 0 ? MergeFlatFaces(source, settings.FlatAngle) : source;
+        var mesh = settings.FlatAngle > 0 ? MergeFlatFaces(source, settings.FlatAngle, isLimited) : source;
         if (ReferenceEquals(mesh, source))
         {
             _meshFaceSources.Clear();
@@ -99,14 +118,13 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                 _meshFaceSources.Add(faceIndex);
         }
 
-        var offsets = mesh.PrimitiveVertexOffsets;
-        var edges = mesh.Edges;
-        var segments = settings.Segments;
-
         _outPositions.Clear();
         _outNormals.Clear();
         _outFaceOffsets.Clear();
         _outCorners.Clear();
+        _outCornerNormals.Clear();
+        _polygon.Clear(); // a cancelled build can leave corners behind
+        _polygonNormals.Clear();
         _outPointSources.Clear();
         _outFaceSources.Clear();
         _currentSourcePoint = -1;
@@ -115,11 +133,39 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
         ComputeFaceNormals(mesh, ref _faceNormals);
         _asyncComputation.ReportProgress(0.05f);
-
-        // --- A: inset point per input corner --------------------------------
         if (_insetPointIds.Length != mesh.VertexCount)
             _insetPointIds = new int[mesh.VertexCount];
 
+        if (isLimited)
+            BuildSelectedEdges(mesh, settings, token);
+        else
+            BuildAllEdges(mesh, settings, token);
+
+        target.Positions = _outPositions.ToArray();
+        target.PrimitiveVertexOffsets = _outFaceOffsets.ToArray();
+        target.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
+        target.VertexPoints = _outCorners.ToArray();
+        target.Parts = [];
+        target.Attributes.Clear();
+        CarrySourceAttributes(source, target);
+        if (!settings.FlatShading)
+        {
+            // Without the attribute, the compile step falls back to per-face normals - the hard/faceted look.
+            var normals = target.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, _outCorners.Count);
+            _outCornerNormals.CopyTo(normals.Values);
+        }
+
+        target.InvalidateTopologyCaches();
+        return true;
+    }
+
+    private void BuildAllEdges(Geometry mesh, Settings settings, CancellationToken token)
+    {
+        var offsets = mesh.PrimitiveVertexOffsets;
+        var edges = mesh.Edges;
+        var segments = settings.Segments;
+
+        // --- A: inset point per input corner --------------------------------
         if (settings.Method == Methods.StraightSkeleton)
         {
             InsetBySkeleton(mesh, settings.Width, token);
@@ -158,23 +204,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
             var ringA = BuildEndRing(mesh, edge, edge.PointA, segments, settings.Roundness, edgeRings, edgeIndex);
             var ringB = BuildEndRing(mesh, edge, edge.PointB, segments, settings.Roundness, edgeRings, edgeIndex);
-            if (ringA == ringB)
-                continue; // the edge collapsed in both inset faces
-
-            // Face0 traverses the edge either A->B or B->A; the strip must run opposite
-            // to Face0's inset edge to face outward.
-            var startRing = TraversesInOrder(mesh, edge.Face0, edge.PointA, edge.PointB) ? ringA : ringB;
-            var endRing = startRing == ringA ? ringB : ringA;
-            _currentSourceFace = edge.Face0;
-
-            for (var s = 0; s < segments; s++)
-            {
-                _polygon.Add(endRing[s]);
-                _polygon.Add(startRing[s]);
-                _polygon.Add(startRing[s + 1]);
-                _polygon.Add(endRing[s + 1]);
-                AddPolygon(_polygon);
-            }
+            AddEdgeStrip(mesh, edge, ringA, ringB, segments);
         }
 
         // --- D: corner fans --------------------------------------------------
@@ -182,34 +212,673 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         _asyncComputation.ReportProgress(0.7f);
         CollectPointFirstFaces(mesh);
         BuildCornerFans(mesh, edgeRings, segments, settings.Roundness, settings.RoundCorners);
+    }
 
-        // --- E: publish ------------------------------------------------------
-        target.Positions = _outPositions.ToArray();
-        target.PrimitiveVertexOffsets = _outFaceOffsets.ToArray();
-        target.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
-        target.VertexPoints = _outCorners.ToArray();
-        target.Parts = [];
-        target.Attributes.Clear();
-        CarrySourceAttributes(source, target);
-        if (!settings.FlatShading)
+    private void AddEdgeStrip(Geometry mesh, EdgeTopology.Edge edge, int[] ringA, int[] ringB, int segments)
+    {
+        if (ringA == ringB)
+            return; // the edge collapsed in both inset faces
+
+        // Face0 traverses the edge either A->B or B->A; the strip must run opposite
+        // to Face0's inset edge to face outward.
+        var startRing = TraversesInOrder(mesh, edge.Face0, edge.PointA, edge.PointB) ? ringA : ringB;
+        var endRing = startRing == ringA ? ringB : ringA;
+        _currentSourceFace = edge.Face0;
+
+        for (var s = 0; s < segments; s++)
         {
-            // Without the attribute, the compile step falls back to per-face normals - the hard/faceted look.
-            var normals = target.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, _outCorners.Count);
-            for (var c = 0; c < _outCorners.Count; c++)
-            {
-                normals.Values[c] = _outNormals[_outCorners[c]];
-            }
+            AddStripCorner(endRing, s);
+            AddStripCorner(startRing, s);
+            AddStripCorner(startRing, s + 1);
+            AddStripCorner(endRing, s + 1);
+            AddPolygon(_polygon);
         }
 
-        target.InvalidateTopologyCaches();
+        return;
+
+        // The ends of a profile can be shared with other faces, so their normal comes from the strip's own faces
+        void AddStripCorner(int[] ring, int s)
+        {
+            _polygon.Add(ring[s]);
+            _polygonNormals.Add(s == 0 ? _faceNormals[edge.Face0]
+                                : s == segments ? _faceNormals[edge.Face1]
+                                : _outNormals[ring[s]]);
+        }
+    }
+
+    /// <summary>
+    /// Finds the edges the selection limits the bevel to, as point pairs. Weights on points or vertices select the edges
+    /// with both ends selected, weights on faces or parts the edges next to a selected face, weights on edges those edges.
+    /// Flat edges never get a strip.
+    /// </summary>
+    /// <returns>False if the selection covers every edge, so the bevel isn't limited.</returns>
+    private bool TryCollectBeveledPairs(Geometry source, Settings settings)
+    {
+        _beveledPairs.Clear();
+        if (settings.SelectionName == null)
+            return false;
+
+        var name = settings.SelectionName;
+        var attributes = source.Attributes;
+        var edges = source.Edges.Edges;
+        attributes.TryGet<float>(name, AttributeDomain.Edge, out var edgeWeights);
+        var usesPoints = attributes.TryGet<float>(name, AttributeDomain.Point, out _) || attributes.TryGet<float>(name, AttributeDomain.Vertex, out _);
+        if (edgeWeights == null)
+            _selection.Collect(source, usesPoints ? AttributeDomain.Point : AttributeDomain.Primitive, name);
+
+        ComputeFaceNormals(source, ref _faceNormals);
+        var minCos = MathF.Cos(settings.FlatAngle * MathF.PI / 180f);
+        var isLimited = false;
+        for (var edgeIndex = 0; edgeIndex < edges.Length; edgeIndex++)
+        {
+            var edge = edges[edgeIndex];
+            if (edge.Face1 < 0)
+                continue;
+
+            var isSelected = edgeWeights != null
+                                 ? edgeIndex < edgeWeights.Values.Length && edgeWeights.Values[edgeIndex] >= 0.5f
+                                 : usesPoints
+                                     ? _selection.IsSelected(edge.PointA) && _selection.IsSelected(edge.PointB)
+                                     : _selection.IsSelected(edge.Face0) || _selection.IsSelected(edge.Face1);
+            if (!isSelected)
+            {
+                isLimited = true;
+                continue;
+            }
+
+            if (settings.FlatAngle <= 0 || Vector3.Dot(_faceNormals[edge.Face0], _faceNormals[edge.Face1]) < minCos)
+                _beveledPairs.Add((edge.PointA, edge.PointB));
+        }
+
+        return isLimited;
+    }
+
+    /// <summary>
+    /// Bevels only the edges in <see cref="_beveledPairs"/>. A face corner between a beveled and an untouched edge slides
+    /// along the untouched one, so that edge gets shorter and no strip. Where bevels end, the faces in between lose
+    /// their corner or take the profile into their outline. A bevel whose edge continues straight on tapers to a point.
+    /// </summary>
+    private void BuildSelectedEdges(Geometry mesh, Settings settings, CancellationToken token)
+    {
+        var edges = mesh.Edges;
+        if (_isEdgeBeveled.Length < edges.Edges.Length)
+            _isEdgeBeveled = new bool[edges.Edges.Length];
+
+        for (var edgeIndex = 0; edgeIndex < edges.Edges.Length; edgeIndex++)
+        {
+            var edge = edges.Edges[edgeIndex];
+            _isEdgeBeveled[edgeIndex] = edge.Face1 >= 0 && _beveledPairs.Contains((edge.PointA, edge.PointB));
+        }
+
+        CollectFans(mesh);
+        ComputeSelectedCornerVelocities(mesh);
+        LimitPointWidths(mesh, settings.Width);
+        token.ThrowIfCancellationRequested();
+        _asyncComputation.ReportProgress(0.3f);
+
+        var edgeRings = new Dictionary<(int EdgeIndex, int PointId), int[]>();
+        _ringsByEnds.Clear();
+        PlaceCorners(mesh, settings, edgeRings);
+        _asyncComputation.ReportProgress(0.5f);
+
+        for (var faceIndex = 0; faceIndex < mesh.PrimitiveCount; faceIndex++)
+        {
+            for (var c = mesh.PrimitiveVertexOffsets[faceIndex]; c < mesh.PrimitiveVertexOffsets[faceIndex + 1]; c++)
+            {
+                if (_pointsBefore[c] >= 0)
+                    _polygon.Add(_pointsBefore[c]);
+
+                if (_cornerProfiles.TryGetValue(c, out var profile))
+                {
+                    var isForward = profile[0] == _pointsBefore[c];
+                    for (var s = 1; s < profile.Length - 1; s++)
+                        _polygon.Add(profile[isForward ? s : profile.Length - 1 - s]);
+                }
+
+                if (_insetPointIds[c] >= 0)
+                    _polygon.Add(_insetPointIds[c]);
+
+                if (_pointsAfter[c] >= 0)
+                    _polygon.Add(_pointsAfter[c]);
+            }
+
+            _currentSourceFace = faceIndex;
+            for (var index = 0; index < _polygon.Count; index++)
+                _polygonNormals.Add(_faceNormals[faceIndex]);
+
+            AddPolygon(_polygon);
+        }
+
+        for (var edgeIndex = 0; edgeIndex < edges.Edges.Length; edgeIndex++)
+        {
+            if (!_isEdgeBeveled[edgeIndex])
+                continue;
+
+            var edge = edges.Edges[edgeIndex];
+            if (edgeRings.TryGetValue((edgeIndex, edge.PointA), out var ringA) && edgeRings.TryGetValue((edgeIndex, edge.PointB), out var ringB))
+                AddEdgeStrip(mesh, edge, ringA, ringB, settings.Segments);
+        }
+
+        token.ThrowIfCancellationRequested();
+        _asyncComputation.ReportProgress(0.7f);
+        CollectPointFirstFaces(mesh);
+        CloseSelectedCorners(mesh, settings, edgeRings);
+    }
+
+    /// <summary>
+    /// Collects the corners around each point in the order a hole at that point is filled: each corner is left through
+    /// the edge leading to the point. Open fans at borders start at the border; a point where surfaces only touch has
+    /// several fans.
+    /// </summary>
+    private void CollectFans(Geometry mesh)
+    {
+        var edges = mesh.Edges;
+        var cornerCount = mesh.VertexCount;
+        _fans.Clear();
+        _fanCorners.Clear();
+        _fanEdges.Clear();
+        if (_cornerFaces.Length < cornerCount)
+        {
+            _cornerFaces = new int[cornerCount];
+            _isCornerInFan = new bool[cornerCount];
+        }
+
+        Array.Clear(_isCornerInFan, 0, cornerCount);
+        for (var faceIndex = 0; faceIndex < mesh.PrimitiveCount; faceIndex++)
+        {
+            for (var c = mesh.PrimitiveVertexOffsets[faceIndex]; c < mesh.PrimitiveVertexOffsets[faceIndex + 1]; c++)
+                _cornerFaces[c] = faceIndex;
+        }
+
+        for (var c = 0; c < cornerCount; c++)
+        {
+            if (edges.Edges[edges.CornerEdgeIndices[c]].Face1 < 0)
+                CollectFan(mesh, c);
+        }
+
+        for (var c = 0; c < cornerCount; c++)
+            CollectFan(mesh, c);
+    }
+
+    private void CollectFan(Geometry mesh, int firstCorner)
+    {
+        if (_isCornerInFan[firstCorner])
+            return;
+
+        var edges = mesh.Edges;
+        var start = _fanCorners.Count;
+        var corner = firstCorner;
+        var isClosed = false;
+        var hasBevel = false;
+        while (true)
+        {
+            _isCornerInFan[corner] = true;
+            _fanCorners.Add(corner);
+            var edgeIndex = edges.CornerEdgeIndices[PreviousCorner(mesh, corner)];
+            _fanEdges.Add(edgeIndex);
+            hasBevel |= _isEdgeBeveled[edgeIndex];
+            var edge = edges.Edges[edgeIndex];
+            if (edge.Face1 < 0)
+                break;
+
+            // Consistently wound, the next face leaves the point along the edge this one arrives on
+            var nextFace = edge.Face0 == _cornerFaces[corner] ? edge.Face1 : edge.Face0;
+            var next = -1;
+            for (var c = mesh.PrimitiveVertexOffsets[nextFace]; c < mesh.PrimitiveVertexOffsets[nextFace + 1]; c++)
+            {
+                if (edges.CornerEdgeIndices[c] == edgeIndex && mesh.VertexPoints[c] == mesh.VertexPoints[firstCorner])
+                    next = c;
+            }
+
+            if (next == firstCorner)
+            {
+                isClosed = true;
+                break;
+            }
+
+            if (next < 0 || _isCornerInFan[next])
+                break;
+
+            corner = next;
+        }
+
+        _fans.Add(new Fan(start, _fanCorners.Count - start, mesh.VertexPoints[firstCorner], isClosed, hasBevel));
+    }
+
+    private int PreviousCorner(Geometry mesh, int corner)
+    {
+        var face = _cornerFaces[corner];
+        return corner == mesh.PrimitiveVertexOffsets[face] ? mesh.PrimitiveVertexOffsets[face + 1] - 1 : corner - 1;
+    }
+
+    private int NextCorner(Geometry mesh, int corner)
+    {
+        var face = _cornerFaces[corner];
+        return corner + 1 == mesh.PrimitiveVertexOffsets[face + 1] ? mesh.PrimitiveVertexOffsets[face] : corner + 1;
+    }
+
+    /// <summary>Like <see cref="ComputeCornerVelocities"/>, but only beveled edges move inward.</summary>
+    private void ComputeSelectedCornerVelocities(Geometry mesh)
+    {
+        ComputeCornerVelocities(mesh);
+        var edges = mesh.Edges;
+        var positions = mesh.Positions;
+        for (var c = 0; c < mesh.VertexCount; c++)
+        {
+            var previous = PreviousCorner(mesh, c);
+            var isInBeveled = _isEdgeBeveled[edges.CornerEdgeIndices[previous]];
+            var isOutBeveled = _isEdgeBeveled[edges.CornerEdgeIndices[c]];
+            if (isInBeveled && isOutBeveled)
+                continue;
+
+            _cornerVelocities[c] = Vector3.Zero;
+            if (!isInBeveled && !isOutBeveled)
+                continue;
+
+            var p = positions[mesh.VertexPoints[c]];
+            var previousPosition = positions[mesh.VertexPoints[previous]];
+            var nextPosition = positions[mesh.VertexPoints[NextCorner(mesh, c)]];
+            var faceNormal = _faceNormals[_cornerFaces[c]];
+            var inward = isInBeveled
+                             ? StraightSkeletonInset.EdgeInwardNormal(previousPosition, p, faceNormal)
+                             : StraightSkeletonInset.EdgeInwardNormal(p, nextPosition, faceNormal);
+            var untouched = (isInBeveled ? nextPosition : previousPosition) - p;
+            var length = untouched.Length();
+            if (length < 1e-12f)
+                continue;
+
+            // At a concave corner the untouched edge is extended into the face, which makes the speed negative
+            untouched /= length;
+            var speed = Vector3.Dot(inward, untouched);
+            if (MathF.Abs(speed) > MinSlideSine)
+                _cornerVelocities[c] = untouched / speed;
+        }
+    }
+
+    /// <summary>
+    /// Creates the point of every corner and the profiles of the beveled edges, and decides which points neighbouring
+    /// faces add to their outline because the other side of an untouched edge ends elsewhere.
+    /// </summary>
+    private void PlaceCorners(Geometry mesh, Settings settings, Dictionary<(int, int), int[]> edgeRings)
+    {
+        if (_pointsBefore.Length < mesh.VertexCount)
+        {
+            _pointsBefore = new int[mesh.VertexCount];
+            _pointsAfter = new int[mesh.VertexCount];
+        }
+
+        if (_keptPoints.Length < mesh.PointCount)
+            _keptPoints = new int[mesh.PointCount];
+
+        Array.Fill(_pointsBefore, -1, 0, mesh.VertexCount);
+        Array.Fill(_pointsAfter, -1, 0, mesh.VertexCount);
+        Array.Fill(_keptPoints, -1, 0, mesh.PointCount);
+        _cornerProfiles.Clear();
+        _cutPoints.Clear();
+
+        foreach (var fan in _fans)
+        {
+            _currentSourcePoint = fan.PointId;
+            for (var index = 0; index < fan.Count; index++)
+                PlaceCorner(mesh, fan, index, settings.Width);
+
+            if (!fan.HasBevel)
+                continue;
+
+            for (var index = 0; index < fan.Count; index++)
+            {
+                if (!fan.HasCrossing(index))
+                    continue;
+
+                var edgeIndex = _fanEdges[fan.Start + index];
+                var corner = _fanCorners[fan.Start + index];
+                var nextCorner = _fanCorners[fan.Start + (index + 1) % fan.Count];
+                if (_isEdgeBeveled[edgeIndex])
+                {
+                    var edge = mesh.Edges.Edges[edgeIndex];
+                    var isForward = edge.Face0 == _cornerFaces[corner];
+                    var endsHere = !IsBetweenBevels(mesh, corner) && !IsBetweenBevels(mesh, nextCorner);
+                    BuildEndRing(mesh, edge, fan.PointId, settings.Segments, settings.Roundness, edgeRings, edgeIndex,
+                                 _insetPointIds[isForward ? corner : nextCorner], _insetPointIds[isForward ? nextCorner : corner], endsHere);
+                    continue;
+                }
+
+                // Both sides end on the line of the untouched edge; the side reaching further takes in the other's point
+                var distance = GetDistanceAlongEdge(mesh, edgeIndex, fan.PointId, _insetPointIds[corner]);
+                var nextDistance = GetDistanceAlongEdge(mesh, edgeIndex, fan.PointId, _insetPointIds[nextCorner]);
+                if (_insetPointIds[corner] == _insetPointIds[nextCorner])
+                    continue;
+
+                if (nextDistance > distance)
+                    _pointsBefore[corner] = _insetPointIds[nextCorner];
+                else
+                    _pointsAfter[nextCorner] = _insetPointIds[corner];
+            }
+
+            CutUntouchedCorners(mesh, fan, edgeRings);
+        }
+    }
+
+    private void PlaceCorner(Geometry mesh, Fan fan, int index, float width)
+    {
+        var corner = _fanCorners[fan.Start + index];
+        var normal = _faceNormals[_cornerFaces[corner]];
+        var offset = _cornerVelocities[corner] * _pointWidths[fan.PointId];
+        if (offset.LengthSquared() < 1e-14f)
+        {
+            if (_keptPoints[fan.PointId] < 0)
+                _keptPoints[fan.PointId] = AddPoint(mesh.Positions[fan.PointId], normal);
+
+            _insetPointIds[corner] = _keptPoints[fan.PointId];
+            return;
+        }
+
+        // Two faces sliding equally far along their common untouched edge share the point, also across the slit of a keyhole
+        var position = mesh.Positions[fan.PointId] + offset;
+        var weldDistance = width * SlideWeldFactor;
+        var neighbour = -1;
+        if (index > 0 && !_isEdgeBeveled[_fanEdges[fan.Start + index - 1]])
+            neighbour = _insetPointIds[_fanCorners[fan.Start + index - 1]];
+
+        if (index > 1 && index == fan.Count - 1 && !_isEdgeBeveled[_fanEdges[fan.Start + index]] && !IsNear(neighbour))
+            neighbour = _insetPointIds[_fanCorners[fan.Start]];
+
+        if (IsNear(neighbour))
+        {
+            _insetPointIds[corner] = neighbour;
+            var sum = _outNormals[neighbour] + normal;
+            if (sum.LengthSquared() > 1e-10f)
+                _outNormals[neighbour] = Vector3.Normalize(sum);
+
+            return;
+        }
+
+        _insetPointIds[corner] = AddPoint(position, normal);
+        return;
+
+        bool IsNear(int pointId) => pointId >= 0 && Vector3.DistanceSquared(_outPositions[pointId], position) < weldDistance * weldDistance;
+    }
+
+    private bool IsBetweenBevels(Geometry mesh, int corner)
+    {
+        var cornerEdges = mesh.Edges.CornerEdgeIndices;
+        return _isEdgeBeveled[cornerEdges[corner]] && _isEdgeBeveled[cornerEdges[PreviousCorner(mesh, corner)]];
+    }
+
+    private bool IsUntouched(Geometry mesh, int corner)
+    {
+        var cornerEdges = mesh.Edges.CornerEdgeIndices;
+        return !_isEdgeBeveled[cornerEdges[corner]] && !_isEdgeBeveled[cornerEdges[PreviousCorner(mesh, corner)]];
+    }
+
+    private static Vector3 GetEdgeDirection(Geometry mesh, int edgeIndex, int fromPoint, out float length)
+    {
+        var edge = mesh.Edges.Edges[edgeIndex];
+        var direction = mesh.Positions[edge.PointA == fromPoint ? edge.PointB : edge.PointA] - mesh.Positions[fromPoint];
+        length = direction.Length();
+        return length > 1e-12f ? direction / length : Vector3.Zero;
+    }
+
+    private float GetDistanceAlongEdge(Geometry mesh, int edgeIndex, int fromPoint, int outPoint)
+    {
+        return Vector3.Dot(_outPositions[outPoint] - mesh.Positions[fromPoint], GetEdgeDirection(mesh, edgeIndex, fromPoint, out _));
+    }
+
+    /// <summary>
+    /// Where a bevel ends, the faces between its two sides still reach the original point. They are cut back to the line
+    /// between the sides. If it is a single face, its corner becomes the bevel profile instead.
+    /// </summary>
+    private void CutUntouchedCorners(Geometry mesh, Fan fan, Dictionary<(int, int), int[]> edgeRings)
+    {
+        for (var index = 0; index < fan.Count; index++)
+        {
+            // A run of untouched corners starts after a corner that has moved
+            var first = (index + 1) % fan.Count;
+            if (!fan.HasCrossing(index) || IsUntouched(mesh, _fanCorners[fan.Start + index]) || !IsUntouched(mesh, _fanCorners[fan.Start + first]))
+                continue;
+
+            var count = 1;
+            var isEnclosed = true;
+            while (true)
+            {
+                var last = (first + count - 1) % fan.Count;
+                if (!fan.HasCrossing(last))
+                {
+                    isEnclosed = false;
+                    break;
+                }
+
+                if (!IsUntouched(mesh, _fanCorners[fan.Start + (last + 1) % fan.Count]))
+                    break;
+
+                count++;
+            }
+
+            if (isEnclosed)
+                TryCutRun(mesh, fan, index, first, count, edgeRings);
+        }
+    }
+
+    private void TryCutRun(Geometry mesh, Fan fan, int before, int first, int count, Dictionary<(int, int), int[]> edgeRings)
+    {
+        var last = (first + count - 1) % fan.Count;
+        var startPoint = _insetPointIds[_fanCorners[fan.Start + before]];
+        var endPoint = _insetPointIds[_fanCorners[fan.Start + (last + 1) % fan.Count]];
+        if (GetDistanceAlongEdge(mesh, _fanEdges[fan.Start + before], fan.PointId, startPoint) <= 1e-7f
+            || GetDistanceAlongEdge(mesh, _fanEdges[fan.Start + last], fan.PointId, endPoint) <= 1e-7f)
+            return;
+
+        // The edges within the run are cut by a plane through both sides, upright on the faces
+        var p = mesh.Positions[fan.PointId];
+        var normal = Vector3.Zero;
+        for (var step = 0; step < count; step++)
+            normal += _faceNormals[_cornerFaces[_fanCorners[fan.Start + (first + step) % fan.Count]]];
+
+        var planeNormal = Vector3.Cross(_outPositions[endPoint] - _outPositions[startPoint], normal);
+        var planeDistance = Vector3.Dot(_outPositions[startPoint] - p, planeNormal);
+        for (var step = 0; step < count - 1; step++)
+        {
+            var direction = GetEdgeDirection(mesh, _fanEdges[fan.Start + (first + step) % fan.Count], fan.PointId, out _);
+            if (planeDistance * Vector3.Dot(direction, planeNormal) <= 1e-14f)
+                return;
+        }
+
+        var cut = startPoint;
+        _cutPoints[(fan.PointId, _fanEdges[fan.Start + before])] = startPoint;
+        for (var step = 0; step < count; step++)
+        {
+            var position = (first + step) % fan.Count;
+            var corner = _fanCorners[fan.Start + position];
+            var edgeIndex = _fanEdges[fan.Start + position];
+
+            // The outline arrives on the edge towards the next corner of the fan and leaves on the one before
+            _pointsAfter[corner] = cut;
+            if (step == count - 1)
+            {
+                cut = endPoint;
+            }
+            else
+            {
+                var direction = GetEdgeDirection(mesh, edgeIndex, fan.PointId, out var length);
+                var distance = MathF.Min(planeDistance / Vector3.Dot(direction, planeNormal), length * MaxShareOfDistance);
+                cut = AddPoint(p + direction * distance, _faceNormals[_cornerFaces[corner]]);
+            }
+
+            _pointsBefore[corner] = cut;
+            _insetPointIds[corner] = -1;
+            _cutPoints[(fan.PointId, edgeIndex)] = cut;
+        }
+
+        // The neighbours no longer meet the original point there
+        var startCorner = _fanCorners[fan.Start + before];
+        var endCorner = _fanCorners[fan.Start + (last + 1) % fan.Count];
+        _pointsBefore[startCorner] = -1;
+        _pointsAfter[endCorner] = -1;
+
+        if (count == 1 && fan is { Count: 3, IsClosed: true } && edgeRings.TryGetValue((_fanEdges[fan.Start + (last + 1) % fan.Count], fan.PointId), out var ring))
+            _cornerProfiles[_fanCorners[fan.Start + first]] = ring;
+    }
+
+    /// <summary>Fills what is left open around the points of beveled edges.</summary>
+    private void CloseSelectedCorners(Geometry mesh, Settings settings, Dictionary<(int, int), int[]> edgeRings)
+    {
+        var loop = new List<int>();
+        foreach (var fan in _fans)
+        {
+            if (!fan.HasBevel)
+                continue;
+
+            loop.Clear();
+            var bevelCount = 0;
+            var takesProfile = false;
+            var firstUntouched = -1;
+            int[] firstRing = null;
+            int[] secondRing = null;
+            var isFirstForward = false;
+            var isSecondForward = false;
+            for (var index = 0; index < fan.Count; index++)
+            {
+                var corner = _fanCorners[fan.Start + index];
+                takesProfile |= _cornerProfiles.ContainsKey(corner);
+                if (_insetPointIds[corner] >= 0)
+                    loop.Add(_insetPointIds[corner]);
+
+                if (!fan.HasCrossing(index))
+                    continue;
+
+                var edgeIndex = _fanEdges[fan.Start + index];
+                if (_isEdgeBeveled[edgeIndex])
+                {
+                    bevelCount++;
+                    var ring = edgeRings[(edgeIndex, fan.PointId)];
+                    var isForward = mesh.Edges.Edges[edgeIndex].Face0 == _cornerFaces[corner];
+                    if (bevelCount == 1)
+                        (firstRing, isFirstForward) = (ring, isForward);
+                    else
+                        (secondRing, isSecondForward) = (ring, isForward);
+
+                    for (var s = 1; s < settings.Segments; s++)
+                        loop.Add(ring[isForward ? s : settings.Segments - s]);
+                }
+                else if (_cutPoints.TryGetValue((fan.PointId, edgeIndex), out var cut))
+                {
+                    loop.Add(cut);
+                }
+
+                if (IsUntouched(mesh, corner))
+                    firstUntouched = loop[^1];
+            }
+
+            RemoveSpikes(loop);
+            if (takesProfile || loop.Count < 3)
+                continue;
+
+            SetCornerSource(fan.PointId);
+            if (bevelCount == 2 && TryConnectProfiles(loop.Count, firstRing, isFirstForward, secondRing, isSecondForward))
+                continue;
+
+
+            // If an edge stays untouched there is only a thin gap to fill. The bulge of a chamfer's corner patch would stick
+            // out of it, and the sphere of a round corner doesn't fit it.
+            var hasUntouchedEdge = bevelCount < fan.Count;
+            var isFlat = bevelCount == 1 || (settings.Segments == 1 && hasUntouchedEdge);
+            if (!isFlat)
+            {
+                CloseCorner(loop, mesh.Positions[fan.PointId], settings.Segments, settings.Roundness, settings.RoundCorners && !hasUntouchedEdge);
+                continue;
+            }
+
+            // The face starts opposite of the profile because fans are triangulated from there.
+            var start = Math.Max(0, loop.IndexOf(firstUntouched));
+            var normal = Vector3.Zero;
+            for (var index = 0; index < loop.Count; index++)
+            {
+                _polygon.Add(loop[(start + index) % loop.Count]);
+                normal += NewellTerm(_outPositions[loop[index]], _outPositions[loop[(index + 1) % loop.Count]]);
+            }
+
+            normal = normal.LengthSquared() > 1e-20f ? Vector3.Normalize(normal) : Vector3.UnitY;
+            for (var index = 0; index < loop.Count; index++)
+                _polygonNormals.Add(normal);
+
+            AddPolygon(_polygon);
+        }
+    }
+
+    /// <summary>Where two bevels meet, closes the thin gap between their profiles with a strip.</summary>
+    /// <returns>False if there is more between the profiles than their own ends.</returns>
+    private bool TryConnectProfiles(int gapPointCount, int[] ringA, bool isForwardA, int[] ringB, bool isForwardB)
+    {
+        // Around the gap the profiles run in opposite directions
+        var segments = ringA.Length - 1;
+        var expectedCount = 2 * segments;
+        if (GetA(0) != GetB(0))
+            expectedCount++;
+
+        if (GetA(segments) != GetB(segments))
+            expectedCount++;
+
+        if (gapPointCount != expectedCount)
+            return false;
+
+        for (var s = 0; s < segments; s++)
+        {
+            _polygon.Add(GetA(s));
+            _polygon.Add(GetA(s + 1));
+            _polygon.Add(GetB(s + 1));
+            _polygon.Add(GetB(s));
+            AddPolygon(_polygon);
+        }
+
+        return true;
+
+        int GetA(int s) => ringA[isForwardA ? s : segments - s];
+        int GetB(int s) => ringB[isForwardB ? segments - s : s];
+    }
+
+    /** Drops repeated points and there-and-back steps, which remain where two profiles are the same. */
+    private static void RemoveSpikes(List<int> loop)
+    {
+        var index = 0;
+        var unchangedCount = 0;
+        while (loop.Count > 1 && unchangedCount < loop.Count)
+        {
+            index %= loop.Count;
+            var next = (index + 1) % loop.Count;
+            var afterNext = (index + 2) % loop.Count;
+            if (loop[index] == loop[next])
+            {
+                loop.RemoveAt(next);
+                unchangedCount = 0;
+            }
+            else if (loop.Count > 2 && loop[index] == loop[afterNext])
+            {
+                loop.RemoveAt(Math.Max(next, afterNext));
+                loop.RemoveAt(Math.Min(next, afterNext));
+                unchangedCount = 0;
+            }
+            else
+            {
+                index++;
+                unchangedCount++;
+            }
+        }
+    }
+
+    /// <summary>The corners around a point, with the edge each one is left through.</summary>
+    private readonly record struct Fan(int Start, int Count, int PointId, bool IsClosed, bool HasBevel)
+    {
+        /** Whether the edge after this corner leads to another corner of the fan. */
+        public bool HasCrossing(int index) => IsClosed || index < Count - 1;
     }
 
     /// <summary>
     /// Merges faces that meet at less than the flat angle into single polygons and drops points that only
     /// split a straight edge, so flat edges get no bevel strip. A region whose outline is not one simple
-    /// convex loop (a hole, a pinched or concave corner) keeps its faces.
+    /// convex loop (a hole, a pinched or concave corner) keeps its faces. If the bevel is limited to
+    /// <see cref="_beveledPairs"/>, only regions touching a beveled edge are merged, and the pairs are updated.
     /// </summary>
-    private Geometry MergeFlatFaces(Geometry source, float flatAngleDegrees)
+    private Geometry MergeFlatFaces(Geometry source, float flatAngleDegrees, bool isLimited)
     {
         var faceCount = source.PrimitiveCount;
         var offsets = source.PrimitiveVertexOffsets;
@@ -256,6 +925,25 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         var nextPoint = new Dictionary<int, int>();
         var loop = new List<int>();
         var changed = false;
+        if (isLimited)
+        {
+            var isPointBeveled = new bool[positions.Length];
+            foreach (var (a, b) in _beveledPairs)
+            {
+                isPointBeveled[a] = true;
+                isPointBeveled[b] = true;
+            }
+
+            Array.Fill(regionStates, (byte)2);
+            for (var faceIndex = 0; faceIndex < faceCount; faceIndex++)
+            {
+                for (var c = offsets[faceIndex]; c < offsets[faceIndex + 1]; c++)
+                {
+                    if (isPointBeveled[cornerPoints[c]])
+                        regionStates[Find(parent, faceIndex)] = 0;
+                }
+            }
+        }
 
         for (var faceIndex = 0; faceIndex < faceCount; faceIndex++)
         {
@@ -307,18 +995,26 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
         var reducedOffsets = new List<int>(mergedOffsets.Count) { 0 };
         var reducedCorners = new List<int>(mergedCorners.Count);
+        var reducedPairs = new List<(int, int)>();
+        var isEdgeAfterBeveled = new List<bool>();
         for (var faceIndex = 0; faceIndex < merged.PrimitiveCount; faceIndex++)
         {
             var start = merged.PrimitiveVertexOffsets[faceIndex];
             var end = merged.PrimitiveVertexOffsets[faceIndex + 1];
             var faceStart = reducedCorners.Count;
+            isEdgeAfterBeveled.Clear();
             for (var c = start; c < end; c++)
             {
                 var pointId = merged.VertexPoints[c];
-                if (pointEdgeCounts[pointId] == 2)
+                var previousId = merged.VertexPoints[c == start ? end - 1 : c - 1];
+                var nextId = merged.VertexPoints[c + 1 == end ? start : c + 1];
+                var isNextBeveled = isLimited && IsPairBeveled(pointId, nextId);
+
+                // A point where the bevel starts or ends stays
+                if (pointEdgeCounts[pointId] == 2 && (!isLimited || isNextBeveled == IsPairBeveled(previousId, pointId)))
                 {
-                    var previous = positions[merged.VertexPoints[c == start ? end - 1 : c - 1]];
-                    var next = positions[merged.VertexPoints[c + 1 == end ? start : c + 1]];
+                    var previous = positions[previousId];
+                    var next = positions[nextId];
                     var p = positions[pointId];
                     var toPoint = p - previous;
                     var fromPoint = next - p;
@@ -328,6 +1024,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                 }
 
                 reducedCorners.Add(pointId);
+                isEdgeAfterBeveled.Add(isNextBeveled);
             }
 
             if (reducedCorners.Count - faceStart < 3)
@@ -339,6 +1036,19 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                     reducedCorners.Add(merged.VertexPoints[c]);
                 }
             }
+            else if (isLimited)
+            {
+                // Edges that swallowed points in between are new pairs
+                for (var index = 0; index < isEdgeAfterBeveled.Count; index++)
+                {
+                    if (!isEdgeAfterBeveled[index])
+                        continue;
+
+                    var a = reducedCorners[faceStart + index];
+                    var b = reducedCorners[faceStart + (index + 1) % isEdgeAfterBeveled.Count];
+                    reducedPairs.Add((Math.Min(a, b), Math.Max(a, b)));
+                }
+            }
 
             changed |= reducedCorners.Count - faceStart != end - start;
             reducedOffsets.Add(reducedCorners.Count);
@@ -347,12 +1057,17 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         if (!changed)
             return source;
 
+        foreach (var pair in reducedPairs)
+            _beveledPairs.Add(pair);
+
         merged.PrimitiveVertexOffsets = reducedOffsets.ToArray();
         merged.VertexPoints = reducedCorners.ToArray();
         merged.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
         merged.InvalidateTopologyCaches();
         return merged;
     }
+
+    private bool IsPairBeveled(int a, int b) => _beveledPairs.Contains((Math.Min(a, b), Math.Max(a, b)));
 
     /// <summary>Chains the outline edges of a flat region into one loop; false if it isn't a single simple loop.</summary>
     private static bool TryTraceRegionOutline(Geometry source, int[] parent, int root, int[] members, int[] regionStart,
@@ -425,11 +1140,24 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     /// </summary>
     private void InsetFast(Geometry mesh, float width)
     {
+        ComputeCornerVelocities(mesh);
+        LimitPointWidths(mesh, width);
+        for (var faceIndex = 0; faceIndex < mesh.PrimitiveCount; faceIndex++)
+        {
+            for (var c = mesh.PrimitiveVertexOffsets[faceIndex]; c < mesh.PrimitiveVertexOffsets[faceIndex + 1]; c++)
+            {
+                var pointId = mesh.VertexPoints[c];
+                _currentSourcePoint = pointId;
+                _insetPointIds[c] = AddPoint(mesh.Positions[pointId] + _cornerVelocities[c] * _pointWidths[pointId], _faceNormals[faceIndex]);
+            }
+        }
+    }
+
+    private void LimitPointWidths(Geometry mesh, float width)
+    {
         var positions = mesh.Positions;
         var offsets = mesh.PrimitiveVertexOffsets;
         var cornerPoints = mesh.VertexPoints;
-        ComputeCornerVelocities(mesh);
-
         if (_pointWidths.Length != positions.Length)
             _pointWidths = new float[positions.Length];
         Array.Fill(_pointWidths, width);
@@ -462,16 +1190,6 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                     var distance = DistanceToSegment(p, positions[cornerPoints[other]], positions[cornerPoints[otherNext]]);
                     LimitPointWidth(pointId, distance, speed);
                 }
-            }
-        }
-
-        for (var faceIndex = 0; faceIndex < mesh.PrimitiveCount; faceIndex++)
-        {
-            for (var c = offsets[faceIndex]; c < offsets[faceIndex + 1]; c++)
-            {
-                var pointId = cornerPoints[c];
-                _currentSourcePoint = pointId;
-                _insetPointIds[c] = AddPoint(positions[pointId] + _cornerVelocities[c] * _pointWidths[pointId], _faceNormals[faceIndex]);
             }
         }
     }
@@ -562,14 +1280,30 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                                int segments, float roundness,
                                Dictionary<(int, int), int[]> edgeRings, int edgeIndex)
     {
+        return BuildEndRing(source, edge, endPointId, segments, roundness, edgeRings, edgeIndex,
+                            _insetPointIds[FindCornerInFace(source, edge.Face0, endPointId)],
+                            _insetPointIds[FindCornerInFace(source, edge.Face1, endPointId)],
+                            endsHere: false);
+    }
+
+    /// <param name="endsHere">The bevel ends at this point: the profile bends around the point itself, so it lies in the end face.</param>
+    private int[] BuildEndRing(Geometry source, EdgeTopology.Edge edge, int endPointId,
+                               int segments, float roundness,
+                               Dictionary<(int, int), int[]> edgeRings, int edgeIndex, int q0Id, int q1Id, bool endsHere)
+    {
         var key = (edgeIndex, endPointId);
         if (edgeRings.TryGetValue(key, out var existing))
             return existing;
 
         _currentSourcePoint = endPointId;
-
-        var q0Id = _insetPointIds[FindCornerInFace(source, edge.Face0, endPointId)];
-        var q1Id = _insetPointIds[FindCornerInFace(source, edge.Face1, endPointId)];
+        if (q0Id == q1Id)
+        {
+            // Tapered to a point
+            var pointRing = new int[segments + 1];
+            Array.Fill(pointRing, q0Id);
+            edgeRings.Add(key, pointRing);
+            return pointRing;
+        }
 
         // An edge collapsed in both inset faces ends in the same points at both ends - share one ring
         var otherEnd = endPointId == edge.PointA ? edge.PointB : edge.PointA;
@@ -604,7 +1338,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         var edgeLengthSq = edgeDir.LengthSquared();
         var mid = (q0 + q1) * 0.5f;
         var t = edgeLengthSq > 1e-10f ? Vector3.Dot(mid - edgeStart, edgeDir) / edgeLengthSq : 0;
-        var control = edgeStart + edgeDir * t;
+        var control = endsHere ? source.Positions[endPointId] : edgeStart + edgeDir * t;
 
         var n0 = _faceNormals[edge.Face0];
         var n1 = _faceNormals[edge.Face1];
@@ -1089,24 +1823,32 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         return _outPositions.Count - 1;
     }
 
-    /** Emits the collected corners as a face, skipping repeats left by collapsed edges, then clears the list. */
+    /** Emits the collected corners as a face, skipping repeats left by collapsed edges, then clears the list. Uses the points' normals unless _polygonNormals has one per corner. */
     private void AddPolygon(List<int> corners)
     {
         var start = _outCorners.Count;
-        foreach (var id in corners)
+        var hasNormals = _polygonNormals.Count == corners.Count;
+        for (var index = 0; index < corners.Count; index++)
         {
-            if (_outCorners.Count == start || _outCorners[^1] != id)
-                _outCorners.Add(id);
+            var id = corners[index];
+            if (_outCorners.Count > start && _outCorners[^1] == id)
+                continue;
+
+            _outCorners.Add(id);
+            _outCornerNormals.Add(hasNormals ? _polygonNormals[index] : _outNormals[id]);
         }
 
         while (_outCorners.Count - start > 1 && _outCorners[^1] == _outCorners[start])
         {
             _outCorners.RemoveAt(_outCorners.Count - 1);
+            _outCornerNormals.RemoveAt(_outCornerNormals.Count - 1);
         }
 
         corners.Clear();
+        _polygonNormals.Clear();
         if (_outCorners.Count - start < 3)
         {
+            _outCornerNormals.RemoveRange(start, _outCorners.Count - start);
             _outCorners.RemoveRange(start, _outCorners.Count - start);
             return;
         }
@@ -1149,6 +1891,25 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         AddPolygon(_polygon);
     }
 
+    public IStatusProvider.StatusLevel GetStatusLevel()
+    {
+        return string.IsNullOrEmpty(_statusMessage) ? IStatusProvider.StatusLevel.Success : IStatusProvider.StatusLevel.Warning;
+    }
+
+    public string GetStatusMessage() => _statusMessage;
+
+    #region ICustomDropdownHolder - the float attributes of the last input as selections
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionDisplayValue(Selection.Value, _lastSource);
+
+    IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetSelectionOptions(_lastSource);
+
+    void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string selected, bool isAListItem)
+    {
+        if (inputId == Selection.Input.InputDefinition.Id && selected != null)
+            Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
+    }
+    #endregion
+
     public bool TryGetProgress(out float progress) => _asyncComputation.TryGetUiProgress(out progress);
 
     /** Fraction of an edge, or of the distance to another edge of the face, a corner may move across. */
@@ -1181,6 +1942,38 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     private readonly List<int> _outFaceOffsets = [];
     private readonly List<int> _outCorners = [];
     private readonly List<int> _polygon = [];
+    private readonly List<Vector3> _polygonNormals = [];
+    private readonly List<Vector3> _outCornerNormals = [];
+    private readonly HashSet<(int LowPoint, int HighPoint)> _beveledPairs = [];
+    private readonly List<Fan> _fans = [];
+    private readonly List<int> _fanCorners = [];
+    private readonly List<int> _fanEdges = [];
+    private bool[] _isEdgeBeveled = [];
+    private bool[] _isCornerInFan = [];
+    private int[] _cornerFaces = [];
+
+    /** Per input point: the output point that keeps its position, -1 if none. */
+    private int[] _keptPoints = [];
+
+    /** Per corner: points of the neighbouring faces to add to the outline before and after its own point, -1 if none. */
+    private int[] _pointsBefore = [];
+
+    private int[] _pointsAfter = [];
+
+    /** Corners that are replaced by the profile of a bevel ending there. */
+    private readonly Dictionary<int, int[]> _cornerProfiles = [];
+
+    private readonly Dictionary<(int PointId, int EdgeIndex), int> _cutPoints = [];
+    private readonly GeometrySelection _selection = new();
+    private string _statusMessage = string.Empty;
+    private Geometry _lastSource;
+
+    /** Below this sine between a beveled and an untouched edge, the bevel tapers to a point instead of sliding far along the edge. */
+    private const float MinSlideSine = 0.2f;
+
+    /** Corners sliding along the same edge are welded if they are closer than this fraction of the width. */
+    private const float SlideWeldFactor = 1e-3f;
+
     private readonly StraightSkeletonInset _skeleton = new();
     private readonly List<int> _cornerSlots = [];
     private readonly Dictionary<(int PointId, int LowInsetId, int HighInsetId), int[]> _ringsByEnds = [];
@@ -1216,6 +2009,9 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
     [Input(Guid = "8d5c2a97-40e1-4b68-93fd-6b0e8c4a2d75")]
     public readonly InputSlot<bool> Async = new();
+
+    [Input(Guid = "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73")]
+    public readonly InputSlot<string> Selection = new();
 
     /** The op works on the polygons; the curves are appended to its result unchanged. */
     private readonly GeometryPolygonFilter _polygons = new();

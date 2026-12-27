@@ -30,13 +30,14 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 
 ## Beveling
 
-[BevelGeometry] replaces every edge with a profile strip and every corner with a patch:
+By default, [BevelGeometry] replaces every edge with a profile strip and every corner with a patch:
 
 - **Width** — the size of the bevel in world units. It is limited to a share of the shortest edge so opposite bevels cannot cross; very large values stop growing at some point.
 - **Segments** — how many faces make up each rounded edge. `1` gives a chamfer, higher values a smoother curve.
 - **Roundness** — blends between a straight chamfer profile (`0`) and a circular arc (`1`).
 - **RoundCorners** — builds rounded patches at the corners instead of flat fans. Needs more than one segment.
 - **FlatShading** — by default bevels are smoothly shaded so the strips blend into the flat faces. Enable it for hard, faceted shading where every segment reads as its own plane.
+- **Selection** — limits the bevel to some edges: those with both end points selected, or all edges of selected faces. For example, `IsCut` after a [VoronoiFracture] bevels only the edges of the cuts.
 
 Animating **Width** is cheap on simple shapes — the geometry rebuilds in real time.
 
@@ -85,7 +86,7 @@ An **attribute** is a named value stored for every element of one **domain**: po
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
 
-**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [Extrude] and [ExtrudeCurves] extrude a curve, from 0.5 on.
+**Limiting an operator to a selection.** Operators with a **Selection** input use the `Selection` of an upstream [SelectGeometry] by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, and [Extrude] and [ExtrudeCurves] extrude a curve, from 0.5 on. [BevelGeometry] does the same with edges.
 
 Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of [SelectGeometry] to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
 

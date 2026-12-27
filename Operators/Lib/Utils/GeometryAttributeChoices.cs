@@ -81,7 +81,8 @@ internal static class GeometryAttributeChoices
         return false;
     }
 
-    private static bool HasFloatAttribute(Geometry geometry, string name)
+    /// <summary>Whether any domain has a float attribute of that name, ignoring case.</summary>
+    public static bool HasFloatAttribute(Geometry geometry, string name)
     {
         var attributes = geometry.Attributes;
         for (var index = 0; index < attributes.Count; index++)

@@ -714,6 +714,19 @@ Connect [StringToCurves] (text `BOX`) -> [SelectGeometry] (Domain Parts, Every 2
 - The table of [ExtrudeCurves] has three parts; the second contains only curves.
 - `<All>` extrudes every letter. An unknown name extrudes none and warns.
 
+## Step: Bevel only selected edges
+
+**Action:**
+Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives, Every 6) -> [BevelGeometry] (Segments 4) ->
+[GeometryToMesh] -> [DrawMesh]. Then turn FlatShading off, and set Selection to `<All>`. Then put
+[VoronoiFracture] in place of [SelectGeometry] and set Selection to `IsCut`.
+
+**Expected:**
+- Only the four edges around one face are rounded; the edges leading away from it are shorter but stay sharp.
+- Without FlatShading, the untouched faces stay flat without gradients.
+- `<All>` rounds every edge. An unknown name bevels nothing and warns.
+- After the fracture, the original cube edges stay sharp, and the Stats show Boundary edges 0.
+
 ## Step: Attributes survive rebuilding ops
 
 **Action:**
