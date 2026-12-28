@@ -330,7 +330,6 @@ internal sealed partial class OutputWindow
         if (!RenderProcess.TryGetRenderResolution(s, out var res))
             return string.Empty;
 
-        RenderTiming.ApplyTimeRange(s);
         var mode = s.TimeRange.ToString(); // Custom / Loop / Soundtrack / Continuous
 
         // Continuous has no fixed end, so a duration / size estimate would be meaningless.
@@ -347,8 +346,8 @@ internal sealed partial class OutputWindow
         }
 
         var frames = RenderTiming.ComputeFrameCount(s);
-        var dur = System.Math.Max(0, RenderTiming.ReferenceTimeToSeconds(s.EndInBars, s.TimeReference, s.FrameRate)
-                                     - RenderTiming.ReferenceTimeToSeconds(s.StartInBars, s.TimeReference, s.FrameRate));
+        var (startSec, endSec) = RenderTiming.GetTimeRangeInSeconds(s);
+        var dur = System.Math.Max(0, endSec - startSec);
 
         if (s.RenderMode == RenderSettings.RenderModes.Video)
         {

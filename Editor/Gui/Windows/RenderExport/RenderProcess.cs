@@ -152,7 +152,7 @@ internal static class RenderProcess
         if (!RenderPaths.ValidateOrCreateTargetFolder(targetFilePath))
             return false;
 
-        RenderTiming.ApplyTimeRange(settings);
+        RenderTiming.FreezeTimeRange(settings);
         TryGetRenderResolution(settings, out var requestedResolution);
 
         var newSession = new ExportSession
@@ -297,7 +297,7 @@ internal static class RenderProcess
     /// </summary>
     public static void Update()
     {
-        SelectLoopRangeWhenTimelineLoopTurnsOn();
+        SyncRangeModeWithTimelineLoop();
 
         if (OutputWindow.TryGetPrimaryOutputWindow(out OutputWindow))
         {
@@ -539,19 +539,26 @@ internal static class RenderProcess
     }
 
     /** Runs every frame, not only while the render window is open, so the toolbar and shortcut also pick up the loop. */
-    private static void SelectLoopRangeWhenTimelineLoopTurnsOn()
+    private static void SyncRangeModeWithTimelineLoop()
     {
         var isLoopUsable = RenderTiming.IsTimelineLoopUsable();
         var turnedOn = isLoopUsable && !_wasTimelineLoopUsable;
         _wasTimelineLoopUsable = isLoopUsable;
-        if (!turnedOn || IsExporting)
+        if (IsExporting)
             return;
 
         var settings = RenderSettings.Current;
         if (ReferenceEquals(settings, RenderSettings.Defaults) || settings.TimeRange == RenderSettings.TimeRanges.Continuous)
             return;
 
-        settings.TimeRange = RenderSettings.TimeRanges.Loop;
+        if (turnedOn)
+        {
+            settings.TimeRange = RenderSettings.TimeRanges.Loop;
+        }
+        else if (!isLoopUsable && settings.TimeRange == RenderSettings.TimeRanges.Loop)
+        {
+            settings.TimeRange = RenderSettings.TimeRanges.Custom;
+        }
     }
 
     private static void HandleRenderShortCuts()

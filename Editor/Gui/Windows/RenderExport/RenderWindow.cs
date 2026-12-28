@@ -293,8 +293,7 @@ internal sealed class RenderWindow : Window
             return $"Continuous · {res.Width}×{res.Height} · {format} · {clock} · {settings.FrameRate:0} fps";
         }
 
-        var startSec = RenderTiming.ReferenceTimeToSeconds(settings.StartInBars, settings.TimeReference, settings.FrameRate);
-        var endSec = RenderTiming.ReferenceTimeToSeconds(settings.EndInBars, settings.TimeReference, settings.FrameRate);
+        var (startSec, endSec) = RenderTiming.GetTimeRangeInSeconds(settings);
         var duration = Math.Max(0, endSec - startSec);
         var durationStr = $"{duration / 60:0}:{duration % 60:00.0}s";
 
@@ -343,7 +342,6 @@ internal sealed class RenderWindow : Window
         FormInputs.SetIndentToParameters();
 
         // Range as a left-aligned section header (no label), divided from the timing parameters below.
-        RenderTiming.ApplyTimeRange(s);
         modified |= CustomComponents.SegmentedButton(ref s.TimeRange, IsRangeOptionDisabled, GetRangeOptionTooltip);
         FormInputs.AppendTooltip("""
                                  **What time span to render:**
@@ -352,7 +350,6 @@ internal sealed class RenderWindow : Window
                                  - **Soundtrack** — the main soundtrack's length
                                  - **Continuous** — keep recording until you press stop
                                  """);
-        RenderTiming.ApplyTimeRange(s);
 
         FormInputs.AddVerticalSpace(5);
         ImGui.Separator();
@@ -386,13 +383,19 @@ internal sealed class RenderWindow : Window
                                                                       RenderSettings.TimeReferences.Bars, s.TimeReference, s.FrameRate);
 
             // Start and End on separate rows (standard style)
-            var rangeChanged = FormInputs.AddFloat($"Start ({s.TimeReference})", ref s.StartInBars, 0, float.MaxValue, 0.1f, true, false,
+            var (start, end) = RenderTiming.GetTimeRange(s);
+            var rangeChanged = FormInputs.AddFloat($"Start ({s.TimeReference})", ref start, 0, float.MaxValue, 0.1f, true, false,
                                                    "Where the render begins, in the unit chosen under Scale.", startDefault);
-            rangeChanged |= FormInputs.AddFloat($"End ({s.TimeReference})", ref s.EndInBars, 0, float.MaxValue, 0.1f, true, false,
+            rangeChanged |= FormInputs.AddFloat($"End ({s.TimeReference})", ref end, 0, float.MaxValue, 0.1f, true, false,
                                                 "Where the render ends, in the unit chosen under Scale.", endDefault);
 
             if (rangeChanged)
+            {
+                // Editing a loop or soundtrack range turns the shown values into the custom range.
+                s.StartInBars = start;
+                s.EndInBars = end;
                 s.TimeRange = RenderSettings.TimeRanges.Custom;
+            }
 
             modified |= rangeChanged;
         }
@@ -625,8 +628,8 @@ internal sealed class RenderWindow : Window
         // Codec / container — each option also shows a rough size/time estimate (e.g. "VP9   ~95 MB, ~30 min").
         RenderProcess.TryGetRenderResolution(s, out var estRes);
         var estFrames = RenderTiming.ComputeFrameCount(s);
-        var estDuration = Math.Max(0, RenderTiming.ReferenceTimeToSeconds(s.EndInBars, s.TimeReference, s.FrameRate)
-                                      - RenderTiming.ReferenceTimeToSeconds(s.StartInBars, s.TimeReference, s.FrameRate));
+        var (rangeStart, rangeEnd) = RenderTiming.GetTimeRangeInSeconds(s);
+        var estDuration = Math.Max(0, rangeEnd - rangeStart);
         var estBitrate = (long)s.Bitrate;
         var estSamples = s.OverrideMotionBlurSamples;
 
@@ -671,8 +674,7 @@ internal sealed class RenderWindow : Window
                 s.Bitrate = (int)(bitrateMbps * 1_000_000f);
             }
 
-            var startSec = RenderTiming.ReferenceTimeToSeconds(s.StartInBars, s.TimeReference, s.FrameRate);
-            var endSec = RenderTiming.ReferenceTimeToSeconds(s.EndInBars, s.TimeReference, s.FrameRate);
+            var (startSec, endSec) = RenderTiming.GetTimeRangeInSeconds(s);
             var duration = Math.Max(0, endSec - startSec);
 
             RenderProcess.TryGetRenderResolution(s, out var resolution);
@@ -742,8 +744,8 @@ internal sealed class RenderWindow : Window
 
         RenderProcess.TryGetRenderResolution(s, out var estRes);
         var estFrames = RenderTiming.ComputeFrameCount(s);
-        var estDuration = Math.Max(0, RenderTiming.ReferenceTimeToSeconds(s.EndInBars, s.TimeReference, s.FrameRate)
-                                      - RenderTiming.ReferenceTimeToSeconds(s.StartInBars, s.TimeReference, s.FrameRate));
+        var (rangeStart, rangeEnd) = RenderTiming.GetTimeRangeInSeconds(s);
+        var estDuration = Math.Max(0, rangeEnd - rangeStart);
         DrawDiskSpaceWarning(directory, s.VideoCodec, estRes, estFrames, estDuration, s.Bitrate);
 
         modified |= FormInputs.AddCheckBox("Auto-increment version", ref s.AutoIncrementVersionNumber,
