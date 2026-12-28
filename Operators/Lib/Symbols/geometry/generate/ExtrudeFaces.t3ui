@@ -33,7 +33,6 @@
       "Description": "Size of the faces at the end of the extrusion: 0.5 shrinks them to half, 0 closes them to a point, and values above 1 widen them. Scales around the center of each face or group; use Inset for a border that is equally wide on all sides. Profile shapes the way there.",
       "Min": 0.0,
       "Max": 2.0,
-      "Scale": 0.0,
       "ClampMin": true
     },
     {
@@ -81,8 +80,7 @@
       },
       "Description": "Distance in scene units by which the border moves in towards the end of the extrusion. It is the same on all sides and for all faces, whatever their size, like the width of a bevel. Stops where the narrowest part closes. Negative values widen the faces. Scale is applied on top, and a rounded Profile makes a rounded bevel. Has no effect on groups without a border, such as a whole cube.",
       "Min": -0.5,
-      "Max": 0.5,
-      "Scale": 0.0
+      "Max": 0.5
     },
     {
       "InputId": "5a2f8e17-0b9d-4c64-83a1-d7e60f4b9c28"/*Selection*/,

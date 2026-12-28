@@ -78,7 +78,10 @@
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "Bevel width in world units. Narrowed locally where edges are short or faces are thin, see Method."
+      "Description": "Bevel width in world units. Narrowed locally where edges are short or faces are thin, see Method.",
+      "Min": -1.0,
+      "Max": 1.0,
+      "Scale": 0.001
     },
     {
       "InputId": "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73"/*Selection*/,
@@ -105,6 +108,13 @@
       "Position": {
         "X": 300.0,
         "Y": 0.0
+      }
+    },
+    {
+      "OutputId": "c7a8a9cf-59a2-48e9-9a2f-f99c67f73824"/*HasChanged*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 100.0
       }
     }
   ]

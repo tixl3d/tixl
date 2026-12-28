@@ -20,22 +20,22 @@
           "Interpolation": "Linear",
           "Steps": [
             {
-              "Id": "cdf31050-9f88-4cf3-a28b-850b5320c028",
+              "Id": "67bc150e-532f-4ab8-bd56-9a54560d312d",
               "NormalizedPosition": 0.0,
-              "Color": {
-                "R": 0.0,
-                "G": 0.0,
-                "B": 0.0,
-                "A": 1.0
-              }
-            },
-            {
-              "Id": "7b3a48f8-977d-47b3-b2dd-bf7410a2df86",
-              "NormalizedPosition": 1.0,
               "Color": {
                 "R": 1.0,
                 "G": 1.0,
                 "B": 1.0,
+                "A": 1.0
+              }
+            },
+            {
+              "Id": "191aa4d9-fe6b-4c43-a907-eae538e88194",
+              "NormalizedPosition": 1.0,
+              "Color": {
+                "R": 0.0,
+                "G": 0.0,
+                "B": 0.0,
                 "A": 1.0
               }
             }
