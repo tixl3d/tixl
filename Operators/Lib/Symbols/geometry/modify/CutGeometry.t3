@@ -1,0 +1,44 @@
+{
+  "FormatVersion": 3,
+  "Id": "52722a54-d640-46e9-97d2-aa783463fc72"/*CutGeometry*/,
+  "Inputs": [
+    {
+      "Id": "5b166663-dcfc-4058-bf24-f91540690ef9"/*SetCut*/,
+      "DefaultValue": "IsCut"
+    },
+    {
+      "Id": "7497b250-d8dd-49bd-878e-b9250fe687b1"/*FillCut*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "854154db-e5b3-46e3-b69a-c8e111721922"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "c4fa0f21-a832-4c35-8197-fc1a1170be4d"/*Center*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "d85f4bca-5931-4bf7-8423-48e103fd3415"/*SetCutEdges*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "efbce098-eb0d-4f29-9336-0484b5d7568a"/*Rotation*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "fde6f49f-cf6d-414f-b0a4-5016368b03a0"/*Flip*/,
+      "DefaultValue": false
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

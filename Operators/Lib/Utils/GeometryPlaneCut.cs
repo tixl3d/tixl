@@ -9,8 +9,8 @@ namespace Lib.Utils;
 
 /// <summary>
 /// Removes everything on one side of a plane. Polygons and curves that cross it are cut there, and their attributes are
-/// interpolated. The openings are not filled, and closed curves end up open. Reuse one per op and plane; it keeps its
-/// buffers.
+/// interpolated. The openings are not filled, see <see cref="GeometryCutFill"/>, and closed curves end up open. Reuse one
+/// per op and plane; it keeps its buffers.
 /// </summary>
 internal sealed class GeometryPlaneCut
 {
@@ -23,6 +23,22 @@ internal sealed class GeometryPlaneCut
 
         return (MathF.Sqrt(maxLengthSquared) + center.Length()) * 1e-6f;
     }
+
+    /// <summary>
+    /// Also cuts a face into pieces if one of its corners or edges touches the plane, e.g. a U whose inner edge lies on it.
+    /// Otherwise its arms stay one polygon, joined without a width, and the opening gets an outline that touches itself, which
+    /// can't be filled correctly.
+    /// </summary>
+    public bool SplitsTouchingFaces { get; init; }
+
+    /// <summary>Whether a point of the source was close enough to the plane to count as lying on it. Valid after <see cref="Apply"/>.</summary>
+    public bool IsSourcePointOnPlane(int sourcePoint) => _heights[sourcePoint] == 0;
+
+    /// <summary>
+    /// The source point of a point of the cut geometry, or -1 for a new one on the cut. Only valid while
+    /// <see cref="Apply"/> didn't return the source itself.
+    /// </summary>
+    public int GetSourcePoint(int point) => point < _keptPointCount ? _pointSources[point] : -1;
 
     /// <param name="normal">Points to the side that is kept. Must be normalized.</param>
     /// <param name="tolerance">Points this close to the plane count as lying on it and are kept.</param>
@@ -127,7 +143,7 @@ internal sealed class GeometryPlaneCut
         }
 
         _isChanged = true;
-        if (crossings <= 2)
+        if (crossings <= 2 && !(SplitsTouchingFaces && TouchesPlaneBetweenCrossings()))
         {
             AddClipped(primitive);
             return;
@@ -206,6 +222,19 @@ internal sealed class GeometryPlaneCut
     private bool TouchesFront(int corner)
     {
         return FindSign(corner, 1) > 0 || FindSign(corner, -1) > 0;
+    }
+
+    /** Only possible on concave faces: a corner touches the plane from one side, or a whole edge lies on it. */
+    private bool TouchesPlaneBetweenCrossings()
+    {
+        for (var corner = 0; corner < _corners.Count; corner++)
+        {
+            if (GetHeight(_corners[corner]) == 0
+                && (GetHeight(_corners[(corner + 1) % _corners.Count]) == 0 || FindSign(corner, 1) == FindSign(corner, -1)))
+                return true;
+        }
+
+        return false;
     }
 
     /** The side of the next corner in a direction that isn't on the plane itself. */

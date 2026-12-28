@@ -1,0 +1,80 @@
+{
+  "FormatVersion": 3,
+  "Id": "52722a54-d640-46e9-97d2-aa783463fc72"/*CutGeometry*/,
+  "Description": "Cuts a geometry with a plane, removes one side and closes the opening.\n\nThe plane can be moved and rotated with a gizmo. The opening is filled with flat faces that share their points with the surface, so a closed solid stays closed and can be beveled, extruded or cut again. The new faces take color and material from the surface next to them, and colors and UVs of cut faces continue up to the cut. Several openings and holes are handled, each part on its own. Curves are cut too, but stay open.\n\nAKA: slice, clip, bisect, knife, trim, split, section, plane cut\n\nTips\n- Use [SetGeometryColor] or [SetGeometryMaterial] with Selection at IsCut to give the inside another look.\n- Two of these operators, one with Flip, produce both halves.\n- Warnings about openings that can't be filled mean that the surface has gaps. [MergeVertices] often helps with imported files.\n\nSee also: [MirrorGeometry], [SliceGeometryToCurves], [VoronoiFracture]",
+  "InputUis": [
+    {
+      "InputId": "5b166663-dcfc-4058-bf24-f91540690ef9"/*SetCut*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the new faces on the cut with 1. Use it in the Selection of a later operator, e.g. to color the inside. Set it to Selection to select them. Leave empty to mark nothing. Marks from earlier cuts stay.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "7497b250-d8dd-49bd-878e-b9250fe687b1"/*FillCut*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Closes the openings with flat polygons, so a solid stays closed. Holes, such as the inside of a pipe, stay open. Only complete outlines are filled; surfaces that were open before stay open."
+    },
+    {
+      "InputId": "854154db-e5b3-46e3-b69a-c8e111721922"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "c4fa0f21-a832-4c35-8197-fc1a1170be4d"/*Center*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "A position on the cutting plane. Can be moved with the gizmo."
+    },
+    {
+      "InputId": "d85f4bca-5931-4bf7-8423-48e103fd3415"/*SetCutEdges*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Name of the edge attribute that marks the edges along the cut with 1, e.g. IsCutEdge for the Selection of [BevelGeometry], to round only these. Also works without FillCut. Leave empty to mark nothing, which is faster for large geometry.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "efbce098-eb0d-4f29-9336-0484b5d7568a"/*Rotation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Rotates the plane around Center, in degrees around X, Y and Z. Without rotation the plane faces along the X axis; Z at 90 makes it horizontal. The same values describe the MirrorX plane of [MirrorGeometry].",
+      "AddPadding": "True",
+      "Min": -180.0,
+      "Max": 180.0,
+      "Format": "{0:0.0}°"
+    },
+    {
+      "InputId": "fde6f49f-cf6d-414f-b0a4-5016368b03a0"/*Flip*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Keeps the other side. Without rotation, off keeps the right half (positive X) and on the left one. Two operators that differ only in this setting split a geometry into matching halves."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "eea15e49-29a7-4bf1-8c3c-fa229abbfaf4"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}
