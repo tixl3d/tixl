@@ -45,6 +45,8 @@ Animating **Width** is cheap on simple shapes — the geometry rebuilds in real 
 
 ## Transforming and inspecting
 
+- [MirrorGeometry] makes geometry symmetrical: model one half with its open side on the mirror plane, and the other half follows and grows together with it. Open curves that end on the plane are joined, so half an outline is enough for [ExtrudeCurves].
+- [FlipGeometryNormals] turns faces around, e.g. for imported models that show up inside out.
 - [TransformGeometry] scales, rotates and translates geometry while it is still in CPU form. Use it before a bevel: beveling happens after the transform and adapts to stretched shapes.
 - [CenterGeometry] moves geometry so a pivot inside its bounding box lands on the origin. Pivot `(0,-0.5,0)` puts the bottom on the ground plane — useful for imported files that aren't centered.
 - [TriangulateGeometry] converts all faces into triangles, by default with a constrained Delaunay triangulation that keeps concave faces intact (Mode: Delaunay), or with a cheaper fan that folds over them (Mode: Fan). Rendering does this automatically, so you only need it when a later operation expects triangles.

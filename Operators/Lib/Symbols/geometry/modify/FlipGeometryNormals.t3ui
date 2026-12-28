@@ -1,0 +1,34 @@
+{
+  "FormatVersion": 3,
+  "Id": "3b8f07d4-e65a-4c19-a2d8-7c40e9b1f536"/*FlipGeometryNormals*/,
+  "Description": "Turns the faces of a geometry around, so their back becomes the front.\n\nReverses the winding order of the faces and inverts their normals. Use it for imported models that show up inside out, or to look at a closed shape from the inside, e.g. a room or a sky. Later operators follow the new direction: [ExtrudeFaces] then extrudes inwards.\n\nAKA: invert normals, reverse faces, inside out, winding\n\nTips\n- [TransformGeometry] and [MirrorGeometry] already keep the faces pointing outwards when they mirror.\n\nSee also: [FlipNormals] for meshes",
+  "InputUis": [
+    {
+      "InputId": "50c7d8e1-2a94-4f6b-b13e-86f0d5a9c274"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "bd19f63a-7e05-48c2-94d7-1a6c3e80f5b9"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Name of a float selection; faces are flipped from a weight of 0.5 on. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeometry], and otherwise flips everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "e2649a1c-58d3-4b07-9f8e-b5a307c2d641"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

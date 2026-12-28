@@ -1,0 +1,56 @@
+{
+  "FormatVersion": 3,
+  "Id": "a7c3e518-4f0b-4d92-8b66-3e1d95f7c02a"/*MirrorGeometry*/,
+  "Inputs": [
+    {
+      "Id": "0d5b73e9-86a1-4c2e-b7f4-e8306d91fa5c"/*MirrorX*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "2f94c8a6-b37e-4105-8dc9-51f7e0a6b34d"/*MirrorY*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "47e2d0b5-9f6c-4b83-a01e-c6d85f39e7b2"/*MirrorZ*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "6ab91f3d-05c7-4e68-92bd-f4e7a183c50e"/*Center*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "83d6e4f2-7a1b-4950-bc38-0f5c9e2db761"/*Rotation*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "9c08a75e-d4f3-4162-8e9b-7b21c6f0e5d8"/*KeepOriginal*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "b2f75d16-3e8a-4c09-a5d1-68e94b0c7f23"/*Merge*/,
+      "DefaultValue": true
+    },
+    {
+      "Id": "c81f6a04-e25d-47b9-a3f0-9b7e2c64d185"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "d96e0c4b-a182-4f57-b30c-25a8f7d1e694"/*MergeDistance*/,
+      "DefaultValue": 0.001
+    },
+    {
+      "Id": "f13b8e60-5cd9-42a7-86f2-a90d4e7b1c35"/*SetMirrored*/,
+      "DefaultValue": "IsMirrored"
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

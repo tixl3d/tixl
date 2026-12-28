@@ -530,6 +530,31 @@ Materials, red on top. Then change the color of the blue one, set the second Mat
 - After [CombineGeometry] with a [CubeGeometry], the cube uses the default material and the letters keep theirs.
 - Without a [SetGeometryMaterial], [GeometryToScene] suggests adding one.
 
+## Step: Mirror a geometry
+
+**Action:**
+Connect [CubeGeometry] -> [TransformGeometry] (Translation X 0.5) -> [ExtrudeFaces] -> [MirrorGeometry] -> [GeometryToMesh] ->
+[DrawMesh]. Turn on MirrorY and MirrorZ, then only MirrorX again, and turn KeepOriginal off and on. Select [MirrorGeometry] and drag
+its gizmo. Then add [SetGeometryColor] (Selection `IsMirrored`) behind it. Set the Scale of [TransformGeometry] to -1, 1, 1 and finally
+put a [FlipGeometryNormals] in front of [GeometryToMesh].
+
+**Expected:**
+- Both sides are symmetrical and lit from outside. While the plane touches the cube, the Stats show Boundary edges 0.
+- Moving the plane away separates the halves; moving it into the cube lets them overlap.
+- Only the mirrored side is colored.
+- With the negative scale, no faces are missing or inside out.
+- [FlipGeometryNormals] turns everything inside out. With a [SelectGeometry] before it, only the selected faces.
+
+## Step: Mirror half an outline
+
+**Action:**
+Create an open curve that starts and ends at X 0 and bulges to the right, and connect it to [MirrorGeometry] -> [ExtrudeCurves] ->
+[GeometryToMesh] -> [DrawMesh].
+
+**Expected:**
+- The result of [MirrorGeometry] is one closed curve without a kink where the handles were horizontal at X 0.
+- It extrudes to a solid shape. With Merge off, there are two open curves.
+
 ## Step: Combine geometries with different attributes
 
 **Action:**
