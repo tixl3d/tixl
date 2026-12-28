@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
 
       - name: Build Library
-        uses: ./.github/actions/build-audio-dll
+        uses: $/.github/actions/build-audio-dll
 
       - name: Upload Library
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

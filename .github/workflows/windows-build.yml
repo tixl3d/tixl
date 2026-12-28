@@ -54,7 +54,7 @@ jobs:
           restore-keys: nuget-windows-
 
       - name: Build Native Audio Library
-        uses: ./.github/actions/build-audio-dll
+        uses: $/.github/actions/build-audio-dll
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
 
       - name: Build
-        uses: ./.github/actions/build
+        uses: $/.github/actions/build
 
       - name: Check Licences
         run: python Installer/check-licences.py
