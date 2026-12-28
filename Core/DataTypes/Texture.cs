@@ -31,6 +31,9 @@ public sealed class Texture2D(T3.Graphics.Compat.Texture2D texture) : Texture<T3
     public override string Name { get => TextureObject.DebugName ?? string.Empty; set => TextureObject.DebugName = value; }
     public readonly Texture2DDescription Description = texture.Description;
 
+    /// <summary>False if there was no GPU memory left for it: safe to use, but empty until it is recreated.</summary>
+    public bool IsAllocated => TextureObject.GpuTexture is { IsAllocated: true };
+
     /// <summary>
     /// Set by the operator that renders the cube map and read by the ones sampling it. A cube map derived
     /// from another one does not inherit it.

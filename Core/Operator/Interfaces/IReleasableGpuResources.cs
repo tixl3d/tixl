@@ -27,6 +27,12 @@ public interface IReleasableGpuResources
 /// </summary>
 public static class ReleasableGpuResources
 {
+    /// <summary>
+    /// The share of the GPU memory budget TiXL may fill. Operators that cache content trim their cache above it.
+    /// The editor sets it from the user's settings.
+    /// </summary>
+    public static float MemoryLimitFraction { get; set; } = 0.9f;
+
     public static void Register(IReleasableGpuResources owner)
     {
         lock (_owners)

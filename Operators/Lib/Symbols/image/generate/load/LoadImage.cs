@@ -1,7 +1,10 @@
+using Lib.Utils;
+using T3.Core.Operator.Interfaces;
+
 namespace Lib.image.generate.load;
 
 [Guid("0b3436db-e283-436e-ba85-2f3a1de76a9d")]
-internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, IStatusProvider
+internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, IStatusProvider, IReleasableGpuResources
 {
     [Output(Guid = "E0C4FEDD-5C2F-46C8-B67D-5667435FB037")]
     public readonly Slot<Texture2D> Texture = new();
@@ -10,85 +13,226 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
     {
         _textureResource = ResourceManager.CreateTextureResource(Path);
         _textureResource.AddDependentSlots(Texture);
-        
+        _allocationRetry = new GpuAllocationRetry(Texture);
+        ReleasableGpuResources.Register(this);
+
         Texture.UpdateAction = Update;
     }
 
     private void Update(EvaluationContext context)
     {
-        var useCache = CacheResources.GetValue(context);
-        if (!useCache)
+        if (CacheResources.GetValue(context))
         {
-            DisposeCache();            
-            
-            Texture.Value = _textureResource.GetValue(context);
-            Texture.DirtyFlag.Clear();
-
-            if (Texture.Value == null)
-            {
-                _lastErrorMessage = "Failed to load texture: " + Path.Value;
-            
-                if(!string.IsNullOrEmpty(Path.Value))
-                    Log.Warning(_lastErrorMessage, this);
-            
-                return;
-            }
-
-            var currentSrv = SrvManager.GetSrvForTexture(Texture.Value);
-            if (currentSrv == null || currentSrv.IsDisposed)
-                return;
-        
-            try
-            {
-                ResourceManager.Device.ImmediateContext.GenerateMips(currentSrv);
-            }
-            catch (Exception exception)
-            {
-                Log.Error($"Failed to generate mipmaps for texture {Path.Value}:" + exception);
-            }
+            UpdateCached(context);
         }
         else
         {
-            var filePath = Path.GetValue(context);
-            if (_resourcesCache.TryGetValue(filePath, out var resource))
+            UpdateUncached(context);
+        }
+    }
+
+    private void UpdateUncached(EvaluationContext context)
+    {
+        DisposeCache();
+
+        var texture = _textureResource.GetValue(context);
+        if (texture is { IsAllocated: false } && _allocationRetry.TryBeginAttempt(GpuTextureMemory.GetRequiredBytes(texture)))
+        {
+            _textureResource.MarkFileAsChanged();
+            texture = _textureResource.GetValue(context);
+        }
+
+        Texture.Value = texture;
+        Texture.DirtyFlag.Clear();
+
+        if (texture == null)
+        {
+            _allocationRetry.Reset();
+            _lastErrorMessage = "Failed to load texture: " + Path.Value;
+
+            if (!string.IsNullOrEmpty(Path.Value))
+                Log.Warning(_lastErrorMessage, this);
+
+            return;
+        }
+
+        if (!texture.IsAllocated)
+        {
+            ReportOutOfMemory(Path.Value);
+            return;
+        }
+
+        _allocationRetry.Reset();
+        _lastErrorMessage = string.Empty;
+        GenerateMips(texture, Path.Value);
+    }
+
+    private void UpdateCached(EvaluationContext context)
+    {
+        var filePath = Path.GetValue(context);
+        if (string.IsNullOrEmpty(filePath))
+        {
+            _allocationRetry.Reset();
+            Texture.Value = null;
+            _lastErrorMessage = "Failed to load texture: no path";
+            return;
+        }
+
+        if (_cache.TryGetValue(filePath, out var cached))
+        {
+            // Reloads here if the file has changed on disk.
+            var cachedTexture = cached.Resource.Value;
+            if (cachedTexture is { IsAllocated: true })
             {
-                Texture.Value = resource.Value;
+                cached.Texture = cachedTexture;
+                Show(cached);
                 return;
             }
 
-            var newResource = ResourceManager.CreateTextureResource(filePath, this);
-            if (newResource.Value != null)
-            {
-                _resourcesCache[filePath] = newResource;
-                
-                var currentSrv = SrvManager.GetSrvForTexture(newResource.Value);
-                if (currentSrv == null || currentSrv.IsDisposed)
-                    return;
-        
-                try
-                {
-                    ResourceManager.Device.ImmediateContext.GenerateMips(currentSrv);
-                }
-                catch (Exception exception)
-                {
-                    Log.Error($"Failed to generate mipmaps for texture {Path.Value}:" + exception);
-                }
-            }
+            _cache.Remove(filePath);
+            cached.Resource.Dispose();
         }
-        
+
+        var isWaitingForMemory = _allocationRetry.IsPending && filePath == _failedPath;
+        if (isWaitingForMemory && !_allocationRetry.TryBeginAttempt(_failedBytes))
+            return;
+
+        var bytesOverLimit = GpuTextureMemory.GetBytesOverLimit();
+        if (bytesOverLimit > 0)
+            ReleaseLeastRecentlyUsed(bytesOverLimit);
+
+        var resource = ResourceManager.CreateTextureResource(filePath, this);
+        var texture = resource.Value;
+        if (texture is { IsAllocated: true })
+        {
+            var added = new CachedImage(resource) { Texture = texture };
+            _cache[filePath] = added;
+            GenerateMips(texture, filePath);
+            Show(added);
+            return;
+        }
+
+        if (texture == null)
+        {
+            _allocationRetry.Reset();
+            _lastErrorMessage = "Failed to load texture: " + filePath;
+        }
+        else
+        {
+            _failedPath = filePath;
+            _failedBytes = GpuTextureMemory.GetRequiredBytes(texture);
+            ReportOutOfMemory(filePath);
+
+            // Freed only after the frames in flight, so the image has to wait for the retry.
+            ReleaseLeastRecentlyUsed(_failedBytes);
+        }
+
+        resource.Dispose();
+    }
+
+    private void Show(CachedImage image)
+    {
+        _allocationRetry.Reset();
         _lastErrorMessage = string.Empty;
+        image.LastUse = ++_useCounter;
+        Texture.Value = image.Texture;
+    }
+
+    private void ReportOutOfMemory(string filePath)
+    {
+        _lastErrorMessage = "Not enough GPU memory to load " + filePath;
+        _allocationRetry.ReportFailure();
+    }
+
+    private void GenerateMips(Texture2D texture, string filePath)
+    {
+        var srv = SrvManager.GetSrvForTexture(texture);
+        if (srv == null || srv.IsDisposed)
+            return;
+
+        try
+        {
+            ResourceManager.Device.ImmediateContext.GenerateMips(srv);
+        }
+        catch (Exception exception)
+        {
+            Log.Error($"Failed to generate mipmaps for texture {filePath}:" + exception);
+        }
+    }
+
+    /// <summary>Keeps the image that is currently shown. Returns false if there was nothing else.</summary>
+    private bool ReleaseLeastRecentlyUsed(long bytesWanted)
+    {
+        var releasedBytes = 0L;
+        while (releasedBytes < bytesWanted)
+        {
+            string oldestPath = null;
+            CachedImage oldest = null;
+            foreach (var (path, image) in _cache)
+            {
+                if (image.Texture == Texture.Value || (oldest != null && image.LastUse >= oldest.LastUse))
+                    continue;
+
+                oldestPath = path;
+                oldest = image;
+            }
+
+            if (oldest == null)
+                break;
+
+            releasedBytes += GpuTextureMemory.GetAllocatedBytes(oldest.Texture);
+            _cache.Remove(oldestPath);
+            oldest.Resource.Dispose();
+        }
+
+        return releasedBytes > 0;
+    }
+
+    /// <summary>The shown image isn't counted: reloading it from disk would stall the frame that needs it again.</summary>
+    public long ReleasableBytes
+    {
+        get
+        {
+            var bytes = 0L;
+            foreach (var image in _cache.Values)
+            {
+                if (image.Texture != Texture.Value)
+                    bytes += GpuTextureMemory.GetAllocatedBytes(image.Texture);
+            }
+
+            return bytes;
+        }
+    }
+
+    public bool TryReleaseGpuResources() => ReleaseLeastRecentlyUsed(long.MaxValue);
+
+    protected override void Dispose(bool isDisposing)
+    {
+        if (!isDisposing)
+            return;
+
+        ReleasableGpuResources.Unregister(this);
+        DisposeCache();
     }
 
     private void DisposeCache()
     {
-        if (_resourcesCache.Count == 0)
+        if (_cache.Count == 0)
             return;
 
-        foreach (var r in _resourcesCache.Values)
+        foreach (var image in _cache.Values)
         {
-            r.Dispose();
+            image.Resource.Dispose();
         }
-        _resourcesCache.Clear();
+
+        _cache.Clear();
+    }
+
+    private sealed class CachedImage(Resource<Texture2D> resource)
+    {
+        public readonly Resource<Texture2D> Resource = resource;
+        public Texture2D Texture;
+        public long LastUse;
     }
 
     [Input(Guid = "76CC3811-4AE0-48B2-A119-890DB5A4EEB2")]
@@ -99,7 +243,12 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
     public readonly InputSlot<bool> CacheResources = new();
     
     
-    private readonly Dictionary<string,  Resource<Texture2D> > _resourcesCache = new();
+    private readonly Dictionary<string, CachedImage> _cache = new();
+    private long _useCounter;
+
+    private readonly GpuAllocationRetry _allocationRetry;
+    private string _failedPath;
+    private long _failedBytes;
     
     public InputSlot<string> SourcePathSlot => Path;
 

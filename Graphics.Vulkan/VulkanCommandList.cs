@@ -680,6 +680,10 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
         if (source is not VulkanTexture from || destination is not VulkanTexture to)
             return;
 
+        // Either side never got its memory; creation reported it.
+        if (!from.IsAllocated || !to.IsAllocated)
+            return;
+
         EndRenderingIfActive();
 
         // A staging destination is a buffer, which is how a readback actually reaches the CPU.
@@ -720,10 +724,6 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
             backend.Api.vkCmdCopyBufferToImage(_commandBuffer, from.StagingBuffer, to.Image, VkImageLayout.TransferDstOptimal, 1, &region);
             return;
         }
-
-        // Either side never got its memory; creation reported it.
-        if (from.Image.IsNull || to.Image.IsNull)
-            return;
 
         Transition(from, VkImageLayout.TransferSrcOptimal,
                    VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferRead);

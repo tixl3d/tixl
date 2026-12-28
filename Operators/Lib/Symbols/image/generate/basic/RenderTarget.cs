@@ -1,3 +1,4 @@
+using Lib.Utils;
 using T3.Graphics.Compat;
 using T3.Core.Rendering;
 using T3.Core.Operator.Interfaces;
@@ -19,10 +20,13 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
         /** The resolved texture with MSAA, the rendered one without. */
         public Texture2D Texture => _resolved ?? _multiSampled;
 
-        public long SizeInBytes => RenderTarget.SizeInBytes(_multiSampled) + RenderTarget.SizeInBytes(_resolved);
+        public long SizeInBytes => GpuTextureMemory.GetAllocatedBytes(_multiSampled) + GpuTextureMemory.GetAllocatedBytes(_resolved);
+
+        /** What the textures would need that found no GPU memory. */
+        public long MissingBytes => GetMissingBytes(_multiSampled) + GetMissingBytes(_resolved);
 
         /** Returns true if the textures were recreated. */
-        public bool Update(Device device, Int2 size, int sampleCount, int mipLevels, bool required, Instance owner)
+        public bool Update(Device device, Int2 size, int sampleCount, int mipLevels, bool required, bool retryFailed, Instance owner)
         {
             if (!required)
             {
@@ -33,7 +37,8 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
             var isUpToDate = _multiSampled != null
                              && _multiSampled.Description.Width == size.Width
                              && _multiSampled.Description.Height == size.Height
-                             && _multiSampled.Description.SampleDescription.Count == sampleCount;
+                             && _multiSampled.Description.SampleDescription.Count == sampleCount
+                             && !(retryFailed && MissingBytes > 0);
             if (isUpToDate)
                 return false;
 
@@ -127,6 +132,7 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
         BaseColorBuffer.UpdateAction += Update;
         MaterialBuffer.UpdateAction += Update;
         SetupResolveShaderResources();
+        _allocationRetry = new GpuAllocationRetry(ColorBuffer, DepthBuffer, NormalBuffer, VelocityBuffer, BaseColorBuffer, MaterialBuffer);
         ReleasableGpuResources.Register(this);
 
         lock (_lock)
@@ -423,8 +429,10 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
         var mipLevels = generateMips ? (int)MathUtils.Log2(w) + 1 : 1;
         var multiSampleTexture2dMipLevels = DownSamplingRequired ? 1 : mipLevels;
         var wasChanged = false;
+        var retryFailed = _allocationRetry.IsPending && _allocationRetry.TryBeginAttempt(MissingBytes);
 
         var colorFormatChanged = _multiSampledColorBuffer == null
+                                  || (retryFailed && GetMissingBytes(_multiSampledColorBuffer) + GetMissingBytes(_resolvedColorBuffer) > 0)
                                   || _multiSampledColorBuffer.Description.Format != colorFormat
                                   || _multiSampledColorBuffer.Description.MipLevels != multiSampleTexture2dMipLevels
                                   || _multiSampledColorBuffer.Description.Width != size.Width
@@ -523,17 +531,18 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
             _wasClearedOnce = false;
         }
 
-        wasChanged |= _normalTarget.Update(device, size, _sampleCount, mipLevels, withNormalBuffer || withVelocityBuffer || withMaterialBuffer,
+        wasChanged |= _normalTarget.Update(device, size, _sampleCount, mipLevels, withNormalBuffer || withVelocityBuffer || withMaterialBuffer, retryFailed,
                                            this);
-        wasChanged |= _velocityTarget.Update(device, size, _sampleCount, mipLevels, withVelocityBuffer || withMaterialBuffer, this);
-        wasChanged |= _baseColorTarget.Update(device, size, _sampleCount, mipLevels, withMaterialBuffer, this);
-        wasChanged |= _materialTarget.Update(device, size, _sampleCount, mipLevels, withMaterialBuffer, this);
+        wasChanged |= _velocityTarget.Update(device, size, _sampleCount, mipLevels, withVelocityBuffer || withMaterialBuffer, retryFailed, this);
+        wasChanged |= _baseColorTarget.Update(device, size, _sampleCount, mipLevels, withMaterialBuffer, retryFailed, this);
+        wasChanged |= _materialTarget.Update(device, size, _sampleCount, mipLevels, withMaterialBuffer, retryFailed, this);
 
         // Depth buffer handling
         var depthRequired = depthFormat != Format.Unknown;
         var depthInitialized = _multiSampledDepthBuffer != null;
 
         var depthFormatChanged = (_multiSampledDepthBuffer == null)
+                                  || (retryFailed && GetMissingBytes(_multiSampledDepthBuffer) + GetMissingBytes(_resolvedDepthBuffer) > 0)
                                   || _multiSampledDepthBuffer.Description.Width != size.Width
                                   || _multiSampledDepthBuffer.Description.Height != size.Height
                                   || _multiSampledDepthBuffer.Description.SampleDescription.Count != _sampleCount
@@ -626,12 +635,21 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
             }
         }
 
+        if (MissingBytes > 0)
+        {
+            _allocationRetry.ReportFailure();
+        }
+        else
+        {
+            _allocationRetry.Reset();
+        }
+
         return wasChanged;
     }
 
 
-    public long ReleasableBytes => SizeInBytes(_multiSampledColorBuffer) + SizeInBytes(_resolvedColorBuffer)
-                                   + SizeInBytes(_multiSampledDepthBuffer) + SizeInBytes(_resolvedDepthBuffer)
+    public long ReleasableBytes => GpuTextureMemory.GetAllocatedBytes(_multiSampledColorBuffer) + GpuTextureMemory.GetAllocatedBytes(_resolvedColorBuffer)
+                                   + GpuTextureMemory.GetAllocatedBytes(_multiSampledDepthBuffer) + GpuTextureMemory.GetAllocatedBytes(_resolvedDepthBuffer)
                                    + _normalTarget.SizeInBytes + _velocityTarget.SizeInBytes
                                    + _baseColorTarget.SizeInBytes + _materialTarget.SizeInBytes;
 
@@ -641,6 +659,7 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
             return false;
 
         DisposeTextures();
+        _allocationRetry.Reset();
         _wasClearedOnce = false;
 
         // The textures are gone; consumers pulling before the next update must not get them.
@@ -659,18 +678,14 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
         return true;
     }
 
-    private static long SizeInBytes(Texture2D texture)
+    private long MissingBytes => GetMissingBytes(_multiSampledColorBuffer) + GetMissingBytes(_resolvedColorBuffer)
+                                 + GetMissingBytes(_multiSampledDepthBuffer) + GetMissingBytes(_resolvedDepthBuffer)
+                                 + _normalTarget.MissingBytes + _velocityTarget.MissingBytes
+                                 + _baseColorTarget.MissingBytes + _materialTarget.MissingBytes;
+
+    private static long GetMissingBytes(Texture2D texture)
     {
-        if (texture == null)
-            return 0;
-
-        var description = texture.Description;
-        var bytes = (long)description.Width * description.Height
-                    * Math.Max(1, FormatSizes.BytesPerPixel(description.Format))
-                    * Math.Max(1, description.SampleDescription.Count);
-
-        // A full mip chain adds a third.
-        return description.MipLevels > 1 ? bytes * 4 / 3 : bytes;
+        return texture is { IsAllocated: false } ? GpuTextureMemory.GetRequiredBytes(texture) : 0;
     }
 
     protected override void Dispose(bool isDisposing)
@@ -737,6 +752,7 @@ internal sealed class RenderTarget : Instance<RenderTarget>, IRenderStatsProvide
  
     private bool _wasClearedOnce;
     private bool _isRebuildable;
+    private readonly GpuAllocationRetry _allocationRetry;
     private Int2 _lastWrittenResolution;
     private int _lastResolutionWriteFrame = -1;
 
