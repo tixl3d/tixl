@@ -230,8 +230,7 @@ public sealed partial class Symbol : IDisposable, IResource
             if (pending == null)
                 return;
 
-            // Create missing children last. Creation can rebuild siblings too,
-            // and the rebuild already includes the new wire.
+            // Create missing children last: the rebuild can add this wire to siblings too.
             foreach (var instance in pending)
                 instance.EnsureConnectionEndpoints(connection);
         }
