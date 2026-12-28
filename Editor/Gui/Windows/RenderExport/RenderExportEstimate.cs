@@ -49,7 +49,7 @@ internal static class RenderExportEstimate
 
         var samples = motionBlurSamples > 0 ? motionBlurSamples : 1;
 
-        var renderPerFrame = SmoothedRenderPerFrame();
+        var renderPerFrame = SteadyRenderPerFrame();
 
         var megapixels = (double)resolution.Width * resolution.Height / 1e6;
         var encodePerFrame = megapixels / EncodeMegapixelsPerSec(codec);
@@ -57,27 +57,44 @@ internal static class RenderExportEstimate
         return frameCount * (renderPerFrame * samples + encodePerFrame);
     }
 
-    // The editor's recent wall-clock frame time captures the graph's render cost, but it jitters every frame —
-    // shown raw it makes the estimate flicker (34→35→33 s). Low-pass it, updated at most once per UI frame so the
-    // many per-item calls in one dropdown draw all see the same value. Guard against a stale/zero or absurd reading
-    // (e.g. right after a stall) with a 60 fps fallback.
-    private static double SmoothedRenderPerFrame()
+    /** Averaged editor frame time as a proxy for the graph's render cost, held steady so the displayed estimates don't flicker. */
+    private static double SteadyRenderPerFrame()
     {
+        // Many items query this within one dropdown draw and must all see the same value.
         var frame = ImGui.GetFrameCount();
-        if (frame != _smoothedFrame)
+        if (frame == _lastUpdateFrame)
+            return _steadyRenderPerFrame;
+
+        _lastUpdateFrame = frame;
+        var raw = Playback.LastFrameDuration is > 0 and < 10 ? Playback.LastFrameDuration : 1.0 / 60;
+        if (_averageRenderPerFrame <= 0)
         {
-            _smoothedFrame = frame;
-            var raw = Playback.LastFrameDuration is > 0 and < 10 ? Playback.LastFrameDuration : 1.0 / 60;
-            _smoothedRenderPerFrame = _smoothedRenderPerFrame > 0
-                                          ? _smoothedRenderPerFrame * 0.9 + raw * 0.1
-                                          : raw;
+            _averageRenderPerFrame = raw;
+            _steadyRenderPerFrame = raw;
+            return _steadyRenderPerFrame;
         }
 
-        return _smoothedRenderPerFrame;
+        var stallLimited = Math.Min(raw, _averageRenderPerFrame * MaxFrameTimeOverAverage);
+        _averageRenderPerFrame += (stallLimited - _averageRenderPerFrame) * FrameAverageWeight;
+
+        // Smoothing alone still flips the rounded seconds when an estimate sits near a rounding boundary.
+        if (Math.Abs(_averageRenderPerFrame - _steadyRenderPerFrame) > _steadyRenderPerFrame * SteadyTolerance)
+            _steadyRenderPerFrame = _averageRenderPerFrame;
+
+        return _steadyRenderPerFrame;
     }
 
-    private static int _smoothedFrame = -1;
-    private static double _smoothedRenderPerFrame;
+    private const double FrameAverageWeight = 0.02;
+
+    /** Keeps a single stall from moving the average beyond SteadyTolerance */
+    private const double MaxFrameTimeOverAverage = 4;
+
+    /** Relative change of the average frame time before the estimates follow */
+    private const double SteadyTolerance = 0.15;
+
+    private static int _lastUpdateFrame = -1;
+    private static double _averageRenderPerFrame;
+    private static double _steadyRenderPerFrame;
 
     // Rough encode throughput (megapixels/sec) on a typical desktop; H.264/HEVC assume the hardware path.
     private static double EncodeMegapixelsPerSec(VideoExportCodec codec) => codec switch
