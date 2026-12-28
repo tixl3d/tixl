@@ -1,0 +1,20 @@
+{
+  "FormatVersion": 3,
+  "Id": "e07c3b91-58fa-4d26-b4e9-16a2d8f5073c"/*GeometryToScene*/,
+  "Inputs": [
+    {
+      "Id": "2e96fd08-7c41-4b5a-8d30-f1b7a5e6c284"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "9ab4c713-06e8-4f2d-b95c-3d71e8f0a642"/*Materials*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "d51a82f6-3b9e-4c07-a864-9f20c6d7e1b5"/*FillCurves*/,
+      "DefaultValue": true
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

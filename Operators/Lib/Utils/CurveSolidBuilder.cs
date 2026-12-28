@@ -53,6 +53,17 @@ internal sealed class CurveSolidBuilder
         Finish(target, curves, insetAttribute: insetAttribute);
     }
 
+    public static bool HasClosedCurves(Geometry geometry)
+    {
+        for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
+        {
+            if (geometry.PrimitiveKind[primitive] == PrimitiveKinds.Curve && geometry.PrimitiveClosed[primitive])
+                return true;
+        }
+
+        return false;
+    }
+
     private static bool HasPolygons(Geometry geometry, int primitiveStart, int primitiveEnd)
     {
         for (var primitive = primitiveStart; primitive < Math.Min(primitiveEnd, geometry.PrimitiveCount); primitive++)
@@ -277,8 +288,8 @@ internal sealed class CurveSolidBuilder
 
     /// <summary>
     /// Point and primitive attributes of the curves are carried over: each output point blends the two curve points of
-    /// the segment its nearest flattened sample lies on, wall faces and polygon caps copy their curve's primitive
-    /// attributes, triangulated caps get zero. Handles, normals and the marks are written by the builder itself.
+    /// the segment its nearest flattened sample lies on, faces copy the primitive attributes of their
+    /// curve, and caps between several curves those of the largest one. Handles, normals and the marks are written by the builder itself.
     /// </summary>
     private void CarryAttributes(Geometry source, Geometry target, string sideAttribute, string insetAttribute, string capAttribute)
     {
@@ -462,18 +473,52 @@ internal sealed class CurveSolidBuilder
 
         _interiorCapPoints.Clear();
 
+        CollectCurveSizes();
         for (var face = faceStart; face < _faceOffsets.Count - 1; face++)
         {
             // Polygon caps start with a corner of their outline
-            if (_isSide[face] <= 0 && !UsePolygonCaps)
+            var isTriangulatedCap = _isSide[face] <= 0 && !UsePolygonCaps;
+            _primitiveSources.Add(isTriangulatedCap ? FindLargestCurve(face) : FindNearestCurve(_faceOffsets[face]));
+        }
+    }
+
+    private int FindNearestCurve(int corner)
+    {
+        var position = _positions[_corners[corner]];
+        var segment = FindNearestSegment(new Vector2(position.X, position.Y), out _, out _);
+        return segment >= 0 ? _samples[segment].Primitive : -1;
+    }
+
+    /** The triangles of a cap touch its outline and its holes. The outline is the largest, so it decides for all of them. */
+    private int FindLargestCurve(int face)
+    {
+        var largest = -1;
+        for (var corner = _faceOffsets[face]; corner < _faceOffsets[face + 1]; corner++)
+        {
+            var curve = FindNearestCurve(corner);
+            if (curve >= 0 && (largest < 0 || _curveSizes[curve] > _curveSizes[largest]))
+                largest = curve;
+        }
+
+        return largest;
+    }
+
+    /** The bounds of each sampled curve, as the length of their diagonal. */
+    private void CollectCurveSizes()
+    {
+        _curveSizes.Clear();
+        for (var start = 0; start < _samples.Count;)
+        {
+            var primitive = _samples[start].Primitive;
+            var min = _samples[start].Position;
+            var max = min;
+            for (; start < _samples.Count && _samples[start].Primitive == primitive; start++)
             {
-                _primitiveSources.Add(-1);
-                continue;
+                min = Vector2.Min(min, _samples[start].Position);
+                max = Vector2.Max(max, _samples[start].Position);
             }
 
-            var first = _positions[_corners[_faceOffsets[face]]];
-            var segment = FindNearestSegment(new Vector2(first.X, first.Y), out _, out _);
-            _primitiveSources.Add(segment >= 0 ? _samples[segment].Primitive : -1);
+            _curveSizes[primitive] = Vector2.Distance(min, max);
         }
     }
 
@@ -671,6 +716,7 @@ internal sealed class CurveSolidBuilder
     private readonly List<Sample> _samples = [];
     private readonly List<PointSource> _pointSources = [];
     private readonly List<int> _primitiveSources = [];
+    private readonly Dictionary<int, float> _curveSizes = [];
     private readonly Dictionary<(long, long), List<int>> _segmentGrid = [];
     private float _segmentCellSize = 1;
     private readonly GeometryAttributeStencil _pointStencil = new();

@@ -20,6 +20,9 @@ internal sealed class GeometryMeshCompiler
     public PbrVertex[] Vertices { get; private set; } = [];
     public Int3[] Triangles { get; private set; } = [];
 
+    /// <summary>Per primitive the index of its first triangle, followed by the triangle count.</summary>
+    public ReadOnlySpan<int> PrimitiveTriangleStarts => _primitiveTriangleStart;
+
     /// <summary>One chunk per part in part order; a single whole-mesh chunk for part-less geometry.</summary>
     public MeshChunkDef[] Chunks { get; private set; } = [];
 

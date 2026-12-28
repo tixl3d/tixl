@@ -108,11 +108,12 @@ internal sealed class GeometryAttributeStencil
     private void FillInts(GeometryAttribute<int> source, int[] result)
     {
         var values = source.Values;
+        var missing = GeometryAttributeNames.GetMissingInt(source.Name);
         for (var i = 0; i < Count; i++)
         {
             if (_starts[i + 1] == _starts[i])
             {
-                result[i] = 0;
+                result[i] = missing;
                 continue;
             }
 

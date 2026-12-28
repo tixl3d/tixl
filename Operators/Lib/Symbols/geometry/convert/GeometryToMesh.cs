@@ -51,7 +51,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
         var triangles = _compiler.Triangles;
         var hasSelection = _compiler.HasSelection;
 
-        if (FillCurves.GetValue(context) && HasClosedCurves(geometry))
+        if (FillCurves.GetValue(context) && CurveSolidBuilder.HasClosedCurves(geometry))
         {
             _fillBuilder.FillFlat(geometry, FillTolerance, weight: 0, WindingRule.NonZero, _filled, skipPartsWithPolygons: true);
             _fillCompiler.Compile(_filled, relativeToPartPivots: false, selectionName, missingSelection);
@@ -88,17 +88,6 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
         _data.VertexBuffer = _vertexBufferWithViews!;
         _data.IndicesBuffer = _indexBufferWithViews!;
         Buffers.Value = _data;
-    }
-
-    private static bool HasClosedCurves(Geometry geometry)
-    {
-        for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
-        {
-            if (geometry.PrimitiveKind[primitive] == PrimitiveKinds.Curve && geometry.PrimitiveClosed[primitive])
-                return true;
-        }
-
-        return false;
     }
 
     /** The polygons' mesh followed by the filled curves, with the fill's indices shifted behind the polygons' vertices. */

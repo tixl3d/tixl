@@ -516,6 +516,20 @@ Selection `IsSide`) at the end.
   [CurvesToPoints] -> [DrawLines] draws colored lines.
 - [SetColorFromList] with Domain Points blends its colors across the faces, with Primitives each face is flat.
 
+## Step: Draw a geometry with several materials
+
+**Action:**
+Connect [StringToCurves] -> [SetGeometryMaterial] (MaterialIndex 0) -> [ExtrudeCurves] -> [SetGeometryMaterial] (MaterialIndex 1,
+Selection `IsSide`) -> [GeometryToScene] -> [DrawScene]. Connect the Reference outputs of a red and a blue [SetMaterial] to
+Materials, red on top. Then change the color of the blue one, set the second MaterialIndex to 5, and disconnect both materials.
+
+**Expected:**
+- The fronts and backs of the letters are red and the sides blue. Color changes show immediately.
+- With index 5, the sides use the default material and [GeometryToScene] warns that material 5 isn't connected.
+- The output of [GeometryToScene] lists the materials by their MaterialId.
+- After [CombineGeometry] with a [CubeGeometry], the cube uses the default material and the letters keep theirs.
+- Without a [SetGeometryMaterial], [GeometryToScene] suggests adding one.
+
 ## Step: Combine geometries with different attributes
 
 **Action:**

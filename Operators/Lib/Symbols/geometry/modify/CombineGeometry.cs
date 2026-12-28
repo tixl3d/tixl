@@ -7,7 +7,7 @@ namespace Lib.geometry.modify;
 /// <summary>
 /// Appends any number of geometries into one, keeping their points, primitives and point, vertex, primitive and part
 /// attributes. Each input keeps its parts; an input without parts becomes one part. Inputs without an attribute get a
-/// neutral value: white, scale 1, their face normals or point orientations, otherwise zero. Edge attributes are dropped, since
+/// neutral value: white, no material, scale 1, their face normals or point orientations, otherwise zero. Edge attributes are dropped, since
 /// edges are rebuilt from the combined topology.
 /// </summary>
 [Guid("1e43e19f-8fcd-40e7-8e02-928dd1d0df73")]
@@ -281,6 +281,10 @@ internal sealed class CombineGeometry : Instance<CombineGeometry>
         else if (typeof(T) == typeof(Vector3) && domain == AttributeDomain.Vertex && Matches(attribute, GeometryAttributeNames.Normal))
         {
             FillFaceNormals(source, MemoryMarshal.Cast<T, Vector3>(target));
+        }
+        else if (typeof(T) == typeof(int))
+        {
+            MemoryMarshal.Cast<T, int>(target).Fill(GeometryAttributeNames.GetMissingInt(attribute.Name));
         }
         else if (domain == AttributeDomain.Point && Matches(attribute, GeometryAttributeNames.Scale))
         {
