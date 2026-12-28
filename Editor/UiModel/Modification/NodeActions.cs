@@ -651,7 +651,7 @@ internal static class NodeActions
         inputConnections.Sort((x, y) => y.multiInputIndex.CompareTo(x.multiInputIndex));
         foreach (var inputConnection in inputConnections)
         {
-            removeCommands.Add(new DeleteConnectionCommand(compositionOp.Symbol, inputConnection.connection, inputConnection.multiInputIndex));
+            removeCommands.Add(new DeleteConnectionCommand(compositionOp.Symbol, inputConnection.connection));
         }
 
         // Remove the output connections in index descending order to
@@ -659,7 +659,7 @@ internal static class NodeActions
         outputConnections.Sort((x, y) => y.multiInputIndex.CompareTo(x.multiInputIndex));
         foreach(var outputConnection in outputConnections)
         {
-            removeCommands.Add(new DeleteConnectionCommand(compositionOp.Symbol, outputConnection.connection, outputConnection.multiInputIndex));
+            removeCommands.Add(new DeleteConnectionCommand(compositionOp.Symbol, outputConnection.connection));
         }
 
         // Reconnect inputs of first nodes to outputs of last nodes if they are of the same type,

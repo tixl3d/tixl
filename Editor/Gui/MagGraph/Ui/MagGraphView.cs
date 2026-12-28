@@ -334,9 +334,7 @@ internal sealed partial class MagGraphView : ScalableCanvas, IGraphView
         {
             _context.ActiveSourceOutputId = connectionIn.SourceOutput.Id;
             _context.StartMacroCommand($"Disconnect {item.ReadableName}.{inputDefinition.Name}")
-                    .AddAndExecCommand(new DeleteConnectionCommand(_context.CompositionInstance.Symbol,
-                                                                   connectionIn.AsSymbolConnection(),
-                                                                   connectionIn.MultiInputIndex));
+                    .AddAndExecCommand(new DeleteConnectionCommand(_context.CompositionInstance.Symbol, connectionIn.ModelConnection));
 
             if (MagItemMovement.DisconnectedInputWouldCollapseLine(connectionIn))
             {

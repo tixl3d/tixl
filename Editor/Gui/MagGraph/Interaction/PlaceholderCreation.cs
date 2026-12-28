@@ -63,7 +63,6 @@ internal sealed class PlaceholderCreation
                                        TargetItem = null,
                                        OutputLineIndex = outputLineIndex,
                                        VisibleOutputIndex = 0,
-                                       ConnectionHash = 0,
                                        IsTemporary = true,
                                    };
         context.TempConnections.Add(tempConnectionIn);
@@ -335,7 +334,6 @@ internal sealed class PlaceholderCreation
                                             MultiInputIndex = _snappedTargetMultiInputIndex,
                                             OutputLineIndex = 0,
                                             VisibleOutputIndex = 0,
-                                            ConnectionHash = 0,
                                             IsTemporary = true,
                                         });
 
@@ -499,10 +497,7 @@ internal sealed class PlaceholderCreation
 
                         hasSplitConnection = true;
 
-                        context.MacroCommand
-                               .AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol,
-                                                                              mc.AsSymbolConnection(),
-                                                                              mc.MultiInputIndex));
+                        context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, mc.ModelConnection));
 
                         context.MacroCommand
                                .AddAndExecCommand(new AddConnectionCommand(context.CompositionInstance.Symbol,
@@ -675,12 +670,7 @@ internal sealed class PlaceholderCreation
             foreach (var h in context.ConnectionHovering.ConnectionHoversWhenClicked)
             {
                 // Remove current connections
-                context.MacroCommand
-                       .AddAndExecCommand
-                            (new DeleteConnectionCommand(context.CompositionInstance.Symbol,
-                                                         h.Connection.AsSymbolConnection(),
-                                                         h.Connection.MultiInputIndex
-                                                        ));
+                context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, h.Connection.ModelConnection));
 
                 var tempConnectionOut = new MagGraphConnection
                                             {
@@ -694,7 +684,6 @@ internal sealed class PlaceholderCreation
                                                 MultiInputIndex = h.Connection.MultiInputIndex,
                                                 OutputLineIndex = 0,
                                                 VisibleOutputIndex = 0,
-                                                ConnectionHash = 0,
                                                 IsTemporary = true,
                                             };
 

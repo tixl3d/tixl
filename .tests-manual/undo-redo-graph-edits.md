@@ -75,6 +75,17 @@ rebuilds the operator, so expect a brief pause.)
 - `Ctrl+Z` removes it again (the node disappears).
 - `Ctrl+Y` brings it back with the same name and type.
 
+## Step: Replace one wire on a multi-input
+
+**Action:**
+Connect [CheckerBoard], [RadialGradient] and the same [CheckerBoard] to
+[BlendImages], in that order. Drag the output of [NGon] onto the middle
+wire's input, then press `Ctrl+Z` and `Ctrl+Y`.
+
+**Expected:**
+- Only the middle row changes. Undo brings back [RadialGradient] and redo restores [NGon].
+- Both [CheckerBoard] wires stay in place.
+
 ## Step: Undo removing a connected input or output
 
 **Action:**

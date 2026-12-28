@@ -105,7 +105,7 @@ internal static class ChangeSymbol
                         {
                             // remove old connection to symbolChild
 
-                            var delCommand = new DeleteConnectionCommand(symbolChild.Parent, connections[0], 0);
+                            var delCommand = new DeleteConnectionCommand(symbolChild.Parent, connections[0]);
                             delCommand.Do();
                             executedCommands.Add(delCommand);
 
@@ -158,7 +158,7 @@ internal static class ChangeSymbol
                         // remove old connection from symbolChild
 
                         var multiInputIndex = symbolChild.Parent.GetMultiInputIndexFor(connection);
-                        var delCommand = new DeleteConnectionCommand(symbolChild.Parent, connection, multiInputIndex);
+                        var delCommand = new DeleteConnectionCommand(symbolChild.Parent, connection);
                         delCommand.Do();
                         executedCommands.Add(delCommand);
 
