@@ -139,3 +139,13 @@ Close TiXL, rename the source folder back to its original name in Explorer, and 
 **Expected:**
 - The linked folder resolves immediately and is **not** grayed out — no second relink is needed, because the `.tixlLink` file lists both paths.
 - Opening the `.tixlLink` file in a text editor shows a `Targets` list with the most recently relinked path first.
+
+## Step: Reload a linked image after saving and relinking
+
+**Action:**
+Display a linked image with [ui:LoadImage], turn off *Cache Resources*, and save a visible edit to the image.
+In the Assets window, right-click the linked folder and choose **Relink...**. Pick another folder with a different image at the same relative path. Edit and save the old image, then the new one.
+
+**Expected:**
+- The output updates on the first save and switches to the new image on relink without changing the selected path.
+- After relinking, only saves to the new image update the output.

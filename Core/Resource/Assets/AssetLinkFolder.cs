@@ -98,19 +98,25 @@ public static class AssetLinkFolders
     }
 
     public static bool TryMount(string linkFilePath, IResourcePackage package)
+        => TryMount(linkFilePath, package, forceRemount: false);
+
+    private static bool TryMount(string linkFilePath, IResourcePackage package, bool forceRemount)
     {
         linkFilePath = linkFilePath.ToForwardSlashes();
 
-        // A remount replaces the previous state of the same marker file
-        if (TryGetMountForLinkFile(linkFilePath, out var previousMount))
-        {
-            Unmount(previousMount);
-        }
-
         LinkFileContent? content;
+        bool isResolved;
+        string targetRoot;
         try
         {
             content = JsonConvert.DeserializeObject<LinkFileContent>(File.ReadAllText(linkFilePath));
+            if (content == null || content.Id == Guid.Empty)
+            {
+                Log.Warning($"Invalid link file {linkFilePath}");
+                return false;
+            }
+
+            isResolved = TryResolveTarget(content, package, out targetRoot);
         }
         catch (Exception e)
         {
@@ -118,18 +124,17 @@ public static class AssetLinkFolders
             return false;
         }
 
-        if (content == null)
-        {
-            Log.Warning($"Invalid link file {linkFilePath}");
-            return false;
-        }
+        // Ignore the marker notification after a relink, but let an explicit relink repair a stale watcher.
+        if (TryGetMountForLinkFile(linkFilePath, out var previousMount) && !forceRemount && previousMount.Package == package
+            && previousMount.Id == content.Id && previousMount.IsResolved == isResolved
+            && previousMount.TargetRoot.Equals(targetRoot, AssetRegistry.PathComparison))
+            return isResolved;
 
         var mountName = Path.GetFileNameWithoutExtension(linkFilePath);
         var linkDir = Path.GetDirectoryName(linkFilePath) ?? package.AssetsFolder;
         var relativeDir = Path.GetRelativePath(package.AssetsFolder, linkDir).Replace("\\", "/");
         var virtualDir = relativeDir == "." ? mountName : $"{relativeDir}/{mountName}";
 
-        var isResolved = TryResolveTarget(content, package, out var targetRoot);
         if (string.IsNullOrEmpty(targetRoot))
         {
             Log.Warning($"Link file {linkFilePath} has no target path");
@@ -150,21 +155,32 @@ public static class AssetLinkFolders
                             Package = package,
                         };
 
+        if (previousMount != null)
+            Unmount(previousMount);
+
         _mounts.Add(mount);
-        AssetRegistry.RegisterLinkedEntry(new DirectoryInfo(targetRoot), mount, virtualDir, isDirectory: true, isMountRoot: true);
+        var root = AssetRegistry.RegisterLinkedEntry(new DirectoryInfo(targetRoot), mount, virtualDir, isDirectory: true, isMountRoot: true);
 
         if (isResolved)
         {
+            mount.Watcher = ResourceFileWatcher.TryCreate(targetRoot, ResourceFileWatcher.WatcherKinds.Linked);
+            if (mount.Watcher != null)
+            {
+                mount.Watcher.FileCreated += (_, _) => Remount(mount);
+                mount.Watcher.FileDeleted += (_, _) => Remount(mount);
+                mount.Watcher.FileRenamed += (_, _) => Remount(mount);
+            }
+
+            // Start watching before enumeration so edits during the scan aren't lost.
             RegisterTargetContent(mount);
-            mount.Watcher = new ResourceFileWatcher(targetRoot);
-            mount.Watcher.FileCreated += (_, _) => Remount(mount);
-            mount.Watcher.FileDeleted += (_, _) => Remount(mount);
-            mount.Watcher.FileRenamed += (_, _) => Remount(mount);
         }
         else
         {
             Log.Warning($"Linked folder target not found for {linkFilePath} -> {targetRoot}");
         }
+
+        // A delete followed by a create can replace the marker and its ID in separate events.
+        FileResource.InvalidateLinkedFiles(root);
 
         ResourceFileWatcher.FileStateChangeCounter++;
         return isResolved;
@@ -228,16 +244,11 @@ public static class AssetLinkFolders
             if (!m.IsResolved)
                 continue;
 
-            if (!absolutePath.StartsWith(m.TargetRoot, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (absolutePath.Length > m.TargetRoot.Length && absolutePath[m.TargetRoot.Length] != '/')
+            if (!AssetRegistry.IsPathInDirectory(absolutePath, m.TargetRoot))
                 continue;
 
             mount = m;
-            relativePart = absolutePath.Length == m.TargetRoot.Length
-                               ? string.Empty
-                               : absolutePath[(m.TargetRoot.Length + 1)..];
+            relativePart = absolutePath[m.TargetRoot.Length..].TrimStart('/');
             return true;
         }
 
@@ -431,9 +442,11 @@ public static class AssetLinkFolders
             return false;
         }
 
-        UnmountLinkFile(linkFilePath);
-        TryMount(linkFilePath, package);
-        return true;
+        if (TryMount(linkFilePath, package, forceRemount: true))
+            return true;
+
+        error = $"Can't mount '{target}'.";
+        return false;
     }
 
     /// <summary> Returns why <paramref name="folderPath"/> can't be linked, or null if it can. </summary>
