@@ -319,12 +319,10 @@ public sealed partial class Symbol : IDisposable, IResource
 
     public bool RemoveChild(Guid childId)
     {
-        // first remove all connections to or from the child
-        Connections.RemoveAll(c => c.SourceParentOrChildId == childId || c.TargetParentOrChildId == childId);
-
         if (!_children.Remove(childId, out var symbolChild))
             return false;
 
+        RemoveConnections(c => c.SourceParentOrChildId == childId || c.TargetParentOrChildId == childId);
         BumpChildrenVersion();
 
         // The child's own instance list, not a lookup through the parents: those resolve by id via Children,
@@ -418,19 +416,6 @@ public sealed partial class Symbol : IDisposable, IResource
     private string _lastKnownName;
     private string _lastKnownNamespace;
     
-    private void ReplaceConnection(Connection con)
-    {
-        if(TryGetMultiInputIndexOf(con, out var foundAtConnectionIndex, out _))
-        {
-            Connections.RemoveAt(foundAtConnectionIndex);
-            Connections.Insert(foundAtConnectionIndex, con);
-        }
-        else
-        {
-            Log.Error($"Failed to replace connection {con} in symbol {this}. Connection not found.");
-        }
-    }
-
     internal void ReconnectAll()
     {
         lock (_creationLock)

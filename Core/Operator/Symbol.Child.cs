@@ -355,64 +355,19 @@ public partial class Symbol
             }
         }
 
-        internal bool UpdateIOAndConnections(SlotChangeInfo slotChanges)
+        internal void UpdateIOAndConnections(SlotChangeInfo slotChanges)
         {
             UpdateSymbolChildIO(this, slotChanges);
 
             if (Parent == null)
             { 
                 DestroyAndClearAllInstances(Symbol.SymbolPackage);
-                // just destroy all instances - we have no connections to worry about since we dont have a parent
-                return false;
+                return;
             }
 
-            // we dont need to update our instances/connections - our parents do that for us if they need it
-            if (Parent.NeedsTypeUpdate && Parent.SymbolPackage == Symbol.SymbolPackage)
-            {
-                // destroy all instances if necessary? probably not...
-                //DestroyAndClearAllInstances();
-                return false;
-            }
-
-            // deal with removed connections
-            var parentConnections = Parent!.Connections;
-            // get all connections that belong to this instance
-            var connectionsToReplace = parentConnections.FindAll(c => c.SourceParentOrChildId == Id ||
-                                                                      c.TargetParentOrChildId == Id);
-
-            // first remove those connections where the inputs/outputs doesn't exist anymore
-            var connectionsToRemove =
-                connectionsToReplace.FindAll(c =>
-                                             {
-                                                 return slotChanges.RemovedOutputDefinitions.Any(output =>
-                                                                                                 {
-                                                                                                     var outputId = output.Id;
-                                                                                                     return outputId == c.SourceSlotId ||
-                                                                                                         outputId == c.TargetSlotId;
-                                                                                                 })
-                                                        || slotChanges.RemovedInputDefinitions.Any(input =>
-                                                                                                   {
-                                                                                                       var inputId = input.Id;
-                                                                                                       return inputId == c.SourceSlotId ||
-                                                                                                           inputId == c.TargetSlotId;
-                                                                                                   });
-                                             });
-
-            foreach (var connection in connectionsToRemove)
-            {
-                Parent.RemoveConnection(connection); // TODO: clarify if we need to iterate over all multi input indices
-                connectionsToReplace.Remove(connection);
-            }
-
-            // now create the entries for those that will be reconnected after the instance has been replaced. Take care of the multi input order
-            //connectionsToReplace.Reverse();
-
-            foreach (var con in connectionsToReplace)
-            {
-                Parent.ReplaceConnection(con);
-            }
-            
-            return false;
+            // A replacement may have reused this child's ID.
+            if (Parent.Children.GetValueOrDefault(Id) == this)
+                Parent.RemoveSlotConnections(Id, sources: slotChanges.RemovedOutputDefinitions, targets: slotChanges.RemovedInputDefinitions);
         }
 
         private bool TryCreateNewInstance(Instance? parentInstance,

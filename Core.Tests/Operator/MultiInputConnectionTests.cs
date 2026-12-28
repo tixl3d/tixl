@@ -1,5 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using T3.Core.Compilation;
 using T3.Core.Model;
 using T3.Core.Operator;
@@ -130,6 +132,71 @@ public sealed class MultiInputConnectionTests
             // A creating lookup here would repair the connection and hide a missed update.
             Assert.True(sibling.Children.TryGetChildInstance(mixer, out var target, allowCreate: false));
             Assert.Equal(source, Assert.Single(((Node)target).Layers.GetCollectedTypedInputs(true)).Parent.SymbolChildId);
+        }
+    }
+
+    [Fact]
+    public void RemovingSlotsAndChildrenPreservesOtherWiresAcrossInstances()
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateEffect(node);
+        using var graph = package.CreateSymbol<Graph>();
+        using var host = package.CreateSymbol<Host>();
+        var a = graph.AddChild(node, Guid.NewGuid()).Id;
+        var b = graph.AddChild(effect, Guid.NewGuid()).Id;
+        var mixer = graph.AddChild(node, Guid.NewGuid()).Id;
+        var other = graph.AddChild(effect, Guid.NewGuid()).Id;
+        graph.RemoveChild(other);
+        graph.AddChild(node, other); // Reuse the deleted effect's ID for a different type.
+
+        var input = node.InputDefinitions.Single().Id;
+        var output = node.OutputDefinitions.Single().Id;
+        Symbol.Connection Wire(Guid from, Guid to) => new(from, output, to, input);
+        graph.Connections.AddRange([Wire(a, mixer), Wire(b, mixer), Wire(a, b), Wire(b, other),
+                                    Wire(a, mixer), Wire(b, mixer), Wire(a, other), Wire(other, mixer)]);
+
+        var left = host.AddChild(graph, Guid.NewGuid()).Id;
+        var right = host.AddChild(graph, Guid.NewGuid()).Id;
+        Assert.True(host.TryGetParentlessInstance(out var parent));
+        var siblings = new[] { parent.Children[left], parent.Children[right] };
+
+        // A and B share an output ID. Removing B's output must keep the wire from A to B.
+        var type = package.AssemblyInformation.OperatorTypeInfo[effect.Id];
+        type.Outputs.Clear();
+        effect.UpdateInstanceType(true);
+        Assert.True(Assert.Single(effect.Connections).IsConnectedToSymbolInput);
+        Assert.Equal(new[] { Wire(a, mixer), Wire(a, b), Wire(a, mixer), Wire(a, other), Wire(other, mixer) }, graph.Connections);
+
+        // B now has no outputs and its parent is pending reload.
+        graph.UpdateTypeWithoutUpdatingDefinitionsOrInstances(typeof(Graph), package);
+        type.Inputs.Clear();
+        effect.UpdateInstanceType(true);
+        Assert.Empty(effect.Connections);
+        Assert.Equal(new[] { Wire(a, mixer), Wire(a, mixer), Wire(a, other), Wire(other, mixer) }, graph.Connections);
+        AssertSources(mixer, a, a, other);
+        AssertSources(other, a);
+
+        using var text = new StringWriter();
+        using (var writer = new JsonTextWriter(text))
+            SymbolJson.WriteSymbol(graph, writer);
+        var saved = JObject.Parse(text.ToString())["Connections"]!;
+        var layers = saved.Where(c => (Guid)c["TargetParentOrChildId"]! == mixer);
+        Assert.Equal(new[] { a, a, other }, layers.Select(c => (Guid)c["SourceParentOrChildId"]!));
+
+        graph.RemoveChild(a);
+        Assert.Equal(Wire(other, mixer), Assert.Single(graph.Connections));
+        AssertSources(mixer, other);
+        AssertSources(other);
+
+        void AssertSources(Guid target, params Guid[] expected)
+        {
+            foreach (var sibling in siblings)
+            {
+                Assert.True(sibling.Children.TryGetChildInstance(target, out var child, allowCreate: false));
+                var inputs = ((Node)child).Layers.GetCollectedTypedInputs(true);
+                Assert.Equal(expected, inputs.Select(s => s.Parent.SymbolChildId));
+            }
         }
     }
 
