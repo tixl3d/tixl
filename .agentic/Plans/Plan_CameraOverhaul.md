@@ -137,7 +137,7 @@ is height).
 
 > **2026-12-28:** instead of a View/Edit toggle and a new default, this is an opt-in mouse scheme, **Select**, next to
 > the two existing ones (`UserSettings.CameraMouseScheme`; camera menu and Settings). Orbit stays the default, because
-> users have strong habits. Implemented: fly on right hold, Alt+left orbit, middle pan, Alt+right or wheel zoom. Still
+> users have strong habits. Implemented: orbit and fly on right drag, look around on Ctrl+right, Alt+left orbit, middle pan, Alt+right or wheel zoom. Still
 > missing is what the left button picks: geometry elements, colors in images, later the content of rendered 3D scenes.
 > Trackpad gestures are the same in all schemes.
 >

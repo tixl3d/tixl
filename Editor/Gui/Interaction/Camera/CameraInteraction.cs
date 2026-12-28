@@ -295,7 +295,7 @@ internal sealed class CameraInteraction
 
     /// <summary>
     /// Picks what a drag of the Select scheme does when its button goes down. It stays the same until the button is
-    /// released, even if Alt is let go or the cursor leaves the view.
+    /// released, even if a modifier is let go or the cursor leaves the view.
     /// </summary>
     private void UpdateViewDrag()
     {
@@ -318,7 +318,10 @@ internal sealed class CameraInteraction
         }
         else if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         {
-            StartViewDrag(isAltDown ? ViewDrags.Zoom : ViewDrags.Fly, ImGuiMouseButton.Right);
+            var viewDrag = isAltDown ? ViewDrags.Zoom
+                           : ImGui.GetIO().KeyCtrl ? ViewDrags.LookAround
+                           : ViewDrags.OrbitAndFly;
+            StartViewDrag(viewDrag, ImGuiMouseButton.Right);
 
             // ImGui only focuses on a left click, and without focus WASD would also trigger shortcuts of the graph
             ImGui.SetWindowFocus();
@@ -343,6 +346,7 @@ internal sealed class CameraInteraction
         switch (_viewDrag)
         {
             case ViewDrags.Orbit:
+            case ViewDrags.OrbitAndFly:
                 return OrbitByMouse();
 
             case ViewDrags.Pan:
@@ -412,7 +416,7 @@ internal sealed class CameraInteraction
         var viewDistance = _intendedSetup.Position - _intendedSetup.Target;
         var zoomFactorForCurrentFramerate = 1 + (CameraInteractionParameters.ZoomSpeed * FrameDurationFactor);
 
-        if (_viewDrag == ViewDrags.Fly)
+        if (_viewDrag == ViewDrags.OrbitAndFly)
         {
             if (delta < 0)
             {
@@ -551,7 +555,7 @@ internal sealed class CameraInteraction
             return false;
 
         var wasModified = false;
-        if (UserSettings.Config.CameraMouseScheme != UserSettings.CameraMouseSchemes.Select || _viewDrag == ViewDrags.Fly)
+        if (UserSettings.Config.CameraMouseScheme != UserSettings.CameraMouseSchemes.Select || _viewDrag == ViewDrags.OrbitAndFly)
         {
             KeyActionHandling.ClaimCameraKeys();
             wasModified = MoveByKeyboard();
@@ -627,7 +631,10 @@ internal sealed class CameraInteraction
         Orbit,
         Pan,
         Zoom,
-        Fly,
+        LookAround,
+
+        /** Orbits, while the keys for moving the camera work and the wheel sets their speed. */
+        OrbitAndFly,
     }
 
     private struct ViewAxis

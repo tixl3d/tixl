@@ -38,7 +38,7 @@ Ctrl+click other elements and one that is already selected. Then click next to t
 ## Step: Steering the camera
 
 **Action:**
-Orbit with Alt+left drag, fly with the right button, click the view cube and drag with the left button over the geometry.
+Orbit with the right button, fly with it and WASD, click the view cube and drag with the left button over the geometry.
 
 **Expected:**
 - None of them changes the selection.

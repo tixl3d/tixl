@@ -38,7 +38,7 @@ Choose "Left Mouse Selects" and drag with the left button over an empty part of 
 Click into the graph and select an operator. Hold the right button over the 3D view, move the mouse and press WASD, then turn the wheel. Release the button and press W and S again.
 
 **Expected:**
-- While the button is held, the mouse looks around and WASD flies, starting right away without a drag.
+- While the button is held, the mouse orbits and WASD flies, starting right away without a drag.
 - The wheel changes the camera speed.
 - No graph shortcut is triggered while flying, such as the parameter popover on S.
 - After releasing, the keys no longer move the camera.
@@ -46,10 +46,11 @@ Click into the graph and select an operator. Hold the right button over the 3D v
 ## Step: Orbit, pan and zoom with Select
 
 **Action:**
-Alt+left drag, drag with the middle button, Alt+right drag, and turn the wheel. Release Alt during one of the drags, and move the cursor out of the view during another.
+Drag with the right button, Alt+left drag, drag with the middle button, Alt+right drag, Ctrl+right drag, and turn the wheel. Release Alt or Ctrl during one of the drags, and move the cursor out of the view during another.
 
 **Expected:**
-- They orbit, pan and zoom. Alt+right drag to the right or up moves closer.
+- Right drag and Alt+left drag orbit, the middle button pans, and Alt+right drag and the wheel zoom. Alt+right drag to the right or up moves closer.
+- Ctrl+right drag looks around from where the camera is.
 - Each drag continues until its button is released.
 
 ## Step: The context menu

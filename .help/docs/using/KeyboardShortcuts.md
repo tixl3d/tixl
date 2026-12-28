@@ -106,11 +106,11 @@ What the mouse does in 3D views is set with **Camera control** in *Settings → 
 | Mouse       | Left Mouse Orbits (default)       | Left Mouse Selects                     |
 | ----------- | --------------------------------- | -------------------------------------- |
 | Left drag   | Orbit                             | Free for gizmos and operators          |
-| Right drag  | Pan                               | Look around, and fly with WASD         |
+| Right drag  | Pan                               | Orbit, and fly with WASD               |
 | Middle drag | Look around                       | Pan                                    |
 | Wheel       | Zoom                              | Zoom; speed while flying               |
 | Alt         | Left drag pans                    | Left drag orbits, right drag zooms     |
-| Ctrl        | Left drag looks around            | -                                      |
+| Ctrl        | Left drag looks around            | Right drag looks around                |
 
 When a geometry is shown, **Left Mouse Selects** also lets you click its points, vertices, edges, primitives or parts in the view. The buttons at the top left choose which. The button next to them opens the sidebar with their table. Ctrl+click adds or removes one, Shift+click selects a range of rows, and a click next to the geometry clears the selection.
 

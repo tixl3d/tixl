@@ -23,8 +23,8 @@ internal static class CameraMouseSchemeTexts
 
     private const string SelectDescription = """
                                              Keeps the left button free for gizmos and for operators that use the mouse.
-                                             Hold the right button to look around and fly with WASD; the wheel then sets the speed.
-                                             Alt+left drag orbits, middle drag pans, and Alt+right drag or the wheel zooms.
+                                             Right drag orbits, middle drag pans, and Alt+right drag or the wheel zooms. Ctrl+right drag looks around.
+                                             Hold the right button to fly with WASD; the wheel then sets the speed.
                                              """;
 
     public const string AllDescriptions = OrbitLabel + ": " + OrbitDescription + "\n\n" + SelectLabel + ": " + SelectDescription;
