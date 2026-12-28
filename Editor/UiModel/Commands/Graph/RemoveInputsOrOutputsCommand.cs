@@ -21,13 +21,15 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
     public string Name => "Remove Inputs/Outputs";
     public bool IsUndoable => true;
 
-    public void Do()
+    public void Do() => TryDo();
+
+    internal bool TryDo()
     {
         _removedSlots.Clear();
         if (!SymbolUiRegistry.TryGetSymbolUi(symbolId, out var symbolUi))
         {
             Log.Warning($"Can't remove inputs/outputs - symbol {symbolId} is no longer available.");
-            return;
+            return false;
         }
 
         var symbol = symbolUi.Symbol;
@@ -56,7 +58,7 @@ internal sealed class RemoveInputsOrOutputsCommand(Guid symbolId, Guid[] inputId
             _removedConnections.Add(new ConnectionEntry(con, symbol.GetMultiInputIndexFor(con)));
         }
 
-        InputsAndOutputs.RemoveInputsAndOutputsFromSymbol(inputIds, outputIds, symbol, removedSlots: _removedSlots);
+        return InputsAndOutputs.RemoveInputsAndOutputsFromSymbol(inputIds, outputIds, symbol, removedSlots: _removedSlots);
     }
 
     public void Undo()
