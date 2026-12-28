@@ -1,0 +1,124 @@
+{
+  "FormatVersion": 3,
+  "Id": "c0a7e5d2-4b1f-4e86-9d37-f52b8a6c1e94"/*RandomizeGeometry*/,
+  "Description": "Adds random offsets to the points of a geometry, or to any other attribute such as Color, TexCoord or a new one.\n\nEvery element of Domain gets its own random value: single points, faces, or whole parts such as the letters of a text. Range limits the effect to some axes, and GainAndBias shapes the distribution. Topology stays the same, and normals follow the moved points, with hard edges staying hard.\n\nAKA: jitter, scatter, noise, random offset, roughen, Mountain, attribute randomize, RandomizePoints\n\nTips\n- [StringToCurves] -> RandomizeGeometry (Domain Parts, Range 0, 1, 0) shifts every letter up or down.\n- Set Space to Point and Range to 0, 0, 1 to roughen a subdivided surface along its normals.\n- Set Attribute to Depth, Domain to Primitives and OffsetMode to Add, then pick Depth as DepthFromAttribute of [ExtrudeFaces] with Mode Individual.\n- For smooth bumps instead of independent values, use [DisplaceGeometry] with a [NoiseField].",
+  "SmartTitle": {
+    "Template": "{1e84d6a3-c95b-4270-ae18-6f3b07d2c95e} on {43c9f0b7-2e6d-48a1-b5f4-9a1d7e83c062}"
+  },
+  "InputUis": [
+    {
+      "InputId": "1e84d6a3-c95b-4270-ae18-6f3b07d2c95e"/*Attribute*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "What to randomize: Position moves the points, other names change that attribute. An attribute that does not exist yet is created on Domain as a float starting at 0, e.g. Depth for the DepthFromAttribute of [ExtrudeFaces]; Color is created as a color.",
+      "Usage": "CustomDropdown"
+    },
+    {
+      "InputId": "43c9f0b7-2e6d-48a1-b5f4-9a1d7e83c062"/*Domain*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Which elements get a random value each: points, vertices, primitives (polygons and curves) or parts. Parts moves every letter or fracture piece as a whole. With Primitives, a point takes the average of its faces, so the surface stays connected.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "58b3a71e-9f04-4cd2-8a6b-d1e07f4c3925"/*Strength*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "GroupTitle": "Randomize",
+      "Description": "Multiplies Range.",
+      "Min": 0.0,
+      "Max": 1.0
+    },
+    {
+      "InputId": "6a90e2d5-37bc-4f18-a3c7-0b8e5d64f197"/*Range*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Largest offset along X, Y and Z. Set an axis to 0 to leave it unchanged. For colors these are red, green and blue; float attributes only use X."
+    },
+    {
+      "InputId": "81d5c4f6-e02a-4b97-9c3e-74af1b60d8e3"/*GainAndBias*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Shapes how the random values are distributed: gain (X) moves them towards the middle or the ends, bias (Y) towards one end. 0.5 makes all values equally likely.",
+      "Min": 0.0,
+      "Max": 1.0,
+      "ClampMin": true,
+      "ClampMax": true,
+      "Format": "{0:0.000}",
+      "UseVec2Control": "GainAndBias"
+    },
+    {
+      "InputId": "92e7b058-6cd3-4a1f-b480-25f9c3ea7d16"/*OffsetMode*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Scatter offsets in both directions, from -Range to +Range. Add only offsets in one direction, from 0 to Range.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "a4160fcb-85e9-4d72-9e5b-c83d02b7f64a"/*Space*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 315.0
+      },
+      "Description": "Only for Position. Object uses the axes of the geometry. Point uses the orientation of every point: X along its curve, Z along the normal of the curve or surface. A Range of 0, 0, 1 then roughens a surface.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "b7f21c84-0d6e-4a39-95b3-e8c4710fa2d6"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "cb385e97-1fa4-4063-8d2c-e60b94f7a51d"/*RandomPhase*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "GroupTitle": "Seed",
+      "Description": "Changes the random values. Animate it to fade from one to the next, about once per 1."
+    },
+    {
+      "InputId": "d96f4a02-7b8e-4c35-a1e9-08c5b2d37f6e"/*Interpolation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "How values fade while RandomPhase is animated. None jumps from one to the next."
+    },
+    {
+      "InputId": "ed02c8b5-54f7-49ae-8b13-7fa6e19d40c3"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "GroupTitle": "Options",
+      "Description": "Name of a float selection whose weight fades the effect per element of Domain. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeometry], and otherwise randomizes everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "7d3e9b16-a842-4f5c-8e01-3c6fd92b75a8"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

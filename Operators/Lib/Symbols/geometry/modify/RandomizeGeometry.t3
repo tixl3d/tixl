@@ -1,0 +1,59 @@
+{
+  "FormatVersion": 3,
+  "Id": "c0a7e5d2-4b1f-4e86-9d37-f52b8a6c1e94"/*RandomizeGeometry*/,
+  "Inputs": [
+    {
+      "Id": "1e84d6a3-c95b-4270-ae18-6f3b07d2c95e"/*Attribute*/,
+      "DefaultValue": "Position"
+    },
+    {
+      "Id": "43c9f0b7-2e6d-48a1-b5f4-9a1d7e83c062"/*Domain*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "58b3a71e-9f04-4cd2-8a6b-d1e07f4c3925"/*Strength*/,
+      "DefaultValue": 0.1
+    },
+    {
+      "Id": "6a90e2d5-37bc-4f18-a3c7-0b8e5d64f197"/*Range*/,
+      "DefaultValue": {
+        "X": 1.0,
+        "Y": 1.0,
+        "Z": 1.0
+      }
+    },
+    {
+      "Id": "81d5c4f6-e02a-4b97-9c3e-74af1b60d8e3"/*GainAndBias*/,
+      "DefaultValue": {
+        "X": 0.5,
+        "Y": 0.5
+      }
+    },
+    {
+      "Id": "92e7b058-6cd3-4a1f-b480-25f9c3ea7d16"/*OffsetMode*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "a4160fcb-85e9-4d72-9e5b-c83d02b7f64a"/*Space*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "b7f21c84-0d6e-4a39-95b3-e8c4710fa2d6"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "cb385e97-1fa4-4063-8d2c-e60b94f7a51d"/*RandomPhase*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "d96f4a02-7b8e-4c35-a1e9-08c5b2d37f6e"/*Interpolation*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "ed02c8b5-54f7-49ae-8b13-7fa6e19d40c3"/*Selection*/,
+      "DefaultValue": ""
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}
