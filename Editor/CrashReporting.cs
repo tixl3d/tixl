@@ -66,6 +66,21 @@ internal static class CrashReporting
 
         var components = ProjectView.Focused;
 
+        // A crash before the UI exists (e.g. writing the settings folder failed) has no ImGui context; asking it
+        // for the frame count then faults in native code and takes the crash report with it.
+        var runtimeFrames = 0;
+        if (ImGui.GetCurrentContext() != IntPtr.Zero)
+        {
+            try
+            {
+                runtimeFrames = ImGui.GetFrameCount();
+            }
+            catch (Exception e)
+            {
+                sentryEvent.SetExtra("ImGuiFrameCountFailed", e.Message);
+            }
+        }
+
         sentryEvent.SetTag("Nickname", UserSettings.Config.UserName);
         AttachEnvironment(sentryEvent);
         sentryEvent.Contexts["tooll3"] = new
@@ -74,7 +89,7 @@ internal static class CrashReporting
                                                  Selection = components == null ? string.Empty : string.Join("\n", components.NodeSelection),
                                                  Nickname = "",
                                                  RuntimeSeconds = Playback.RunTimeInSecs,
-                                                 RuntimeFrames = ImGui.GetFrameCount(),
+                                                 RuntimeFrames = runtimeFrames,
                                                  UndoActions = UndoRedoStack.UndoStack.Count,
                                              };
 
