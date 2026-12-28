@@ -11,7 +11,7 @@ namespace Lib.geometry.attribute;
 /// </summary>
 [Guid("2e781d86-2a24-4ee9-95fd-26a051e0aeff")]
 [ExportDependencies("Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll")]
-internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
+internal sealed class SetAttribute : Instance<SetAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
 {
     private enum Domains
     {
@@ -33,7 +33,7 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
     [Output(Guid = "e90cfe0e-c1e8-461e-b755-431b9929f017")]
     public readonly TransformCallbackSlot<Geometry?> Result = new();
 
-    public SetGeoAttribute()
+    public SetAttribute()
     {
         Result.TransformableOp = this;
         Result.UpdateAction = Update;
@@ -54,6 +54,8 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
         var code = Code.GetValue(context) ?? string.Empty;
         var a = A.GetValue(context);
         var b = B.GetValue(context);
+        var c = C.GetValue(context);
+        var d = D.GetValue(context);
         var offset = Offset.GetValue(context);
         var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
         _statusMessage = string.Empty;
@@ -108,7 +110,7 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
         var isSnippetReady = PrepareSnippet(code, type, source, domain);
         var hasSelection = CollectWeights(source, domain, name, selectionName, count);
         ReadValues(existing, _oldValues, count);
-        ComputeValues(source, domain, a, b, offset, count, isSnippetReady);
+        ComputeValues(source, domain, a, b, c, d, offset, count, isSnippetReady);
 
         var target = GetTargetAttribute(name, domain, type, count);
         for (var i = 0; i < count; i++)
@@ -154,7 +156,8 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
     }
 
     /** Runs the snippet per element; without a working snippet the old values stay. */
-    private void ComputeValues(Geometry source, AttributeDomain domain, float a, float b, Vector3 offset, int count, bool isSnippetReady)
+    private void ComputeValues(Geometry source, AttributeDomain domain, float a, float b, float c, float d, Vector3 offset, int count,
+                               bool isSnippetReady)
     {
         var evaluate = isSnippetReady ? _compiler.Delegate : null;
         if (evaluate == null)
@@ -167,7 +170,7 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
         try
         {
             for (var i = 0; i < count; i++)
-                _values[i] = evaluate(i, count, GeometryElements.GetPosition(source, domain, i), a, b, offset);
+                _values[i] = evaluate(i, count, GeometryElements.GetPosition(source, domain, i), a, b, c, d, offset);
         }
         catch (Exception e)
         {
@@ -330,22 +333,27 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
         _compileErrorLine = errorLine;
         _compileError = _compileErrors.Count > 0 ? $"Snippet {_compileErrors[0]}" : "Snippet failed to compile";
         foreach (var error in _compileErrors)
-            Log.Warning($"SetGeoAttribute {error}", this);
+            Log.Warning($"SetAttribute {error}", this);
     }
 
     private bool TryCompile(string code, string returnType, string wrap)
     {
+        // C and D are fields, so snippets that already have locals with these names still compile
         var source = $$"""
                        using System;
                        using System.Numerics;
                        using static System.MathF;
                        using T3.Core.Utils;
 
-                       public static class __SetGeoAttribute
+                       public static class __SetAttribute
                        {
                        {{_snippetAttributes.GetFieldDeclarations()}}
-                           public static Vector4 Evaluate(int i, int count, Vector3 p, float A, float B, Vector3 Offset)
+                           private static float C, D;
+
+                           public static Vector4 Evaluate(int i, int count, Vector3 p, float A, float B, float c, float d, Vector3 Offset)
                            {
+                               C = c;
+                               D = d;
                                {{wrap}}
                            }
 
@@ -356,7 +364,7 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
                            }
                        }
                        """;
-        if (!_compiler.TryCompile(source, "__SetGeoAttribute", "Evaluate", "SetGeoAttributeSnippet", _compileErrors))
+        if (!_compiler.TryCompile(source, "__SetAttribute", "Evaluate", "SetAttributeSnippet", _compileErrors))
             return false;
 
         _snippetAttributes.SetCompiledType(_compiler.Delegate?.Method.DeclaringType);
@@ -433,7 +441,7 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
 
     private Geometry? _lastSource;
     private AttributeDomain _lastDomain;
-    private delegate Vector4 SnippetFn(int i, int count, Vector3 p, float a, float b, Vector3 offset);
+    private delegate Vector4 SnippetFn(int i, int count, Vector3 p, float a, float b, float c, float d, Vector3 offset);
 
     private readonly Geometry _output = new();
     private readonly CSharpSnippetCompiler<SnippetFn> _compiler = new();
@@ -475,6 +483,12 @@ internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvid
 
     [Input(Guid = "a9170934-849e-4dcf-9202-89385090e6de")]
     public readonly InputSlot<float> B = new();
+
+    [Input(Guid = "2c1f8a4e-5b07-4d39-9e62-c7a3d0f41b86")]
+    public readonly InputSlot<float> C = new();
+
+    [Input(Guid = "8e64b0d3-71fa-4c25-b19d-3a5f2c98e740")]
+    public readonly InputSlot<float> D = new();
 
     [Input(Guid = "5d02de12-6d97-4ad3-ba41-005adc553df4")]
     public readonly InputSlot<Vector3> Offset = new();

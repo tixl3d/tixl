@@ -23,7 +23,7 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 ```
 
 - [CubeGeometry] generates a box with hard edges and per-face UVs. **Size** sets its dimensions.
-- [QuadGeometry] generates a flat rectangle instead, e.g. for a floor or a sheet to displace. **Segments** splits it into a grid.
+- [QuadGeometry] generates a flat rectangle instead, e.g. for a sheet to displace. **Segments** splits it into a grid, and **Axis** turns it; `Y` makes a floor.
 - [BevelGeometry] rounds all edges — see below.
 - [GeometryToMesh] compiles the result for rendering. Connect its output to any operator that accepts a mesh, such as [DrawMesh] or [TransformMesh].
 
@@ -90,11 +90,11 @@ For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives 
 **Selecting elements.** A selection is a float attribute, by default called `Selection`, with a weight from 0 to 1 per element:
 
 - [SelectGeoByVolume] selects what is inside a sphere or box, or on one side of a plane. **FallOff** fades it out.
-- [SelectGeoByIndex] selects a range, a percentage or a text pattern such as `0-10:2 15`. **Scatter** makes it random.
-- [SetGeoAttribute] with **AttributeName** at `Selection` selects with code, e.g. `return p.Y > A;`.
+- [SelectGeometry] selects a range, a percentage or a text pattern such as `0-10:2 15`. **Scatter** makes it random.
+- [SetAttribute] with **AttributeName** at `Selection` selects with code, e.g. `return p.Y > A;`.
 - [AttributeFromField] with **SetAttribute** at `Selection` selects with a field, e.g. noise.
 
-The first two can also add to, remove from or intersect an earlier selection (**Combine**). [SelectGeoByIndex] can also pick **Within** it: after an [ExtrudeFaces], a **Percentage** of 0.5 then keeps exactly half of the moved faces selected.
+The first two can also add to, remove from or intersect an earlier selection (**Combine**). [SelectGeometry] can also pick **Within** it: after an [ExtrudeFaces], a **Percentage** of 0.5 then keeps exactly half of the moved faces selected.
 
 **Selecting what an operator created.** Operators that add faces mark them with an attribute, which you can pick as the **Selection** of a later operator. The names are in their collapsed group **Set Attributes**: walls are `IsSide`, cuts of a [VoronoiFracture] `IsCut`, and the ring of a [FillCurves] inset `IsInset`. For the caps of [ExtrudeCurves] and the bevels of [BevelGeometry], enter a name first. Enter `Selection` to select the faces right away, or names like `Walls1` and `Walls2` to tell several operators apart.
 
@@ -102,7 +102,7 @@ The first two can also add to, remove from or intersect an earlier selection (**
 
 Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of the selection to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
 
-**Converting one permanently.** Use [SetGeoAttribute]: set **Domain** to where the values should go, **AttributeName** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
+**Converting one permanently.** Use [SetAttribute]: set **Domain** to where the values should go, **AttributeName** to the attribute, **Type** to its type, and **Code** to a copy of it. For example, this turns a point attribute `Wave` into one value per primitive:
 
 ```
 Domain: Primitives    AttributeName: Wave    Type: Float    Code: return @Wave;

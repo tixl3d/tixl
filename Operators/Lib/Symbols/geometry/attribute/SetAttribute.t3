@@ -1,10 +1,14 @@
 {
   "FormatVersion": 3,
-  "Id": "2e781d86-2a24-4ee9-95fd-26a051e0aeff"/*SetGeoAttribute*/,
+  "Id": "2e781d86-2a24-4ee9-95fd-26a051e0aeff"/*SetAttribute*/,
   "Inputs": [
     {
       "Id": "19ea3de4-7a2a-4368-9360-a50123280689"/*Selection*/,
       "DefaultValue": ""
+    },
+    {
+      "Id": "2c1f8a4e-5b07-4d39-9e62-c7a3d0f41b86"/*C*/,
+      "DefaultValue": 0.0
     },
     {
       "Id": "5d02de12-6d97-4ad3-ba41-005adc553df4"/*Offset*/,
@@ -25,6 +29,10 @@
     {
       "Id": "837cd3ee-d92e-46c3-8d42-69f438c81e50"/*Code*/,
       "DefaultValue": "return i / (float)count;"
+    },
+    {
+      "Id": "8e64b0d3-71fa-4c25-b19d-3a5f2c98e740"/*D*/,
+      "DefaultValue": 0.0
     },
     {
       "Id": "945f7c9d-fef3-40fa-bd00-b612dc3a7979"/*AttributeName*/,

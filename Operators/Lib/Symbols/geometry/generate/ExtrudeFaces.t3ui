@@ -141,7 +141,7 @@
         "X": 0.0,
         "Y": 60.0
       },
-      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [SetGeoAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less are not moved but still get walls; use Selection to leave faces out.",
+      "Description": "Optional float attribute that scales Depth per face, e.g. a random value from [SetAttribute]. For points or vertices, a face takes its largest value. Faces extruded together use the largest value of the group. Faces with 0 or less are not moved but still get walls; use Selection to leave faces out.",
       "Usage": "CustomDropdown"
     },
     {

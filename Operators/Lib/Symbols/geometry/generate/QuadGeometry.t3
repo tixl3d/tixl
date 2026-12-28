@@ -10,6 +10,10 @@
       }
     },
     {
+      "Id": "6f0d92b7-3ce1-48a5-a274-e8b15d7c039f"/*Axis*/,
+      "DefaultValue": 2
+    },
+    {
       "Id": "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913"/*Size*/,
       "DefaultValue": {
         "X": 1.0,

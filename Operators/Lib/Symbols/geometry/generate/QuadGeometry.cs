@@ -2,8 +2,8 @@
 namespace Lib.geometry.generate;
 
 /// <summary>
-/// Generates a flat rectangle in the XY plane, split into a grid of quads. It faces +Z and has the same UVs as
-/// [QuadMesh]: U runs along +X and V along +Y.
+/// Generates a flat rectangle, split into a grid of quads and facing along an axis. Facing +Z it has the same UVs as
+/// [QuadMesh]: U runs along +X and V along +Y. The other axes rotate it, so U and V still follow width and height.
 /// </summary>
 [Guid("b81f4c6d-27e9-4a53-9d0c-6e5a3f7b1c28")]
 internal sealed class QuadGeometry : Instance<QuadGeometry>
@@ -22,13 +22,16 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
         var pivot = Pivot.GetValue(context);
         var center = Center.GetValue(context);
         var segments = Segments.GetValue(context);
+        var axis = (AxisTypes)Math.Clamp(Axis.GetValue(context), 0, (int)AxisTypes.Z);
         var columns = Math.Clamp(segments.X, 1, MaxSegments);
         var rows = Math.Clamp(segments.Y, 1, MaxSegments);
-        if (columns != _columns || rows != _rows)
+        var (right, up) = GetDirections(axis);
+        if (columns != _columns || rows != _rows || axis != _axis)
         {
             _columns = columns;
             _rows = rows;
-            BuildTopology(columns, rows);
+            _axis = axis;
+            BuildTopology(columns, rows, Vector3.Cross(right, up));
         }
 
         var positions = _geometry.Positions;
@@ -38,7 +41,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
             for (var column = 0; column <= columns; column++)
             {
                 var x = ((float)column / columns - 0.5f + pivot.X) * size.X;
-                positions[row * (columns + 1) + column] = center + new Vector3(x, y, 0);
+                positions[row * (columns + 1) + column] = center + right * x + up * y;
             }
         }
 
@@ -47,7 +50,18 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
         Result.Value = _geometry;
     }
 
-    private void BuildTopology(int columns, int rows)
+    /** Directions of the width and height. Their cross product is the axis, so the quads stay counter-clockwise. */
+    private static (Vector3 Right, Vector3 Up) GetDirections(AxisTypes axis)
+    {
+        return axis switch
+                   {
+                       AxisTypes.X => (-Vector3.UnitZ, Vector3.UnitY),
+                       AxisTypes.Y => (Vector3.UnitX, -Vector3.UnitZ),
+                       _           => (Vector3.UnitX, Vector3.UnitY),
+                   };
+    }
+
+    private void BuildTopology(int columns, int rows, Vector3 normal)
     {
         var quadCount = columns * rows;
         _geometry.Resize((columns + 1) * (rows + 1), quadCount, quadCount * 4);
@@ -70,7 +84,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
                     var gridY = row + (corner is 2 or 3 ? 1 : 0);
                     var vertex = quad * 4 + corner;
                     _geometry.VertexPoints[vertex] = gridY * (columns + 1) + gridX;
-                    normals[vertex] = Vector3.UnitZ;
+                    normals[vertex] = normal;
                     texCoords[vertex] = new Vector2((float)gridX / columns, (float)gridY / rows);
                 }
             }
@@ -79,11 +93,19 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
         _geometry.PrimitiveVertexOffsets[quadCount] = quadCount * 4;
     }
 
+    private enum AxisTypes
+    {
+        X,
+        Y,
+        Z,
+    }
+
     private const int MaxSegments = 1024;
 
     private readonly Geometry _geometry = new();
     private int _columns;
     private int _rows;
+    private AxisTypes _axis;
 
     [Input(Guid = "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913")]
     public readonly InputSlot<Vector2> Size = new();
@@ -99,4 +121,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
 
     [Input(Guid = "c47e19d2-8b36-4fa0-95d1-7e2a0c6b84f3")]
     public readonly InputSlot<Vector3> Center = new();
+
+    [Input(Guid = "6f0d92b7-3ce1-48a5-a274-e8b15d7c039f", MappedType = typeof(AxisTypes))]
+    public readonly InputSlot<int> Axis = new();
 }

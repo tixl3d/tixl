@@ -1,9 +1,9 @@
 {
   "FormatVersion": 3,
-  "Id": "617dcaf4-4925-4ffe-acb2-c4438ec2453f"/*SelectGeoByIndex*/,
-  "Description": "Selects points, vertices, primitives or parts of a geometry by their index: a range, a percentage or a text pattern. Scatter makes any of them random.\n\nThe selection is a float attribute (default `Selection`) that flows with the geometry, so downstream operators such as [TransformGeometry] or [ExtrudeFaces] affect only what is selected.\n\nAKA: select geometry, select every nth, random selection, group range, index pattern, SelectGeometry\n\nTips\n- After [SubdivideCurves], points are numbered along each curve, so Count -1 with Step 2 selects every second point of an outline.\n- Set Scatter to 1 and animate Percentage to select more and more random elements; those already selected stay selected.\n- To select some of the faces that [ExtrudeFaces] moved, set Domain to Primitives and Combine to Within.\n- Use [SelectGeoByVolume] to select by position, and [SetGeoAttribute] to select with code.",
+  "Id": "617dcaf4-4925-4ffe-acb2-c4438ec2453f"/*SelectGeometry*/,
+  "Description": "Selects points, vertices, primitives or parts of a geometry by their index: a range, a percentage or a text pattern. Scatter makes any of them random.\n\nThe selection is a float attribute (default `Selection`) that flows with the geometry, so downstream operators such as [TransformGeometry] or [ExtrudeFaces] affect only what is selected.\n\nAKA: select geometry, select every nth, random selection, group range, index pattern\n\nTips\n- After [SubdivideCurves], points are numbered along each curve, so Count -1 with Step 2 selects every second point of an outline.\n- Set Scatter to 1 and animate Percentage to select more and more random elements; those already selected stay selected.\n- To select some of the faces that [ExtrudeFaces] moved, set Domain to Primitives and Combine to Within.\n- Use [SelectGeoByVolume] to select by position, and [SetAttribute] to select with code.",
   "SmartTitle": {
-    "Template": "Set @{0901bf24-0f24-4c9b-b0e3-987a1b1fd76d} / Domain {5964c39f-4906-452a-be71-f2e0d89419cb}"
+    "Template": "on {5964c39f-4906-452a-be71-f2e0d89419cb}"
   },
   "InputUis": [
     {

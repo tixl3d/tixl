@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "0eb6da76-675d-4ef6-8f7d-f392b8ae5d51"/*AttributeFromField*/,
-  "Description": "Samples a scalar field at every point, vertex, primitive or part of a geometry and writes the value as a float attribute.\n\nDownstream ops can use the attribute like any other: [ColorGeometry] maps it to colors, [SubdivideGeometry] can smooth by it, [TransformGeometry] can use it as selection, and [SetGeoAttribute] snippets read it as @Name. A selection blends the new value over the old one.\n\nAKA: sample field, field to attribute\n\nTips\n- [NoiseField] -> AttributeFromField -> [ColorGeometry] colors a mesh by noise.",
+  "Description": "Samples a scalar field at every point, vertex, primitive or part of a geometry and writes the value as a float attribute.\n\nDownstream ops can use the attribute like any other: [ColorGeometry] maps it to colors, [SubdivideGeometry] can smooth by it, [TransformGeometry] can use it as selection, and [SetAttribute] snippets read it as @Name. A selection blends the new value over the old one.\n\nAKA: sample field, field to attribute\n\nTips\n- [NoiseField] -> AttributeFromField -> [ColorGeometry] colors a mesh by noise.",
   "InputUis": [
     {
       "InputId": "297addd8-6853-422c-abca-ae88e802e03e"/*Domain*/,

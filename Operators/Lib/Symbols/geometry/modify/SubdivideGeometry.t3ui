@@ -42,7 +42,7 @@
         "X": 0.0,
         "Y": 225.0
       },
-      "Description": "Optional float attribute that refines faces adaptively: a face is subdivided while its value times Iterations exceeds the iteration, so 1 gets every iteration, 0.5 half of them and 0 none. A Selection from [SelectGeoByIndex] on Primitives refines only the selected faces; a soft or noise-driven value gives gradual density. Neighbouring faces stay closed.",
+      "Description": "Optional float attribute that refines faces adaptively: a face is subdivided while its value times Iterations exceeds the iteration, so 1 gets every iteration, 0.5 half of them and 0 none. A Selection from [SelectGeometry] on Primitives refines only the selected faces; a soft or noise-driven value gives gradual density. Neighbouring faces stay closed.",
       "Usage": "CustomDropdown"
     },
     {

@@ -70,7 +70,7 @@
         "X": 0.0,
         "Y": 0.0
       },
-      "Description": "Optional float attribute that scales Depth per part, e.g. Depth written per letter by [SetGeoAttribute] for a depth wave across a text. A primitive or point attribute uses the part's largest value; a missing one leaves Depth as it is.",
+      "Description": "Optional float attribute that scales Depth per part, e.g. Depth written per letter by [SetAttribute] for a depth wave across a text. A primitive or point attribute uses the part's largest value; a missing one leaves Depth as it is.",
       "Usage": "CustomDropdown"
     },
     {

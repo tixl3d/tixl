@@ -10,12 +10,12 @@ namespace Lib.geometry.attribute;
 /// Within lets them pick from the elements that are already selected.
 /// </summary>
 [Guid("617dcaf4-4925-4ffe-acb2-c4438ec2453f")]
-internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProvider, IInputStatusProvider
+internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider, IInputStatusProvider
 {
     [Output(Guid = "96253452-f00b-460c-9573-899675d5c2cc")]
     public readonly Slot<Geometry?> Result = new();
 
-    public SelectGeoByIndex()
+    public SelectGeometry()
     {
         Result.UpdateAction = Update;
     }
