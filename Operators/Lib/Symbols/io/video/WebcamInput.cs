@@ -141,8 +141,10 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
         _activeStreamSettings = settings;
         _cancellationTokenSource = new CancellationTokenSource();
         var token = _cancellationTokenSource.Token;
+        var previousThread = _stoppedCaptureThread;
+        _stoppedCaptureThread = null;
 
-        _captureThread = new Thread(() => CaptureLoop(settings, token))
+        _captureThread = new Thread(() => CaptureLoop(settings, previousThread, token))
                              {
                                  IsBackground = true,
                                  Name = "Video Capture Thread",
@@ -151,30 +153,36 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
         _captureThread.Start();
     }
 
+    /** Doesn't wait for the thread, because closing a camera that sends no frames can block forever. */
     private void StopCaptureThread()
     {
         if (_captureThread == null)
             return;
 
-        _cancellationTokenSource?.Cancel();
-        if (!_captureThread.Join(TimeSpan.FromSeconds(2)))
-            Log.Debug("Video capture thread did not exit in time.", this);
+        lock (_frameLock)
+        {
+            // Not disposed, because the stopping thread may still wait on its token.
+            _cancellationTokenSource?.Cancel();
+            _lastStatusMessage = "Stopped";
+        }
 
-        _captureThread = null;
-        _cancellationTokenSource?.Dispose();
         _cancellationTokenSource = null;
-        SetStatus("Stopped");
+        _stoppedCaptureThread = _captureThread;
+        _captureThread = null;
     }
 
     /** Keeps trying until cancelled, so a camera that is busy or unplugged resumes on its own. */
-    private void CaptureLoop(StreamSettings settings, CancellationToken token)
+    private void CaptureLoop(StreamSettings settings, Thread? previousThread, CancellationToken token)
     {
         try
         {
+            // A camera can only be opened once, so give the previous thread a chance to close it.
+            previousThread?.Join(PreviousThreadTimeoutMs);
+
             var provider = Cameras.Provider;
             if (provider == null)
             {
-                SetStatus("Error: Cameras are not available in this application.");
+                SetStatus("Error: Cameras are not available in this application.", token);
                 return;
             }
 
@@ -184,20 +192,20 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
                 {
                     if (stream == null)
                     {
-                        SetStatus($"Error: {error}");
+                        SetStatus($"Error: {error}", token);
                     }
                     else
                     {
-                        SetStatus("Waiting for first frame...");
+                        SetStatus("Waiting for first frame...", token);
                         ReadFramesUntilStreamEnds(stream, token);
                         if (stream.State == CameraStreamState.Denied)
                         {
-                            SetStatus("Error: Access to the camera was denied.");
+                            SetStatus("Error: Access to the camera was denied.", token);
                             return;
                         }
 
                         if (stream.State == CameraStreamState.Disconnected)
-                            SetStatus("Error: Camera disconnected.");
+                            SetStatus("Error: Camera disconnected.", token);
                     }
                 }
 
@@ -207,7 +215,7 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
         catch (Exception e)
         {
             Log.Warning($"Video capture thread failed: {e.Message}", this);
-            SetStatus($"Error: Capture failed - {e.Message}");
+            SetStatus($"Error: Capture failed - {e.Message}", token);
         }
     }
 
@@ -228,7 +236,7 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
             if (width != lastReportedSize.X || height != lastReportedSize.Y)
             {
                 lastReportedSize = new Int2(width, height);
-                SetStatus($"Running at {width}x{height}");
+                SetStatus($"Running at {width}x{height}", token);
             }
 
             ImageTransform imageTransform;
@@ -242,6 +250,9 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
             // Swapping keeps the render thread's lock wait independent of the frame size.
             lock (_frameLock)
             {
+                if (token.IsCancellationRequested)
+                    return;
+
                 (_publishedPixels, capturedPixels) = (capturedPixels, _publishedPixels);
                 _publishedWidth = width;
                 _publishedHeight = height;
@@ -382,7 +393,15 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
         }
     }
 
-    private void SetStatus(string message) => _lastStatusMessage = message;
+    /** Ignores threads that were already stopped, so they can't overwrite the status of their successor. */
+    private void SetStatus(string message, CancellationToken token)
+    {
+        lock (_frameLock)
+        {
+            if (!token.IsCancellationRequested)
+                _lastStatusMessage = message;
+        }
+    }
 
     protected override void Dispose(bool disposing)
     {
@@ -478,12 +497,14 @@ public class WebcamInput : Instance<WebcamInput>, ICustomDropdownHolder, IStatus
     private const int BytesPerPixel = 4;
     private const int FramePollIntervalMs = 2;
     private const int ReopenIntervalMs = 1000;
+    private const int PreviousThreadTimeoutMs = 2000;
     private const string NoDevicesOption = "No devices found";
 
     private readonly Lock _frameLock = new();
 
     private CancellationTokenSource? _cancellationTokenSource;
     private Thread? _captureThread;
+    private Thread? _stoppedCaptureThread;
     private StreamSettings _activeStreamSettings;
     private volatile string _lastStatusMessage = string.Empty;
     private Texture2D? _gpuTexture;

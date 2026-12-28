@@ -36,12 +36,13 @@ public interface ICameraProvider
     /// <summary>Starts camera support on first use. Must be called on the main thread before any other member.</summary>
     void EnsureStarted();
 
-    /// <summary>Lists the connected cameras. Allocates, so don't call it every frame.</summary>
+    /// <summary>Lists the connected cameras. Never waits for a camera, so it is safe to call on the main thread.</summary>
     IReadOnlyList<CameraInfo> GetCameras();
 
     /// <summary>
     /// Opens a camera by name, or the first one if the name is empty. A zero size or frame rate in
     /// <paramref name="requestedMode"/> leaves that choice to the provider.
+    /// Opening and disposing a stream block while the camera's driver doesn't respond, so do both on a background thread.
     /// </summary>
     ICameraStream? TryOpen(string cameraName, CameraMode requestedMode, out string? error);
 }
