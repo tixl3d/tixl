@@ -500,6 +500,34 @@ Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeoByVolume] -> [TransformGe
 - Only the points inside the volume move, and less towards its surface. With FallOff 0, all of them move equally.
 - Plane selects everything below it; Invert selects what is above.
 
+## Step: Combine geometries with different attributes
+
+**Action:**
+Connect [CubeGeometry] -> [ColorGeometry] (Domain Primitives) and a second [CubeGeometry] next to it to
+[CombineGeometry] -> [GeometryToMesh] -> [DrawMesh]. Then add a [ColorGeometry] (Domain Points) to the second cube.
+
+**Expected:**
+- The second cube is white, not black.
+- With the second [ColorGeometry], each cube looks as it does on its own: sharp face colors and smooth point colors.
+
+## Step: Randomize geometry
+
+**Action:**
+Connect [CubeGeometry] (Segments 8, 8, 8) -> [RandomizeGeometry] -> [GeometryToMesh] -> [DrawMesh]. Try each Domain, then
+animate RandomPhase.
+
+**Expected:**
+- Points: every point is offset and the surface stays closed. The edges of the cube stay hard, its sides are smooth.
+- Primitives: the points move less, because each takes the average of its faces.
+- Range 0, 1, 0 only moves points up and down. OffsetMode Add only moves them up.
+- Space Point with Range 0, 0, 1 only moves points in or out along the surface normal.
+- RandomPhase fades smoothly without pulsing. With Interpolation None the points jump, each at its own time.
+- An upstream [SelectGeoByVolume] limits and fades the effect.
+- With [StringToCurves] -> [ExtrudeCurves] as input and Domain Parts, whole letters move without changing their shape.
+- Attribute `Depth`, Domain Primitives and OffsetMode Add before an [ExtrudeFaces] (Mode Individual, DepthFromAttribute
+  `Depth`): every face is extruded by a different amount.
+- Attribute `Color`, Domain Primitives, OffsetMode Add and Strength 1: every face gets a random color.
+
 ## Step: Set Attributes of other operators
 
 **Action:**
@@ -869,7 +897,8 @@ Connect [QuadGeometry] (Segments 4, 2) -> [GeometryToMesh] -> [DrawMesh] with a 
 next to a [QuadMesh] with the same texture.
 
 **Expected:**
-- `Axis` Y turns it into a floor that is lit from above, X into a wall that faces +X. The texture is never mirrored.
+- Rotation -90, 0, 0 turns it into a floor that is lit from above, 0, 90, 0 into a wall that faces +X, and 0, 180, 0
+  shows the back. The lighting follows while Rotation is animated, and the pivot point stays at Center.
 - The Stats show 15 points and 8 polygons, and the surface isn't watertight.
 - Both quads show the texture the same way round and are lit from the same side.
 - Pivot 0.5, 0.5 moves the bottom left corner to the origin; Center moves the whole quad.

@@ -23,7 +23,7 @@ Geometry becomes renderable through [GeometryToMesh], which triangulates the fac
 ```
 
 - [CubeGeometry] generates a box with hard edges and per-face UVs. **Size** sets its dimensions.
-- [QuadGeometry] generates a flat rectangle instead, e.g. for a sheet to displace. **Segments** splits it into a grid, and **Axis** turns it; `Y` makes a floor.
+- [QuadGeometry] generates a flat rectangle instead, e.g. for a sheet to displace. **Segments** splits it into a grid, and **Rotation** turns it; -90 around X makes a floor.
 - [BevelGeometry] rounds all edges — see below.
 - [GeometryToMesh] compiles the result for rendering. Connect its output to any operator that accepts a mesh, such as [DrawMesh] or [TransformMesh].
 
@@ -97,6 +97,8 @@ For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives 
 The first two can also add to, remove from or intersect an earlier selection (**Combine**). [SelectGeometry] can also pick **Within** it: after an [ExtrudeFaces], a **Percentage** of 0.5 then keeps exactly half of the moved faces selected.
 
 **Selecting what an operator created.** Operators that add faces mark them with an attribute, which you can pick as the **Selection** of a later operator. The names are in their collapsed group **Set Attributes**: walls are `IsSide`, cuts of a [VoronoiFracture] `IsCut`, and the ring of a [FillCurves] inset `IsInset`. For the caps of [ExtrudeCurves] and the bevels of [BevelGeometry], enter a name first. Enter `Selection` to select the faces right away, or names like `Walls1` and `Walls2` to tell several operators apart.
+
+**Randomizing.** [RandomizeGeometry] adds random offsets to the points or to any other **Attribute**. **Domain** decides what gets its own random value: with Parts, every letter or fracture piece moves as a whole. **Range** limits the offsets to some axes. A new attribute name creates a random value per element, e.g. `Depth` for the **DepthFromAttribute** of [ExtrudeFaces].
 
 **Limiting an operator to a selection.** Operators with a **Selection** input use an upstream `Selection` by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, [ExtrudeCurves] extrudes a curve, and [ExtrudeFaces] a face, from 0.5 on. [BevelGeometry] does the same with edges.
 
