@@ -51,7 +51,6 @@ internal sealed partial class Graph
     public void DrawGraph(ImDrawListPtr drawList, bool preventInteraction, Instance composition, float graphOpacity)
     {
         var canvas = _components.GraphView.Canvas;
-        var needsReinit = false;
         var graphSymbol = composition.Symbol;
             
         var tempConnections = ConnectionMaker.GetTempConnectionsFor(_components.GraphView);
@@ -61,37 +60,10 @@ internal sealed partial class Graph
         // _inputUisById = _symbolUi.InputUis;
         // _outputUisById = _symbolUi.OutputUis;
 
-        if (tempConnections.Count > 0 
-            || AllConnections.Count != tempConnections.Count + graphSymbol.Connections.Count)
-        {
-            _lastCheckSum = 0;
-            needsReinit = true;
-        }
+        var needsReinit = tempConnections.Count > 0 || AllConnections.Count != graphSymbol.Connections.Count;
+        for (var index = 0; !needsReinit && index < AllConnections.Count; index++)
+            needsReinit = !ReferenceEquals(AllConnections[index], graphSymbol.Connections[index]);
 
-        // Checksum
-        if (!needsReinit)
-        {
-            var checkSum = 0;
-
-            for (var index = 0; index < graphSymbol.Connections.Count; index++)
-            {
-                var c = graphSymbol.Connections[index];
-                checkSum =  checkSum * 31 + c.GetHashCode() * (index+1);
-            }
-
-            foreach (var c in tempConnections)
-            {
-                checkSum = checkSum * 31+ c.GetHashCode();
-            }
-
-            if (checkSum != _lastCheckSum)
-            {
-                needsReinit = true;
-                _lastCheckSum = checkSum;
-            }
-        }
-
-        //needsReinit = true;
         var compositionUi = composition.GetSymbolUi();
         if (needsReinit)
         {
@@ -293,7 +265,6 @@ internal sealed partial class Graph
         Operators = 1,
     }
 
-    private int _lastCheckSum;
     private readonly Graph.ConnectionSorter _connectionSorter;
 
     // Try to avoid allocations

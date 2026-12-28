@@ -17,10 +17,21 @@ public sealed class MultiInputIndexTests
         var unrelated = new Symbol.Connection(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), slot);
         symbol.Connections.AddRange([first, unrelated, middle, last]);
 
-        var indices = new[] { symbol.GetMultiInputIndexFor(first), symbol.GetMultiInputIndexFor(last) };
-        symbol.RemoveConnection(last, indices[1]);
-        symbol.RemoveConnection(first, indices[0]);
+        Assert.True(symbol.TryGetMultiInputIndexFor(first, out var firstIndex));
+        Assert.True(symbol.TryGetMultiInputIndexFor(last, out var lastIndex));
+        symbol.RemoveConnection(last, lastIndex);
+        symbol.RemoveConnection(first, firstIndex);
 
         Assert.Equal([unrelated, middle], symbol.Connections);
+    }
+
+    [Fact]
+    public void DetachedConnectionDoesNotMatchAnIdenticalWire()
+    {
+        using var symbol = new Symbol(typeof(object), Guid.NewGuid(), null);
+        var wire = new Symbol.Connection(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        symbol.Connections.Add(wire);
+
+        Assert.False(symbol.TryGetMultiInputIndexFor(wire.Clone(), out _));
     }
 }

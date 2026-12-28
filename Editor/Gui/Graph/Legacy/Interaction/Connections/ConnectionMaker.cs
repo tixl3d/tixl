@@ -615,7 +615,9 @@ internal static class ConnectionMaker
             AdjustGraphLayoutForNewNode(newCommand, instance.Parent.Symbol, connections[0], components.NodeSelection);
             foreach (var oldConnection in connections)
             {
-                var multiInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(oldConnection);
+                if (!instance.Parent.Symbol.TryGetMultiInputIndexFor(oldConnection, out var multiInputIndex))
+                    continue;
+
                 newCommand.AddAndExecCommand(new DeleteConnectionCommand(instance.Parent.Symbol, oldConnection, multiInputIndex));
                 connectionList.Add(new TempConnection(
                                                       sourceParentOrChildId: UseDraftChildId,
@@ -749,7 +751,9 @@ internal static class ConnectionMaker
                 AdjustGraphLayoutForNewNode(newCommand, instance.Parent.Symbol, mainConnection, components.NodeSelection);
                 foreach (var oldConnection in connections)
                 {
-                    var multiInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(oldConnection);
+                    if (!instance.Parent.Symbol.TryGetMultiInputIndexFor(oldConnection, out var multiInputIndex))
+                        continue;
+
                     newCommand.AddAndExecCommand(new DeleteConnectionCommand(instance.Parent.Symbol, oldConnection, multiInputIndex));
                     connectionList.Add(new TempConnection(
                                                           sourceParentOrChildId: UseDraftChildId,
@@ -783,19 +787,17 @@ internal static class ConnectionMaker
             return;
         }
 
+        if (!parentSymbol.TryGetMultiInputIndexFor(connection, out var multiInputIndex))
+            return;
+
         var canvas = components.GraphView;
         var inProgress = _tempConnectionsForGraphViews[canvas];
 
         StartOperation(inProgress, "Split connection with new Operator");
         Debug.Assert(inProgress.Command != null);
 
-        // Todo: Fix me for output nodes
         var child = parentSymbol.Children[connection.TargetParentOrChildId];
         var inputDef = child.Symbol.InputDefinitions.Single(i => i.Id == connection.TargetSlotId);
-
-        //var commands = new List<ICommand>();
-        var multiInputIndex = parentSymbol.GetMultiInputIndexFor(connection);
-        //_tempDeletionCommands.Add(  new DeleteConnectionCommand(parentSymbol, connection, multiInputIndex));;
 
         AdjustGraphLayoutForNewNode(inProgress.Command, parentSymbol, connection, components.NodeSelection);
         inProgress.Command.AddAndExecCommand(new DeleteConnectionCommand(parentSymbol, connection, multiInputIndex));
@@ -834,9 +836,12 @@ internal static class ConnectionMaker
                                                       ModifyCanvasElementsCommand moveCommand, NodeSelection selection)
     {
         var parent = instance.Parent;
-        if (parent == null)
+        if (parent == null || !parent.Symbol.TryGetMultiInputIndexFor(oldConnection, out var multiInputIndex))
+        {
+            UndoRedoStack.Add(moveCommand);
             return;
-        
+        }
+
         var inProgress = _tempConnectionsForGraphViews[graph];
         StartOperation(inProgress, $"Split connection with {childUi.SymbolChild.ReadableName}");
 
@@ -879,8 +884,6 @@ internal static class ConnectionMaker
             return;
         }
 
-        //var connectionCommands = new List<ICommand>();
-        var multiInputIndex = parent.Symbol.GetMultiInputIndexFor(oldConnection);
         AdjustGraphLayoutForNewNode(inProgressCommand, parent.Symbol, oldConnection, selection);
 
         var parentUi = parent.Symbol.GetSymbolUi();

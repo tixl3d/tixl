@@ -137,11 +137,9 @@ public sealed partial class Symbol : IDisposable, IResource
         }
     }
 
-    public int GetMultiInputIndexFor(Connection con)
-    {
-        return TryGetMultiInputIndexOf(con, out _, out var index) ? index : -1;
-    }
-
+    /// <summary>Finds the row of this exact wire. Equal endpoints can occur more than once.</summary>
+    public bool TryGetMultiInputIndexFor(Connection connection, out int index)
+        => TryGetMultiInputIndexOf(connection, out _, out index);
 
     public void SortInputSlotsByDefinitionOrder()
     {

@@ -63,9 +63,10 @@ internal static class Modifications
             var targetDuplicated = connection.TargetParentOrChildId != Guid.Empty
                                    && oldToNewChildIds.ContainsKey(connection.TargetParentOrChildId);
 
-            var multiInputIndex = compositionSymbol.GetMultiInputIndexFor(connection);
+            if (sourceDuplicated == targetDuplicated || !compositionSymbol.TryGetMultiInputIndexFor(connection, out var multiInputIndex))
+                continue;
 
-            if (targetDuplicated && !sourceDuplicated)
+            if (targetDuplicated)
             {
                 // External source -> duplicated target (also covers connections from the composition's own inputs).
                 var newConnection = new Symbol.Connection(connection.SourceParentOrChildId,
@@ -74,7 +75,7 @@ internal static class Modifications
                                                           connection.TargetSlotId);
                 inboundCommands.Add((multiInputIndex, new AddConnectionCommand(compositionSymbol, newConnection, multiInputIndex)));
             }
-            else if (sourceDuplicated && !targetDuplicated && compositionSymbol.IsTargetMultiInput(connection))
+            else if (compositionSymbol.IsTargetMultiInput(connection))
             {
                 // Duplicated source -> external multi-input. Single inputs are skipped on purpose: adding the
                 // duplicate's output there would replace (steal) the original's connection.

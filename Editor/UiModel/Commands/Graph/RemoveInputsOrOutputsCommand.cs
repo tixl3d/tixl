@@ -64,10 +64,10 @@ internal sealed class RemoveInputsOrOutputsCommand : ICommand
         foreach (var con in symbol.Connections)
         {
             var willBePruned = _inputs.Any(i => i.Id == con.SourceSlotId) || _outputs.Any(o => o.Id == con.TargetSlotId);
-            if (!willBePruned)
+            if (!willBePruned || !symbol.TryGetMultiInputIndexFor(con, out var index))
                 continue;
 
-            _removedConnections.Add(new ConnectionEntry(con, symbol.GetMultiInputIndexFor(con)));
+            _removedConnections.Add(new ConnectionEntry(con, index));
         }
 
         _removedConnections.Reverse(); // restore in reverse to preserve multi-input order

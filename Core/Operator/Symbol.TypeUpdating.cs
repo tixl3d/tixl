@@ -195,16 +195,9 @@ public sealed partial class Symbol
     private bool TryGetMultiInputIndexOf(Connection con, out int foundAtConnectionIndex, out int multiInputIndex)
     {
         var slotIndex = 0;
-        multiInputIndex = -1;
-        foundAtConnectionIndex = -1;
-        var connectionCount = Connections.Count;
-        for (int i = 0; i < connectionCount; i++)
+        for (var i = 0; i < Connections.Count; i++)
         {
             var other = Connections[i];
-            if (con.TargetParentOrChildId != other.TargetParentOrChildId || con.TargetSlotId != other.TargetSlotId)
-                continue;
-
-            // A detached copy can only match by value. Prefer the exact occurrence for live wires.
             if (ReferenceEquals(other, con))
             {
                 foundAtConnectionIndex = i;
@@ -212,16 +205,12 @@ public sealed partial class Symbol
                 return true;
             }
 
-            if (foundAtConnectionIndex < 0 && other == con)
-            {
-                foundAtConnectionIndex = i;
-                multiInputIndex = slotIndex;
-            }
-
-            slotIndex++;
+            if (other.IsTargetOf(con.TargetParentOrChildId, con.TargetSlotId))
+                slotIndex++;
         }
 
-        return foundAtConnectionIndex >= 0;
+        foundAtConnectionIndex = multiInputIndex = default;
+        return false;
     }
 
     private static void UpdateSymbolChildIO(Child symbolChild, SlotChangeInfo slotChangeInfo)

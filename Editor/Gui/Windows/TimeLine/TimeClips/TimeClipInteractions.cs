@@ -661,7 +661,8 @@ internal sealed class TimeClipInteractions
             if (!compositionOp.Symbol.Children.TryGetValue(c.TargetParentOrChildId, out var targetOp))
                 continue;
 
-            if (!targetOp.Inputs.TryGetValue(c.TargetSlotId, out var targetInput) || !targetInput.IsMultiInput)
+            if (!targetOp.Inputs.TryGetValue(c.TargetSlotId, out var targetInput) || !targetInput.IsMultiInput
+                || !compositionOp.Symbol.TryGetMultiInputIndexFor(c, out var multiInputIndex))
                 continue;
 
             var addConnectionCommand = new AddConnectionCommand(compositionOp.Symbol,
@@ -669,7 +670,7 @@ internal sealed class TimeClipInteractions
                                                                                       c.SourceSlotId,
                                                                                       c.TargetParentOrChildId,
                                                                                       c.TargetSlotId),
-                                                                compositionOp.Symbol.GetMultiInputIndexFor(c) + 1);
+                                                                multiInputIndex + 1);
             addConnectionCommand.Do();
             commands.Add(addConnectionCommand);
         }
