@@ -34,7 +34,10 @@ internal sealed class SpoutSender : IOutputStreamSender
 
     public string LastError => _lastError;
 
-    /// <summary>Spout has no frame-rate or alpha notion here — it shares the texture as it is.</summary>
+    /// <summary>
+    /// Spout has no frame-rate notion and shares the texture as it is. Alpha needs no handling here: the host
+    /// composites the output with or without transparency and passes that texture in.
+    /// </summary>
     public void Configure(OutputStreamSettings settings)
     {
     }
