@@ -20,6 +20,9 @@ on:
       - '.github/actions/build-audio-dll/**'
       - '.github/workflows/native-audio.yml'
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -36,6 +39,8 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
         run: Native/TixlAudio/build.sh
@@ -52,6 +57,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
         uses: ./.github/actions/build-audio-dll
@@ -71,6 +78,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
         run: Native/TixlAudio/build-macos.sh
