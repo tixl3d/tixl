@@ -1,6 +1,7 @@
 #nullable enable
 using System.IO;
 using ImGuiNET;
+using T3.Core.DataTypes.Vector;
 using T3.Core.SystemUi;
 using T3.Core.Utils;
 using T3.Editor.Gui.Interaction;
@@ -443,8 +444,8 @@ internal static class FormInputs
     }
 
     /// <summary>
-    /// Full-width list of folders. Rows are reordered by dragging their grip, can be opened in Explorer
-    /// or removed, and "Add..." appends a folder from the system picker. Missing folders are flagged.
+    /// Full-width list of folders. Rows are reordered by dragging their grip, and can be edited, opened in Explorer
+    /// or removed. New folders are typed into the last row or picked with "Add...". Missing folders are flagged.
     /// </summary>
     public static bool AddFolderList(string label, IList<string> folders, string? tooltip = null)
     {
@@ -478,16 +479,16 @@ internal static class FormInputs
             var buttonSize = new Vector2(rowHeight);
             ImGui.SameLine(0, 0);
             var textWidth = MathF.Max(1, rowWidth - gripWidth - 2 * buttonSize.X);
-            ImGui.InvisibleButton("##path", new Vector2(textWidth, rowHeight));
             var exists = Directory.Exists(folder);
-            var textMin = ImGui.GetItemRectMin();
-            var textMax = ImGui.GetItemRectMax();
-            var textPos = new Vector2(textMin.X, textMin.Y + (rowHeight - ImGui.GetTextLineHeight()) / 2).Floor();
-            drawList.PushClipRect(textMin, textMax, true);
-            drawList.AddText(textPos, exists ? UiColors.Text : UiColors.StatusWarning, folder);
-            drawList.PopClipRect();
-            if (ImGui.IsItemHovered())
-                CustomComponents.TooltipForLastItem(exists ? folder : "Folder does not exist", exists ? null : folder);
+            if (DrawFolderPathInput(folder, textWidth, rowHeight, exists ? UiColors.Text : UiColors.StatusWarning, out var editedFolder)
+                && CanUseFolder(folders, editedFolder, index))
+            {
+                folders[index] = editedFolder;
+                modified = true;
+            }
+
+            if (ImGui.IsItemHovered() && !ImGui.IsItemActive())
+                CustomComponents.TooltipForLastItem(exists ? folder : "Folder does not exist", exists ? "Click to edit" : folder + "\nClick to edit");
 
             ImGui.SameLine(0, 0);
             if (CustomComponents.IconButton(Icon.Folder, buttonSize, exists ? CustomComponents.ButtonStates.Default : CustomComponents.ButtonStates.Disabled) && exists)
@@ -516,11 +517,13 @@ internal static class FormInputs
             modified = true;
         }
 
+        modified |= DrawNewFolderRow(folders, drawList, rowHeight, gripWidth);
+
         AddVerticalSpace(2);
         if (CustomComponents.DrawCtaButton("Add...", Icon.None, CustomComponents.ButtonStates.Emphasized))
         {
             var pickedFolder = FileOperations.TryPickAbsoluteFolder();
-            if (!string.IsNullOrEmpty(pickedFolder) && !ContainsFolder(folders, pickedFolder))
+            if (!string.IsNullOrEmpty(pickedFolder) && CanUseFolder(folders, pickedFolder))
             {
                 folders.Add(pickedFolder);
                 modified = true;
@@ -606,12 +609,96 @@ internal static class FormInputs
         AddVerticalSpace(2);
     }
 
-    private static bool ContainsFolder(IList<string> folders, string folder)
+    /// <summary>The last row of a folder list, which adds the path typed into it.</summary>
+    private static bool DrawNewFolderRow(IList<string> folders, ImDrawListPtr drawList, float rowHeight, float gripWidth)
+    {
+        ImGui.PushID("newFolder");
+        var rowMin = ImGui.GetCursorScreenPos().Floor();
+        var rowWidth = ImGui.GetContentRegionAvail().X;
+        DrawListRowBackground(drawList, rowMin, rowMin + new Vector2(rowWidth, rowHeight).Floor(), isDragging: false, drawGrip: false);
+
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + gripWidth);
+        var wasAdded = DrawFolderPathInput(string.Empty, MathF.Max(1, rowWidth - gripWidth), rowHeight, UiColors.Text, out var newFolder,
+                                           "Type or paste a folder path")
+                       && CanUseFolder(folders, newFolder);
+        if (wasAdded)
+            folders.Add(newFolder);
+
+        ImGui.PopID();
+        return wasAdded;
+    }
+
+    /// <summary>
+    /// A frameless path input. Enter or clicking elsewhere completes an edit, Escape cancels it.
+    /// Returns true once when an edit is completed with a different, non-empty path.
+    /// </summary>
+    private static bool DrawFolderPathInput(string folder, float width, float height, Color textColor, out string editedFolder,
+                                            string placeholder = "")
+    {
+        const string inputLabel = "##path";
+        var id = ImGui.GetID(inputLabel);
+        var text = _editedFolderInputId == id ? _editedFolderText : folder;
+
+        ImGui.PushStyleColor(ImGuiCol.FrameBg, Color.Transparent.Rgba);
+        ImGui.PushStyleColor(ImGuiCol.Text, textColor.Rgba);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0, (height - ImGui.GetFontSize()) / 2));
+        ImGui.SetNextItemWidth(width);
+        if (ImGui.InputTextWithHint(inputLabel, placeholder, ref text, 1000))
+        {
+            _editedFolderInputId = id;
+            _editedFolderText = text;
+        }
+
+        ImGui.PopStyleVar();
+        ImGui.PopStyleColor(2);
+
+        editedFolder = string.Empty;
+        if (!ImGui.IsItemDeactivated() || _editedFolderInputId != id)
+            return false;
+
+        _editedFolderInputId = 0;
+        if (ImGui.IsKeyPressed(ImGuiKey.Escape))
+            return false;
+
+        editedFolder = ExpandFolderPath(_editedFolderText);
+        return editedFolder.Length > 0 && editedFolder != folder;
+    }
+
+    /// <summary>Accepts the forms people paste: with quotes from Explorer, or relative to the home folder.</summary>
+    private static string ExpandFolderPath(string text)
+    {
+        var path = text.Trim().Trim('"');
+        if (path == "~" || path.StartsWith("~/"))
+            path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + path[1..];
+
+        return path;
+    }
+
+    /// <summary>Whether the path can become the entry at <paramref name="replacedIndex"/>, or a new one if that is -1.</summary>
+    private static bool CanUseFolder(IList<string> folders, string folder, int replacedIndex = -1)
+    {
+        if (!Path.IsPathFullyQualified(folder))
+        {
+            Log.Warning($"'{folder}' is not a complete folder path.");
+            return false;
+        }
+
+        if (ContainsFolder(folders, folder, replacedIndex))
+        {
+            Log.Warning($"'{folder}' is already in the list.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool ContainsFolder(IList<string> folders, string folder, int ignoredIndex)
     {
         var normalized = Path.TrimEndingDirectorySeparator(folder);
-        foreach (var existing in folders)
+        for (var index = 0; index < folders.Count; index++)
         {
-            if (string.Equals(Path.TrimEndingDirectorySeparator(existing), normalized, StringComparison.OrdinalIgnoreCase))
+            if (index != ignoredIndex
+                && string.Equals(Path.TrimEndingDirectorySeparator(folders[index]), normalized, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
 
@@ -619,6 +706,10 @@ internal static class FormInputs
     }
 
     private const float FolderRowHeight = 26;
+
+    /** The folder path input being edited, or 0. */
+    private static uint _editedFolderInputId;
+    private static string _editedFolderText = string.Empty;
 
     /// <param name="isItemDisabled">Segments that only show a state and can't be picked.</param>
     public static bool AddSegmentedButtonWithLabel<T>(ref T selectedValue, string label, string? tooltip = null, Func<T, bool>? isItemDisabled = null)

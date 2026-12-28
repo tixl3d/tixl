@@ -90,7 +90,7 @@ internal sealed class SdlEditorUi : IEditorSystemUiService
         return false;
     }
 
-    public IFilePicker CreateFilePicker() => new SdlFilePicker();
+    public IFilePicker CreateFilePicker() => new SdlFilePicker(ProgramWindows.Main.Id);
 
     /** PNG first because it needs no conversion; Windows offers screenshots as BMP. */
     private static readonly string[] _clipboardImageMimeTypes = ["image/png", "image/bmp", "image/jpeg"];
