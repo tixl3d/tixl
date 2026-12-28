@@ -166,17 +166,13 @@ public sealed partial class Symbol : IDisposable, IResource
     }
 
     /// <summary>
-    /// Add connection to symbol and its instances
+    /// Adds a connection to the symbol and its instances.
     /// </summary>
-    /// <remarks>All connections of a symbol are stored in a single List, from which sorting of multi-inputs
-    /// is define. That why inserting connections for those requires to first find the correct index within that
-    /// larger list. 
-    /// </remarks>
+    /// <remarks>Wires on a multi-input follow their order in <see cref="Connections"/>.</remarks>
     public void AddConnection(Connection connection, int multiInputIndex = 0)
     {
         var isMultiInput = IsTargetMultiInput(connection);
 
-        // Check if another connection is already existing to the target input, ignoring multi inputs for now
         var connectionsAtInput = Connections.FindAll(c =>
                                                          (c.TargetParentOrChildId == connection.TargetParentOrChildId
                                                           || c.TargetParentOrChildId == Guid.Empty) &&
@@ -227,10 +223,16 @@ public sealed partial class Symbol : IDisposable, IResource
 
         lock (_creationLock)
         {
+            List<Instance> pending = null;
             foreach (var child in _childrenCreatedFromMe.Values)
-            {
-                child.AddConnectionToInstances(connection, multiInputIndex, true);
-            }
+                child.AddConnectionToInstances(connection, multiInputIndex, ref pending);
+
+            if (pending == null)
+                return;
+
+            // Create missing children last: the rebuild can add this wire to siblings too.
+            foreach (var instance in pending)
+                instance.EnsureConnectionEndpoints(connection);
         }
     }
 

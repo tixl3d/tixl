@@ -602,13 +602,14 @@ public partial class Symbol
             }
         }
 
-        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, bool allowCreate)
+        internal void AddConnectionToInstances(Connection connection, int multiInputIndex, ref List<Instance>? pending)
         {
             lock (_creationLock)
             {
                 foreach (var instance in _instancesOfSelf.Values)
-                        {
-                    instance.TryAddConnection(connection, multiInputIndex, allowCreate);
+                {
+                    if (!instance.TryAddConnection(connection, multiInputIndex, allowCreate: false))
+                        (pending ??= []).Add(instance);
                 }
             }
         }

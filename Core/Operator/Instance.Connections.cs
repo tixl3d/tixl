@@ -220,13 +220,24 @@ public abstract partial class Instance
         return gotSourceSlot;
     }
 
+    internal void EnsureConnectionEndpoints(Symbol.Connection connection)
+    {
+        if (TryGetSourceSlot(connection, out _, allowCreate: true))
+            TryGetTargetSlot(connection, out _, allowCreate: true);
+    }
+
     internal bool TryAddConnection(Symbol.Connection connection, int multiInputIndex, bool allowCreate)
     {
         if (!TryGetSourceSlot(connection, out var sourceSlot, allowCreate) ||
             !TryGetTargetSlot(connection, out var targetSlot, allowCreate))
             return false;
 
-        targetSlot.AddConnection(sourceSlot, multiInputIndex);
+        // Rebuilds clear child inputs but keep composition outputs connected.
+        var alreadyConnected = connection.IsConnectedToSymbolOutput
+                               && targetSlot.TryGetFirstConnection(out var current) && current == sourceSlot;
+        if (!alreadyConnected)
+            targetSlot.AddConnection(sourceSlot, multiInputIndex);
+
         targetSlot.InvalidateGraph();
         return true;
     }

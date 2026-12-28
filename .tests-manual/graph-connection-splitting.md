@@ -9,7 +9,7 @@ prerequisites:
   - A project you can edit is open in the Graph Window.
   - A graph you can edit (e.g. a new empty operator) with at least one input node, a few operators, and an output node.
 related-help:
-  - ../.help/using/graph-window.md
+  - ../.help/docs/using/KeyboardShortcuts.md
 ---
 
 Checks dropping an operator into the middle of an existing cable — both by
@@ -28,6 +28,17 @@ from the search.
 **Expected:**
 - The new operator drops into the cable: source → new operator → target.
 - `Ctrl+Z` restores the original direct cable and removes the operator.
+
+## Step: Remove an operator from the middle cable of a multi-input
+
+**Action:**
+Connect [CheckerBoard], [RadialGradient] and [NGon] to [BlendImages] in that
+order. Set **Blend Fraction** to `2`. Click the middle cable to insert
+[AdjustColors], then select [AdjustColors] and press `Delete`. Select [BlendImages].
+
+**Expected:**
+- The Parameter Window lists exactly three inputs in the original order.
+- The preview shows [NGon], not [RadialGradient].
 
 ## Step: Click-split a connection coming from an Input node
 
