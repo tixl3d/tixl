@@ -391,9 +391,17 @@ internal static class Program
             Log.Warning("Exception freeing resources: " + e.Message);
         }
 
-        (Cameras.Provider as SdlCameraProvider)?.Shutdown();
+        var haveCamerasClosed = (Cameras.Provider as SdlCameraProvider)?.Shutdown() ?? true;
         T3.IoServices.SdlGamepads.Shutdown();
-        SDL3.SDL_Quit();
+        if (haveCamerasClosed)
+        {
+            SDL3.SDL_Quit();
+        }
+        else
+        {
+            Log.Warning("A camera driver did not respond while closing.");
+        }
+
         Log.Debug(ShutdownCompleteMessage);
     }
 

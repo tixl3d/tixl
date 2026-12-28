@@ -22,7 +22,9 @@ internal static class GpuMemoryBudget
     public static long BudgetBytes { get; private set; }
 
     /// <summary>The part of the budget TiXL may fill, from <see cref="UserSettings.ConfigData.GpuMemoryLimitPercent"/>.</summary>
-    public static long LimitBytes => BudgetBytes * Math.Clamp(UserSettings.Config.GpuMemoryLimitPercent, 10, 100) / 100;
+    public static long LimitBytes => BudgetBytes * LimitPercent / 100;
+
+    public static int LimitPercent => Math.Clamp(UserSettings.Config.GpuMemoryLimitPercent, 10, 100);
 
     /// <summary>Using more than the user allowed: unused resources are released before anything pages.</summary>
     public static bool IsOverLimit => BudgetBytes > 0 && UsageBytes > LimitBytes;

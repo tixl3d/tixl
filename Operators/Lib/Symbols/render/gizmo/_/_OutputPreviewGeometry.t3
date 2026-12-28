@@ -68,9 +68,9 @@
       "Outputs": []
     },
     {
-      "Id": "788e19dc-e676-4600-8375-76a79cc8b059"/*ColorGeometry*/,
+      "Id": "788e19dc-e676-4600-8375-76a79cc8b059"/*SetColorFromGradient*/,
       "SymbolId": "c9273935-dc39-41a8-9855-2af6264ca38a",
-      "SymbolName": "Lib.geometry.attribute.ColorGeometry",
+      "SymbolName": "Lib.geometry.attribute.SetColorFromGradient",
       "InputValues": [
         {
           "Id": "40d43e7d-ac00-4a01-8003-0c1994c9ca9d"/*GainAndBias*/,
@@ -389,9 +389,9 @@
       "Outputs": []
     },
     {
-      "Id": "e30192c5-fa3e-497d-bd97-22432670505a"/*ColorGeometry*/,
+      "Id": "e30192c5-fa3e-497d-bd97-22432670505a"/*SetColorFromGradient*/,
       "SymbolId": "c9273935-dc39-41a8-9855-2af6264ca38a",
-      "SymbolName": "Lib.geometry.attribute.ColorGeometry",
+      "SymbolName": "Lib.geometry.attribute.SetColorFromGradient",
       "InputValues": [
         {
           "Id": "6698962e-2030-4d64-a188-46202dc05ee7"/*Gradient*/,

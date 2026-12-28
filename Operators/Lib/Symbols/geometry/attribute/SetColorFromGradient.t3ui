@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
-  "Id": "c9273935-dc39-41a8-9855-2af6264ca38a"/*ColorGeometry*/,
-  "Description": "Colors the points, vertices, primitives or parts of a geometry from a gradient, driven by an attribute, the element order, a random value or a field.\n\nThe value is mapped onto the gradient like in [MapPointAttributes] (Mapping, Range, Phase) and can be shaped with gain and bias and randomized per element. The result is the Color attribute of the chosen domain, which [GeometryToMesh] and [CurvesToPoints] pick up. A selection blends the new color over the old one.\n\nAKA: color by attribute, colorize, gradient, Cd\n\nTips\n- On the Parts of [StringToCurves], Attribute CharIndex with Mapping FromStart and Range set to the text length gives one color per letter.\n- Animate Phase to scroll the gradient over the geometry.",
+  "Id": "c9273935-dc39-41a8-9855-2af6264ca38a"/*SetColorFromGradient*/,
+  "Description": "Colors the points, vertices, primitives or parts of a geometry from a gradient, driven by an attribute, the element order, a random value or a field.\n\nThe value is mapped onto the gradient like in [MapPointAttributes] (Mapping, Range, Phase) and can be shaped with gain and bias and randomized per element. The result is the Color attribute of the chosen domain, which [GeometryToMesh] and [CurvesToPoints] pick up. A selection blends the new color over the old one.\n\nFor a single color, use [SetGeometryColor].\n\nAKA: ColorGeometry, color by attribute, colorize, gradient, Cd\n\nTips\n- On the Parts of [StringToCurves], Attribute CharIndex with Mapping FromStart and Range set to the text length gives one color per letter.\n- Animate Phase to scroll the gradient over the geometry.",
   "InputUis": [
     {
       "InputId": "00d822de-e7f9-4e67-b648-61292ac4a74e"/*Randomize*/,
@@ -36,7 +36,7 @@
         "X": 0.0,
         "Y": 135.0
       },
-      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [CustomAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
+      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [SetAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
       "Usage": "CustomDropdown"
     },
     {

@@ -141,7 +141,9 @@ internal sealed class GeometryCurvePassThrough
         {
             var attribute = source.Attributes[index];
             var sourceIndices = GetSourceIndices(attribute.Domain);
-            if (sourceIndices == null || Find(result.Attributes, attribute.Name, attribute.Domain, null) != null)
+            if (sourceIndices == null
+                || Find(result.Attributes, attribute.Name, attribute.Domain, null) != null
+                || GeometryFaceMarks.IsReplaced(result.Attributes, attribute))
                 continue;
 
             combined.Attributes.Add(Concat(attribute, GetCount(result, attribute.Domain), attribute, sourceIndices, firstIsEmpty: true));
@@ -169,7 +171,7 @@ internal sealed class GeometryCurvePassThrough
                    };
     }
 
-    /// <summary>The first <paramref name="firstCount"/> values from <paramref name="first"/> (zeros when it is empty), then the source's values at the curve indices (zeros without a match).</summary>
+    /// <summary>The first <paramref name="firstCount"/> values from <paramref name="first"/> (missing when it is empty), then the source's values at the curve indices (missing without a match). Missing is zero, or -1 for a MaterialIndex.</summary>
     private static GeometryAttribute Concat(GeometryAttribute first, int firstCount, GeometryAttribute? second, List<int> indices, bool firstIsEmpty = false)
     {
         return first switch
@@ -187,6 +189,9 @@ internal sealed class GeometryCurvePassThrough
         where T : unmanaged
     {
         var combined = new GeometryAttribute<T>(first.Name, first.Domain, firstCount + indices.Count, first.TypeInfo);
+        if (combined is GeometryAttribute<int> ints)
+            Array.Fill(ints.Values, GeometryAttributeNames.GetMissingInt(first.Name));
+
         if (!firstIsEmpty)
             Array.Copy(first.Values, combined.Values, Math.Min(firstCount, first.Values.Length));
 

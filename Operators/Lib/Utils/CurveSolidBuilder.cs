@@ -28,7 +28,8 @@ internal sealed class CurveSolidBuilder
     /// duplicate its front cap.
     /// </param>
     public void FillFlat(Geometry curves, float tolerance, float weight, WindingRule windingRule, Geometry target,
-                         bool skipPartsWithPolygons = false, float inset = 0, bool constrainedDelaunay = false)
+                         bool skipPartsWithPolygons = false, float inset = 0, bool constrainedDelaunay = false,
+                         string insetAttribute = GeometryAttributeNames.IsInset)
     {
         Begin();
         var parts = curves.Parts;
@@ -49,7 +50,18 @@ internal sealed class CurveSolidBuilder
                       constrainedDelaunay);
         }
 
-        Finish(target, curves);
+        Finish(target, curves, insetAttribute: insetAttribute);
+    }
+
+    public static bool HasClosedCurves(Geometry geometry)
+    {
+        for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
+        {
+            if (geometry.PrimitiveKind[primitive] == PrimitiveKinds.Curve && geometry.PrimitiveClosed[primitive])
+                return true;
+        }
+
+        return false;
     }
 
     private static bool HasPolygons(Geometry geometry, int primitiveStart, int primitiveEnd)
@@ -86,7 +98,7 @@ internal sealed class CurveSolidBuilder
     /// <summary>Builds each part at the average height of its curves instead of Z 0.</summary>
     public bool KeepHeight { get; set; }
 
-    /// <summary>Also interpolates the vertex attributes of the curves, e.g. TexCoord of slices.</summary>
+    /// <summary>Also interpolates the vertex attributes of the curves, e.g. their Color, or the TexCoord of slices.</summary>
     public bool CarryVertexAttributes { get; set; }
 
     /// <summary>Per output part: the index of its source part, 0 if the source has no parts.</summary>
@@ -127,7 +139,12 @@ internal sealed class CurveSolidBuilder
         _capBoundaryIsInset = false;
     }
 
-    public void Finish(Geometry target, Geometry source)
+    /// <param name="sideAttribute">Name for a primitive attribute that is 1 on walls and bevels, or empty. Names may be the same.</param>
+    /// <param name="insetAttribute">Name for a primitive attribute that is 1 on the ring of an inset, or empty.</param>
+    /// <param name="capAttribute">Name for a primitive attribute that is 1 on the caps of one side, or empty.</param>
+    /// <param name="markBackCaps">Marks the back caps instead of the front ones.</param>
+    public void Finish(Geometry target, Geometry source, string sideAttribute = GeometryAttributeNames.IsSide,
+                       string insetAttribute = GeometryAttributeNames.IsInset, string capAttribute = "", bool markBackCaps = false)
     {
         RemoveUnusedPoints();
         var pointCount = _positions.Count;
@@ -144,13 +161,9 @@ internal sealed class CurveSolidBuilder
 
         var normals = target.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, vertexCount);
         _normals.CopyTo(normals.Values);
-        var isSide = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsSide, AttributeDomain.Primitive, primitiveCount);
-        _isSide.CopyTo(isSide.Values);
-        var isInset = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsInset, AttributeDomain.Primitive, primitiveCount);
-        _isInset.CopyTo(isInset.Values);
 
         if (_carriesAttributes && _pointSources.Count == pointCount && _primitiveSources.Count == primitiveCount)
-            CarryAttributes(source, target);
+            CarryAttributes(source, target, sideAttribute, insetAttribute, capAttribute);
 
         // Part attributes of the source (glyph indices etc.) apply 1:1 to the output parts and are shared as they are
         for (var index = 0; index < source.Attributes.Count; index++)
@@ -160,9 +173,28 @@ internal sealed class CurveSolidBuilder
                 target.Attributes.Add(attribute);
         }
 
+        GeometryFaceMarks.Add(target, sideAttribute, CollectionsMarshal.AsSpan(_isSide));
+        GeometryFaceMarks.Add(target, insetAttribute, CollectionsMarshal.AsSpan(_isInset));
+        if (capAttribute.Length > 0)
+        {
+            CollectCapMarks(markBackCaps);
+            GeometryFaceMarks.Add(target, capAttribute, CollectionsMarshal.AsSpan(_capMarks));
+        }
+
         target.InvalidateTopologyCaches();
         if (_bridgeEdges.Count > 0)
             WriteBridgeEdges(target);
+    }
+
+    /** Caps are flat, so their first normal tells the front from the back. */
+    private void CollectCapMarks(bool back)
+    {
+        _capMarks.Clear();
+        for (var face = 0; face < _isSide.Count; face++)
+        {
+            var isCap = _isSide[face] <= 0 && _normals[_faceOffsets[face]].Z < 0 == back;
+            _capMarks.Add(isCap ? 1 : 0);
+        }
     }
 
     /// <summary>Marks the slits of polygon caps, so other ops can tell them from the outline.</summary>
@@ -256,11 +288,14 @@ internal sealed class CurveSolidBuilder
 
     /// <summary>
     /// Point and primitive attributes of the curves are carried over: each output point blends the two curve points of
-    /// the segment its nearest flattened sample lies on, wall faces and polygon caps copy their curve's primitive
-    /// attributes, triangulated caps get zero. Handles, normals and IsSide are written by the builder itself.
+    /// the segment its nearest flattened sample lies on, faces copy the primitive attributes of their
+    /// curve, and caps between several curves those of the largest one. Handles, normals and the marks are written by the builder itself.
     /// </summary>
-    private void CarryAttributes(Geometry source, Geometry target)
+    private void CarryAttributes(Geometry source, Geometry target, string sideAttribute, string insetAttribute, string capAttribute)
     {
+        _markAttributes[0] = sideAttribute;
+        _markAttributes[1] = insetAttribute;
+        _markAttributes[2] = capAttribute;
         _pointStencil.Clear();
         foreach (var pointSource in _pointSources)
         {
@@ -287,7 +322,7 @@ internal sealed class CurveSolidBuilder
             CarryVertexAttributesByPoint(source, target);
 
         _pointStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Point, _builderPointAttributes);
-        _primitiveStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive, _builderPrimitiveAttributes);
+        _primitiveStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive, _markAttributes);
     }
 
     /// <summary>Curves have one vertex per point, so the vertices blend like the points they belong to.</summary>
@@ -329,13 +364,13 @@ internal sealed class CurveSolidBuilder
             stencil.Push(b, t * weight);
     }
 
-    /** Only attributes of the curves besides the ones the builder writes are carried; without any the bookkeeping is skipped. */
+    /** Without attributes to carry the bookkeeping is skipped. */
     private bool HasAttributesToCarry(Geometry geometry)
     {
         for (var index = 0; index < geometry.Attributes.Count; index++)
         {
             var attribute = geometry.Attributes[index];
-            if (attribute.Domain == AttributeDomain.Primitive && !IsBuilderAttribute(attribute.Name, _builderPrimitiveAttributes))
+            if (attribute.Domain == AttributeDomain.Primitive)
                 return true;
 
             if (attribute.Domain == AttributeDomain.Point && !IsBuilderAttribute(attribute.Name, _builderPointAttributes))
@@ -438,18 +473,52 @@ internal sealed class CurveSolidBuilder
 
         _interiorCapPoints.Clear();
 
+        CollectCurveSizes();
         for (var face = faceStart; face < _faceOffsets.Count - 1; face++)
         {
             // Polygon caps start with a corner of their outline
-            if (_isSide[face] <= 0 && !UsePolygonCaps)
+            var isTriangulatedCap = _isSide[face] <= 0 && !UsePolygonCaps;
+            _primitiveSources.Add(isTriangulatedCap ? FindLargestCurve(face) : FindNearestCurve(_faceOffsets[face]));
+        }
+    }
+
+    private int FindNearestCurve(int corner)
+    {
+        var position = _positions[_corners[corner]];
+        var segment = FindNearestSegment(new Vector2(position.X, position.Y), out _, out _);
+        return segment >= 0 ? _samples[segment].Primitive : -1;
+    }
+
+    /** The triangles of a cap touch its outline and its holes. The outline is the largest, so it decides for all of them. */
+    private int FindLargestCurve(int face)
+    {
+        var largest = -1;
+        for (var corner = _faceOffsets[face]; corner < _faceOffsets[face + 1]; corner++)
+        {
+            var curve = FindNearestCurve(corner);
+            if (curve >= 0 && (largest < 0 || _curveSizes[curve] > _curveSizes[largest]))
+                largest = curve;
+        }
+
+        return largest;
+    }
+
+    /** The bounds of each sampled curve, as the length of their diagonal. */
+    private void CollectCurveSizes()
+    {
+        _curveSizes.Clear();
+        for (var start = 0; start < _samples.Count;)
+        {
+            var primitive = _samples[start].Primitive;
+            var min = _samples[start].Position;
+            var max = min;
+            for (; start < _samples.Count && _samples[start].Primitive == primitive; start++)
             {
-                _primitiveSources.Add(-1);
-                continue;
+                min = Vector2.Min(min, _samples[start].Position);
+                max = Vector2.Max(max, _samples[start].Position);
             }
 
-            var first = _positions[_corners[_faceOffsets[face]]];
-            var segment = FindNearestSegment(new Vector2(first.X, first.Y), out _, out _);
-            _primitiveSources.Add(segment >= 0 ? _samples[segment].Primitive : -1);
+            _curveSizes[primitive] = Vector2.Distance(min, max);
         }
     }
 
@@ -636,7 +705,9 @@ internal sealed class CurveSolidBuilder
     }
 
     private static readonly string[] _builderPointAttributes = [GeometryAttributeNames.HandleIn, GeometryAttributeNames.HandleOut, GeometryAttributeNames.Normal];
-    private static readonly string[] _builderPrimitiveAttributes = [GeometryAttributeNames.IsSide, GeometryAttributeNames.IsInset];
+
+    /** Written by the builder itself, so not carried over; unused ones are empty. */
+    private readonly string[] _markAttributes = new string[3];
 
     private const float OnOutlineDistanceSquared = 1e-5f * 1e-5f;
 
@@ -645,6 +716,7 @@ internal sealed class CurveSolidBuilder
     private readonly List<Sample> _samples = [];
     private readonly List<PointSource> _pointSources = [];
     private readonly List<int> _primitiveSources = [];
+    private readonly Dictionary<int, float> _curveSizes = [];
     private readonly Dictionary<(long, long), List<int>> _segmentGrid = [];
     private float _segmentCellSize = 1;
     private readonly GeometryAttributeStencil _pointStencil = new();
@@ -2471,5 +2543,6 @@ internal sealed class CurveSolidBuilder
     private readonly List<int> _faceOffsets = [];
     private readonly List<float> _isSide = [];
     private readonly List<float> _isInset = [];
+    private readonly List<float> _capMarks = [];
     private readonly List<PrimitivePart> _parts = [];
 }

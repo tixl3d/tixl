@@ -165,7 +165,7 @@ internal sealed class GeometryPassThrough
         }
     }
 
-    /// <summary>Attributes that only one side has are zero on the other.</summary>
+    /// <summary>Attributes that only one side has are zero on the other, and a MaterialIndex is -1.</summary>
     private void CombineAttributes(Geometry result, Geometry source, AttributeDomain domain, List<int> indices)
     {
         for (var index = 0; index < result.Attributes.Count; index++)
@@ -178,7 +178,7 @@ internal sealed class GeometryPassThrough
         for (var index = 0; index < source.Attributes.Count; index++)
         {
             var attribute = source.Attributes[index];
-            if (attribute.Domain == domain && Find(result.Attributes, attribute) == null)
+            if (attribute.Domain == domain && Find(result.Attributes, attribute) == null && !GeometryFaceMarks.IsReplaced(result.Attributes, attribute))
                 Combine(attribute, null, attribute, indices);
         }
     }
@@ -210,11 +210,12 @@ internal sealed class GeometryPassThrough
         var values = _output.Attributes.GetOrCreate<T>(type.Name, type.Domain, indices.Count, type.TypeInfo).Values;
         var resultValues = (result as GeometryAttribute<T>)?.Values;
         var sourceValues = (source as GeometryAttribute<T>)?.Values;
+        var missing = typeof(T) == typeof(int) ? (T)(object)GeometryAttributeNames.GetMissingInt(type.Name) : default;
         for (var index = 0; index < indices.Count; index++)
         {
             var from = indices[index];
             var fromValues = from >= 0 ? resultValues : sourceValues;
-            values[index] = fromValues == null ? default : fromValues[from >= 0 ? from : ~from];
+            values[index] = fromValues == null ? missing : fromValues[from >= 0 ? from : ~from];
         }
     }
 

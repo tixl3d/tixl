@@ -18,6 +18,26 @@
           "5fdbbd34-2144-4ba0-bea1-2866726ca09b": 2.0
         }
       }
+    },
+    {
+      "Id": "8f4c9144-5620-4e41-b263-62a85dd4ebe3",
+      "IsPreset": true,
+      "ActivationIndex": 3,
+      "Title": "Random Face 2",
+      "PosOnCanvas": {
+        "X": 163.0,
+        "Y": 0.0
+      },
+      "ParameterSetsForChildIds": {
+        "00000000-0000-0000-0000-000000000000": {
+          "6b66dbbd-7d8d-4e98-845c-d472bb1cf296": 2,
+          "945f7c9d-fef3-40fa-bd00-b612dc3a7979": "Depth",
+          "837cd3ee-d92e-46c3-8d42-69f438c81e50": "//A:Amount -10..10\n//B:Offset -1..1\n//C:Seed 0..100\n\nreturn MathUtils.Hash01(i + MathUtils.XxHash((int)(C*100))) * A+B;",
+          "5fdbbd34-2144-4ba0-bea1-2866726ca09b": 1.0,
+          "a9170934-849e-4dcf-9202-89385090e6de": 0.0,
+          "2c1f8a4e-5b07-4d39-9e62-c7a3d0f41b86": 666.0
+        }
+      }
     }
   ]
 }

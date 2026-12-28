@@ -9,6 +9,7 @@ using T3.Core.Logging;
 using T3.Core.Operator;
 using T3.Core.Output.Rendering;
 using T3.Core.Output;
+using T3.Core.Resource;
 using T3.Core.Operator.Slots;
 using T3.Core.Stats;
 using Texture2D = T3.Core.DataTypes.Texture2D;
@@ -79,6 +80,7 @@ internal static partial class Program
         // Update
         AudioEngine.CompleteFrame(_playback, Playback.LastPlaybackStepSec);
 
+        SrvManager.RemoveForDisposedTextures();
         DirtyFlag.IncrementGlobalTicks();
         DirtyFlag.GlobalInvalidationTick++;
 

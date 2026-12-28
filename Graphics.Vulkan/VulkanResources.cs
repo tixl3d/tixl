@@ -49,6 +49,8 @@ internal sealed unsafe class VulkanTexture(VulkanBackend backend, VkImage image,
     /// <summary>What the backend counted against its memory total when it allocated this.</summary>
     internal long AllocatedBytes;
 
+    public override bool IsAllocated => !Image.IsNull || !StagingBuffer.IsNull;
+
     protected override void ReleaseWhenRetired()
     {
         backend.Untrack(this);

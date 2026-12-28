@@ -1,17 +1,8 @@
 {
   "FormatVersion": 3,
   "Id": "dbaeebea-8d46-416f-9624-867af10d9c07"/*BevelGeometry*/,
-  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. A Selection limits the bevel to some edges; where it ends, the untouched edges get shorter. Method decides how short edges and thin faces limit the width. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet",
+  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. A Selection limits the bevel to some edges; where it ends, the untouched edges get shorter. Method decides how short edges and thin faces limit the width. Bevel Corners rounds the corners of flat, separate faces. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet, rounded rectangle",
   "InputUis": [
-    {
-      "InputId": "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73"/*Selection*/,
-      "Position": {
-        "X": 0.0,
-        "Y": 405.0
-      },
-      "Description": "Name of a float selection attribute that limits which edges are beveled, from a weight of 0.5 on. A selection of points bevels the edges with both ends selected; a selection of faces, such as IsCut after [VoronoiFracture], bevels all edges of these faces. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise bevels every edge. <All> ignores any selection.",
-      "Usage": "CustomDropdown"
-    },
     {
       "InputId": "091c932c-a7bb-487e-97c5-093e9838a700"/*Roundness*/,
       "Position": {
@@ -26,7 +17,7 @@
         "X": 0.0,
         "Y": 225.0
       },
-      "Description": "Builds rounded patches at the vertices instead of flat fans. Needs more than one segment."
+      "Description": "Builds rounded patches where beveled edges meet instead of flat fans. Needs more than one segment. For the corners of flat, separate faces, use BevelCorners."
     },
     {
       "InputId": "46a2c9e2-7b5d-45ce-9955-b1c0b1bb01db"/*Geometry*/,
@@ -35,6 +26,16 @@
         "X": 0.0,
         "Y": 0.0
       }
+    },
+    {
+      "InputId": "592826b4-24db-43dc-b829-08b77a4f81f2"/*SetBevel*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the new faces along edges and at corners with 1, e.g. IsBevel. Use it in the Selection of a later operator, e.g. to color only the bevels. Set it to Selection to select them. Empty marks nothing. Marks from earlier bevels stay.",
+      "Usage": "Default"
     },
     {
       "InputId": "5c23fb6d-c4c7-4256-a2d4-3ddd76aed6e4"/*Method*/,
@@ -64,6 +65,14 @@
       "Description": "Computes the result on a background thread. The previous result stays visible until the new one is ready."
     },
     {
+      "InputId": "a4d17e36-5b82-4f0c-9c61-3e8f2d7b5a90"/*BevelCorners*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 247.5
+      },
+      "Description": "Rounds the corners in the outline of open surfaces, e.g. of separate quads: borders stay in place and the corners between two border edges get the bevel profile, up to half the length of the shorter edge. Off, faces shrink at their borders and corners stay sharp. No effect on closed surfaces. Follows the Selection."
+    },
+    {
       "InputId": "c86a32c2-feeb-4c05-b2c0-cf54076247bb"/*FlatShading*/,
       "Position": {
         "X": 0.0,
@@ -77,7 +86,19 @@
         "X": 0.0,
         "Y": 45.0
       },
-      "Description": "Bevel width in world units. Narrowed locally where edges are short or faces are thin, see Method."
+      "Description": "Bevel width in world units. Narrowed locally where edges are short or faces are thin, see Method.",
+      "Min": -1.0,
+      "Max": 1.0,
+      "Scale": 0.001
+    },
+    {
+      "InputId": "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "Name of a float selection attribute that limits which edges are beveled, from a weight of 0.5 on. A selection of points bevels the edges with both ends selected; a selection of faces, such as IsCut after [VoronoiFracture], bevels all edges of these faces. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeoByVolume], and otherwise bevels every edge. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
     },
     {
       "InputId": "e9085eac-dc15-4ecf-862d-869e66981418"/*Segments*/,
@@ -95,6 +116,13 @@
       "Position": {
         "X": 300.0,
         "Y": 0.0
+      }
+    },
+    {
+      "OutputId": "c7a8a9cf-59a2-48e9-9a2f-f99c67f73824"/*HasChanged*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 100.0
       }
     }
   ]

@@ -7,7 +7,8 @@ namespace T3.Core.Operator.Interfaces;
 /// <summary>
 /// An operator whose GPU resources can be dropped and rebuilt from its inputs at the cost of one re-render.
 /// The editor releases them for operators no evaluation has reached for a while, or when GPU memory runs short.
-/// Operators holding content a re-render would not reproduce (accumulation, frozen frames) must decline.
+/// Operators holding content a re-render would not reproduce (accumulation, frozen frames) must decline, unless
+/// it is a running history that refills by itself.
 /// </summary>
 public interface IReleasableGpuResources
 {
@@ -27,6 +28,12 @@ public interface IReleasableGpuResources
 /// </summary>
 public static class ReleasableGpuResources
 {
+    /// <summary>
+    /// The share of the GPU memory budget TiXL may fill. Operators that cache content trim their cache above it.
+    /// The editor sets it from the user's settings.
+    /// </summary>
+    public static float MemoryLimitFraction { get; set; } = 0.9f;
+
     public static void Register(IReleasableGpuResources owner)
     {
         lock (_owners)

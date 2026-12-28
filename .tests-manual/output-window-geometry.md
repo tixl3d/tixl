@@ -74,8 +74,8 @@ In **Parts**, click the row of the `i`, Ctrl+click the row of the `L`, then hide
 ## Step: Selection attribute
 
 **Action:**
-Connect a [SubdivideCurves] and a [SelectGeoByIndex] (Count -1, Step 4) after the [StringToCurves] and select the
-[SelectGeoByIndex].
+Connect a [SubdivideCurves] and a [SelectGeometry] (Count -1, Step 4) after the [StringToCurves] and select the
+[SelectGeometry].
 
 **Expected:**
 - Every fourth point of each curve has a white dot; changing Start moves the dots along the outline.
@@ -95,8 +95,8 @@ Select the [CubeGeometry] and open the points, vertices, edges and primitives ta
 ## Step: Custom attributes per domain
 
 **Action:**
-Connect [CubeGeometry] -> [CustomAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
-another [CustomAttribute] (Domain Primitives, Name `Wave`, Type Float, Code `return @Wave;`). Select each
+Connect [CubeGeometry] -> [SetAttribute] (Domain Points, AttributeName `Wave`, Type Float, Code `return i;`) ->
+another [SetAttribute] (Domain Primitives, AttributeName `Wave`, Type Float, Code `return @Wave;`). Select each
 one, hover the domain segments and open the points and primitives tables.
 
 **Expected:**
@@ -148,8 +148,8 @@ With the [CubeGeometry] selected, click the eye icon next to the gizmo toggle in
 ## Step: Soft selection colors
 
 **Action:**
-Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 2) -> [CustomAttribute] (Domain Points, Name
-`Selection`, Code `return p.X * 3;`) and select the [CustomAttribute].
+Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 2) -> [SetAttribute] (Domain Points, AttributeName
+`Selection`, Code `return p.X * 3;`) and select the [SetAttribute].
 
 **Expected:**
 - Points on the right side are white where the weight is about 1 and turn blue above 1; points on the left (negative

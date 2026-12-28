@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SDL;
+using T3.Core.Logging;
 using T3.SystemUi;
 using static SDL.SDL3;
 
@@ -17,6 +18,12 @@ namespace T3.SdlPlatform;
 /// </remarks>
 public sealed unsafe class SdlFilePicker : IFilePicker
 {
+    /// <param name="ownerWindowId">The window the dialog stays in front of. Without one, the desktop may open it behind the application.</param>
+    public SdlFilePicker(SDL_WindowID ownerWindowId)
+    {
+        _ownerWindowId = ownerWindowId;
+    }
+
     public string FileName { get; set; } = string.Empty;
     public string Filter { get; set; } = string.Empty;
     public string InitialDirectory { get; set; } = string.Empty;
@@ -43,9 +50,13 @@ public sealed unsafe class SdlFilePicker : IFilePicker
         {
             var defaultLocation = string.IsNullOrEmpty(InitialDirectory) ? null : InitialDirectory;
 
+            // With an owner, macOS shows an asynchronous sheet instead of its app-modal dialog, which is always in front.
+            var owner = OperatingSystem.IsMacOS() ? null : SDL_GetWindowFromID(_ownerWindowId);
+
+            Log.Debug($"Waiting for the system's {(pickFolder ? "folder" : "file")} dialog...");
             if (pickFolder)
             {
-                SDL_ShowOpenFolderDialog(&OnDialogClosed, GCHandle.ToIntPtr(handle), null, defaultLocation, false);
+                SDL_ShowOpenFolderDialog(&OnDialogClosed, GCHandle.ToIntPtr(handle), owner, defaultLocation, false);
             }
             else
             {
@@ -57,7 +68,7 @@ public sealed unsafe class SdlFilePicker : IFilePicker
                     nativeFilters[i].pattern = AllocateUtf8(filters[i].Pattern, allocations);
                 }
 
-                SDL_ShowOpenFileDialog(&OnDialogClosed, GCHandle.ToIntPtr(handle), null, nativeFilters, filters.Count, defaultLocation,
+                SDL_ShowOpenFileDialog(&OnDialogClosed, GCHandle.ToIntPtr(handle), owner, nativeFilters, filters.Count, defaultLocation,
                                        Multiselect);
             }
 
@@ -157,4 +168,6 @@ public sealed unsafe class SdlFilePicker : IFilePicker
         public string? Path;
         public string? Error;
     }
+
+    private readonly SDL_WindowID _ownerWindowId;
 }

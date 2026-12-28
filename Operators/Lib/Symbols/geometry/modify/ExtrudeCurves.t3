@@ -3,23 +3,12 @@
   "Id": "b6e3f8d1-4a27-4c95-9d0e-7f2c5a1b8e63"/*ExtrudeCurves*/,
   "Inputs": [
     {
-      "Id": "24e7b5c1-8f3a-4d09-a6be-9c10d7f3e258"/*Caps*/,
-      "DefaultValue": 0
-    },
-    {
-      "Id": "d3a96b07-52ce-4f1b-8d74-1be0c7f5a392"/*Segments*/,
-      "DefaultValue": 1
-    },
-    {
-      "Id": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*Distribution*/,
-      "DefaultValue": {
-        "X": 0.5,
-        "Y": 0.5
-      }
-    },
-    {
       "Id": "1f7a3c5e-9b62-4d18-a4c7-3e0f8b6d2a59"/*SmoothAngle*/,
       "DefaultValue": 40.0
+    },
+    {
+      "Id": "24e7b5c1-8f3a-4d09-a6be-9c10d7f3e258"/*Caps*/,
+      "DefaultValue": 0
     },
     {
       "Id": "2b8d5f7a-e319-4c60-a5d8-6f0c3e9a1b48"/*BevelSegments*/,
@@ -42,12 +31,20 @@
       "DefaultValue": 0.0
     },
     {
-      "Id": "5c7feaba-714e-4134-bc65-e8438ef6839d"/*DepthAttribute*/,
+      "Id": "5c7feaba-714e-4134-bc65-e8438ef6839d"/*DepthFromAttribute*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "6a0e4926-1fbb-493b-9f02-0a0dff78d934"/*SetCap*/,
       "DefaultValue": ""
     },
     {
       "Id": "6c2f9b5e-7d31-4a84-b1e0-4f8c2a6d9e75"/*EvenOdd*/,
       "DefaultValue": false
+    },
+    {
+      "Id": "7257b54d-5f43-4976-8b1c-35b6bf9038af"/*SetSides*/,
+      "DefaultValue": "IsSide"
     },
     {
       "Id": "7b3e9d52-41fa-4c86-a90d-c5e8267f1b34"/*Selection*/,
@@ -78,8 +75,19 @@
       "DefaultValue": 0.2
     },
     {
+      "Id": "d3a96b07-52ce-4f1b-8d74-1be0c7f5a392"/*Segments*/,
+      "DefaultValue": 1
+    },
+    {
       "Id": "e5b2d8c4-1a76-4f93-b0d5-8c4e7a2f9b16"/*Front*/,
       "DefaultValue": true
+    },
+    {
+      "Id": "f08c4e6d-917b-4a25-b3f8-62d5a0e9c174"/*Distribution*/,
+      "DefaultValue": {
+        "X": 0.5,
+        "Y": 0.5
+      }
     }
   ],
   "Children": [],

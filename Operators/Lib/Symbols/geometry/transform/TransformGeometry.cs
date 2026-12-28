@@ -10,7 +10,7 @@ namespace Lib.geometry.transform;
 /// Scales, rotates and translates a Geometry, either as a whole (Object space) or each point in its own orientation
 /// (Point space: X along a curve, Z along its normal). Every attribute is transformed according to its type info:
 /// positions like points, vectors such as curve handles by rotation and scale, normals by the inverse transpose,
-/// quaternions by rotation. A float selection weights the transform per point (by default the flowing Selection, if
+/// quaternions by rotation. A scale that mirrors reverses the polygons, so they aren't inside out. A float selection weights the transform per point (by default the flowing Selection, if
 /// any); vertex, primitive and part selections apply to their points. Topology and value attributes are shared.
 /// </summary>
 [Guid("634da8e3-0772-4f5a-816b-35b492e50938")]
@@ -69,7 +69,30 @@ internal sealed class TransformGeometry : Instance<TransformGeometry>, ITransfor
             ComputePointTransforms(source, localTransform, rotation);
 
         WriteOutput(source, hasSelection, isObjectSpace, localTransform, rotation);
+
+        // In Point space scaling doesn't move the points, so nothing is mirrored
+        if (isObjectSpace && scale.X * scale.Y * scale.Z < 0)
+            _polygonFlip.Apply(_output, hasSelection ? CollectMirroredPolygons(source) : null);
+
         Result.Value = _output;
+    }
+
+    /** With a soft selection, a polygon counts as mirrored when all its points are closer to their mirrored position. */
+    private bool[] CollectMirroredPolygons(Geometry source)
+    {
+        if (_isMirrored.Length != source.PrimitiveCount)
+            _isMirrored = new bool[source.PrimitiveCount];
+
+        for (var primitive = 0; primitive < source.PrimitiveCount; primitive++)
+        {
+            var isMirrored = true;
+            for (var vertex = source.PrimitiveVertexOffsets[primitive]; vertex < source.PrimitiveVertexOffsets[primitive + 1]; vertex++)
+                isMirrored &= _pointWeights[source.VertexPoints[vertex]] > 0.5f;
+
+            _isMirrored[primitive] = isMirrored;
+        }
+
+        return _isMirrored;
     }
 
     /** Only Point space needs a matrix per point; in Object space all points share one. */
@@ -295,6 +318,8 @@ internal sealed class TransformGeometry : Instance<TransformGeometry>, ITransfor
     private Geometry? _lastSource;
     private readonly Geometry _output = new();
     private readonly GeometryPointOrientations _orientations = new();
+    private readonly GeometryPolygonFlip _polygonFlip = new();
+    private bool[] _isMirrored = [];
     private readonly List<GeometryAttribute> _ownedAttributes = [];
     private Vector3[] _positions = [];
     private Matrix4x4[] _pointTransforms = [];

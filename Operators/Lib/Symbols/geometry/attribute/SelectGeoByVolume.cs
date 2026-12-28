@@ -40,7 +40,7 @@ internal sealed class SelectGeoByVolume : Instance<SelectGeoByVolume>, IStatusPr
         var seedHash = MathUtils.XxHash((uint)Seed.GetValue(context));
         var combine = (GeometrySelectionWriter.Combinations)Combine.GetValue(context).Clamp(0, 3);
         var invert = Invert.GetValue(context);
-        var name = Name.GetValue(context);
+        var name = SetAttribute.GetValue(context);
         _statusMessage = string.Empty;
 
         if (source == null)
@@ -150,5 +150,5 @@ internal sealed class SelectGeoByVolume : Instance<SelectGeoByVolume>, IStatusPr
     public readonly InputSlot<bool> Invert = new();
 
     [Input(Guid = "5f8a754b-a603-438c-837e-862f1075b200")]
-    public readonly InputSlot<string> Name = new();
+    public readonly InputSlot<string> SetAttribute = new();
 }

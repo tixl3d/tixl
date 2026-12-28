@@ -1,0 +1,43 @@
+{
+  "FormatVersion": 3,
+  "Id": "e07c3b91-58fa-4d26-b4e9-16a2d8f5073c"/*GeometryToScene*/,
+  "Description": "Converts a geometry with several materials into a scene for [DrawScene].\n\nConnect the Reference outputs of [SetMaterial] operators to Materials and assign them to faces with [SetGeometryMaterial]. The scene has one draw call per material, no matter how many faces or parts use it. Vertex colors are multiplied with the materials. For geometry with a single material, [GeometryToMesh] and [DrawMesh] are enough.\n\nAKA: multi material, material list, sub mesh, material slots\n\nTips\n- Materials are drawn in the order they are connected, so connect transparent ones last.\n- Animating a material doesn't build the mesh again.\n\nSee also: [SetGeometryMaterial], [DrawScene], [GeometryToMesh]",
+  "InputUis": [
+    {
+      "InputId": "2e96fd08-7c41-4b5a-8d30-f1b7a5e6c284"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "The faces to draw. Those without a MaterialIndex use the material of the context, e.g. from a [SetMaterial] around [DrawScene]."
+    },
+    {
+      "InputId": "9ab4c713-06e8-4f2d-b95c-3d71e8f0a642"/*Materials*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Reference outputs of [SetMaterial] operators. From top to bottom they have the MaterialIndex 0, 1, 2 and so on."
+    },
+    {
+      "InputId": "d51a82f6-3b9e-4c07-a864-9f20c6d7e1b5"/*FillCurves*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Fills closed curves flat and draws them with the polygons, e.g. text from [StringToCurves] without an extrusion. Turn off to draw only polygons."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "7b1d60e4-c92a-4f38-a5d7-0e83fb46c91d"/*Scene*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

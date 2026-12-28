@@ -1,0 +1,44 @@
+{
+  "FormatVersion": 3,
+  "Id": "6d2f94b8-0a5e-47c1-9e83-b7c61f0d24a5"/*SetGeometryMaterial*/,
+  "Description": "Assigns a material to a geometry or its selected faces, e.g. steel for the front and plastic for the sides.\n\nWrites the attribute MaterialIndex. [GeometryToScene] has the list of materials and draws each face with the one its index stands for. Later geometry operators keep the assignment: extruded walls and bevels take the material of their face.\n\nAKA: assign material, shader, material id, multi material, matid\n\nTips\n- Use one SetGeometryMaterial per material and select the faces with [SelectGeometry] or the marks of other operators, e.g. IsSide for the walls of an extrusion or IsCut for the cuts of a [VoronoiFracture].\n- Assign materials before [CombineGeometry] to give each object its own.\n\nSee also: [GeometryToScene], [SetMaterial], [SetGeometryColor]",
+  "InputUis": [
+    {
+      "InputId": "18c7e5a2-b36d-4f90-a1d8-5e02f97c4b3e"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "a94b06d3-e27f-4185-bc6a-70d3f15e8c29"/*MaterialIndex*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Position in the Materials of [GeometryToScene]: 0 is the topmost material, 1 the one below. -1 removes the assignment, so the material of the context is used, e.g. from [SetMaterial].",
+      "Min": -1,
+      "Max": 10
+    },
+    {
+      "InputId": "c0e5719f-4d8b-4a62-93f7-e61ab8250fd4"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Name of a float selection; faces get the material from a weight of 0.5 on, the others keep theirs. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeometry], and otherwise assigns everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "f3a80c57-9d16-4e2b-85f4-2c7be9410d68"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

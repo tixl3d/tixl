@@ -558,6 +558,36 @@ public class VulkanBackendTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Copying between a texture and a staging texture with smaller pixels. D3D11 ignores the mismatch; on Vulkan
+    /// it would run past the staging buffer and lose the device.
+    /// </summary>
+    [Fact]
+    public void ACopyThatExceedsTheStagingTextureIsSkipped()
+    {
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        var device = new Device(backend);
+        var context = device.ImmediateContext;
+
+        var floatDescription = Describe(BindFlags.ShaderResource | BindFlags.RenderTarget, ResourceUsage.Default);
+        floatDescription.Format = Format.R16G16B16A16_Float;
+
+        using var texture = new Texture2D(device, floatDescription);
+        using var staging = new Texture2D(device, Describe(BindFlags.None, ResourceUsage.Staging, CpuAccessFlags.Read));
+
+        device.BeginFrame();
+        context.CopyResource(texture, staging);
+        context.CopyResource(staging, texture);
+        context.CopySubresourceRegion(staging, 0, null, texture, 0);
+        device.EndFrame();
+
+        AssertValidationStayedQuiet();
+    }
+
+    /// <summary>
     /// A texture uploaded mid-frame and sampled by a later draw of the same pass. The upload closes the pass, the
     /// next draw reopens it, and the draw after that finds the texture still in the transfer layout: its
     /// transition must not land inside the open pass, where Vulkan forbids layout changes.
@@ -1069,6 +1099,35 @@ public class VulkanBackendTests(ITestOutputHelper output)
         _ = new SamplerState(device, new SamplerStateDescription { Filter = Filter.MinMagMipLinear });
 
         backend.Dispose();
+
+        AssertValidationStayedQuiet();
+    }
+
+    /// <summary>
+    /// Between two frames, a resource the submitted frame still reads can be disposed: by an event handler, or by
+    /// the finalizer thread. It has to outlive that frame, not just the one before it.
+    /// </summary>
+    [Fact]
+    public void AResourceDisposedBetweenFramesOutlivesTheSubmittedFrame()
+    {
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        var device = new Device(backend);
+        var context = device.ImmediateContext;
+        var description = new BufferDescription { SizeInBytes = 16, BindFlags = BindFlags.ConstantBuffer, Usage = ResourceUsage.Default };
+        using var destination = new Buffer(device, description);
+
+        for (var frameIndex = 0; frameIndex < 4; frameIndex++)
+        {
+            var source = new Buffer(device, description);
+            device.BeginFrame();
+            context.CopyResource(source, destination);
+            device.EndFrame();
+            source.Dispose();
+        }
 
         AssertValidationStayedQuiet();
     }

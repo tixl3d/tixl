@@ -59,6 +59,17 @@ In **Source**, look at the **Range** and **Scale** selectors. In **Format & Qual
   text. Inactive options are muted with normal-weight text.
 - Clicking an option moves the filled pill to it; the track does not change width as you switch.
 
+## Step: The Custom range survives switching to other ranges
+
+**Action:**
+In a project with a soundtrack, select **Custom** in **Source** and set a short **Start** and **End**. Click
+**Soundtrack**, then **Custom** again. Then turn the timeline loop on and off.
+
+**Expected:**
+- **Soundtrack** shows the soundtrack's start and end; **Custom** shows your values again.
+- Turning the loop on selects **Loop** with the loop's range. Turning it off returns to **Custom** with your values.
+- Editing **Start** or **End** while **Soundtrack** or **Loop** is selected switches to **Custom** with the shown values.
+
 ## Step: Checkboxes show a white checkmark in a rounded box
 
 **Action:**

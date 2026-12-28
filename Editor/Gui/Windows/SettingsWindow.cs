@@ -517,7 +517,7 @@ internal sealed partial class SettingsWindow : Window
                                                  ref UserSettings.Config.GpuMemoryLimitPercent,
                                                  10, 100, 0.2f,
                                                  """
-                                                 How much of the GPU memory the driver grants TiXL it may use. Above this, render targets that nothing currently shows give up their memory, largest first, and re-render when shown again — which can cost a frame.
+                                                 How much of the GPU memory the driver grants TiXL it may use. Above this, render targets that nothing currently shows give up their memory, largest first, and re-render when shown again — which can cost a frame. [LoadImage] also drops the cached images it used least recently.
                                                  Below it nothing is released, so a show that fits in memory runs without such hitches.
                                                  """,
                                                  UserSettings.Defaults.GpuMemoryLimitPercent);
@@ -526,7 +526,7 @@ internal sealed partial class SettingsWindow : Window
                                                  ref UserSettings.Config.ReleaseUnusedRenderTargetsAfterSeconds,
                                                  0, 600, 0.5f,
                                                  """
-                                                 Seconds after which render targets that nothing shows give up their GPU memory, even below the limit. They re-render when shown again, which can cost a frame — for example when the timeline reaches a clip.
+                                                 Seconds after which render targets and cached images that nothing shows give up their GPU memory, even below the limit. They re-render when shown again, which can cost a frame — for example when the timeline reaches a clip.
                                                  Targets that accumulate content or are frozen are kept. 0 (the default) never releases them for being unused.
                                                  """,
                                                  UserSettings.Defaults.ReleaseUnusedRenderTargetsAfterSeconds);

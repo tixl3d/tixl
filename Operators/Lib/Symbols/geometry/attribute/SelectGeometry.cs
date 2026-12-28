@@ -7,14 +7,15 @@ namespace Lib.geometry.attribute;
 /// <summary>
 /// Selects elements of a Geometry by their index: a range, a percentage or a text pattern. Scatter shuffles the order
 /// that the modes pick from, so every mode can also select randomly, without picking an element twice.
+/// Within lets them pick from the elements that are already selected.
 /// </summary>
 [Guid("617dcaf4-4925-4ffe-acb2-c4438ec2453f")]
-internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProvider, IInputStatusProvider
+internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider, IInputStatusProvider
 {
     [Output(Guid = "96253452-f00b-460c-9573-899675d5c2cc")]
     public readonly Slot<Geometry?> Result = new();
 
-    public SelectGeoByIndex()
+    public SelectGeometry()
     {
         Result.UpdateAction = Update;
     }
@@ -31,9 +32,9 @@ internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProv
         var pattern = Pattern.GetValue(context) ?? string.Empty;
         var scatter = Scatter.GetValue(context).Clamp(0, 1);
         var seed = Seed.GetValue(context);
-        var combine = (GeometrySelectionWriter.Combinations)Combine.GetValue(context).Clamp(0, 3);
+        var combine = (Combinations)Combine.GetValue(context).Clamp(0, 4);
         var invert = Invert.GetValue(context);
-        var name = Name.GetValue(context);
+        var name = SetAttribute.GetValue(context);
         _patternError = string.Empty;
         _statusMessage = string.Empty;
 
@@ -50,34 +51,66 @@ internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProv
         if (_isSelected.Length < count)
             _isSelected = new bool[count];
 
+        // Within picks from the selected elements as if they were the only ones
+        var isWithin = combine == Combinations.Within && TryCollectCandidates(name, count);
+        var candidateCount = isWithin ? _candidateCount : count;
         switch (mode)
         {
             case Modes.Range:
-                SelectRange(count, start, limit, step);
+                SelectRange(candidateCount, start, limit, step);
                 break;
             case Modes.Percentage:
-                SelectRange(count, start, (int)MathF.Round(count * percentage.Clamp(0, 1)), 1);
+                SelectRange(candidateCount, start, (int)MathF.Round(candidateCount * percentage.Clamp(0, 1)), 1);
                 break;
             default:
-                IndexPattern.Evaluate(pattern, _isSelected, count, out var error);
+                IndexPattern.Evaluate(pattern, _isSelected, candidateCount, out var error);
                 _patternError = error ?? string.Empty;
                 break;
         }
 
         var weights = _writer.Weights;
+        if (isWithin)
+            Array.Clear(weights, 0, count);
+
         if (scatter > 0)
+            UpdateOrder(candidateCount, scatter, seed);
+
+        for (var place = 0; place < candidateCount; place++)
         {
-            UpdateOrder(count, scatter, seed);
-            for (var place = 0; place < count; place++)
-                weights[_order[place]] = _isSelected[place] ? 1 : 0;
-        }
-        else
-        {
-            for (var i = 0; i < count; i++)
-                weights[i] = _isSelected[i] ? 1 : 0;
+            var candidate = scatter > 0 ? _order[place] : place;
+            weights[isWithin ? _candidates[candidate] : candidate] = _isSelected[place] ? 1 : 0;
         }
 
-        Result.Value = _writer.Finish(name, combine, invert);
+        // Intersecting keeps soft weights, and inverts only among the elements selected before
+        var combination = combine switch
+                              {
+                                  Combinations.Add                  => GeometrySelectionWriter.Combinations.Add,
+                                  Combinations.Remove               => GeometrySelectionWriter.Combinations.Remove,
+                                  Combinations.Intersect            => GeometrySelectionWriter.Combinations.Intersect,
+                                  Combinations.Within when isWithin => GeometrySelectionWriter.Combinations.Intersect,
+                                  _                                 => GeometrySelectionWriter.Combinations.Replace,
+                              };
+        Result.Value = _writer.Finish(name, combination, invert);
+    }
+
+    /// <summary>The elements that are selected so far.</summary>
+    /// <returns>False without an existing selection, so there is nothing to limit.</returns>
+    private bool TryCollectCandidates(string? name, int count)
+    {
+        if (!_writer.TryGetPreviousWeights(name, out var previousWeights))
+            return false;
+
+        if (_candidates.Length < count)
+            _candidates = new int[count];
+
+        _candidateCount = 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (previousWeights[i] > 0)
+                _candidates[_candidateCount++] = i;
+        }
+
+        return true;
     }
 
     /** Every step-th place from start, wrapping past the end. A negative limit selects up to the end instead. */
@@ -146,7 +179,20 @@ internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProv
         Pattern,
     }
 
+    /** The stored values match <see cref="GeometrySelectionWriter.Combinations"/>. */
+    private enum Combinations
+    {
+        Replace,
+        Add,
+        Remove,
+        Intersect,
+        Within,
+    }
+
     private readonly GeometrySelectionWriter _writer = new();
+
+    private int[] _candidates = [];
+    private int _candidateCount;
 
     /** Per place in the order, not per element. */
     private bool[] _isSelected = [];
@@ -189,12 +235,12 @@ internal sealed class SelectGeoByIndex : Instance<SelectGeoByIndex>, IStatusProv
     [Input(Guid = "3519e568-f75a-4432-a9a4-6e6a85a31b7c")]
     public readonly InputSlot<int> Seed = new();
 
-    [Input(Guid = "382e6369-2a13-4b4a-a2d8-64c5abac9979", MappedType = typeof(GeometrySelectionWriter.Combinations))]
+    [Input(Guid = "382e6369-2a13-4b4a-a2d8-64c5abac9979", MappedType = typeof(Combinations))]
     public readonly InputSlot<int> Combine = new();
 
     [Input(Guid = "455386a1-8a7b-4974-a37a-67a35d807c6a")]
     public readonly InputSlot<bool> Invert = new();
 
     [Input(Guid = "0901bf24-0f24-4c9b-b0e3-987a1b1fd76d")]
-    public readonly InputSlot<string> Name = new();
+    public readonly InputSlot<string> SetAttribute = new();
 }

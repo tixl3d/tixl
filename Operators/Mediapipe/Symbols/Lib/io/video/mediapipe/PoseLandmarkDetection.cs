@@ -188,8 +188,8 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     
     private readonly object _workerLock = new object();
     
-    private readonly ConcurrentDictionary<(int width, int height), T3.Graphics.Compat.Texture2D> _cachedStagingTextures = new();
-    private readonly object _textureCacheLock = new object();
+    /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
+    private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
     private readonly ConcurrentBag<byte[]> _bufferPool = new();
@@ -385,36 +385,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     #endregion
 
     #region Memory Management
-    private T3.Graphics.Compat.Texture2D GetOrCreateStagingTexture(int width, int height, T3.Graphics.Format format)
-    {
-        var key = (width, height);
-        
-        if (_cachedStagingTextures.TryGetValue(key, out var cachedTexture))
-        {
-            return cachedTexture;
-        }
-        
-        lock (_textureCacheLock)
-        {
-            if (_cachedStagingTextures.TryGetValue(key, out cachedTexture))
-            {
-                return cachedTexture;
-            }
-            
-            var device = ResourceManager.Device;
-            var newTexture = new T3.Graphics.Compat.Texture2D(device, new Texture2DDescription
-            {
-                Width = width, Height = height, MipLevels = 1, ArraySize = 1,
-                Format = format, SampleDescription = new T3.Graphics.SampleDescription(1, 0),
-                Usage = ResourceUsage.Staging, BindFlags = BindFlags.None,
-                CpuAccessFlags = CpuAccessFlags.Read, OptionFlags = ResourceOptionFlags.None
-            });
-            
-            _cachedStagingTextures[key] = newTexture;
-            return newTexture;
-        }
-    }
-    
     private Mat GetMat(int rows, int cols, MatType type)
     {
         if (_matPool.TryTake(out var mat))
@@ -499,9 +469,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         int width = desc.Width;
         int height = desc.Height;
 
-        var stagingTexture = GetOrCreateStagingTexture(width, height, desc.Format);
-
-        device.ImmediateContext.CopyResource(texture, stagingTexture);
+        var stagingTexture = _textureReader.ConvertToCpuReadableBgra(texture);
         var dataBox = device.ImmediateContext.MapSubresource(stagingTexture, 0, MapMode.Read, MapFlags.None);
 
         if (dataBox.DataPointer == IntPtr.Zero)
@@ -727,8 +695,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         var device = ResourceManager.Device;
         var desc = texture.Description;
 
-        var stagingTexture = GetOrCreateStagingTexture(desc.Width, desc.Height, desc.Format);
-        device.ImmediateContext.CopyResource(texture, stagingTexture);
+        var stagingTexture = _textureReader.ConvertToCpuReadableBgra(texture);
 
         var dataBox = device.ImmediateContext.MapSubresource(stagingTexture, 0, MapMode.Read, MapFlags.None);
         if (dataBox.DataPointer == IntPtr.Zero)
@@ -951,14 +918,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         {
         }
 
-        lock (_textureCacheLock)
-        {
-            foreach (var cachedTexture in _cachedStagingTextures.Values)
-            {
-                cachedTexture?.Dispose();
-            }
-            _cachedStagingTextures.Clear();
-        }
+        _textureReader.Dispose();
 
         lock (_poolLock)
         {

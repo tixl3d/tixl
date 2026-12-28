@@ -26,7 +26,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
     {
         var source = Geometry.GetValue(context);
         var depth = Depth.GetValue(context);
-        var depthAttribute = DepthAttribute.GetValue(context);
+        var depthAttribute = DepthFromAttribute.GetValue(context);
         var positionAttribute = SetPosition.GetValue(context)?.Trim() ?? string.Empty;
         var capAttribute = SetCap.GetValue(context)?.Trim() ?? string.Empty;
         var sideAttribute = SetSides.GetValue(context)?.Trim() ?? string.Empty;
@@ -217,7 +217,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
     {
         return inputId == Selection.Input.InputDefinition.Id
                    ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
-                   : DepthAttribute.GetCurrentValue();
+                   : DepthFromAttribute.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -232,8 +232,8 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         if (selected == null)
             return;
 
-        if (inputId == DepthAttribute.Input.InputDefinition.Id)
-            DepthAttribute.SetTypedInputValue(selected);
+        if (inputId == DepthFromAttribute.Input.InputDefinition.Id)
+            DepthFromAttribute.SetTypedInputValue(selected);
         else if (inputId == Selection.Input.InputDefinition.Id)
             Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
     }
@@ -273,13 +273,19 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         public readonly InputSlot<float> Depth = new InputSlot<float>();
 
         [Input(Guid = "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5")]
-        public readonly InputSlot<string> DepthAttribute = new InputSlot<string>();
+        public readonly InputSlot<string> DepthFromAttribute = new InputSlot<string>();
 
         [Input(Guid = "4c1e8d73-95b2-4fa6-8d30-b7a2e5c60f19")]
         public readonly InputSlot<float> Inset = new InputSlot<float>();
 
         [Input(Guid = "1b6d94e2-7a3c-4f58-b0c9-5e82d1f7a463")]
         public readonly InputSlot<float> Scale = new InputSlot<float>();
+
+        [Input(Guid = "81c6e4f9-a35b-4d20-97fe-5b0d2c7a8e36", MappedType = typeof(Modes))]
+        public readonly InputSlot<int> Mode = new InputSlot<int>();
+
+        [Input(Guid = "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5")]
+        public readonly InputSlot<float> NormalThreshold = new InputSlot<float>();
 
         [Input(Guid = "21db3864-f5b2-4b68-94c9-2a585a32d54e")]
         public readonly InputSlot<int> Segments = new InputSlot<int>();
@@ -301,12 +307,6 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
 
         [Input(Guid = "7fde32fa-85c5-4afe-94b8-b544e1571546")]
         public readonly InputSlot<bool> Sides = new InputSlot<bool>();
-
-        [Input(Guid = "81c6e4f9-a35b-4d20-97fe-5b0d2c7a8e36", MappedType = typeof(Modes))]
-        public readonly InputSlot<int> Mode = new InputSlot<int>();
-
-        [Input(Guid = "0cac2990-cb3e-4f52-9877-a9fc99d6ecb5")]
-        public readonly InputSlot<float> NormalThreshold = new InputSlot<float>();
 
         [Input(Guid = "d18f3b6a-72c4-4e59-a0b7-95e2c46f7d01")]
         public readonly InputSlot<string> SetCap = new InputSlot<string>();

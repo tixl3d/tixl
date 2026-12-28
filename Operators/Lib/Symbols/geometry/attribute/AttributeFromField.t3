@@ -19,7 +19,7 @@
       "DefaultValue": null
     },
     {
-      "Id": "bfcb2463-3683-4404-a68f-d1ef258f081f"/*Name*/,
+      "Id": "bfcb2463-3683-4404-a68f-d1ef258f081f"/*SetAttribute*/,
       "DefaultValue": "Value"
     }
   ],

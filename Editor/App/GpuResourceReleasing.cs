@@ -42,6 +42,7 @@ internal static class GpuResourceReleasing
         _lastPassTime = now;
         RecordTick(now);
 
+        ReleasableGpuResources.MemoryLimitFraction = GpuMemoryBudget.LimitPercent / 100f;
         GpuMemoryBudget.UpdateFrame();
         if (GpuMemoryBudget.IsOverLimit && TryGetTickAt(now - PressureMinUnusedSec, out var recentTick))
         {

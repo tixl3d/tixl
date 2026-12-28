@@ -8,7 +8,8 @@ internal sealed class SpoutStreamProvider : IOutputStreamProvider
 {
     public string Kind => "Spout";
 
-    public OutputStreamOptions Supported => OutputStreamOptions.None;
+    /// <summary>Spout carries the texture as it is, so an alpha-enabled plug gets the output's transparent composite.</summary>
+    public OutputStreamOptions Supported => OutputStreamOptions.Alpha;
 
     public IOutputStreamSender CreateSender(string name) => new SpoutSender(name);
 }

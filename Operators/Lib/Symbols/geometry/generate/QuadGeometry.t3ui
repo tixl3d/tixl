@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "b81f4c6d-27e9-4a53-9d0c-6e5a3f7b1c28"/*QuadGeometry*/,
-  "Description": "Generates a flat rectangle as CPU-side procedural geometry: a grid of quads in the XY plane facing +Z, with normals and UVs.\n\nUse [TransformGeometry] to rotate it, e.g. by -90° around X for a floor, and [GeometryToMesh] to compile it for rendering with [DrawMesh]. For a rectangle as a curve, use [NGonCurve] with 4 sides.\n\nAKA: plane, rectangle, grid, floor, sheet\n\nTips\n- Raise Segments before [DisplaceGeometry], so there are enough points to bend.",
+  "Description": "Generates a flat rectangle as CPU-side procedural geometry: a grid of quads with normals and UVs, facing +Z.\n\nSet the X of Rotation to -90 for a floor. Use [GeometryToMesh] to compile it for rendering with [DrawMesh]. For a rectangle as a curve, use [NGonCurve] with 4 sides.\n\nAKA: plane, rectangle, grid, floor, sheet\n\nTips\n- Raise Segments before [DisplaceGeometry], so there are enough points to bend.",
   "SmartTitle": {
     "Template": "{72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913}"
   },
@@ -12,11 +12,22 @@
         "X": 0.0,
         "Y": 90.0
       },
-      "Description": "Number of quads along X and Y.",
+      "Description": "Number of quads along the width and height.",
       "AddPadding": "True",
       "Min": 1,
       "Max": 30,
       "ClampMin": true
+    },
+    {
+      "InputId": "6b2ea4d8-91c7-4f35-8d06-c7e4a1f3509b"/*Rotation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Rotation in degrees around X, Y and Z, with the pivot point staying at Center. X at -90 makes a floor that faces up.",
+      "Min": -180.0,
+      "Max": 180.0,
+      "Format": "{0:0.0}°"
     },
     {
       "InputId": "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913"/*Size*/,
@@ -24,7 +35,7 @@
         "X": 0.0,
         "Y": 0.0
       },
-      "Description": "Width along X and height along Y."
+      "Description": "Width and height, along X and Y before the rotation."
     },
     {
       "InputId": "a5f36b1e-c8d7-4290-9e4b-2b7c60d1f83a"/*UniformScale*/,

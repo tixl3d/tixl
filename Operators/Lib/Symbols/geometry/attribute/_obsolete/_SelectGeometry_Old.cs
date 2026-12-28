@@ -10,12 +10,12 @@ namespace Lib.geometry.attribute._obsolete;
 /// </summary>
 [Guid("55b64ede-9730-457c-8d3c-981a9fe6120e")]
 [ExportDependencies("Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll")]
-internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider, IInputStatusProvider, ITransformable
+internal sealed class _SelectGeometry_Old : Instance<_SelectGeometry_Old>, IStatusProvider, IInputStatusProvider, ITransformable
 {
     [Output(Guid = "aa5016f3-1c6a-4978-a56d-3567c65c9610")]
     public readonly TransformCallbackSlot<Geometry?> Result = new();
 
-    public SelectGeometry()
+    public _SelectGeometry_Old()
     {
         Result.TransformableOp = this;
         Result.UpdateAction = Update;
@@ -221,7 +221,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         _compileErrorLine = _compiler.FirstErrorLine;
         _statusMessage = errors.Count > 0 ? $"Snippet {errors[0]}" : "Snippet failed to compile";
         foreach (var error in errors)
-            Log.Warning($"SelectGeometry {error}", this);
+            Log.Warning($"_SelectGeometry_Old {error}", this);
     }
 
     private static string BuildSource(string code, string fields, bool returnsBool)

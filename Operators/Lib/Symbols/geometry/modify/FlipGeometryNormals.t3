@@ -1,0 +1,16 @@
+{
+  "FormatVersion": 3,
+  "Id": "3b8f07d4-e65a-4c19-a2d8-7c40e9b1f536"/*FlipGeometryNormals*/,
+  "Inputs": [
+    {
+      "Id": "50c7d8e1-2a94-4f6b-b13e-86f0d5a9c274"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "bd19f63a-7e05-48c2-94d7-1a6c3e80f5b9"/*Selection*/,
+      "DefaultValue": ""
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

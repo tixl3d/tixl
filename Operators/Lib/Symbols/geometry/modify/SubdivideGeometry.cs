@@ -33,11 +33,11 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
     {
         var source = Geometry.GetValue(context);
         var smoothness = Smoothness.GetValue(context);
-        var attributeName = SmoothnessAttribute.GetValue(context);
+        var attributeName = SmoothnessFromAttribute.GetValue(context);
         var hasAttribute = !string.IsNullOrWhiteSpace(attributeName);
         var iterations = Iterations.GetValue(context).Clamp(0, MaxIterations);
         var normalMode = (NormalModes)Normals.GetValue(context).Clamp(0, 3);
-        var iterationsAttributeName = IterationsAttribute.GetValue(context);
+        var iterationsAttributeName = IterationsFromAttribute.GetValue(context);
         var maxEdgeLength = MaxEdgeLength.GetValue(context);
         var smooths = smoothness != 0;
         if (normalMode == NormalModes.Auto)
@@ -97,7 +97,7 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
     }
 
     /// <summary>
-    /// Which polygons split in this iteration. With IterationsAttribute, a face splits while its value times Iterations
+    /// Which polygons split in this iteration. With IterationsFromAttribute, a face splits while its value times Iterations
     /// exceeds the iteration (values flow to the child faces, so a face with 0.5 of 4 iterations splits twice). With
     /// MaxEdgeLength, only faces with a longer edge split. Without either, every polygon splits.
     /// </summary>
@@ -670,7 +670,7 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
     }
 
     #region ICustomDropdownHolder - float attributes of the last input
-    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => inputId == IterationsAttribute.Input.InputDefinition.Id ? IterationsAttribute.GetCurrentValue() : SmoothnessAttribute.GetCurrentValue();
+    string ICustomDropdownHolder.GetValueForInput(Guid inputId) => inputId == IterationsFromAttribute.Input.InputDefinition.Id ? IterationsFromAttribute.GetCurrentValue() : SmoothnessFromAttribute.GetCurrentValue();
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) => GeometryAttributeChoices.GetAttributeNames(_lastSource, null, floatsOnly: true);
 
@@ -679,10 +679,10 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
         if (selected == null)
             return;
 
-        if (inputId == SmoothnessAttribute.Input.InputDefinition.Id)
-            SmoothnessAttribute.SetTypedInputValue(selected);
-        else if (inputId == IterationsAttribute.Input.InputDefinition.Id)
-            IterationsAttribute.SetTypedInputValue(selected);
+        if (inputId == SmoothnessFromAttribute.Input.InputDefinition.Id)
+            SmoothnessFromAttribute.SetTypedInputValue(selected);
+        else if (inputId == IterationsFromAttribute.Input.InputDefinition.Id)
+            IterationsFromAttribute.SetTypedInputValue(selected);
     }
     #endregion
 
@@ -740,7 +740,7 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
         public readonly InputSlot<float> Smoothness = new InputSlot<float>();
 
         [Input(Guid = "951c95ee-c446-41be-ba9e-7211dc78ff2b")]
-        public readonly InputSlot<string> SmoothnessAttribute = new InputSlot<string>();
+        public readonly InputSlot<string> SmoothnessFromAttribute = new InputSlot<string>();
 
         [Input(Guid = "6ff3ad95-376e-4de3-ba02-875a3f620bee")]
         public readonly InputSlot<float> MaxEdgeLength = new InputSlot<float>();
@@ -749,7 +749,7 @@ internal sealed class SubdivideGeometry : Instance<SubdivideGeometry>, IStatusPr
         public readonly InputSlot<int> Iterations = new InputSlot<int>();
 
         [Input(Guid = "26a66856-a38f-4dab-a274-3ef133ed43df")]
-        public readonly InputSlot<string> IterationsAttribute = new InputSlot<string>();
+        public readonly InputSlot<string> IterationsFromAttribute = new InputSlot<string>();
 
         [Input(Guid = "07a29562-d391-47cc-a344-fc447dbcd4da", MappedType = typeof(NormalModes))]
         public readonly InputSlot<int> Normals = new InputSlot<int>();

@@ -1,9 +1,9 @@
 {
   "FormatVersion": 3,
-  "Id": "617dcaf4-4925-4ffe-acb2-c4438ec2453f"/*SelectGeoByIndex*/,
+  "Id": "617dcaf4-4925-4ffe-acb2-c4438ec2453f"/*SelectGeometry*/,
   "Inputs": [
     {
-      "Id": "0901bf24-0f24-4c9b-b0e3-987a1b1fd76d"/*Name*/,
+      "Id": "0901bf24-0f24-4c9b-b0e3-987a1b1fd76d"/*SetAttribute*/,
       "DefaultValue": "Selection"
     },
     {

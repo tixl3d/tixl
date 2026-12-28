@@ -8,7 +8,7 @@ namespace Lib.geometry.convert;
 /// Fills the closed curves of a Geometry with flat polygons, holes included, so they can be modelled further or
 /// rendered; the flat counterpart of [ExtrudeCurves] (Houdini's PolyFill). One output part per input part, with the
 /// input's part attributes. Polygons and open curves stay in their part. Optionally insets the outline into a ring
-/// of quads with a smaller cap inside, for a boundary edge loop; the ring faces carry the IsInset primitive attribute.
+/// of quads with a smaller cap inside, for a boundary edge loop; SetInset names the attribute that marks the ring faces.
 /// The caps can be triangulated with a constrained Delaunay triangulation instead of the plain fill, using the
 /// lattice's points when both are on.
 /// </summary>
@@ -31,6 +31,7 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
         var weight = Weight.GetValue(context);
         var inset = MathF.Max(Inset.GetValue(context), 0);
         var constrainedDelaunay = ConstrainedDelaunay.GetValue(context);
+        var insetAttribute = SetInset.GetValue(context)?.Trim() ?? string.Empty;
         var windingRule = EvenOdd.GetValue(context) ? WindingRule.EvenOdd : WindingRule.NonZero;
         var keepCurves = KeepCurves.GetValue(context);
         if (curves == null || curves.PrimitiveCount == 0)
@@ -39,8 +40,13 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
             return;
         }
 
+        // A Selection without any selected face would silently disable the ops that follow
+        if (inset <= 0 && GeometryAttributeChoices.WritesSelection(insetAttribute))
+            insetAttribute = string.Empty;
+
         _builder.Lattice = MathF.Max(Lattice.GetValue(context), 0);
-        _builder.FillFlat(curves, tolerance, weight, windingRule, _output, inset: inset, constrainedDelaunay: constrainedDelaunay);
+        _builder.FillFlat(curves, tolerance, weight, windingRule, _output, inset: inset, constrainedDelaunay: constrainedDelaunay,
+                          insetAttribute: insetAttribute);
         _statusMessage = _builder.LatticeIssue ?? string.Empty;
         if (!string.IsNullOrEmpty(_builder.InsetIssue))
             _statusMessage = string.IsNullOrEmpty(_statusMessage) ? _builder.InsetIssue : $"{_statusMessage} {_builder.InsetIssue}";
@@ -61,7 +67,7 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
     public string GetStatusMessage() => _statusMessage;
 
     private string _statusMessage = string.Empty;
-    private readonly CurveSolidBuilder _builder = new();
+    private readonly CurveSolidBuilder _builder = new() { CarryVertexAttributes = true };
     private readonly GeometryPassThrough _passThrough = new();
     private readonly Geometry _output = new();
 
@@ -88,4 +94,7 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
 
     [Input(Guid = "c78b348e-1e02-492e-be16-b70c5994f88d")]
     public readonly InputSlot<bool> ConstrainedDelaunay = new();
+
+    [Input(Guid = "a380068b-ff58-42be-b74a-db5fa4d1d53f")]
+    public readonly InputSlot<string> SetInset = new();
 }

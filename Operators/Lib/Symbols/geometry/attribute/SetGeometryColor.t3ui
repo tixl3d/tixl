@@ -1,0 +1,60 @@
+{
+  "FormatVersion": 3,
+  "Id": "3f8a61d7-c25e-4b09-93f4-e17d5a8c60b2"/*SetGeometryColor*/,
+  "Description": "Colors a geometry or its selected elements with a single color.\n\nThe simplest way to color procedural geometry: select something, then set its color. It works with selections of points, vertices, faces or parts, and keeps the colors of everything else. Use [SetColorFromGradient] to map an attribute to colors, [SetColorFromList] for a palette, and [ColorFromField] to color by a field.\n\nAKA: tint, paint, colorize, fill color, face color, vertex color, Cd\n\nTips\n- [ExtrudeFaces] selects the moved faces, so SetGeometryColor right after it only colors those.\n- Set Selection to IsSide to color the walls of an extrusion, or to IsCut for the cuts of a [VoronoiFracture].",
+  "InputUis": [
+    {
+      "InputId": "08e5d3a9-f7b2-4c16-a04e-6d912bc8f573"/*BlendMode*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "How Color is combined with the colors the geometry already has. Normal replaces them. Geometry without colors counts as white."
+    },
+    {
+      "InputId": "5b17e9c3-84fa-4260-b9d1-0c6e3f7a28d5"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "7d29b4f0-3a6c-4e85-91b7-f50ca8e24d63"/*Strength*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "0 leaves the old colors, 1 applies the full effect.",
+      "Min": 0.0,
+      "Max": 1.0
+    },
+    {
+      "InputId": "c6402fd8-1e97-4a3b-8c5d-b38f06a7e192"/*Color*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "The color to set. [DrawMesh] multiplies it with the color of the material and ignores its alpha."
+    },
+    {
+      "InputId": "e41f7c82-59d0-4b3e-a6f8-13d7b0954eca"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Name of a float selection; its weight fades the color. Selected faces are colored up to their borders, selected points blend into their surroundings. Empty uses the Selection from upstream if there is one, e.g. from [SelectGeometry], and otherwise colors everything. <All> ignores any selection.",
+      "Usage": "CustomDropdown"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "a92c0f4e-61b8-4d73-8e5a-2f94c7d31b06"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

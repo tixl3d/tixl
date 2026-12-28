@@ -1,0 +1,20 @@
+{
+  "FormatVersion": 3,
+  "Id": "6d2f94b8-0a5e-47c1-9e83-b7c61f0d24a5"/*SetGeometryMaterial*/,
+  "Inputs": [
+    {
+      "Id": "18c7e5a2-b36d-4f90-a1d8-5e02f97c4b3e"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "a94b06d3-e27f-4185-bc6a-70d3f15e8c29"/*MaterialIndex*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "c0e5719f-4d8b-4a62-93f7-e61ab8250fd4"/*Selection*/,
+      "DefaultValue": ""
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

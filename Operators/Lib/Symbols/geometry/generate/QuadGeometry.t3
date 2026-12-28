@@ -10,6 +10,14 @@
       }
     },
     {
+      "Id": "6b2ea4d8-91c7-4f35-8d06-c7e4a1f3509b"/*Rotation*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      }
+    },
+    {
       "Id": "72c8e0f4-9b15-4d3a-86fc-0a4d7e2b5913"/*Size*/,
       "DefaultValue": {
         "X": 1.0,

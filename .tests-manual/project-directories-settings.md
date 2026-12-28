@@ -18,13 +18,33 @@ missing folders renders correctly.
 ## Step: Warning tooltip reads normally
 
 **Action:**
-Open **Settings → Projects**. Add a directory path that does not exist (e.g.
-`C:\DoesNotExist`) to **Project Directories**, then hover the warning icon next
-to the entry.
+Open **Settings → Projects**. Type a directory path that does not exist (e.g.
+`C:\DoesNotExist` or `/home/DoesNotExist`) into the last row of **Project Directories**
+and press `Enter`, then hover the new entry.
 
 **Expected:**
+- The path is added as a new entry in a warning color, and the last row is empty again.
 - A tooltip reads "Folder does not exist" as a normal horizontal line of text —
   not one character per line in a narrow vertical strip.
+
+## Step: Edit an entry in place
+
+**Action:**
+Click the entry you just added, change its path to an existing folder and press `Enter`. Then click it
+again, type something and press `Escape`.
+
+**Expected:**
+- After `Enter`, the entry shows the new path in the normal text color.
+- After `Escape`, the entry keeps the path it had before.
+
+## Step: Folder dialog stays in front
+
+**Action:**
+Click **Add...**, click the TiXL window behind the dialog, then cancel the dialog.
+
+**Expected:**
+- The dialog stays in front of the TiXL window.
+- After canceling, TiXL responds again and the list is unchanged.
 
 ## Step: Restart button appears after a change
 

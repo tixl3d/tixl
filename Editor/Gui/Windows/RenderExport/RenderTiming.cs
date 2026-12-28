@@ -21,53 +21,50 @@ internal static class RenderTiming
         return playback.IsLooping && playback.LoopRange.End > playback.LoopRange.Start;
     }
 
-    /// <summary>Resolves Loop and Soundtrack ranges into start and end. Call it right before reading them, since
-    /// the timeline loop and the soundtrack can change while the render window is closed.</summary>
-    public static void ApplyTimeRange( RenderSettings renderSettings)
+    /// <summary>The start and end to render, in the settings' <see cref="RenderSettings.TimeReference"/>. Loop and
+    /// Soundtrack are derived from the timeline on each call, so the stored custom range is never overwritten.</summary>
+    public static (float Start, float End) GetTimeRange(RenderSettings settings)
     {
-        switch (renderSettings.TimeRange)
+        var playback = Playback.Current;
+        switch (settings.TimeRange)
         {
-            case RenderSettings.TimeRanges.Custom:
-            case RenderSettings.TimeRanges.Continuous:
-                // No end to derive — Continuous runs until the user stops it; Custom keeps the user's values.
-                break;
+            case RenderSettings.TimeRanges.Loop when IsTimelineLoopUsable():
+                return (BarsToReferenceTime(playback.LoopRange.Start, settings),
+                        BarsToReferenceTime(playback.LoopRange.End, settings));
 
-            case RenderSettings.TimeRanges.Loop:
+            case RenderSettings.TimeRanges.Soundtrack when PlaybackUtils.TryFindingSoundtrack(out var handle, out _):
             {
-                // Custom keeps the start and end last resolved from the loop.
-                if (!IsTimelineLoopUsable())
-                {
-                    renderSettings.TimeRange = RenderSettings.TimeRanges.Custom;
-                    break;
-                }
-
-                var playback = Playback.Current;
-                var startInSeconds = playback.SecondsFromBars(playback.LoopRange.Start);
-                var endInSeconds = playback.SecondsFromBars(playback.LoopRange.End);
-                renderSettings.StartInBars = (float)SecondsToReferenceTime(startInSeconds, renderSettings.TimeReference, renderSettings.FrameRate);
-                renderSettings.EndInBars = (float)SecondsToReferenceTime(endInSeconds, renderSettings.TimeReference, renderSettings.FrameRate);
-                break;
-            }
-
-            case RenderSettings.TimeRanges.Soundtrack:
-            {
-                if (PlaybackUtils.TryFindingSoundtrack(out var handle, out _))
-                {
-                    var playback = Playback.Current;
-                    var clip = handle.Clip;
-                    renderSettings.StartInBars = (float)SecondsToReferenceTime(playback.SecondsFromBars(clip.TimeRange.Start), renderSettings.TimeReference, renderSettings.FrameRate);
-                    if (clip.TimeRange.End > clip.TimeRange.Start)
-                        renderSettings.EndInBars = (float)SecondsToReferenceTime(playback.SecondsFromBars(clip.TimeRange.End), renderSettings.TimeReference, renderSettings.FrameRate);
-                    else
-                        renderSettings.EndInBars = (float)SecondsToReferenceTime(clip.LengthInSeconds, renderSettings.TimeReference, renderSettings.FrameRate);
-                }
-                break;
+                var clip = handle.Clip;
+                var end = clip.TimeRange.End > clip.TimeRange.Start
+                              ? BarsToReferenceTime(clip.TimeRange.End, settings)
+                              : (float)SecondsToReferenceTime(clip.LengthInSeconds, settings.TimeReference, settings.FrameRate);
+                return (BarsToReferenceTime(clip.TimeRange.Start, settings), end);
             }
 
             default:
-                throw new ArgumentOutOfRangeException(nameof(renderSettings.TimeRange), renderSettings.TimeRange, null);
+                return (settings.StartInBars, settings.EndInBars);
         }
     }
+
+    /// <summary>The range of <see cref="GetTimeRange"/> in seconds.</summary>
+    public static (double Start, double End) GetTimeRangeInSeconds(RenderSettings settings)
+    {
+        var (start, end) = GetTimeRange(settings);
+        return (ReferenceTimeToSeconds(start, settings.TimeReference, settings.FrameRate),
+                ReferenceTimeToSeconds(end, settings.TimeReference, settings.FrameRate));
+    }
+
+    /// <summary>Fixes the current range as the start and end of an export, so later changes to the timeline loop or
+    /// soundtrack don't affect it. Only call this on an export's own copy: it overwrites the custom range.</summary>
+    public static void FreezeTimeRange(RenderSettings exportSettings)
+    {
+        (exportSettings.StartInBars, exportSettings.EndInBars) = GetTimeRange(exportSettings);
+        if (exportSettings.TimeRange != RenderSettings.TimeRanges.Continuous)
+            exportSettings.TimeRange = RenderSettings.TimeRanges.Custom;
+    }
+
+    private static float BarsToReferenceTime(double bars, RenderSettings settings)
+        => (float)SecondsToReferenceTime(Playback.Current.SecondsFromBars(bars), settings.TimeReference, settings.FrameRate);
 
     public static double ConvertReferenceTime(double time, RenderSettings.TimeReferences oldRef, RenderSettings.TimeReferences newRef, float fps)
     {
@@ -118,8 +115,7 @@ internal static class RenderTiming
 
     public static int ComputeFrameCount(in RenderSettings s)
     {
-        var start = ReferenceTimeToSeconds(s.StartInBars, s.TimeReference, s.FrameRate);
-        var end = ReferenceTimeToSeconds(s.EndInBars, s.TimeReference, s.FrameRate);
+        var (start, end) = GetTimeRangeInSeconds(s);
         return (int)Math.Round((end - start) * s.FrameRate);
     }
 

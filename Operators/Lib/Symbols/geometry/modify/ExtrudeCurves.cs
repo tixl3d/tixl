@@ -41,8 +41,10 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         var flatShading = FlatShading.GetValue(context);
         var smoothAngle = Math.Clamp(SmoothAngle.GetValue(context), 0f, 180f);
         var keepCurves = KeepCurves.GetValue(context);
-        var depthAttribute = DepthAttribute.GetValue(context);
+        var depthAttribute = DepthFromAttribute.GetValue(context);
         var selectionName = GeometryAttributeChoices.ToSelectionValue(Selection.GetValue(context) ?? string.Empty);
+        var capAttribute = SetCap.GetValue(context)?.Trim() ?? string.Empty;
+        var sideAttribute = SetSides.GetValue(context)?.Trim() ?? string.Empty;
         _statusMessage = string.Empty;
         _lastSource = curves;
 
@@ -83,7 +85,15 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
                                smoothAngle, front, back, sides, windingRule, partIndex, pivot, id, seed, selection: _selection);
         }
 
-        _builder.Finish(_output, curves);
+        // A Selection without any selected face would silently disable the ops that follow
+        var movesBack = depth < 0;
+        if (!(movesBack ? back : front) && GeometryAttributeChoices.WritesSelection(capAttribute))
+            capAttribute = string.Empty;
+
+        if ((!sides || depth == 0) && GeometryAttributeChoices.WritesSelection(sideAttribute))
+            sideAttribute = string.Empty;
+
+        _builder.Finish(_output, curves, sideAttribute, capAttribute: capAttribute, markBackCaps: movesBack);
         if (_builder.LatticeIssue != null && _statusMessage.Length == 0)
             _statusMessage = _builder.LatticeIssue;
 
@@ -144,7 +154,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
     {
         return inputId == Selection.Input.InputDefinition.Id
                    ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
-                   : DepthAttribute.GetCurrentValue();
+                   : DepthFromAttribute.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -159,8 +169,8 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         if (selected == null)
             return;
 
-        if (inputId == DepthAttribute.Input.InputDefinition.Id)
-            DepthAttribute.SetTypedInputValue(selected);
+        if (inputId == DepthFromAttribute.Input.InputDefinition.Id)
+            DepthFromAttribute.SetTypedInputValue(selected);
         else if (inputId == Selection.Input.InputDefinition.Id)
             Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
     }
@@ -188,7 +198,7 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
         public readonly InputSlot<float> Depth = new InputSlot<float>();
 
         [Input(Guid = "5c7feaba-714e-4134-bc65-e8438ef6839d")]
-        public readonly InputSlot<string> DepthAttribute = new InputSlot<string>();
+        public readonly InputSlot<string> DepthFromAttribute = new InputSlot<string>();
 
         [Input(Guid = "d3a96b07-52ce-4f1b-8d74-1be0c7f5a392")]
         public readonly InputSlot<int> Segments = new InputSlot<int>();
@@ -237,4 +247,10 @@ internal sealed class ExtrudeCurves : Instance<ExtrudeCurves>, IStatusProvider, 
 
         [Input(Guid = "7b3e9d52-41fa-4c86-a90d-c5e8267f1b34")]
         public readonly InputSlot<string> Selection = new InputSlot<string>();
+
+        [Input(Guid = "6a0e4926-1fbb-493b-9f02-0a0dff78d934")]
+        public readonly InputSlot<string> SetCap = new InputSlot<string>();
+
+        [Input(Guid = "7257b54d-5f43-4976-8b1c-35b6bf9038af")]
+        public readonly InputSlot<string> SetSides = new InputSlot<string>();
 }

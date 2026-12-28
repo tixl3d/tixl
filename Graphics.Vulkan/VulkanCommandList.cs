@@ -384,7 +384,7 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
     private void RecordBufferWrite(VulkanBuffer buffer, ReadOnlySpan<byte> data)
     {
         EndRenderingIfActive();
-        VulkanBarriers.BarrierBuffer(backend, _commandBuffer, buffer, VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferWrite);
+        VulkanBarriers.BarrierBuffer(backend, _commandBuffer, buffer, BufferWriteStages, VkAccessFlags2.TransferWrite);
 
         // vkCmdUpdateBuffer is limited to 64 KB and whole words; anything else goes through a staging copy.
         if (data.Length <= 65536 && data.Length % 4 == 0)
@@ -415,7 +415,7 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
             case VulkanBuffer buffer:
             {
                 EndRenderingIfActive();
-                VulkanBarriers.BarrierBuffer(backend, _commandBuffer, buffer, VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferWrite);
+                VulkanBarriers.BarrierBuffer(backend, _commandBuffer, buffer, BufferWriteStages, VkAccessFlags2.TransferWrite);
 
                 // vkCmdUpdateBuffer is limited to 64 KB, which covers every constant buffer TiXL writes this way.
                 // Larger updates - point and vertex data filled from the CPU - go through a staging copy.
@@ -680,11 +680,18 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
         if (source is not VulkanTexture from || destination is not VulkanTexture to)
             return;
 
+        // Either side never got its memory; creation reported it.
+        if (!from.IsAllocated || !to.IsAllocated)
+            return;
+
         EndRenderingIfActive();
 
         // A staging destination is a buffer, which is how a readback actually reaches the CPU.
         if (to.Image.IsNull && !to.StagingBuffer.IsNull)
         {
+            if (!FitsStagingBuffer(from.Description, to))
+                return;
+
             Transition(from, VkImageLayout.TransferSrcOptimal,
                        VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferRead);
 
@@ -704,6 +711,9 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
 
         if (from.Image.IsNull && !from.StagingBuffer.IsNull)
         {
+            if (!FitsStagingBuffer(to.Description, from))
+                return;
+
             Transition(to, VkImageLayout.TransferDstOptimal,
                        VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferWrite);
 
@@ -721,10 +731,6 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
             return;
         }
 
-        // Either side never got its memory; creation reported it.
-        if (from.Image.IsNull || to.Image.IsNull)
-            return;
-
         Transition(from, VkImageLayout.TransferSrcOptimal,
                    VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferRead);
         Transition(to, VkImageLayout.TransferDstOptimal,
@@ -739,6 +745,19 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
 
         backend.Api.vkCmdCopyImage(_commandBuffer, from.Image, VkImageLayout.TransferSrcOptimal, to.Image, VkImageLayout.TransferDstOptimal,
                                    1, &copy);
+    }
+
+    /// <summary>
+    /// Copying more than the buffer holds loses the device. D3D11 ignores copies between textures that don't match.
+    /// </summary>
+    private static bool FitsStagingBuffer(in TextureDescription copied, VulkanTexture staging)
+    {
+        if (VulkanBackend.SizeOf(copied) <= VulkanBackend.SizeOf(staging.Description))
+            return true;
+
+        GraphicsLog.WarnOnce($"Skipped copying {copied.Width}x{copied.Height} {copied.Format} through a smaller staging texture "
+                             + $"({staging.Description.Width}x{staging.Description.Height} {staging.Description.Format}).");
+        return false;
     }
 
     public void CopyBuffer(GpuBuffer source, int sourceOffset, GpuBuffer destination, int destinationOffset, int size)
@@ -785,6 +804,9 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
                 GraphicsLog.WarnOnce("Copying from a mip of a staging texture is not implemented; the copy is skipped.");
                 return;
             }
+
+            if (!FitsStagingBuffer(from.Description with { Format = to.Description.Format }, from))
+                return;
 
             EndRenderingIfActive();
             Transition(to, VkImageLayout.TransferDstOptimal,
@@ -1012,7 +1034,7 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
         if (_hasViewport)
             api.vkCmdSetViewport(_commandBuffer, 0, _viewport);
 
-        api.vkCmdSetScissor(_commandBuffer, 0, _hasScissor ? _scissor : ScissorFromViewport());
+        api.vkCmdSetScissor(_commandBuffer, 0, FitToRenderArea(_hasScissor ? _scissor : ScissorFromViewport()));
 
         var constants = stackalloc float[4] { _blendConstants.X, _blendConstants.Y, _blendConstants.Z, _blendConstants.W };
         api.vkCmdSetBlendConstants(_commandBuffer, constants);
@@ -1209,6 +1231,8 @@ stage, VkAccessFlags2.ShaderStorageRead | VkAccessFlags2.ShaderStorageWrite);
                                             };
 
         backend.Api.vkCmdBeginRendering(_commandBuffer, &renderingInfo);
+        _renderAreaWidth = width;
+        _renderAreaHeight = height;
         _renderingActive = true;
     }
 
@@ -1417,6 +1441,19 @@ stage, VkAccessFlags2.ShaderStorageRead | VkAccessFlags2.ShaderStorageWrite);
     }
 
     /// <summary>
+    /// D3D11 drops pixels outside the target; Vulkan leaves them undefined. While a window resizes, the UI is laid out
+    /// for the new size but still drawn into an image of the old one.
+    /// </summary>
+    private VkRect2D FitToRenderArea(in VkRect2D scissor)
+    {
+        var left = Math.Min(scissor.offset.x, _renderAreaWidth);
+        var top = Math.Min(scissor.offset.y, _renderAreaHeight);
+        return new VkRect2D(left, top,
+                            Math.Min(scissor.extent.width, (uint)(_renderAreaWidth - left)),
+                            Math.Min(scissor.extent.height, (uint)(_renderAreaHeight - top)));
+    }
+
+    /// <summary>
     /// Staging for one texture upload. The copy runs when the frame is submitted, so every upload of a frame needs
     /// a buffer of its own, and a frame slot reuses its buffers only once its fence has been waited on.
     /// </summary>
@@ -1484,6 +1521,9 @@ stage, VkAccessFlags2.ShaderStorageRead | VkAccessFlags2.ShaderStorageWrite);
 
     private const int MaxStages = 4;
 
+    /** A buffer write is either a staging copy or vkCmdUpdateBuffer, which Vulkan counts as a clear, not a copy. */
+    private const VkPipelineStageFlags2 BufferWriteStages = VkPipelineStageFlags2.Copy | VkPipelineStageFlags2.Clear;
+
     private readonly record struct StageRange(int First, int Last);
 
     private static readonly StageRange GraphicsStages = new((int)ShaderStage.Vertex, (int)ShaderStage.Geometry);
@@ -1517,6 +1557,8 @@ stage, VkAccessFlags2.ShaderStorageRead | VkAccessFlags2.ShaderStorageWrite);
     private uint _stencilReference;
     private int _frameIndex;
     private int _colorCount;
+    private int _renderAreaWidth;
+    private int _renderAreaHeight;
     private int _vertexBufferCount;
     private bool _renderingRequested;
     private bool _renderingActive;

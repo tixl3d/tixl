@@ -1,5 +1,4 @@
 using T3.Graphics.Compat;
-using T3.Core.Utils;
 
 namespace Lib.render._dx11.api;
 
@@ -16,60 +15,20 @@ internal sealed class SrvFromTexture2d : Instance<SrvFromTexture2d>
 
     private void Update(EvaluationContext context)
     {
-        
+        // The view is shared and goes away with its texture. One owned here would keep a disposed texture's memory
+        // allocated until the next update, which never comes for an unused operator.
         var texture = Texture.GetValue(context);
-        if (texture != null && ShaderResourceView.Value != null && texture.GetHashCode() == _textureHash)
+        if (texture == null)
+        {
+            ShaderResourceView.Value = null;
             return;
-
-        _textureHash = texture?.GetHashCode() ?? 0;
-        
-        try
-        {
-
-            if (texture != null)
-            {
-                ShaderResourceView.Value?.Dispose();
-                if ((texture.Description.BindFlags & BindFlags.DepthStencil) > 0)
-                {
-                    // it's a depth stencil texture, so we need to set the format explicitly
-                    var desc = new ShaderResourceViewDescription()
-                                   {
-                                       Format = Format.R32_Float,
-                                       Dimension = ShaderResourceViewDimension.Texture2D,
-                                       Texture2D = new ShaderResourceViewDescription.Texture2DResource
-                                                       {
-                                                           MipLevels = 1,
-                                                           MostDetailedMip = 0
-                                                       }
-                                   };
-                    ShaderResourceView.Value = new ShaderResourceView(ResourceManager.Device, texture, desc);
-                }
-                else
-                {
-                    // todo: create via resource manager
-                    // Sadly, this is not straight forward, because the texture resources are created and
-                    // disposed in various situations that are not really evident (e.g. in AbstractResource).
-                    ShaderResourceView.Value = new ShaderResourceView(ResourceManager.Device, texture); 
-                }
-            }
-            else
-            {
-                T3.Graphics.Compat.GraphicsUtilities.Dispose(ref ShaderResourceView.Value);
-            }
-            _complainedOnce = false;
         }
-        catch (Exception e)
-        {
-            if(!_complainedOnce)
-                Log.Error("Updating Shader Resource View failed: " + e.Message, this);
 
-            _complainedOnce = true;
-                
-        }
+        var isDepth = (texture.Description.BindFlags & BindFlags.DepthStencil) > 0;
+        ShaderResourceView.Value = isDepth
+                                       ? SrvManager.GetSrvForDepthTexture(texture)
+                                       : SrvManager.GetSrvForTexture(texture);
     }
-
-    private bool _complainedOnce = false;
-    private int _textureHash;
 
     [Input(Guid = "{D5AFA102-2F88-431E-9CD4-AF91E41F88F6}")]
     public readonly InputSlot<Texture2D> Texture = new();

@@ -1,8 +1,10 @@
 #nullable enable
+using T3.Core.Utils;
+
 namespace Lib.geometry.generate;
 
 /// <summary>
-/// Generates a flat rectangle in the XY plane, split into a grid of quads. It faces +Z and has the same UVs as
+/// Generates a flat rectangle, split into a grid of quads. Without rotation it faces +Z and has the same UVs as
 /// [QuadMesh]: U runs along +X and V along +Y.
 /// </summary>
 [Guid("b81f4c6d-27e9-4a53-9d0c-6e5a3f7b1c28")]
@@ -22,6 +24,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
         var pivot = Pivot.GetValue(context);
         var center = Center.GetValue(context);
         var segments = Segments.GetValue(context);
+        var rotationDegrees = Rotation.GetValue(context);
         var columns = Math.Clamp(segments.X, 1, MaxSegments);
         var rows = Math.Clamp(segments.Y, 1, MaxSegments);
         if (columns != _columns || rows != _rows)
@@ -31,6 +34,12 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
             BuildTopology(columns, rows);
         }
 
+        var rotation = Quaternion.CreateFromYawPitchRoll(rotationDegrees.Y.ToRadians(), rotationDegrees.X.ToRadians(), rotationDegrees.Z.ToRadians());
+        var right = Vector3.Transform(Vector3.UnitX, rotation);
+        var up = Vector3.Transform(Vector3.UnitY, rotation);
+        if (_geometry.Attributes.TryGet<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, out var normals))
+            Array.Fill(normals.Values, Vector3.Transform(Vector3.UnitZ, rotation));
+
         var positions = _geometry.Positions;
         for (var row = 0; row <= rows; row++)
         {
@@ -38,7 +47,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
             for (var column = 0; column <= columns; column++)
             {
                 var x = ((float)column / columns - 0.5f + pivot.X) * size.X;
-                positions[row * (columns + 1) + column] = center + new Vector3(x, y, 0);
+                positions[row * (columns + 1) + column] = center + right * x + up * y;
             }
         }
 
@@ -54,7 +63,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
         _geometry.SetAllPrimitiveKinds(PrimitiveKinds.Polygon);
         _geometry.Parts = [];
         _geometry.Attributes.Clear();
-        var normals = _geometry.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, quadCount * 4).Values;
+        _geometry.Attributes.GetOrCreate<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, quadCount * 4);
         var texCoords = _geometry.Attributes.GetOrCreate<Vector2>(GeometryAttributeNames.TexCoord, AttributeDomain.Vertex, quadCount * 4).Values;
 
         for (var row = 0; row < rows; row++)
@@ -70,7 +79,6 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
                     var gridY = row + (corner is 2 or 3 ? 1 : 0);
                     var vertex = quad * 4 + corner;
                     _geometry.VertexPoints[vertex] = gridY * (columns + 1) + gridX;
-                    normals[vertex] = Vector3.UnitZ;
                     texCoords[vertex] = new Vector2((float)gridX / columns, (float)gridY / rows);
                 }
             }
@@ -99,4 +107,7 @@ internal sealed class QuadGeometry : Instance<QuadGeometry>
 
     [Input(Guid = "c47e19d2-8b36-4fa0-95d1-7e2a0c6b84f3")]
     public readonly InputSlot<Vector3> Center = new();
+
+    [Input(Guid = "6b2ea4d8-91c7-4f35-8d06-c7e4a1f3509b")]
+    public readonly InputSlot<Vector3> Rotation = new();
 }

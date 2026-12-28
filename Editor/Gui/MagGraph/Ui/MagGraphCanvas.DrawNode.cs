@@ -270,7 +270,7 @@ internal sealed partial class MagGraphView
                 }
                 // Log.Debug($"{CanvasScale}");
                 // Large font when zoomed in, normal otherwise
-                var font = CanvasScale > 1.8f ? Fonts.FontLarge : Fonts.FontNormal;
+                var font = CanvasScale > LargeLabelFontMinZoom ? Fonts.FontLarge : Fonts.FontNormal;
                 var labelText = name.AddSpacesForImGuiOutput();
 
                 var labelReferenceSize = GetGraphFontSize(font);
@@ -289,7 +289,7 @@ internal sealed partial class MagGraphView
                 var smartTitle = item.SmartTitleText;
                 if (smartTitle != null)
                 {
-                    var subtitleFont = CanvasScale > 1.8f ? Fonts.FontNormal : Fonts.FontSmall;
+                    var subtitleFont = CanvasScale > LargeLabelFontMinZoom ? Fonts.FontNormal : Fonts.FontSmall;
                     var subtitleSize = MathF.Min(GetGraphFontSize(subtitleFont), visibleLineHeight * SmartTitleHeightRatio);
                     var subtitleFade = CanvasScale.RemapAndClamp(SmartTitleFadeInStartZoom, SmartTitleFadeInEndZoom, 0, 1);
                     if (subtitleFade > 0)
@@ -1156,7 +1156,7 @@ internal sealed partial class MagGraphView
             if (TryGetNodeStatus(instance, out var statusLevel, out var statusMessage, out var badgeAlpha, out var isProblemInside))
             {
                 ImGui.PushID(item.Id.GetHashCode());
-                ImGui.SetCursorScreenPos(pMinVisible + new Vector2(8, -7) * T3Ui.UiScaleFactor);
+                ImGui.SetCursorScreenPos(pMinVisible + new Vector2(8, -5) * T3Ui.UiScaleFactor);
                 ImGui.InvisibleButton("#warning", new Vector2(Icons.FontSize));
                 var color = GetStatusColor(statusLevel);
                 var icon = statusLevel == IStatusProvider.StatusLevel.Tip ? Icon.Tip : Icon.Warning;
@@ -1608,6 +1608,9 @@ internal sealed partial class MagGraphView
 
     /// <summary>Share of the first row's height given to the smart title line.</summary>
     private const float SmartTitleHeightRatio = 0.4f;
+
+    /** Canvas zoom above which operator names and smart titles switch to the next larger font. */
+    private const float LargeLabelFontMinZoom = 2.5f;
 
     /** Canvas zoom range over which the smart title fades in, after the operator name is fully readable. */
     private const float SmartTitleFadeInStartZoom = 0.8f;

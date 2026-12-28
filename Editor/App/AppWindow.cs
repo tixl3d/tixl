@@ -1,6 +1,7 @@
 #nullable enable
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using SDL;
 using T3.Graphics.Compat;
@@ -280,6 +281,7 @@ internal sealed unsafe class AppWindow
                 HandleEvent(sdlEvent);
             }
 
+            _liveResizeFailure?.Throw();
             MainThreadSynchronizationContext.RunPending();
 
             if (_exitRequested)
@@ -427,6 +429,7 @@ internal sealed unsafe class AppWindow
         var window = _liveResizeWindow;
         if (window == null
             || window._isRendering
+            || _liveResizeFailure != null
             || sdlEvent->Type != SDL_EventType.SDL_EVENT_WINDOW_EXPOSED
             || sdlEvent->window.windowID != window.Id
             || sdlEvent->window.data1 == 0)
@@ -434,7 +437,8 @@ internal sealed unsafe class AppWindow
             return true;
         }
 
-        // An exception must not unwind into SDL's native frame.
+        // An exception must not unwind into SDL's native frame, so the render loop rethrows it. Rendering on after a
+        // lost device records into a dead command buffer and kills the process without a crash report.
         try
         {
             // This frame is presented like any other, so it needs its own wait to keep presents and waits paired.
@@ -444,6 +448,7 @@ internal sealed unsafe class AppWindow
         catch (Exception e)
         {
             Log.Error($"Rendering during a live resize failed: {e}");
+            _liveResizeFailure = ExceptionDispatchInfo.Capture(e);
         }
 
         return true;
@@ -506,6 +511,7 @@ internal sealed unsafe class AppWindow
 
     private static readonly SdlDisplayProvider _displayProvider = new();
     private static AppWindow? _liveResizeWindow;
+    private static ExceptionDispatchInfo? _liveResizeFailure;
     private static bool _exitRequested;
 
     private readonly SDL_Window* _window;

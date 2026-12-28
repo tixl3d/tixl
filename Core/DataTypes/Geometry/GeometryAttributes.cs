@@ -88,6 +88,15 @@ public static class GeometryAttributeNames
     /// <summary>Point domain, vec3: a point's scale, matching <c>Point.Scale</c>.</summary>
     public const string Scale = "Scale";
 
+    /// <summary>Primitive domain, int: the material a face is drawn with by [GeometryToScene], or <see cref="NoMaterial"/>.</summary>
+    public const string MaterialIndex = "MaterialIndex";
+
+    /// <summary>The <see cref="MaterialIndex"/> of faces without a material of their own; 0 is the first material.</summary>
+    public const int NoMaterial = -1;
+
+    /// <summary>What an element gets when it has no source to take an int attribute from, e.g. the faces of a cut.</summary>
+    public static int GetMissingInt(string name) => Matches(name, MaterialIndex) ? NoMaterial : 0;
+
     /// <summary>The type info an attribute gets when its creator doesn't specify one.</summary>
     public static AttributeTypeInfos GetDefaultTypeInfo(string name)
     {

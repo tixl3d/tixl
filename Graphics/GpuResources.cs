@@ -71,6 +71,12 @@ public abstract class GpuTexture(TextureDescription description, string? label) 
 {
     /// <summary>A snapshot, as in TiXL's current wrappers: call sites read Width/Height/Format constantly.</summary>
     public readonly TextureDescription Description = description;
+
+    /// <summary>
+    /// False if the backend ran out of memory creating it. Such a texture is safe to bind but has no content, and
+    /// stays that way until it is recreated.
+    /// </summary>
+    public virtual bool IsAllocated => true;
 }
 
 /// <summary>A view of part of a texture, and what a shader binding or a render target actually points at.</summary>
