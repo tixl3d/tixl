@@ -1,0 +1,20 @@
+{
+  "Id": "a7c3e518-4f0b-4d92-8b66-3e1d95f7c02a",
+  "Variations": [
+    {
+      "Id": "a39153b8-f4ac-4c4c-9cce-133a23b1f71f",
+      "IsPreset": true,
+      "ActivationIndex": 1,
+      "Title": "X",
+      "PosOnCanvas": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "ParameterSetsForChildIds": {
+        "00000000-0000-0000-0000-000000000000": {
+          "e5a2c70f-6d18-4b93-8f4e-10c7b9d3a862": 1
+        }
+      }
+    }
+  ]
+}

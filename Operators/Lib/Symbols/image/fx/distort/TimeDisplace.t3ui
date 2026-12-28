@@ -6,8 +6,8 @@
     {
       "InputId": "10927384-3f0f-4411-ac00-08e15f047a97"/*Displacement*/,
       "Position": {
-        "X": 24.449814,
-        "Y": 506.89072
+        "X": 336.81305,
+        "Y": 501.10223
       },
       "GroupTitle": "Amount",
       "Description": "Number of frames offset at full map brightness.",
@@ -16,8 +16,8 @@
     {
       "InputId": "2172181c-64cb-4fa7-be4e-b4c40e2b1fad"/*DisplaceMapOffset*/,
       "Position": {
-        "X": -115.55017,
-        "Y": 646.89075
+        "X": 196.81305,
+        "Y": 641.10223
       },
       "Description": "Currently ignored.",
       "AddPadding": "True",
@@ -28,8 +28,8 @@
     {
       "InputId": "222e760e-4f44-4abf-bd4f-6a8510ddf82d"/*DisplacementOffset*/,
       "Position": {
-        "X": 24.449814,
-        "Y": 541.8907
+        "X": 336.81305,
+        "Y": 536.10223
       },
       "Description": "Currently ignored.",
       "Scale": 0.01
@@ -37,8 +37,8 @@
     {
       "InputId": "24228c12-5be7-48a6-8989-e76b4bce6594"/*Twist*/,
       "Position": {
-        "X": 24.449814,
-        "Y": 576.89075
+        "X": 336.81305,
+        "Y": 571.10223
       },
       "Description": "Currently ignored.",
       "Min": -180.0,
@@ -49,16 +49,16 @@
     {
       "InputId": "43259a11-5da7-402d-a5cf-1fcac3ce5d36"/*GenerateMips*/,
       "Position": {
-        "X": 24.44983,
-        "Y": 786.89075
+        "X": 336.81305,
+        "Y": 816.10223
       },
       "GroupTitle": "Quality"
     },
     {
       "InputId": "67ff9326-ea4a-4cd1-80eb-8bd490cf8938"/*DisplaceMode*/,
       "Position": {
-        "X": 24.44983,
-        "Y": 821.89075
+        "X": 336.81305,
+        "Y": 851.10223
       },
       "Description": "Currently ignored.",
       "AddPadding": "True"
@@ -67,15 +67,15 @@
       "InputId": "6bd85d4b-62ef-4f62-95ac-2d5136997e7e"/*Image*/,
       "Relevancy": "Required",
       "Position": {
-        "X": -403.44543,
-        "Y": 206.18222
+        "X": -38.342926,
+        "Y": 301.8324
       }
     },
     {
       "InputId": "700a8d59-3efd-4a60-980e-be68c9702d96"/*RGSS_4xAA*/,
       "Position": {
-        "X": -115.55017,
-        "Y": 856.89075
+        "X": 196.81305,
+        "Y": 886.10223
       },
       "Description": "Currently ignored."
     },
@@ -89,8 +89,8 @@
     {
       "InputId": "bba49085-dc3b-482e-8e34-07ce49184235"/*SampleRadius*/,
       "Position": {
-        "X": 24.44983,
-        "Y": 716.89075
+        "X": 336.81305,
+        "Y": 711.10223
       },
       "GroupTitle": "Sampling",
       "Description": "Currently ignored.",
@@ -100,16 +100,16 @@
       "InputId": "d0a62af1-75b9-4cc6-8ed7-69169c74c183"/*DisplaceMap*/,
       "Relevancy": "Required",
       "Position": {
-        "X": 24.449814,
-        "Y": 471.89072
+        "X": 336.81305,
+        "Y": 466.10223
       },
       "Description": "Its brightness (average of RGB) selects the frame offset per pixel."
     },
     {
       "InputId": "de5a6566-d625-4315-bda6-498ba14110a1"/*Shade*/,
       "Position": {
-        "X": 24.449814,
-        "Y": 611.8907
+        "X": 336.81305,
+        "Y": 606.10223
       },
       "Description": "Currently ignored.",
       "Scale": 0.01
@@ -127,48 +127,48 @@
       "ChildId": "05deb986-9457-4955-a38a-fa3c5499ae5d",
       "SymbolName": "Lib.numbers.int.basic.AddInt",
       "Position": {
-        "X": -33.69113,
-        "Y": 5.4014893
+        "X": -243.07541,
+        "Y": 447.36526
       }
     },
     {
       "ChildId": "4e7a3c24-1213-46f9-81b3-9ac6468a0557",
       "SymbolName": "Lib.numbers.int.logic.CountInt",
       "Position": {
-        "X": -278.2097,
-        "Y": -112.86218
+        "X": -243.07541,
+        "Y": 412.36526
       }
     },
     {
       "ChildId": "5958d05e-ebd2-427f-ad13-8ee8c3ad6dcf",
       "SymbolName": "Types.Values.IntValue",
       "Position": {
-        "X": -168.64362,
-        "Y": 81.37433
+        "X": -106.169815,
+        "Y": 959.5919
       }
     },
     {
       "ChildId": "62a94a5f-ecd7-4e1f-a41f-c1dbbaf3b6bd",
       "SymbolName": "Lib.numbers.vec2.Vector2Components",
       "Position": {
-        "X": 24.44983,
-        "Y": 646.89075
+        "X": 336.81305,
+        "Y": 641.10223
       }
     },
     {
       "ChildId": "a24955de-83e4-4812-8d91-442735fa20df",
       "SymbolName": "Lib.image.use.KeepInTextureArray",
       "Position": {
-        "X": 170.2991,
-        "Y": -141.48132
+        "X": 101.657074,
+        "Y": 266.8324
       }
     },
     {
       "ChildId": "c4b6cf1a-a590-4a56-b4f5-11b9a9a37c04",
       "SymbolName": "Lib.numbers.bool.convert.BoolToInt",
       "Position": {
-        "X": 24.44983,
-        "Y": 856.89075
+        "X": 336.81305,
+        "Y": 886.10223
       }
     },
     {
@@ -188,5 +188,27 @@
         "Y": 1026.1023
       }
     }
-  ]
+  ],
+  "ConnectionRoutes": {
+    "Points": [
+      {
+        "Id": "56d92dea-6053-45b6-909e-df6ceb819a35",
+        "Position": {
+          "X": 142.26035,
+          "Y": 938.60223
+        }
+      }
+    ],
+    "Routes": [
+      {
+        "SourceParentOrChildId": "05deb986-9457-4955-a38a-fa3c5499ae5d",
+        "SourceSlotId": "9b3e42f6-8980-4f30-8d8f-ed1dea5f19b9",
+        "TargetParentOrChildId": "c764db7a-b751-4825-8731-19ae5346092d",
+        "TargetSlotId": "333c2bba-48bc-4901-b94d-5a7c46c2b0bd",
+        "PointIds": [
+          "56d92dea-6053-45b6-909e-df6ceb819a35"
+        ]
+      }
+    ]
+  }
 }
