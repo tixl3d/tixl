@@ -45,7 +45,7 @@ Animating **Width** is cheap on simple shapes — the geometry rebuilds in real 
 
 ## Transforming and inspecting
 
-- [MirrorGeometry] makes geometry symmetrical: model one half with its open side on the mirror plane, and the other half follows and grows together with it. Open curves that end on the plane are joined, so half an outline is enough for [ExtrudeCurves].
+- [MirrorGeometry] makes geometry symmetrical: model one half with its open side on the mirror plane, and the other half follows and grows together with it. For a model that is already complete, **Cut** removes one side first. Open curves that end on the plane are joined, so half an outline is enough for [ExtrudeCurves].
 - [FlipGeometryNormals] turns faces around, e.g. for imported models that show up inside out.
 - [TransformGeometry] scales, rotates and translates geometry while it is still in CPU form. Use it before a bevel: beveling happens after the transform and adapts to stretched shapes.
 - [CenterGeometry] moves geometry so a pivot inside its bounding box lands on the origin. Pivot `(0,-0.5,0)` puts the bottom on the ground plane — useful for imported files that aren't centered.

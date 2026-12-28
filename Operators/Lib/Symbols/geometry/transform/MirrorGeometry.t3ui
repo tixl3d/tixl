@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "a7c3e518-4f0b-4d92-8b66-3e1d95f7c02a"/*MirrorGeometry*/,
-  "Description": "Mirrors a geometry to make it symmetrical, and joins both halves to one closed surface.\n\nModel one half and place it with its open side on the mirror plane, which can be moved and rotated with a gizmo. Everything done before this operator, such as extruding or beveling, appears on both sides. Faces keep pointing outwards, and selections, colors, materials and UVs are mirrored along.\n\nParts that touch the plane grow together with their mirror image; other parts get a mirrored part of their own. Open curves that end on the plane are joined, so half an outline becomes a complete one for [ExtrudeCurves]. Geometry that reaches through the plane isn't cut and overlaps with its mirror image.\n\nAKA: symmetry, reflect, flip, duplicate\n\nTips\n- Put [BevelGeometry] behind this operator if the seam should stay smooth.\n- Set the Selection of [SetGeometryColor] to IsMirrored to see which side is the copy.\n\nSee also: [TransformGeometry], [CombineGeometry], [RepeatAtGeoPoints]",
+  "Description": "Mirrors a geometry to make it symmetrical, and joins both halves to one closed surface.\n\nModel one half and place it with its open side on the mirror plane, which can be moved and rotated with a gizmo. Everything done before this operator, such as extruding or beveling, appears on both sides. Faces keep pointing outwards, and selections, colors, materials and UVs are mirrored along.\n\nParts that touch the plane grow together with their mirror image; other parts get a mirrored part of their own. Open curves that end on the plane are joined, so half an outline becomes a complete one for [ExtrudeCurves]. Geometry that reaches through the plane overlaps with its mirror image, unless Cut removes one side first.\n\nAKA: symmetry, reflect, flip, duplicate, bisect, slice\n\nTips\n- Put [BevelGeometry] behind this operator if the seam should stay smooth.\n- Set the Selection of [SetGeometryColor] to IsMirrored to see which side is the copy.\n\nSee also: [TransformGeometry], [CombineGeometry], [RepeatAtGeoPoints]",
   "InputUis": [
     {
       "InputId": "0d5b73e9-86a1-4c2e-b7f4-e8306d91fa5c"/*MirrorX*/,
@@ -52,7 +52,7 @@
       "InputId": "9c08a75e-d4f3-4162-8e9b-7b21c6f0e5d8"/*KeepOriginal*/,
       "Position": {
         "X": 0.0,
-        "Y": 270.0
+        "Y": 315.0
       },
       "Description": "Keeps the original next to its mirror image. Turn off to only flip the geometry."
     },
@@ -60,7 +60,7 @@
       "InputId": "b2f75d16-3e8a-4c09-a5d1-68e94b0c7f23"/*Merge*/,
       "Position": {
         "X": 0.0,
-        "Y": 315.0
+        "Y": 360.0
       },
       "Description": "Joins the halves where they meet: points on the plane are shared, faces lying on it are removed because they would be inside, and open curves that end on it continue in their mirror image. Has no effect without KeepOriginal."
     },
@@ -76,17 +76,25 @@
       "InputId": "d96e0c4b-a182-4f57-b30c-25a8f7d1e694"/*MergeDistance*/,
       "Position": {
         "X": 0.0,
-        "Y": 360.0
+        "Y": 405.0
       },
       "Description": "Points up to this far from the plane are moved onto it and shared. Raise it if a gap stays open, lower it if fine details near the plane collapse.",
       "Min": 0.0,
       "Max": 0.1
     },
     {
+      "InputId": "e5a2c70f-6d18-4b93-8f4e-10c7b9d3a862"/*Cut*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "First cuts the geometry at the mirror planes and removes one side, so anything becomes symmetrical, even if it reaches through the plane. KeepPositive keeps the side the axis points to, KeepNegative the other one. Merge closes the opening; without it, the halves stay open."
+    },
+    {
       "InputId": "f13b8e60-5cd9-42a7-86f2-a90d4e7b1c35"/*SetMirrored*/,
       "Position": {
         "X": 0.0,
-        "Y": 495.0
+        "Y": 540.0
       },
       "GroupTitle": "Set Attributes...",
       "Description": "Name of the primitive attribute that marks the mirrored faces and curves with 1. Use it in the Selection of a later operator, e.g. to give one side another color. Leave empty to mark nothing.",

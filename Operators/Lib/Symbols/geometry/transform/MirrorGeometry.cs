@@ -6,9 +6,10 @@ namespace Lib.geometry.transform;
 
 /// <summary>
 /// Mirrors a Geometry at up to three perpendicular planes and joins the halves, like Blender's mirror modifier. The
-/// planes are applied one after the other, so two of them give four copies.
+/// planes are applied one after the other, so two of them give four copies. Cut first removes one side of each plane.
 /// </summary>
 [Guid("a7c3e518-4f0b-4d92-8b66-3e1d95f7c02a")]
+[ExportDependencies("CDT.Core.dll")]
 internal sealed class MirrorGeometry : Instance<MirrorGeometry>, ITransformable, IStatusProvider
 {
     [Output(Guid = "5e90b2d7-1c48-4a3f-97e5-d06b8f41c7a3")]
@@ -34,9 +35,11 @@ internal sealed class MirrorGeometry : Instance<MirrorGeometry>, ITransformable,
         var mirrorZ = MirrorZ.GetValue(context);
         var center = Center.GetValue(context);
         var rotationDegrees = Rotation.GetValue(context);
+        var cut = (CutModes)Cut.GetValue(context).Clamp(0, (int)CutModes.KeepNegative);
+        var keepsOriginal = KeepOriginal.GetValue(context);
+        var merges = Merge.GetValue(context);
         var mergeDistance = MathF.Max(MergeDistance.GetValue(context), 0);
-        var settings = new GeometryMirror.Settings(center, Vector3.UnitX, KeepOriginal.GetValue(context),
-                                                   Merge.GetValue(context) ? mergeDistance : -1, SetMirrored.GetValue(context)?.Trim() ?? string.Empty);
+        var mirroredAttribute = SetMirrored.GetValue(context)?.Trim() ?? string.Empty;
 
         _statusMessage = mirrorX || mirrorY || mirrorZ ? string.Empty : "Turn on at least one axis to mirror the geometry.";
         if (geometry == null)
@@ -46,16 +49,50 @@ internal sealed class MirrorGeometry : Instance<MirrorGeometry>, ITransformable,
         }
 
         var rotation = Quaternion.CreateFromYawPitchRoll(rotationDegrees.Y.ToRadians(), rotationDegrees.X.ToRadians(), rotationDegrees.Z.ToRadians());
+        var x = Vector3.Transform(Vector3.UnitX, rotation);
+        var y = Vector3.Transform(Vector3.UnitY, rotation);
+        var z = Vector3.Transform(Vector3.UnitZ, rotation);
+        if (cut != CutModes.Off)
+        {
+            // All cuts come first, so there is less to mirror. The points they create must be close enough to be merged.
+            var tolerance = GeometryPlaneCut.GetTolerance(geometry, center);
+            mergeDistance = MathF.Max(mergeDistance, tolerance);
+            if (merges)
+                tolerance = mergeDistance;
+
+            var side = cut == CutModes.KeepPositive ? 1 : -1;
+            var hadPoints = geometry.PointCount > 0;
+            if (mirrorX)
+                geometry = _cutX.Apply(geometry, center, x * side, tolerance);
+
+            if (mirrorY)
+                geometry = _cutY.Apply(geometry, center, y * side, tolerance);
+
+            if (mirrorZ)
+                geometry = _cutZ.Apply(geometry, center, z * side, tolerance);
+
+            if (hadPoints && geometry.PointCount == 0)
+                _statusMessage = "Cut removed everything. Keep the other side or move the Center.";
+        }
+
+        var settings = new GeometryMirror.Settings(center, x, keepsOriginal, merges ? mergeDistance : -1, mirroredAttribute);
         if (mirrorX)
-            geometry = _mirrorX.Apply(geometry, settings with { Normal = Vector3.Transform(Vector3.UnitX, rotation) });
+            geometry = _mirrorX.Apply(geometry, settings);
 
         if (mirrorY)
-            geometry = _mirrorY.Apply(geometry, settings with { Normal = Vector3.Transform(Vector3.UnitY, rotation) });
+            geometry = _mirrorY.Apply(geometry, settings with { Normal = y });
 
         if (mirrorZ)
-            geometry = _mirrorZ.Apply(geometry, settings with { Normal = Vector3.Transform(Vector3.UnitZ, rotation) });
+            geometry = _mirrorZ.Apply(geometry, settings with { Normal = z });
 
         Result.Value = geometry;
+    }
+
+    private enum CutModes
+    {
+        Off,
+        KeepPositive,
+        KeepNegative,
     }
 
     public IStatusProvider.StatusLevel GetStatusLevel()
@@ -65,6 +102,9 @@ internal sealed class MirrorGeometry : Instance<MirrorGeometry>, ITransformable,
 
     public string GetStatusMessage() => _statusMessage;
 
+    private readonly GeometryPlaneCut _cutX = new();
+    private readonly GeometryPlaneCut _cutY = new();
+    private readonly GeometryPlaneCut _cutZ = new();
     private readonly GeometryMirror _mirrorX = new();
     private readonly GeometryMirror _mirrorY = new();
     private readonly GeometryMirror _mirrorZ = new();
@@ -87,6 +127,9 @@ internal sealed class MirrorGeometry : Instance<MirrorGeometry>, ITransformable,
 
     [Input(Guid = "83d6e4f2-7a1b-4950-bc38-0f5c9e2db761")]
     public readonly InputSlot<Vector3> Rotation = new();
+
+    [Input(Guid = "e5a2c70f-6d18-4b93-8f4e-10c7b9d3a862", MappedType = typeof(CutModes))]
+    public readonly InputSlot<int> Cut = new();
 
     [Input(Guid = "9c08a75e-d4f3-4162-8e9b-7b21c6f0e5d8")]
     public readonly InputSlot<bool> KeepOriginal = new();

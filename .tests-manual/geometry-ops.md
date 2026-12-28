@@ -545,6 +545,19 @@ put a [FlipGeometryNormals] in front of [GeometryToMesh].
 - With the negative scale, no faces are missing or inside out.
 - [FlipGeometryNormals] turns everything inside out. With a [SelectGeometry] before it, only the selected faces.
 
+## Step: Cut and mirror a model
+
+**Action:**
+Load a closed model with [LoadObjGeometry] and connect it to [MirrorGeometry] -> [GeometryToMesh] -> [DrawMesh]. Set Cut to
+`KeepPositive`, then `KeepNegative`, and move and rotate the plane with the gizmo. Turn Merge off and on. Then replace the model with
+[StringToCurves] -> [ExtrudeCurves], and then swap the two, so the curves are mirrored before they are extruded.
+
+**Expected:**
+- The model is symmetrical at any plane, without holes: the Stats show Boundary edges 0. Colors and UVs continue up to the cut.
+- With Merge off there is a visible opening only if the halves are apart, and the Stats show Boundary edges along the cut.
+- Moving the plane past the model shows a warning that Cut removed everything.
+- Letters are cut cleanly, including their holes, in both orders.
+
 ## Step: Mirror half an outline
 
 **Action:**

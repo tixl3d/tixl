@@ -393,7 +393,7 @@ internal sealed class GeometryMirror
     #region attributes
     private void WriteAttributes()
     {
-        RemoveStaleAttributes();
+        GeometryAttributeCleanup.RemoveStale(_output.Attributes, _source.Attributes, _settings.MirroredAttribute);
         CarryAttributes(AttributeDomain.Point, _points);
         CarryAttributes(AttributeDomain.Vertex, _vertices);
         CarryAttributes(AttributeDomain.Primitive, _primitives);
@@ -411,44 +411,13 @@ internal sealed class GeometryMirror
             _marks[index] = _primitives[index] < 0 ? 1 : 0;
 
         // Marks from the last update would otherwise stay
-        if (_output.Attributes.TryGet<float>(_settings.MirroredAttribute, AttributeDomain.Primitive, out var oldMarks) && !IsInSource(oldMarks))
+        if (_output.Attributes.TryGet<float>(_settings.MirroredAttribute, AttributeDomain.Primitive, out var oldMarks) && !GeometryAttributeCleanup.Contains(_source.Attributes, oldMarks))
         {
             oldMarks.Resize(_primitives.Count);
             Array.Clear(oldMarks.Values);
         }
 
         GeometryFaceMarks.Add(_output, _settings.MirroredAttribute, _marks);
-    }
-
-    /** Attributes that are still needed keep their buffers. */
-    private void RemoveStaleAttributes()
-    {
-        var attributes = _output.Attributes;
-        for (var index = attributes.Count - 1; index >= 0; index--)
-        {
-            var attribute = attributes[index];
-            if (!IsInSource(attribute) && !IsMarks(attribute))
-                attributes.Remove(attribute.Name, attribute.Domain);
-        }
-    }
-
-    private bool IsMarks(GeometryAttribute attribute)
-    {
-        return attribute is GeometryAttribute<float> { Domain: AttributeDomain.Primitive }
-               && string.Equals(attribute.Name, _settings.MirroredAttribute, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private bool IsInSource(GeometryAttribute attribute)
-    {
-        for (var index = 0; index < _source.Attributes.Count; index++)
-        {
-            var candidate = _source.Attributes[index];
-            if (candidate.Domain == attribute.Domain && candidate.ValueType == attribute.ValueType && candidate.TypeInfo == attribute.TypeInfo
-                && string.Equals(candidate.Name, attribute.Name, StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        return false;
     }
 
     private void CarryAttributes(AttributeDomain domain, List<int> elements)

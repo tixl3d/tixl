@@ -47,6 +47,10 @@
       "DefaultValue": 0.001
     },
     {
+      "Id": "e5a2c70f-6d18-4b93-8f4e-10c7b9d3a862"/*Cut*/,
+      "DefaultValue": 0
+    },
+    {
       "Id": "f13b8e60-5cd9-42a7-86f2-a90d4e7b1c35"/*SetMirrored*/,
       "DefaultValue": "IsMirrored"
     }

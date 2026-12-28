@@ -594,26 +594,13 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                 if (currentDistance <= _planeEpsilon)
                     _clipScratch.Add(current);
 
-                if (StrictlyCrosses(currentDistance, nextDistance, _planeEpsilon))
-                    _clipScratch.Add(Vertex.Lerp(current, next, CrossingFraction(currentDistance, nextDistance)));
+                if (PlaneCrossing.IsStrict(currentDistance, nextDistance, _planeEpsilon))
+                    _clipScratch.Add(Vertex.Lerp(current, next, PlaneCrossing.GetFraction(currentDistance, nextDistance)));
             }
 
             vertices.Clear();
             vertices.AddRange(_clipScratch);
             return vertices.Count >= 3;
-        }
-
-        /// <summary>True only when the edge passes from one side of the plane to the other without
-        /// either end lying within the tolerance of it.</summary>
-        private static bool StrictlyCrosses(float currentDistance, float nextDistance, float epsilon)
-        {
-            return (currentDistance < -epsilon && nextDistance > epsilon)
-                   || (currentDistance > epsilon && nextDistance < -epsilon);
-        }
-
-        private static float CrossingFraction(float currentDistance, float nextDistance)
-        {
-            return Math.Clamp(currentDistance / (currentDistance - nextDistance), 0f, 1f);
         }
 
         private static Vector3 Centroid(Polygon polygon)
@@ -1290,10 +1277,10 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                     // A vertex on the plane is the crossing point itself; adding a lerped one
                     // beside it is what used to leave slivers, and with both distances inside
                     // the epsilon the fraction could even fall outside the edge entirely.
-                    if (!StrictlyCrosses(currentDistance, nextDistance, _planeEpsilon))
+                    if (!PlaneCrossing.IsStrict(currentDistance, nextDistance, _planeEpsilon))
                         continue;
 
-                    var cut = Vertex.Lerp(current, next, CrossingFraction(currentDistance, nextDistance));
+                    var cut = Vertex.Lerp(current, next, PlaneCrossing.GetFraction(currentDistance, nextDistance));
                     _clipScratch.Add(cut);
                     if (currentInside)
                     {
