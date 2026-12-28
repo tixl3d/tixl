@@ -58,7 +58,7 @@
       }
     },
     {
-      "Id": "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5"/*DepthAttribute*/,
+      "Id": "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5"/*DepthFromAttribute*/,
       "DefaultValue": ""
     },
     {

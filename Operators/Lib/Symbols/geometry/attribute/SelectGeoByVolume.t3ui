@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "9d44fc12-3582-4d05-9c62-226c4dd4fe5b"/*SelectGeoByVolume*/,
-  "Description": "Selects the points, vertices, primitives or parts of a geometry inside a sphere or box, or on one side of a plane. FallOff fades the selection out towards the surface.\n\nThe selection is a float attribute (default `Selection`) that flows with the geometry, so downstream operators such as [TransformGeometry] or [ExtrudeFaces] affect only what is selected. The volume can be moved, rotated and scaled with the gizmo in the output window.\n\nPrimitives are selected by their center and parts by their pivot.\n\nAKA: select geometry, select by position, soft selection, sphere, box, plane, falloff, group by bounding box, SelectGeometry\n\nTips\n- With FallOff 1, [TransformGeometry] or [ExplodeGeometry] pull hardest at the center of the volume and not at all at its surface.\n- For noise or the distance to other shapes, use [AttributeFromField] with the Name `Selection`.\n- Use [SelectGeoByIndex] to select by index, and [CustomAttribute] to select with code.",
+  "Description": "Selects the points, vertices, primitives or parts of a geometry inside a sphere or box, or on one side of a plane. FallOff fades the selection out towards the surface.\n\nThe selection is a float attribute (default `Selection`) that flows with the geometry, so downstream operators such as [TransformGeometry] or [ExtrudeFaces] affect only what is selected. The volume can be moved, rotated and scaled with the gizmo in the output window.\n\nPrimitives are selected by their center and parts by their pivot.\n\nAKA: select geometry, select by position, soft selection, sphere, box, plane, falloff, group by bounding box, SelectGeometry\n\nTips\n- With FallOff 1, [TransformGeometry] or [ExplodeGeometry] pull hardest at the center of the volume and not at all at its surface.\n- For noise or the distance to other shapes, use [AttributeFromField] with SetAttribute at `Selection`.\n- Use [SelectGeoByIndex] to select by index, and [SetGeoAttribute] to select with code.",
   "SmartTitle": {
     "Template": "Set @{5f8a754b-a603-438c-837e-862f1075b200} / Domain {2e52bd26-e7b7-489d-83e1-9e640ece8ee4}"
   },
@@ -46,7 +46,7 @@
       "Description": "Diameter of the sphere or edge lengths of the box."
     },
     {
-      "InputId": "5f8a754b-a603-438c-837e-862f1075b200"/*Name*/,
+      "InputId": "5f8a754b-a603-438c-837e-862f1075b200"/*SetAttribute*/,
       "Position": {
         "X": 0.0,
         "Y": 585.0

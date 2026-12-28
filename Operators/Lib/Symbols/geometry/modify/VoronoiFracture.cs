@@ -13,7 +13,7 @@ namespace Lib.geometry.modify;
 /// Fractures a Geometry into Voronoi cells around seed points: one part per
 /// cell, built by clipping the mesh against the bisector planes between seeds and
 /// capping the cuts. Surface corners keep their interpolated normals; cap faces
-/// are flat and marked with IsCut = 1 for downstream styling.
+/// are flat, and SetCut names the attribute that marks them for downstream styling.
 /// Surface faces keep the primitive attributes of the face they were cut from, and their points and corners
 /// interpolate its point and vertex attributes; cap faces and points only on caps get zeros.
 /// Cells are computed in parallel; per cell only the planes that can actually reach
@@ -73,6 +73,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         var sourceIsClosed = UpdateSourceStats(source);
 
         var fillInterior = FillInterior.GetValue(context);
+        var cutAttribute = SetCut.GetValue(context)?.Trim() ?? string.Empty;
         if (Async.GetValue(context))
         {
             var hash = new HashCode();
@@ -81,6 +82,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             hash.Add(original!.Version);
             hash.Add(original.GetHashCode());
             hash.Add(fillInterior);
+            hash.Add(cutAttribute);
             hash.Add(sourceIsClosed);
             foreach (var seed in _seeds)
             {
@@ -93,7 +95,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
                                                   token =>
                                                   {
                                                       var target = new Geometry();
-                                                      Build(target, source, seeds, fillInterior, sourceIsClosed, token);
+                                                      Build(target, source, seeds, fillInterior, sourceIsClosed, cutAttribute, token);
                                                       return target;
                                                   });
             Result.Value = result != null ? _curves.Combine(result, original) : original;
@@ -104,7 +106,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         }
 
         _asyncComputation.WaitForPending(Result);
-        Build(_output, source, _seeds.ToArray(), fillInterior, sourceIsClosed, CancellationToken.None);
+        Build(_output, source, _seeds.ToArray(), fillInterior, sourceIsClosed, cutAttribute, CancellationToken.None);
         Result.Value = _curves.Combine(_output, original);
         _resultChange.Mark();
     }
@@ -133,7 +135,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
     }
 
     private void Build(Geometry target, Geometry source, Vector3[] seeds, bool fillInterior, bool sourceIsClosed,
-                       CancellationToken token)
+                       string cutAttribute, CancellationToken token)
     {
         var sourceHasNormals = source.Attributes.TryGet<Vector3>(GeometryAttributeNames.Normal, AttributeDomain.Vertex, out var sourceNormals);
 
@@ -211,7 +213,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         target.VertexPoints = cornerIndices;
         target.Parts = parts.ToArray();
         target.Attributes.Clear();
-        CarrySourceAttributes(source, target, cells);
+        CarrySourceAttributes(source, target, cells, cutAttribute);
 
         if (sourceHasNormals)
         {
@@ -219,9 +221,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
             Array.Copy(cornerNormals, normals.Values, totalCorners);
         }
 
-        var isCutAttribute = target.Attributes.GetOrCreate<float>(GeometryAttributeNames.IsCut, AttributeDomain.Primitive, totalFaces);
-        Array.Copy(isCut, isCutAttribute.Values, totalFaces);
-
+        GeometryFaceMarks.Add(target, cutAttribute, isCut);
         target.InvalidateTopologyCaches();
     }
 
@@ -229,7 +229,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
     /// Surface points lie on the face they were cut from, so their values are the face corners' values weighted by
     /// mean value coordinates, which reduce to linear interpolation along edges and in triangles.
     /// </summary>
-    private static void CarrySourceAttributes(Geometry source, Geometry target, CellResult[] cells)
+    private static void CarrySourceAttributes(Geometry source, Geometry target, CellResult[] cells, string cutAttribute)
     {
         var faceCount = target.PrimitiveCount;
         var faceSources = new int[faceCount];
@@ -277,7 +277,7 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
         pointStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Point);
         vertexStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Vertex, WrittenVertexAttributes);
-        primitiveStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive, WrittenPrimitiveAttributes);
+        primitiveStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive, [cutAttribute]);
     }
 
     /** Pushes the mean value coordinates of a position over a source face's corners, as source vertices or their points. */
@@ -347,10 +347,8 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
         return denominator > 1e-12f ? Vector3.Cross(a, b).Length() / denominator : 0;
     }
 
-    /** Normals are rebuilt from the clipped corners, and the cut flags are the op's own. */
+    /** Normals are rebuilt from the clipped corners. */
     private static readonly string[] WrittenVertexAttributes = [GeometryAttributeNames.Normal];
-
-    private static readonly string[] WrittenPrimitiveAttributes = [GeometryAttributeNames.IsCut];
 
     /// <summary>Output of one cell, in cell-local indices.</summary>
     /// <param name="FaceSources">Per face: the source face it was cut from, -1 for caps and hull faces.</param>
@@ -2808,6 +2806,9 @@ internal sealed class VoronoiFracture : Instance<VoronoiFracture>, IProgressProv
 
     [Input(Guid = "7c4e1b90-52d8-4a36-9f1e-b8d0a6c3e574")]
     public readonly InputSlot<bool> FillInterior = new();
+
+    [Input(Guid = "1c80b5b8-5c6d-4fc3-94d9-7ff8279da852")]
+    public readonly InputSlot<string> SetCut = new();
 
     /** The op works on the polygons; the curves are appended to its result unchanged. */
     private readonly GeometryPolygonFilter _polygons = new();

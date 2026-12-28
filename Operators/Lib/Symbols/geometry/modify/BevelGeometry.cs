@@ -14,6 +14,7 @@ namespace Lib.geometry.modify;
 /// Every new point takes the point attributes of the source point it bevels. Inset faces keep the primitive
 /// attributes of their source face, edge strips take those of one of their two faces and corner patches those of a
 /// face at the corner. A selection limits which edges are beveled; other edges only get shorter where a bevel ends.
+/// SetBevel names an attribute that marks the edge strips and corner patches.
 /// Vertex and part attributes are dropped, since the corners and parts are rebuilt.
 /// </summary>
 [Guid("dbaeebea-8d46-416f-9624-867af10d9c07")]
@@ -26,7 +27,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     }
 
     private readonly record struct Settings(float Width, int Segments, float Roundness, bool FlatShading, bool RoundCorners,
-                                            Methods Method, float FlatAngle, string SelectionName);
+                                            Methods Method, float FlatAngle, string SelectionName, string BevelAttribute);
 
     [Output(Guid = "48342188-0139-4ea4-943d-a5b5d59b7a4a")]
     public readonly Slot<Geometry> Result = new();
@@ -64,7 +65,8 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
                                     RoundCorners.GetValue(context),
                                     (Methods)Math.Clamp(Method.GetValue(context), 0, (int)Methods.StraightSkeleton),
                                     Math.Clamp(FlatAngle.GetValue(context), 0f, 90f),
-                                    selectionName);
+                                    selectionName,
+                                    SetBevel.GetValue(context)?.Trim() ?? string.Empty);
         var isNameMissing = isNamed && source != null && !GeometryAttributeChoices.HasFloatAttribute(source, selectionValue);
         if (isNameMissing)
             _statusMessage = $"No float attribute '{selectionValue}'; nothing is beveled.";
@@ -147,7 +149,8 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         target.VertexPoints = _outCorners.ToArray();
         target.Parts = [];
         target.Attributes.Clear();
-        CarrySourceAttributes(source, target);
+        CarrySourceAttributes(source, target, settings.BevelAttribute);
+        MarkBevels(target, settings.BevelAttribute);
         if (!settings.FlatShading)
         {
             // Without the attribute, the compile step falls back to per-face normals - the hard/faceted look.
@@ -188,6 +191,8 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
             _currentSourceFace = faceIndex;
             AddPolygon(_polygon);
         }
+
+        _insetFaceCount = _outFaceSources.Count;
 
         // --- C: edge strips --------------------------------------------------
         // ring point ids per edge and end vertex, ordered from Face0's inset to Face1's
@@ -348,6 +353,8 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
             AddPolygon(_polygon);
         }
+
+        _insetFaceCount = _outFaceSources.Count;
 
         for (var edgeIndex = 0; edgeIndex < edges.Edges.Length; edgeIndex++)
         {
@@ -1861,7 +1868,7 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     /// Points copy the attributes of their source point; faces those of their source face, mapped through
     /// the flat-face merge back to the input.
     /// </summary>
-    private void CarrySourceAttributes(Geometry source, Geometry target)
+    private void CarrySourceAttributes(Geometry source, Geometry target, string bevelAttribute)
     {
         _pointStencil.Clear();
         foreach (var point in _outPointSources)
@@ -1880,8 +1887,22 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
         }
 
         _pointStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Point, WrittenAttributes);
-        _faceStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive);
+        _faceStencil.Apply(source.Attributes, target.Attributes, AttributeDomain.Primitive,
+                           GeometryAttributeChoices.WritesSelection(bevelAttribute) ? SelectionAttribute : null);
     }
+
+    /// <summary>Inset faces keep their marks from earlier ops, except for the Selection, which starts over.</summary>
+    private void MarkBevels(Geometry target, string attributeName)
+    {
+        if (attributeName.Length == 0)
+            return;
+
+        var marks = new float[target.PrimitiveCount];
+        Array.Fill(marks, 1, _insetFaceCount, marks.Length - _insetFaceCount);
+        GeometryFaceMarks.Add(target, attributeName, marks);
+    }
+
+    private static readonly string[] SelectionAttribute = [GeometryAttributeNames.Selection];
 
     private void AddTriangle(int a, int b, int c)
     {
@@ -1936,6 +1957,9 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
     private int[] _pointFirstFaces = [];
     private int _currentSourcePoint = -1;
     private int _currentSourceFace = -1;
+
+    /** The inset faces come first, followed by the faces of the bevel. */
+    private int _insetFaceCount;
     private readonly GeometryAttributeStencil _pointStencil = new();
     private readonly GeometryAttributeStencil _faceStencil = new();
     private static readonly string[] WrittenAttributes = [GeometryAttributeNames.Normal];
@@ -2012,6 +2036,9 @@ internal sealed class BevelGeometry : Instance<BevelGeometry>, IProgressProvider
 
     [Input(Guid = "e27b5d90-6f3a-4c18-a5d4-91b8c06e2f73")]
     public readonly InputSlot<string> Selection = new();
+
+    [Input(Guid = "592826b4-24db-43dc-b829-08b77a4f81f2")]
+    public readonly InputSlot<string> SetBevel = new();
 
     /** The op works on the polygons; the curves are appended to its result unchanged. */
     private readonly GeometryPolygonFilter _polygons = new();

@@ -26,7 +26,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
     {
         var source = Geometry.GetValue(context);
         var depth = Depth.GetValue(context);
-        var depthAttribute = DepthAttribute.GetValue(context);
+        var depthAttribute = DepthFromAttribute.GetValue(context);
         var positionAttribute = SetPosition.GetValue(context)?.Trim() ?? string.Empty;
         var capAttribute = SetCap.GetValue(context)?.Trim() ?? string.Empty;
         var sideAttribute = SetSides.GetValue(context)?.Trim() ?? string.Empty;
@@ -217,7 +217,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
     {
         return inputId == Selection.Input.InputDefinition.Id
                    ? GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), _lastSource)
-                   : DepthAttribute.GetCurrentValue();
+                   : DepthFromAttribute.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -232,8 +232,8 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         if (selected == null)
             return;
 
-        if (inputId == DepthAttribute.Input.InputDefinition.Id)
-            DepthAttribute.SetTypedInputValue(selected);
+        if (inputId == DepthFromAttribute.Input.InputDefinition.Id)
+            DepthFromAttribute.SetTypedInputValue(selected);
         else if (inputId == Selection.Input.InputDefinition.Id)
             Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
     }
@@ -273,7 +273,7 @@ internal sealed class ExtrudeFaces : Instance<ExtrudeFaces>, IStatusProvider, IC
         public readonly InputSlot<float> Depth = new InputSlot<float>();
 
         [Input(Guid = "b94f2c70-6d1e-4a83-9e57-0c8a3f61d2b5")]
-        public readonly InputSlot<string> DepthAttribute = new InputSlot<string>();
+        public readonly InputSlot<string> DepthFromAttribute = new InputSlot<string>();
 
         [Input(Guid = "4c1e8d73-95b2-4fa6-8d30-b7a2e5c60f19")]
         public readonly InputSlot<float> Inset = new InputSlot<float>();

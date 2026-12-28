@@ -36,7 +36,7 @@
         "X": 0.0,
         "Y": 135.0
       },
-      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [CustomAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
+      "Description": "The attribute to map, e.g. CharIndex on the parts of a text or W written by [SetGeoAttribute] or [AttributeFromField]. If it is stored on another domain than the colored one, its values are averaged; integers take the first one.",
       "Usage": "CustomDropdown"
     },
     {

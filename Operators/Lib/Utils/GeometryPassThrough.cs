@@ -178,7 +178,7 @@ internal sealed class GeometryPassThrough
         for (var index = 0; index < source.Attributes.Count; index++)
         {
             var attribute = source.Attributes[index];
-            if (attribute.Domain == domain && Find(result.Attributes, attribute) == null)
+            if (attribute.Domain == domain && Find(result.Attributes, attribute) == null && !GeometryFaceMarks.IsReplaced(result.Attributes, attribute))
                 Combine(attribute, null, attribute, indices);
         }
     }

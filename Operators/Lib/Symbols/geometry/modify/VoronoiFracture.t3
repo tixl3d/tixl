@@ -3,6 +3,10 @@
   "Id": "70d8f2b5-3a41-4c96-8e2d-b09c6f5e1a73"/*VoronoiFracture*/,
   "Inputs": [
     {
+      "Id": "1c80b5b8-5c6d-4fc3-94d9-7ff8279da852"/*SetCut*/,
+      "DefaultValue": "IsCut"
+    },
+    {
       "Id": "31c7e9d4-85f2-4a60-b1c8-6d0a5e3f9b27"/*Geometry*/,
       "DefaultValue": null
     },

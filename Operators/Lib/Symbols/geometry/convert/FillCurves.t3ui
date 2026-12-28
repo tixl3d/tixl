@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "daab8738-babd-4036-8581-22e3dc55e4ba"/*FillCurves*/,
-  "Description": "Fills the closed curves of a geometry with flat polygons, holes included, for example to turn [StringToCurves] into flat letters.\n\nThe result is a regular polygon geometry: it can be subdivided, displaced, transformed or colored before [GeometryToMesh] draws it. To only render flat shapes, connect the curves to [GeometryToMesh] directly; it fills closed curves itself. For depth, walls and bevels use [ExtrudeCurves].\n\nInset adds a ring of quads along the outline with a smaller cap inside, so the boundary has an edge loop to hold when subdividing or deforming. The ring faces are tagged with the `IsInset` primitive attribute (1), the cap with 0, so [ColorFacesFromAttribute] can tint them.\n\nPoint attributes of the curves carry over: outline points take the value at their place on the curve, lattice points blend between the outlines to their left and right. Part attributes are kept, and polygons and open curves in the input stay as they are.\n\nAKA: fill, polyfill, triangulate curves, flat text, cap\n\nTips\n- [StringToCurves] -> FillCurves -> [SubdivideGeometry] (Smoothness 0) -> [DisplaceGeometry] gives letters with enough points to deform.",
+  "Description": "Fills the closed curves of a geometry with flat polygons, holes included, for example to turn [StringToCurves] into flat letters.\n\nThe result is a regular polygon geometry: it can be subdivided, displaced, transformed or colored before [GeometryToMesh] draws it. To only render flat shapes, connect the curves to [GeometryToMesh] directly; it fills closed curves itself. For depth, walls and bevels use [ExtrudeCurves].\n\nInset adds a ring of quads along the outline with a smaller cap inside, so the boundary has an edge loop to hold when subdividing or deforming. The ring faces are marked with 1 in the primitive attribute named by SetInset (default `IsInset`), the cap with 0, so [ColorFacesFromAttribute] can tint them.\n\nPoint attributes of the curves carry over: outline points take the value at their place on the curve, lattice points blend between the outlines to their left and right. Part attributes are kept, and polygons and open curves in the input stay as they are.\n\nAKA: fill, polyfill, triangulate curves, flat text, cap\n\nTips\n- [StringToCurves] -> FillCurves -> [SubdivideGeometry] (Smoothness 0) -> [DisplaceGeometry] gives letters with enough points to deform.",
   "InputUis": [
     {
       "InputId": "02b5e3a3-064e-4e1b-85b9-1d3ca685958d"/*EvenOdd*/,
@@ -37,6 +37,16 @@
         "Y": 180.0
       },
       "Description": "Also keeps the curves that were filled, e.g. to draw an outline over the fill. Polygons and open curves are always kept."
+    },
+    {
+      "InputId": "a380068b-ff58-42be-b74a-db5fa4d1d53f"/*SetInset*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 540.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the ring faces of Inset with 1. Use it in the Selection of a later operator, or set it to Selection to select the ring. Leave empty to mark nothing.",
+      "Usage": "Default"
     },
     {
       "InputId": "ac6b705b-b962-4f92-8e4a-451d787f57bb"/*Weight*/,

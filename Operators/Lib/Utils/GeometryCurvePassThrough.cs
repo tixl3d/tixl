@@ -141,7 +141,9 @@ internal sealed class GeometryCurvePassThrough
         {
             var attribute = source.Attributes[index];
             var sourceIndices = GetSourceIndices(attribute.Domain);
-            if (sourceIndices == null || Find(result.Attributes, attribute.Name, attribute.Domain, null) != null)
+            if (sourceIndices == null
+                || Find(result.Attributes, attribute.Name, attribute.Domain, null) != null
+                || GeometryFaceMarks.IsReplaced(result.Attributes, attribute))
                 continue;
 
             combined.Attributes.Add(Concat(attribute, GetCount(result, attribute.Domain), attribute, sourceIndices, firstIsEmpty: true));

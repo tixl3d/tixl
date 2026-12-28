@@ -428,18 +428,18 @@ Replace `[CurvesToPoints]` and the line ops with `[ExtrudeCurves]` ->
 ## Step: Set an attribute per letter
 
 **Action:**
-Connect [StringToCurves] (text `TiXL`) -> [CustomAttribute] (Domain Parts, Name `W`, Code
+Connect [StringToCurves] (text `TiXL`) -> [SetGeoAttribute] (Domain Parts, AttributeName `W`, Code
 `return i == 1 ? 1f : 0f;`) -> [TransformGeometry] (Translation Y 0.1, Selection `W`), and look at the Output Window.
 
 **Expected:**
 - Only the `i` moves up; the other letters stay.
-- In the Table of [CustomAttribute]'s output, **Parts** shows a `W` column with 1 for the `i` and 0 elsewhere.
+- In the Table of [SetGeoAttribute]'s output, **Parts** shows a `W` column with 1 for the `i` and 0 elsewhere.
 - A typo in Code gives the Code field an error border with the snippet's line and error below it; the last working values stay.
 
 ## Step: Color letters from an attribute
 
 **Action:**
-Connect [StringToCurves] (text `TiXL`) -> [CustomAttribute] (Domain Parts, Name `W`, Code
+Connect [StringToCurves] (text `TiXL`) -> [SetGeoAttribute] (Domain Parts, AttributeName `W`, Code
 `return i * 0.25f;`) -> [ColorGeometry] (Domain Parts, Attribute `W`, Mapping FromStart, a black-to-white gradient)
 -> [CurvesToCPoints] (Sampling Points), and look at the Output Window.
 
@@ -457,7 +457,7 @@ Connect [CubeGeometry] -> [SubdivideGeometry] and look at the Output Window, Sta
 **Expected:**
 - Smoothness 0 with 1 iteration gives 26 points and 24 quads; the volume stays 1 and the cube looks unchanged.
 - Smoothness 1 gives a rounded shape (volume about 0.42) that shrinks with more iterations; Boundary edges stays 0 and the shading is smooth. 0.5 lies in between.
-- Insert [SelectGeoByIndex] (Domain Points, Count 3) before it and set SmoothnessAttribute to `Selection`: only the region around those points rounds off.
+- Insert [SelectGeoByIndex] (Domain Points, Count 3) before it and set SmoothnessFromAttribute to `Selection`: only the region around those points rounds off.
 - With [StringToCurves] as input the curves pass through unchanged.
 
 ## Step: See and limit a face selection
@@ -484,6 +484,11 @@ modes, each with Scatter 0 and 1.
 - Pattern: `0-100:2 ^10-20` selects every second point up to 100, without 10 to 20. `0-10 3x` still selects 0 to 10
   and warns about `3x`.
 - Adding a second [SelectGeoByIndex] with Combine at Add keeps the first selection.
+- With Combine at Within, Mode at Percentage and Percentage at 0.5, the second one keeps exactly half of the points the
+  first one selected; Scatter 1 picks them randomly and Invert keeps the other half. Without the first one, it selects
+  half of all points.
+- After an [ExtrudeFaces] with Mode at Individual, a [SelectGeoByIndex] with Domain Primitives, Combine Within and
+  Percentage 0.5 selects half of the moved faces and no walls.
 
 ## Step: Select by volume
 
@@ -495,10 +500,25 @@ Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeoByVolume] -> [TransformGe
 - Only the points inside the volume move, and less towards its surface. With FallOff 0, all of them move equally.
 - Plane selects everything below it; Invert selects what is above.
 
+## Step: Set Attributes of other operators
+
+**Action:**
+Look at the collapsed group `Set Attributes...` of [VoronoiFracture], [ExtrudeCurves], [FillCurves] and [BevelGeometry].
+Connect a [ColorFacesFromAttribute] after each of them and pick the attribute it sets.
+
+**Expected:**
+- The defaults are `SetCut` `IsCut`, `SetSides` `IsSide`, `SetInset` `IsInset`; `SetCap` of [ExtrudeCurves] and
+  `SetBevel` are empty. With them, nothing changes compared to before.
+- [VoronoiFracture] with `SetCut` at `MyCut` offers `MyCut` instead of `IsCut`. Changing the name also works with Async.
+- [ExtrudeCurves] with `SetCap` at `Selection` and `Caps` at Polygons: a following [ExtrudeFaces] continues from the
+  front of the letters. With a negative Depth it continues from their back.
+- [FillCurves] with Inset 0.02 and `SetInset` at `Selection`: only the ring is selected.
+- [BevelGeometry] with `SetBevel` at `IsBevel`: strips and corners are marked, the original faces are not.
+
 ## Step: Dropdowns before the first evaluation
 
 **Action:**
-Add a [CustomAttribute] without connecting it, and look at its parameters.
+Add a [SetGeoAttribute] without connecting it, and look at its parameters.
 
 **Expected:**
 - Name shows `Value` right away, not an empty field.
@@ -506,22 +526,22 @@ Add a [CustomAttribute] without connecting it, and look at its parameters.
 ## Step: Read attributes in a snippet
 
 **Action:**
-Connect [CubeGeometry] -> [CustomAttribute] (Domain Points, Name `W`, Code `return p.Y;`) ->
-another [CustomAttribute] (Name `Selection`) -> [TransformGeometry] (Translation Y 0.2).
+Connect [CubeGeometry] -> [SetGeoAttribute] (Domain Points, AttributeName `W`, Code `return p.Y;`) ->
+another [SetGeoAttribute] (AttributeName `Selection`) -> [TransformGeometry] (Translation Y 0.2).
 
 **Expected:**
 - Code `return @W > 0;` moves the top four corners.
 - Domain Primitives with `return @W > 0.4f;` selects only the top face; Domain Vertices with `return @Normal.Y > 0.5f;` too.
 - `return @Nope > 0;` moves nothing and the op warns that the attribute is missing.
-- Add a [CustomAttribute] (Domain Primitives, Name `FN`, Type Vector3, Code `return Vector3.Normalize(@Normal);`)
+- Add a [SetGeoAttribute] (Domain Primitives, AttributeName `FN`, Type Vector3, Code `return Vector3.Normalize(@Normal);`)
   after the cube. Below its Code field a dimmed note says `@Normal averaged from vertices`.
-- The second [CustomAttribute] (Domain Primitives) with `return @FN.Y > 0.9f;` moves only the top face.
+- The second [SetGeoAttribute] (Domain Primitives) with `return @FN.Y > 0.9f;` moves only the top face.
 
 ## Step: Sample a field into an attribute
 
 **Action:**
 Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 3) -> [AttributeFromField] (Domain Points,
-Name `N`, Field from a [NoiseField]) -> [ColorGeometry] (Attribute `N`) and look at the Output Window.
+SetAttribute `N`, Field from a [NoiseField]) -> [ColorGeometry] (Attribute `N`) and look at the Output Window.
 
 **Expected:**
 - The cube shows the noise as a gradient; changing the noise changes the colors.
@@ -537,9 +557,9 @@ Connect [StringToCurves] (text `TiXL`) directly to [GeometryToMesh] -> [DrawMesh
   warns that there is nothing to draw.
 - [StringToCurves] -> [FillCurves] -> [GeometryToMesh] looks the same; the Stats of [FillCurves] show polygons, one part
   per letter.
-- Insert [CustomAttribute] (Domain Parts, Name `Depth`, Code `return 0.5f + 0.5f * Sin(i * 0.8f + A);`) and
-  [ExtrudeCurves] (DepthAttribute `Depth`) before [GeometryToMesh]: each letter gets its own depth; animating A moves
-  the wave. A misspelled DepthAttribute warns and extrudes all letters equally.
+- Insert [SetGeoAttribute] (Domain Parts, AttributeName `Depth`, Code `return 0.5f + 0.5f * Sin(i * 0.8f + A);`) and
+  [ExtrudeCurves] (DepthFromAttribute `Depth`) before [GeometryToMesh]: each letter gets its own depth; animating A moves
+  the wave. A misspelled DepthFromAttribute warns and extrudes all letters equally.
 - With KeepCurves on [ExtrudeCurves], the front caps don't flicker: [GeometryToMesh] doesn't fill the kept curves again.
 
 ## Step: Segmented cube and curves through mesh ops
@@ -564,7 +584,7 @@ Connect [CubeGeometry] -> [SelectGeoByIndex] (Domain Primitives, Start 4) -> [Su
 - Smoothness 1 rounds the top while the border to the other faces stays closed (Boundary edges 0).
 - With [GeometryToMesh] -> [DrawMesh] after it, the cube's edges stay hard (SmoothAngle 60); SmoothAngle 180 blends
   the shading across them.
-- A [CustomAttribute] (Domain Primitives, Name `Selection`, Code `return i == 4 ? 0.5f : 0f;`) in its place with Iterations 4 refines the top face twice (21 polygons).
+- A [SetGeoAttribute] (Domain Primitives, AttributeName `Selection`, Code `return i == 4 ? 0.5f : 0f;`) in its place with Iterations 4 refines the top face twice (21 polygons).
 - With LevelAttribute empty, a [CubeGeometry] of Size 4, 1, 1 and MaxEdgeLength 0.6 gives far fewer faces than
   without MaxEdgeLength, with the long sides refined more than the ends.
 
@@ -706,12 +726,12 @@ draw a rounded `Profile` curve from 1 to 0.
 ## Step: Attributes of extruded faces
 
 **Action:**
-Insert [CustomAttribute] (Domain Primitives, Name `Rnd`, code `return MathUtils.Hash01(i);`) before
-[ExtrudeFaces], set `Mode` to `Individual` and pick `Rnd` as `DepthAttribute`. Set `SetPosition` to `Pos` and add
+Insert [SetGeoAttribute] (Domain Primitives, AttributeName `Rnd`, code `return MathUtils.Hash01(i);`) before
+[ExtrudeFaces], set `Mode` to `Individual` and pick `Rnd` as `DepthFromAttribute`. Set `SetPosition` to `Pos` and add
 [TransformGeometry] with Selection `Pos` after it.
 
 **Expected:**
-- Every arm has its own depth. An unknown DepthAttribute warns and uses the full Depth.
+- Every arm has its own depth. An unknown DepthFromAttribute warns and uses the full Depth.
 - The table lists `Pos` for points, from 0 at the original faces to 1 at the end. Moving [TransformGeometry] bends the
   arms: the original faces stay, the ends move fully.
 
@@ -830,7 +850,7 @@ Connect [CubeGeometry] -> [SelectGeoByIndex] -> [FilterGeometry] and look at the
 ## Step: Attributes from another domain
 
 **Action:**
-Connect [CubeGeometry] -> [CustomAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
+Connect [CubeGeometry] -> [SetGeoAttribute] (Domain Points, AttributeName `Wave`, Type Float, Code `return i;`) ->
 [ColorGeometry] (Domain Primitives, Attribute `Wave`, Mapping FromStart, Range 8). Then replace [ColorGeometry] with
 [ColorFacesFromAttribute] (Attribute `Wave`) and with [FilterGeometry] (Domain Primitives, Attribute `Wave`,
 Threshold 6.5).
@@ -855,8 +875,8 @@ next to a [QuadMesh] with the same texture.
 ## Step: Selection limits an op
 
 **Action:**
-Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 3) -> [CustomAttribute] (Domain Points,
-Name `Selection`, Code `return p.X * 2;`) -> [DisplaceGeometry] with a [NoiseField]. Then replace [DisplaceGeometry] with [ColorFromField].
+Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 3) -> [SetGeoAttribute] (Domain Points,
+AttributeName `Selection`, Code `return p.X * 2;`) -> [DisplaceGeometry] with a [NoiseField]. Then replace [DisplaceGeometry] with [ColorFromField].
 For parts, connect [StringToCurves] -> [SelectGeoByIndex] (Domain Parts, Count -1, Step 2) -> [ExplodeGeometry].
 
 **Expected:**
@@ -891,7 +911,7 @@ Connect [CubeGeometry] -> [SelectGeoByIndex] (Domain Primitives) -> [BevelGeomet
 ## Step: Attributes survive rebuilding ops
 
 **Action:**
-Connect [NGonCurve] -> [SelectGeoByIndex] (Name `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
+Connect [NGonCurve] -> [SelectGeoByIndex] (SetAttribute `MyValue`, Domain Points, Count 3) -> [MergeCurves] and open
 the geometry table view of [MergeCurves]. Then put [SelectGeoByIndex] in front of [ExtrudeCurves] (Caps `Polygons`), [SliceGeometryToCurves],
 [BevelGeometry] and [VoronoiFracture] (on a [CubeGeometry] for the polygon ops) and compare their tables.
 

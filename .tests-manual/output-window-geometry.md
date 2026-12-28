@@ -95,8 +95,8 @@ Select the [CubeGeometry] and open the points, vertices, edges and primitives ta
 ## Step: Custom attributes per domain
 
 **Action:**
-Connect [CubeGeometry] -> [CustomAttribute] (Domain Points, Name `Wave`, Type Float, Code `return i;`) ->
-another [CustomAttribute] (Domain Primitives, Name `Wave`, Type Float, Code `return @Wave;`). Select each
+Connect [CubeGeometry] -> [SetGeoAttribute] (Domain Points, AttributeName `Wave`, Type Float, Code `return i;`) ->
+another [SetGeoAttribute] (Domain Primitives, AttributeName `Wave`, Type Float, Code `return @Wave;`). Select each
 one, hover the domain segments and open the points and primitives tables.
 
 **Expected:**
@@ -148,8 +148,8 @@ With the [CubeGeometry] selected, click the eye icon next to the gizmo toggle in
 ## Step: Soft selection colors
 
 **Action:**
-Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 2) -> [CustomAttribute] (Domain Points, Name
-`Selection`, Code `return p.X * 3;`) and select the [CustomAttribute].
+Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 2) -> [SetGeoAttribute] (Domain Points, AttributeName
+`Selection`, Code `return p.X * 3;`) and select the [SetGeoAttribute].
 
 **Expected:**
 - Points on the right side are white where the weight is about 1 and turn blue above 1; points on the left (negative

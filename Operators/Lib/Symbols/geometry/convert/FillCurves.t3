@@ -19,6 +19,10 @@
       "DefaultValue": false
     },
     {
+      "Id": "a380068b-ff58-42be-b74a-db5fa4d1d53f"/*SetInset*/,
+      "DefaultValue": "IsInset"
+    },
+    {
       "Id": "ac6b705b-b962-4f92-8e4a-451d787f57bb"/*Weight*/,
       "DefaultValue": 0.0
     },

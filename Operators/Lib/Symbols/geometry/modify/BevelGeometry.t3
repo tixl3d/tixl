@@ -15,6 +15,10 @@
       "DefaultValue": null
     },
     {
+      "Id": "592826b4-24db-43dc-b829-08b77a4f81f2"/*SetBevel*/,
+      "DefaultValue": ""
+    },
+    {
       "Id": "5c23fb6d-c4c7-4256-a2d4-3ddd76aed6e4"/*Method*/,
       "DefaultValue": 0
     },

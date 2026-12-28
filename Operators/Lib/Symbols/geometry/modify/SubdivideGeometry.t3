@@ -15,7 +15,7 @@
       "DefaultValue": 60.0
     },
     {
-      "Id": "26a66856-a38f-4dab-a274-3ef133ed43df"/*IterationsAttribute*/,
+      "Id": "26a66856-a38f-4dab-a274-3ef133ed43df"/*IterationsFromAttribute*/,
       "DefaultValue": ""
     },
     {
@@ -23,7 +23,7 @@
       "DefaultValue": 0.0
     },
     {
-      "Id": "951c95ee-c446-41be-ba9e-7211dc78ff2b"/*SmoothnessAttribute*/,
+      "Id": "951c95ee-c446-41be-ba9e-7211dc78ff2b"/*SmoothnessFromAttribute*/,
       "DefaultValue": ""
     },
     {

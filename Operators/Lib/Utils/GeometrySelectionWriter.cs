@@ -55,16 +55,14 @@ internal sealed class GeometrySelectionWriter
     public Geometry Finish(string? name, Combinations combine, bool invert)
     {
         var source = _source!;
-        if (string.IsNullOrWhiteSpace(name))
-            name = GeometryAttributeNames.Selection;
-
+        name = GetName(name);
         var count = GeometryElements.GetCount(source, _domain);
         if (_selection == null || _selection.Domain != _domain || !string.Equals(_selection.Name, name, StringComparison.Ordinal))
             _selection = new GeometryAttribute<float>(name, _domain, count);
 
         _selection.Resize(count);
         if (combine != Combinations.Replace)
-            CollectPreviousWeights(source, name, count);
+            TryCollectPreviousWeights(source, name, count);
 
         var values = _selection.Values;
         for (var i = 0; i < count; i++)
@@ -101,8 +99,20 @@ internal sealed class GeometrySelectionWriter
         return _output;
     }
 
-    /** The existing selection, converted if it is on another domain; zero without one. */
-    private void CollectPreviousWeights(Geometry source, string name, int count)
+    /// <summary>The existing selection that <see cref="Finish"/> combines with, converted if it is on another domain.</summary>
+    /// <returns>False without one.</returns>
+    public bool TryGetPreviousWeights(string? name, out ReadOnlySpan<float> weights)
+    {
+        var count = GeometryElements.GetCount(_source!, _domain);
+        var isFound = TryCollectPreviousWeights(_source!, GetName(name), count);
+        weights = _previous.AsSpan(0, count);
+        return isFound;
+    }
+
+    private static string GetName(string? name) => string.IsNullOrWhiteSpace(name) ? GeometryAttributeNames.Selection : name;
+
+    /** Collects zeros without an existing selection. */
+    private bool TryCollectPreviousWeights(Geometry source, string name, int count)
     {
         if (_previous.Length < count)
             _previous = new float[count];
@@ -110,7 +120,7 @@ internal sealed class GeometrySelectionWriter
         if (_pointWeights.Length < source.PointCount)
             _pointWeights = new float[source.PointCount];
 
-        GeometryElements.TryGetWeights(source, _domain, name, _previous, _pointWeights);
+        return GeometryElements.TryGetWeights(source, _domain, name, _previous, _pointWeights);
     }
 
     private Geometry? _source;

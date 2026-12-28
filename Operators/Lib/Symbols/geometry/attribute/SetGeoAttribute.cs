@@ -11,7 +11,7 @@ namespace Lib.geometry.attribute;
 /// </summary>
 [Guid("2e781d86-2a24-4ee9-95fd-26a051e0aeff")]
 [ExportDependencies("Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll")]
-internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
+internal sealed class SetGeoAttribute : Instance<SetGeoAttribute>, IStatusProvider, ICustomDropdownHolder, IInputStatusProvider, ITransformable
 {
     private enum Domains
     {
@@ -33,7 +33,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
     [Output(Guid = "e90cfe0e-c1e8-461e-b755-431b9929f017")]
     public readonly TransformCallbackSlot<Geometry?> Result = new();
 
-    public CustomAttribute()
+    public SetGeoAttribute()
     {
         Result.TransformableOp = this;
         Result.UpdateAction = Update;
@@ -49,7 +49,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
     {
         var source = Geometry.GetValue(context);
         var domain = ToAttributeDomain((Domains)Domain.GetValue(context).Clamp(0, 3));
-        var name = Name.GetValue(context);
+        var name = AttributeName.GetValue(context);
         var type = (Types)Type.GetValue(context).Clamp(0, 4);
         var code = Code.GetValue(context) ?? string.Empty;
         var a = A.GetValue(context);
@@ -68,7 +68,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            _statusMessage = "Set a Name for the attribute.";
+            _statusMessage = "Set AttributeName to the attribute to write.";
             Result.Value = source;
             return;
         }
@@ -330,7 +330,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
         _compileErrorLine = errorLine;
         _compileError = _compileErrors.Count > 0 ? $"Snippet {_compileErrors[0]}" : "Snippet failed to compile";
         foreach (var error in _compileErrors)
-            Log.Warning($"CustomAttribute {error}", this);
+            Log.Warning($"SetGeoAttribute {error}", this);
     }
 
     private bool TryCompile(string code, string returnType, string wrap)
@@ -341,7 +341,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
                        using static System.MathF;
                        using T3.Core.Utils;
 
-                       public static class __CustomAttribute
+                       public static class __SetGeoAttribute
                        {
                        {{_snippetAttributes.GetFieldDeclarations()}}
                            public static Vector4 Evaluate(int i, int count, Vector3 p, float A, float B, Vector3 Offset)
@@ -356,7 +356,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
                            }
                        }
                        """;
-        if (!_compiler.TryCompile(source, "__CustomAttribute", "Evaluate", "CustomAttributeSnippet", _compileErrors))
+        if (!_compiler.TryCompile(source, "__SetGeoAttribute", "Evaluate", "SetGeoAttributeSnippet", _compileErrors))
             return false;
 
         _snippetAttributes.SetCompiledType(_compiler.Delegate?.Method.DeclaringType);
@@ -406,7 +406,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
         if (inputId == Selection.Input.InputDefinition.Id)
             return GeometryAttributeChoices.GetSelectionDisplayValue(Selection.GetCurrentValue(), GetAutoSelectionSource());
 
-        return Name.GetCurrentValue();
+        return AttributeName.GetCurrentValue();
     }
 
     IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
@@ -417,7 +417,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
     }
 
     /** Null when an empty Selection input means everything, so the dropdown doesn't promise a selection. */
-    private Geometry? GetAutoSelectionSource() => GeometryAttributeChoices.WritesSelection(Name.GetCurrentValue()) ? null : _lastSource;
+    private Geometry? GetAutoSelectionSource() => GeometryAttributeChoices.WritesSelection(AttributeName.GetCurrentValue()) ? null : _lastSource;
 
     void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
     {
@@ -426,8 +426,8 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
 
         if (inputId == Selection.Input.InputDefinition.Id)
             Selection.SetTypedInputValue(GeometryAttributeChoices.ToSelectionValue(selected));
-        else if (inputId == Name.Input.InputDefinition.Id)
-            Name.SetTypedInputValue(selected);
+        else if (inputId == AttributeName.Input.InputDefinition.Id)
+            AttributeName.SetTypedInputValue(selected);
     }
     #endregion
 
@@ -462,7 +462,7 @@ internal sealed class CustomAttribute : Instance<CustomAttribute>, IStatusProvid
     public readonly InputSlot<int> Domain = new();
 
     [Input(Guid = "945f7c9d-fef3-40fa-bd00-b612dc3a7979")]
-    public readonly InputSlot<string> Name = new();
+    public readonly InputSlot<string> AttributeName = new();
 
     [Input(Guid = "f1f1fde1-9f97-4618-a020-aa6c800b7466", MappedType = typeof(Types))]
     public new readonly InputSlot<int> Type = new();
