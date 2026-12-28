@@ -4,19 +4,21 @@ using ImGuiNET;
 namespace T3.Editor.Gui.Styling.Markdown;
 
 /// <summary>
-/// Renders description markdown inside an ImGui tooltip. A dummy pins the wrap width because
-/// auto-sizing tooltips report a useless ContentRegionAvail on their first frame. Op-refs
-/// suppress their own tooltip (no nesting). One shared view is enough — only a single tooltip
-/// is visible at a time.
+/// Renders description markdown inside an ImGui tooltip. The wrap width is fixed because
+/// auto-sizing tooltips report a useless ContentRegionAvail on their first frame, and the height
+/// measured there is what the first visible frame shows. Op-refs suppress their own
+/// tooltip (no nesting). One shared view is enough — only a single tooltip is visible at a time.
 /// </summary>
 internal static class MarkdownTooltip
 {
     public static void Draw(string markdown)
     {
-        ImGui.Dummy(new Vector2(WidthPx * T3Ui.UiScaleFactor, 1));
+        var width = WidthPx * T3Ui.UiScaleFactor;
+        ImGui.Dummy(new Vector2(width, 1));
         _view.Draw(markdown,
                    onOperatorRef: _suppressedOpRefHandler,
-                   operatorColor: MarkdownOperatorLinks.GetOperatorColor);
+                   operatorColor: MarkdownOperatorLinks.GetOperatorColor,
+                   wrapWidthPx: width);
     }
 
     private static readonly MarkdownView.OperatorRefRendered _suppressedOpRefHandler =
