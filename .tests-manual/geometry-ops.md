@@ -163,7 +163,7 @@ and fracture it.
 ## Step: Coloring fracture cuts per chunk
 
 **Action:**
-Insert a `[ColorFacesFromAttribute]` between `[VoronoiFracture]` and
+Insert a `[SetColorFromList]` between `[VoronoiFracture]` and
 `[ExplodeGeometry]`. Feed its `Colors` from a `[ColorsToList]` with three
 distinct colors, set `Attribute` to "Part Seed Index" and `Selection` to `IsCut`.
 
@@ -214,7 +214,7 @@ between `GPoints` and the draw op and raise its `Scale` to ~1.8.
 - With the scale, the chunks fly apart from the cube center while each chunk
   keeps its shape; the CPU `[ExplodeGeometry]` is no longer needed for this.
 - `ChunkCount` equals the number of fracture seeds.
-- With a `[ColorFacesFromAttribute]` upstream, every chunk keeps its color in
+- With a `[SetColorFromList]` upstream, every chunk keeps its color in
   the chunk draw (vertex colors are used, multiplied with the point color).
 - Dragging the `[TransformPoints]` scale is as smooth as `[DrawMesh]`; changing
   the seed count re-fits the draw without a visible hitch.
@@ -422,7 +422,7 @@ Replace `[CurvesToPoints]` and the line ops with `[ExtrudeCurves]` ->
   thin counters close up, which is expected.
 - `EvenOdd` turns the X's overlap into a hole; front/back/side flags remove the
   respective faces.
-- `[ColorFacesFromAttribute]` with the part-index option colors each letter
+- `[SetColorFromList]` with the part-index option colors each letter
   differently; the `IsSide` primitive attribute separates walls from caps.
 
 ## Step: Set an attribute per letter
@@ -440,7 +440,7 @@ Connect [StringToCurves] (text `TiXL`) -> [SetAttribute] (Domain Parts, Attribut
 
 **Action:**
 Connect [StringToCurves] (text `TiXL`) -> [SetAttribute] (Domain Parts, AttributeName `W`, Code
-`return i * 0.25f;`) -> [ColorGeometry] (Domain Parts, Attribute `W`, Mapping FromStart, a black-to-white gradient)
+`return i * 0.25f;`) -> [SetColorFromGradient] (Domain Parts, Attribute `W`, Mapping FromStart, a black-to-white gradient)
 -> [CurvesToCPoints] (Sampling Points), and look at the Output Window.
 
 **Expected:**
@@ -500,15 +500,31 @@ Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeoByVolume] -> [TransformGe
 - Only the points inside the volume move, and less towards its surface. With FallOff 0, all of them move equally.
 - Plane selects everything below it; Invert selects what is above.
 
+## Step: Set a geometry's color
+
+**Action:**
+Connect [CubeGeometry] (Segments 2, 2, 2) -> [ExtrudeFaces] (Mode Individual) -> [SetGeometryColor] (red) -> [GeometryToMesh]
+-> [DrawMesh]. Add a second [SetGeometryColor] (blue, Selection `IsSide`), then a [SetColorFromGradient] (Domain Primitives,
+Selection `IsSide`) at the end.
+
+**Expected:**
+- Only the moved faces are red, with hard borders; the walls stay white.
+- The second one makes the walls blue and leaves the caps red. Strength 0.5 gives a lighter blue.
+- The gradient shows on the walls, and the caps stay red.
+- After a [SelectGeoByVolume] with a FallOff on points, the color fades out softly.
+- With [StringToCurves] -> [SetGeometryColor] -> [ExtrudeCurves] or [FillCurves] the letters are colored, and
+  [CurvesToPoints] -> [DrawLines] draws colored lines.
+- [SetColorFromList] with Domain Points blends its colors across the faces, with Primitives each face is flat.
+
 ## Step: Combine geometries with different attributes
 
 **Action:**
-Connect [CubeGeometry] -> [ColorGeometry] (Domain Primitives) and a second [CubeGeometry] next to it to
-[CombineGeometry] -> [GeometryToMesh] -> [DrawMesh]. Then add a [ColorGeometry] (Domain Points) to the second cube.
+Connect [CubeGeometry] -> [SetColorFromGradient] (Domain Primitives) and a second [CubeGeometry] next to it to
+[CombineGeometry] -> [GeometryToMesh] -> [DrawMesh]. Then add a [SetColorFromGradient] (Domain Points) to the second cube.
 
 **Expected:**
 - The second cube is white, not black.
-- With the second [ColorGeometry], each cube looks as it does on its own: sharp face colors and smooth point colors.
+- With the second [SetColorFromGradient], each cube looks as it does on its own: sharp face colors and smooth point colors.
 
 ## Step: Randomize geometry
 
@@ -532,7 +548,7 @@ animate RandomPhase.
 
 **Action:**
 Look at the collapsed group `Set Attributes...` of [VoronoiFracture], [ExtrudeCurves], [FillCurves] and [BevelGeometry].
-Connect a [ColorFacesFromAttribute] after each of them and pick the attribute it sets.
+Connect a [SetColorFromList] after each of them and pick the attribute it sets.
 
 **Expected:**
 - The defaults are `SetCut` `IsCut`, `SetSides` `IsSide`, `SetInset` `IsInset`; `SetCap` of [ExtrudeCurves] and
@@ -570,7 +586,7 @@ another [SetAttribute] (AttributeName `Selection`) -> [TransformGeometry] (Trans
 
 **Action:**
 Connect [CubeGeometry] -> [SubdivideGeometry] (Smoothness 0, Iterations 3) -> [AttributeFromField] (Domain Points,
-SetAttribute `N`, Field from a [NoiseField]) -> [ColorGeometry] (Attribute `N`) and look at the Output Window.
+SetAttribute `N`, Field from a [NoiseField]) -> [SetColorFromGradient] (Attribute `N`) and look at the Output Window.
 
 **Expected:**
 - The cube shows the noise as a gradient; changing the noise changes the colors.
@@ -710,7 +726,7 @@ Connect [QuadGeometry] (Segments 5, 5) -> [SelectGeometry] (Domain Points, Count
 - Open the collapsed group `Set Attributes...` of the first one: `SetCap` is `Selection` and `SetSides` is `IsSide`. With
   `SetSides` at `Selection` and `SetCap` empty, only its walls are highlighted, and the second one extrudes those.
 - Without [SelectGeometry], the moved faces are highlighted too. With `SetCap` empty nothing is.
-- With `SetSides` at `Walls1` and `Walls2`, the Selection of a following [ColorGeometry] offers both, one per extrusion.
+- With `SetSides` at `Walls1` and `Walls2`, the Selection of a following [SetColorFromGradient] offers both, one per extrusion.
 
 ## Step: Extrude a mix of curves and polygons
 
@@ -835,7 +851,7 @@ Connect [StringToCurves] (text `TiXL\naeBC`) -> [SubdivideCurves] (MaxEdgeLength
 - Set Inset 0.5 on letters with a thin stem: the op warns that the inset was limited, and the rings stop before
   opposite outlines overlap.
 - Weight still offsets the whole letter first; the ring is built inside the offset outline.
-- Add [ColorFacesFromAttribute] (Attribute `IsInset`, Colors white and blue): the ring faces become blue and the cap
+- Add [SetColorFromList] (Attribute `IsInset`, Colors white and blue): the ring faces become blue and the cap
   stays white; with Inset 0 every face stays white.
 - With Lazenby Computer Liquid and text `Cc`, both letters get a complete inset ring: hairline edges in the outlines
   are welded before insetting.
@@ -880,14 +896,14 @@ Connect [CubeGeometry] -> [SelectGeometry] -> [FilterGeometry] and look at the S
 
 **Action:**
 Connect [CubeGeometry] -> [SetAttribute] (Domain Points, AttributeName `Wave`, Type Float, Code `return i;`) ->
-[ColorGeometry] (Domain Primitives, Attribute `Wave`, Mapping FromStart, Range 8). Then replace [ColorGeometry] with
-[ColorFacesFromAttribute] (Attribute `Wave`) and with [FilterGeometry] (Domain Primitives, Attribute `Wave`,
+[SetColorFromGradient] (Domain Primitives, Attribute `Wave`, Mapping FromStart, Range 8). Then replace [SetColorFromGradient] with
+[SetColorFromList] (Attribute `Wave`) and with [FilterGeometry] (Domain Primitives, Attribute `Wave`,
 Threshold 6.5).
 
 **Expected:**
-- [ColorGeometry] gives every face one flat color and shows the tip `Wave averaged from points`. With Domain Auto it
+- [SetColorFromGradient] gives every face one flat color and shows the tip `Wave averaged from points`. With Domain Auto it
   colors the points and shows no tip.
-- [ColorFacesFromAttribute] lists `Wave` in its dropdown and colors all faces; an unknown attribute name warns.
+- [SetColorFromList] lists `Wave` in its dropdown and colors all faces; an unknown attribute name warns.
 - [FilterGeometry] keeps the 3 faces around the last point, although no face has all its points above the threshold.
 
 ## Step: Quad geometry
@@ -912,7 +928,7 @@ For parts, connect [StringToCurves] -> [SelectGeometry] (Domain Parts, Count -1,
 
 **Expected:**
 - `Selection` shows `<Auto: Selection>`. Only the right half is displaced, fading out towards the middle.
-- [ColorFromField] fades the color in the same way and keeps an upstream [ColorGeometry]'s colors elsewhere.
+- [ColorFromField] fades the color in the same way and keeps an upstream [SetColorFromGradient]'s colors elsewhere.
 - Every second letter moves away. `<All>` moves all of them, and an unknown name moves none and warns.
 
 ## Step: Extrude only selected letters
@@ -938,6 +954,19 @@ Connect [CubeGeometry] -> [SelectGeometry] (Domain Primitives) -> [BevelGeometry
 - Without FlatShading, the untouched faces stay flat without gradients.
 - `<All>` rounds every edge. An unknown name bevels nothing and warns.
 - After the fracture, the original cube edges stay sharp, and the Stats show Boundary edges 0.
+
+## Step: Round the outline of separate quads
+
+**Action:**
+Connect [CubeGeometry] -> [ExtrudeFaces] (Mode `Individual`, Inset 0.1) -> [FilterGeometry] (Attribute `Selection`) ->
+[BevelGeometry] (Segments 4, Selection `<All>`) and turn BevelCorners on. Raise Width far beyond the size of the quads.
+Then append [ExtrudeFaces] with StartCap on. Then connect [CubeGeometry] directly to [BevelGeometry].
+
+**Expected:**
+- The quads keep their size and get round corners; with BevelCorners off, they shrink and stay sharp.
+- With a large Width, the arcs meet in the middle of the shorter edges and never cross.
+- The extruded tiles have round sides, and the Stats show Boundary edges 0.
+- BevelCorners has no effect on the closed cube.
 
 ## Step: Attributes survive rebuilding ops
 

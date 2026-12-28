@@ -61,7 +61,7 @@
         "X": 0.0,
         "Y": 585.0
       },
-      "Description": "Name for a point attribute with the position along the extrusion: 0 at the original faces, 1 at the end. Use it as a Selection to affect only the tips, or to color the extrusion with [ColorGeometry].",
+      "Description": "Name for a point attribute with the position along the extrusion: 0 at the original faces, 1 at the end. Use it as a Selection to affect only the tips, or to color the extrusion with [SetColorFromGradient].",
       "Usage": "Default"
     },
     {
@@ -80,7 +80,8 @@
       },
       "Description": "Distance in scene units by which the border moves in towards the end of the extrusion. It is the same on all sides and for all faces, whatever their size, like the width of a bevel. Stops where the narrowest part closes. Negative values widen the faces. Scale is applied on top, and a rounded Profile makes a rounded bevel. Has no effect on groups without a border, such as a whole cube.",
       "Min": -0.5,
-      "Max": 0.5
+      "Max": 0.5,
+      "Scale": 0.001
     },
     {
       "InputId": "5a2f8e17-0b9d-4c64-83a1-d7e60f4b9c28"/*Selection*/,

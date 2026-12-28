@@ -1,0 +1,33 @@
+{
+  "FormatVersion": 3,
+  "Id": "3f8a61d7-c25e-4b09-93f4-e17d5a8c60b2"/*SetGeometryColor*/,
+  "Inputs": [
+    {
+      "Id": "08e5d3a9-f7b2-4c16-a04e-6d912bc8f573"/*BlendMode*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "5b17e9c3-84fa-4260-b9d1-0c6e3f7a28d5"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "7d29b4f0-3a6c-4e85-91b7-f50ca8e24d63"/*Strength*/,
+      "DefaultValue": 1.0
+    },
+    {
+      "Id": "c6402fd8-1e97-4a3b-8c5d-b38f06a7e192"/*Color*/,
+      "DefaultValue": {
+        "X": 1.0,
+        "Y": 1.0,
+        "Z": 1.0,
+        "W": 1.0
+      }
+    },
+    {
+      "Id": "e41f7c82-59d0-4b3e-a6f8-13d7b0954eca"/*Selection*/,
+      "DefaultValue": ""
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

@@ -124,12 +124,13 @@ internal sealed class CurvePointSampler
         _f1.Resolve(curves, f1Source);
         _f2.Resolve(curves, f2Source);
         MissingAttributeName = _f1.IsMissing ? f1Source.AttributeName : _f2.IsMissing ? f2Source.AttributeName : null;
-        if (_f1.Domain == AttributeDomain.Vertex || _f2.Domain == AttributeDomain.Vertex)
+        curves.Attributes.TryGet<Vector4>(GeometryAttributeNames.Color, AttributeDomain.Vertex, out var vertexColors);
+        if (_f1.Domain == AttributeDomain.Vertex || _f2.Domain == AttributeDomain.Vertex || vertexColors != null)
             BuildFirstVertexOfPoint(curves);
 
         if (sampling == Samplings.AllPoints)
         {
-            WriteAllPoints(curves);
+            WriteAllPoints(curves, vertexColors);
             return _pointList;
         }
 
@@ -196,7 +197,11 @@ internal sealed class CurvePointSampler
                                                                   F2 = GetCurveValue(_f2, curves, f2, i, count, index, contourIndex, curvePart),
                                                                   Orientation = GetOutwardOrientation(tangent, _contourSides[contourIndex]),
                                                                   Scale = Vector3.One,
-                                                                  Color = usesPointColors ? pointColors!.Values[curves.VertexPoints[vertexStart + index]] : color,
+                                                                  Color = vertexColors != null
+                                                                              ? Vector4.Lerp(vertexColors.Values[_sampleVertexA[index]],
+                                                                                             vertexColors.Values[_sampleVertexB[index]], _sampleT[index])
+                                                                          : usesPointColors ? pointColors!.Values[curves.VertexPoints[vertexStart + index]]
+                                                                          : color,
                                                               };
             }
 
@@ -206,7 +211,7 @@ internal sealed class CurvePointSampler
 
         if (edgeMode != PolygonEdgeModes.None)
             AppendPolygonEdges(curves, edgeMode == PolygonEdgeModes.Sharp ? MathF.Cos(sharpAngle * MathF.PI / 180f) : 2f,
-                               primitiveColors, partColors);
+                               vertexColors, primitiveColors, partColors);
 
         if (_pointList.NumElements != _pointCount)
             _pointList.SetLength(_pointCount);
@@ -220,7 +225,8 @@ internal sealed class CurvePointSampler
     /// below 1 only sharp edges are emitted: open borders and edges whose two faces' normals differ by more than the
     /// angle, so flat regions (like a subdivided cap) stay clean.
     /// </summary>
-    private void AppendPolygonEdges(Geometry geometry, float maxCos, GeometryAttribute<Vector4>? primitiveColors, GeometryAttribute<Vector4>? partColors)
+    private void AppendPolygonEdges(Geometry geometry, float maxCos, GeometryAttribute<Vector4>? vertexColors, GeometryAttribute<Vector4>? primitiveColors,
+                                    GeometryAttribute<Vector4>? partColors)
     {
         var edges = geometry.Edges.Edges;
         if (edges.Length == 0)
@@ -243,17 +249,17 @@ internal sealed class CurvePointSampler
             var color = primitiveColors != null ? primitiveColors.Values[edge.Face0]
                         : partColors != null && part >= 0 ? partColors.Values[part]
                         : Vector4.One;
-            AddEdgePoint(geometry, edge.PointA, 0, edge.Face0, part, color);
-            AddEdgePoint(geometry, edge.PointB, 1, edge.Face0, part, color);
+            AddEdgePoint(geometry, edge.PointA, 0, edge.Face0, part, GetCornerColor(geometry, vertexColors, edge.Face0, edge.PointA, color));
+            AddEdgePoint(geometry, edge.PointB, 1, edge.Face0, part, GetCornerColor(geometry, vertexColors, edge.Face0, edge.PointB, color));
             _pointList.TypedElements[_pointCount++] = Point.Separator();
         }
     }
 
     /// <summary>
-    /// Every point of the geometry once, in point order, with its point Color (white without) and the rotation of
+    /// Every point of the geometry once, in point order, with its Color (from its first vertex if points have none, white without) and the rotation of
     /// <see cref="GeometryPointOrientations"/>, so mesh points face along their normal; no separators.
     /// </summary>
-    private void WriteAllPoints(Geometry geometry)
+    private void WriteAllPoints(Geometry geometry, GeometryAttribute<Vector4>? vertexColors)
     {
         geometry.Attributes.TryGet<Vector4>(GeometryAttributeNames.Color, AttributeDomain.Point, out var pointColors);
         var needsPrimitives = _f1.NeedsPrimitives || _f2.NeedsPrimitives;
@@ -270,6 +276,12 @@ internal sealed class CurvePointSampler
         {
             var primitive = needsPrimitives ? _firstPrimitiveOfPoint[point] : -1;
             var part = partOfPrimitive != null && primitive >= 0 ? partOfPrimitive[primitive] : -1;
+            var color = Vector4.One;
+            if (pointColors != null)
+                color = pointColors.Values[point];
+            else if (vertexColors != null && _firstVertexOfPoint[point] >= 0)
+                color = vertexColors.Values[_firstVertexOfPoint[point]];
+
             _pointList.TypedElements[_pointCount++] = new Point
                                                           {
                                                               Position = geometry.Positions[point],
@@ -277,12 +289,27 @@ internal sealed class CurvePointSampler
                                                               F2 = GetPointValue(_f2, point, point, pointCount, point, primitive, part),
                                                               Orientation = rotations[point],
                                                               Scale = Vector3.One,
-                                                              Color = pointColors != null ? pointColors.Values[point] : Vector4.One,
+                                                              Color = color,
                                                           };
         }
 
         if (_pointList.NumElements != _pointCount)
             _pointList.SetLength(_pointCount);
+    }
+
+    /** The vertex color of a face at one of its points. */
+    private static Vector4 GetCornerColor(Geometry geometry, GeometryAttribute<Vector4>? vertexColors, int face, int point, Vector4 fallback)
+    {
+        if (vertexColors == null)
+            return fallback;
+
+        for (var vertex = geometry.PrimitiveVertexOffsets[face]; vertex < geometry.PrimitiveVertexOffsets[face + 1]; vertex++)
+        {
+            if (geometry.VertexPoints[vertex] == point)
+                return vertexColors.Values[vertex];
+        }
+
+        return fallback;
     }
 
     /// <param name="end">0 for the edge's first point, 1 for its second.</param>

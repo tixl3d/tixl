@@ -238,7 +238,7 @@ internal sealed class GeometryToMesh : Instance<GeometryToMesh>, IStatusProvider
     /** Flattening tolerance of the built-in fill; [FillCurves] exposes it for finer control. */
     private const float FillTolerance = 0.002f;
 
-    private readonly CurveSolidBuilder _fillBuilder = new();
+    private readonly CurveSolidBuilder _fillBuilder = new() { CarryVertexAttributes = true };
     private readonly GeometryMeshCompiler _fillCompiler = new();
     private readonly Geometry _filled = new();
     private PbrVertex[] _mergedVertices = [];

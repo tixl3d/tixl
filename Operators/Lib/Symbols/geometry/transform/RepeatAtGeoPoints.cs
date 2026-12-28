@@ -64,6 +64,11 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
         for (var index = 0; index < points.Attributes.Count; index++)
             AddPartAttribute(points.Attributes[index], useColor, count);
 
+        // Color ops write vertices; each copy takes the average around its point
+        if (useColor && GeometryAttributeConverter.Find(points.Attributes, GeometryAttributeNames.Color, AttributeDomain.Point) is { } colors
+                     && colors.Domain == AttributeDomain.Vertex)
+            AddPartAttribute(_converter.Convert(points, colors, AttributeDomain.Point, ref _convertedColors), useColor, count);
+
         var sourceIndices = _output.Attributes.GetOrCreate<int>(GeometryAttributeNames.SourcePoint, AttributeDomain.Part, count).Values;
         for (var copy = 0; copy < count; copy++)
             sourceIndices[copy] = copy;
@@ -276,6 +281,8 @@ internal sealed class RepeatAtGeoPoints : Instance<RepeatAtGeoPoints>, IStatusPr
 
     private readonly Geometry _output = new();
     private readonly GeometryPointOrientations _orientations = new();
+    private readonly GeometryAttributeConverter _converter = new();
+    private GeometryAttribute? _convertedColors;
     private Quaternion[] _rotations = [];
     private Vector3[] _scales = [];
     private string _statusMessage = string.Empty;

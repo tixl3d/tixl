@@ -87,7 +87,7 @@ internal sealed class CurveSolidBuilder
     /// <summary>Builds each part at the average height of its curves instead of Z 0.</summary>
     public bool KeepHeight { get; set; }
 
-    /// <summary>Also interpolates the vertex attributes of the curves, e.g. TexCoord of slices.</summary>
+    /// <summary>Also interpolates the vertex attributes of the curves, e.g. their Color, or the TexCoord of slices.</summary>
     public bool CarryVertexAttributes { get; set; }
 
     /// <summary>Per output part: the index of its source part, 0 if the source has no parts.</summary>

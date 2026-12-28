@@ -47,7 +47,7 @@
     },
     {
       "ChildId": "788e19dc-e676-4600-8375-76a79cc8b059",
-      "SymbolName": "Lib.geometry.attribute.ColorGeometry",
+      "SymbolName": "Lib.geometry.attribute.SetColorFromGradient",
       "Position": {
         "X": -13.978088,
         "Y": 407.25732
@@ -159,7 +159,7 @@
     },
     {
       "ChildId": "e30192c5-fa3e-497d-bd97-22432670505a",
-      "SymbolName": "Lib.geometry.attribute.ColorGeometry",
+      "SymbolName": "Lib.geometry.attribute.SetColorFromGradient",
       "Position": {
         "X": -45.40506,
         "Y": 78.66885

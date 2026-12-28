@@ -38,6 +38,7 @@ By default, [BevelGeometry] replaces every edge with a profile strip and every c
 - **Roundness** — blends between a straight chamfer profile (`0`) and a circular arc (`1`).
 - **RoundCorners** — builds rounded patches at the corners instead of flat fans. Needs more than one segment.
 - **FlatShading** — by default bevels are smoothly shaded so the strips blend into the flat faces. Enable it for hard, faceted shading where every segment reads as its own plane.
+- **BevelCorners** — for open surfaces such as separate quads: borders stay in place and their corners are rounded, so a quad becomes a rounded tile that [ExtrudeFaces] can turn into a solid.
 - **Selection** — limits the bevel to some edges: those with both end points selected, or all edges of selected faces. For example, `IsCut` after a [VoronoiFracture] bevels only the edges of the cuts.
 
 Animating **Width** is cheap on simple shapes — the geometry rebuilds in real time.
@@ -80,10 +81,10 @@ An **attribute** is a named value stored for every element of one **domain**: po
 
 **Using them on another domain.** Operators find an attribute by its name, wherever it is stored. One on the operator's own domain always wins; otherwise the value is converted. Vertices make this possible: each vertex belongs to one point and one primitive, and each primitive to at most one part.
 
-- **Values are averaged.** A primitive gets the mean of its points, a point the mean of the primitives around it, and everything in a part gets the part's value. Integers take the first value instead, since they are often ids. This applies to `@Name` in snippets, [ColorGeometry] and [ColorFacesFromAttribute].
+- **Values are averaged.** A primitive gets the mean of its points, a point the mean of the primitives around it, and everything in a part gets the part's value. Integers take the first value instead, since they are often ids. This applies to `@Name` in snippets, [SetColorFromGradient] and [SetColorFromList].
 - **Selections take the largest value.** Selecting one point also selects every primitive that uses it. This applies to all Selection inputs, [FilterGeometry], and attributes that scale an effect, such as in [SubdivideGeometry] and [ExtrudeCurves].
 
-[ColorGeometry], [ColorFacesFromAttribute] and [FilterGeometry] show a tip when they converted the attribute. Edge attributes can't be converted, and points without any primitive get 0.
+[SetColorFromGradient], [SetColorFromList] and [FilterGeometry] show a tip when they converted the attribute. Edge attributes can't be converted, and points without any primitive get 0.
 
 For rendering, [GeometryToMesh] reads `Color` from vertices, points, primitives or parts; the first of these that has it wins.
 
@@ -100,7 +101,9 @@ The first two can also add to, remove from or intersect an earlier selection (**
 
 **Randomizing.** [RandomizeGeometry] adds random offsets to the points or to any other **Attribute**. **Domain** decides what gets its own random value: with Parts, every letter or fracture piece moves as a whole. **Range** limits the offsets to some axes. A new attribute name creates a random value per element, e.g. `Depth` for the **DepthFromAttribute** of [ExtrudeFaces].
 
-**Limiting an operator to a selection.** Operators with a **Selection** input use an upstream `Selection` by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [ColorFacesFromAttribute] colors a face, [ExtrudeCurves] extrudes a curve, and [ExtrudeFaces] a face, from 0.5 on. [BevelGeometry] does the same with edges.
+**Coloring.** Select something and add [SetGeometryColor]: selected faces are colored up to their borders, selected points blend into their surroundings, and everything else keeps its color. [SetColorFromGradient] maps an attribute to a gradient, and [SetColorFromList] picks colors from a palette, e.g. one per letter.
+
+**Limiting an operator to a selection.** Operators with a **Selection** input use an upstream `Selection` by default, shown as `<Auto: Selection>`. Without one they show `<Auto>` and affect everything. Pick another float attribute to use that instead, for example `IsCut` for the cut faces of a [VoronoiFracture], or `<All>` to ignore any selection. Weights between 0 and 1 fade the effect where that makes sense; [SetColorFromList] colors an element, [ExtrudeCurves] extrudes a curve, and [ExtrudeFaces] a face, from 0.5 on. [BevelGeometry] does the same with edges.
 
 Curves that aren't extruded stay curves, and [GeometryToMesh] fills unselected letters flat. To extrude whole letters including their holes, set the Domain of the selection to Parts. If the selection should only bend the extruded letters later, set Selection to `<All>` on the extrude operator.
 
@@ -147,7 +150,7 @@ Many operators produce geometry with several parts: one per glyph, OBJ group or 
 - [SeparateLooseParts] splits geometry into one part per unconnected piece.
 - [ExplodeGeometry] moves parts away from the center (**Distance**) and shrinks them (**Shrink**).
 - [FilterGeoPartsByIndex] and [FilterGeoPartsInBox] keep only some parts — the quickest way to inspect a single chunk.
-- [ColorFacesFromAttribute] picks a color per part or per face from a color list.
+- [SetColorFromList] picks a color per part, face or point from a color list.
 
 Disable **FillInterior** on [VoronoiFracture] to omit cells lying entirely inside a solid.
 Open input surfaces keep their original openings with either setting.

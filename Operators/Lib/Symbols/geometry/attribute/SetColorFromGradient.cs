@@ -10,7 +10,7 @@ namespace Lib.geometry.attribute;
 /// gain, bias and randomization. Writes the Color attribute of that domain.
 /// </summary>
 [Guid("c9273935-dc39-41a8-9855-2af6264ca38a")]
-internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, ICustomDropdownHolder
+internal sealed class SetColorFromGradient : Instance<SetColorFromGradient>, IStatusProvider, ICustomDropdownHolder
 {
     private enum Domains
     {
@@ -48,7 +48,7 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
     [Output(Guid = "fc15916c-43c0-4377-8489-fd8624850343")]
     public readonly Slot<Geometry?> Result = new();
 
-    public ColorGeometry()
+    public SetColorFromGradient()
     {
         Result.UpdateAction = Update;
     }
@@ -98,33 +98,6 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
         if (_pointWeights.Length < source.PointCount)
             _pointWeights = new float[source.PointCount];
 
-        // Share topology; replace only the Color of the domain
-        _output.Positions = source.Positions;
-        _output.PrimitiveVertexOffsets = source.PrimitiveVertexOffsets;
-        _output.VertexPoints = source.VertexPoints;
-        _output.PrimitiveKind = source.PrimitiveKind;
-        _output.PrimitiveClosed = source.PrimitiveClosed;
-        _output.Parts = source.Parts;
-        _output.Attributes.Clear();
-        Vector4[]? oldColors = null;
-        for (var index = 0; index < source.Attributes.Count; index++)
-        {
-            var attribute = source.Attributes[index];
-            if (attribute.Domain != domain)
-            {
-                _output.Attributes.Add(attribute);
-                continue;
-            }
-
-            if (string.Equals(attribute.Name, GeometryAttributeNames.Color, StringComparison.OrdinalIgnoreCase))
-            {
-                oldColors = (attribute as GeometryAttribute<Vector4>)?.Values;
-                continue;
-            }
-
-            _output.Attributes.Add(attribute);
-        }
-
         GeometryAttribute? input = null;
         if (inputMode == InputModes.Attribute && !string.IsNullOrWhiteSpace(attributeName))
         {
@@ -159,10 +132,18 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
                                              attributeName, StringComparison.OrdinalIgnoreCase);
         var hasSelection = !mapsSelection && CollectWeights(source, domain, selectionName, count);
 
-        if (_colors == null || _colors.Domain != domain || _colors.Values.Length != count)
-            _colors = new GeometryAttribute<Vector4>(GeometryAttributeNames.Color, domain, count);
+        // Old colors on another domain would hide the new ones or be hidden by them. Where some stay visible, both go to vertices.
+        var keepsOldColors = hasSelection || writeMode == WriteModes.Multiply;
+        var usesVertices = keepsOldColors && source.VertexCount > 0 && GeometryColorWriter.HasColorsOutside(source, domain);
+        var colors = _writer.Begin(source, usesVertices ? AttributeDomain.Vertex : domain);
+        if (usesVertices && _newColors.Domain != domain)
+        {
+            _newColors = new GeometryAttribute<Vector4>("NewColor", domain, count);
+            _newWeights = new GeometryAttribute<float>("NewColorWeight", domain, count);
+        }
 
-        var colors = _colors.Values;
+        _newColors.Resize(usesVertices ? count : 0);
+        _newWeights.Resize(usesVertices ? count : 0);
         for (var i = 0; i < count; i++)
         {
             var f0 = inputMode switch
@@ -178,16 +159,32 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
 
             var f = Map(f0, mapping, range, phase).Clamp(0, 1).ApplyGainAndBias(gainAndBias.X, gainAndBias.Y);
             var color = gradient.Sample(f);
-            var old = oldColors != null && i < oldColors.Length ? oldColors[i] : Vector4.One;
-            if (writeMode == WriteModes.Multiply)
-                color *= old;
-
-            colors[i] = hasSelection ? Vector4.Lerp(old, color, _weights[i]) : color;
+            var weight = hasSelection ? _weights[i] : 1;
+            if (usesVertices)
+            {
+                _newColors.Values[i] = color;
+                _newWeights.Values[i] = weight;
+            }
+            else
+            {
+                colors[i] = Blend(colors[i], color, writeMode, weight);
+            }
         }
 
-        _output.Attributes.Add(_colors);
-        _output.InvalidateTopologyCaches();
-        Result.Value = _output;
+        if (usesVertices)
+        {
+            var vertexColors = (GeometryAttribute<Vector4>)_converter.Convert(source, _newColors, AttributeDomain.Vertex, ref _newVertexColors);
+            var vertexWeights = (GeometryAttribute<float>)_converter.Convert(source, _newWeights, AttributeDomain.Vertex, ref _newVertexWeights);
+            for (var vertex = 0; vertex < source.VertexCount; vertex++)
+                colors[vertex] = Blend(colors[vertex], vertexColors.Values[vertex], writeMode, vertexWeights.Values[vertex]);
+        }
+
+        Result.Value = _writer.Output;
+    }
+
+    private static Vector4 Blend(Vector4 old, Vector4 color, WriteModes mode, float weight)
+    {
+        return Vector4.Lerp(old, mode == WriteModes.Multiply ? color * old : color, weight);
     }
 
     /// <summary>The mapping of [MapPointAttributes], so both ops map a value the same way.</summary>
@@ -315,8 +312,11 @@ internal sealed class ColorGeometry : Instance<ColorGeometry>, IStatusProvider, 
     }
     #endregion
 
-    private readonly Geometry _output = new();
-    private GeometryAttribute<Vector4>? _colors;
+    private readonly GeometryColorWriter _writer = new();
+    private GeometryAttribute<Vector4> _newColors = new("NewColor", AttributeDomain.Point, 0);
+    private GeometryAttribute<float> _newWeights = new("NewColorWeight", AttributeDomain.Point, 0);
+    private GeometryAttribute? _newVertexColors;
+    private GeometryAttribute? _newVertexWeights;
     private float[] _weights = [];
     private float[] _pointWeights = [];
     private Geometry? _lastSource;

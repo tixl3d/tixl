@@ -67,7 +67,7 @@ internal sealed class FillCurves : Instance<FillCurves>, IStatusProvider
     public string GetStatusMessage() => _statusMessage;
 
     private string _statusMessage = string.Empty;
-    private readonly CurveSolidBuilder _builder = new();
+    private readonly CurveSolidBuilder _builder = new() { CarryVertexAttributes = true };
     private readonly GeometryPassThrough _passThrough = new();
     private readonly Geometry _output = new();
 

@@ -48,6 +48,7 @@ internal static class GeometryElements
     /// <summary>
     /// One weight per element of <paramref name="domain"/> from the named float attribute: taken directly when it is
     /// on the same domain, otherwise through its point weights (an element takes the largest weight of its points).
+    /// Vertices take the weight of their primitive or part directly, so the selection doesn't reach neighboring faces.
     /// </summary>
     /// <param name="pointWeights">Scratch for the point weights, at least PointCount long.</param>
     /// <returns>False if no such attribute exists; the weights are then all zero.</returns>
@@ -60,6 +61,9 @@ internal static class GeometryElements
             Array.Copy(direct.Values, weights, Math.Min(count, direct.Values.Length));
             return true;
         }
+
+        if (domain == AttributeDomain.Vertex && TrySpreadToVertices(geometry, name, weights))
+            return true;
 
         if (!geometry.TryGetPointWeights(name, pointWeights))
             return false;
@@ -88,6 +92,34 @@ internal static class GeometryElements
                 }
 
                 break;
+        }
+
+        return true;
+    }
+
+    /// <returns>False if the attribute is on points, or on neither primitives nor parts.</returns>
+    private static bool TrySpreadToVertices(Geometry geometry, string name, float[] weights)
+    {
+        if (geometry.Attributes.TryGet<float>(name, AttributeDomain.Point, out _))
+            return false;
+
+        var offsets = geometry.PrimitiveVertexOffsets;
+        if (geometry.Attributes.TryGet<float>(name, AttributeDomain.Primitive, out var primitiveWeights))
+        {
+            for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
+                Array.Fill(weights, primitiveWeights.Values[primitive], offsets[primitive], offsets[primitive + 1] - offsets[primitive]);
+
+            return true;
+        }
+
+        if (!geometry.Attributes.TryGet<float>(name, AttributeDomain.Part, out var partWeights))
+            return false;
+
+        for (var index = 0; index < geometry.Parts.Length; index++)
+        {
+            var part = geometry.Parts[index];
+            var start = offsets[part.PrimitiveStart];
+            Array.Fill(weights, partWeights.Values[index], start, offsets[part.PrimitiveStart + part.PrimitiveCount] - start);
         }
 
         return true;
