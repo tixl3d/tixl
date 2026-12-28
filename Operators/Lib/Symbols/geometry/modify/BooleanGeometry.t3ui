@@ -1,0 +1,69 @@
+{
+  "FormatVersion": 3,
+  "Id": "9c7967f7-9d8f-4e7c-a6ce-b3b52cefe7b1"/*BooleanGeometry*/,
+  "Description": "Joins solids, cuts them out of each other or keeps what they share.\n\nAll inputs need closed surfaces, such as cubes, extruded text or fractured pieces. Overlapping parts within an input are merged first. Faces that aren't cut stay the polygons they were, and all faces keep their colors, materials, UVs, normals and other attributes. Holes in a face split it into several polygons. Parts that grow together become one part; a cut belongs to the part it was made in.\n\nPieces that aren't closed can't be combined: those of Geometry stay unchanged, those of the other geometries are ignored, and a warning tells how many there are. Edge attributes are only kept from Geometry.\n\nAKA: boolean, CSG, union, difference, subtract, intersection, carve, drill, engrave, merge\n\nTips\n- Set the Selection of [SetGeometryMaterial] or [SetGeometryColor] to IsCut to give the inside of a cut another look.\n- Let shapes reach a little through the surface they cut. This is easier to control than faces that lie exactly on each other.\n- Turn on Async for detailed or animated shapes. The computation creates a lot of temporary memory, so it is best used on geometry that doesn't change every frame.\n\nSee also: [SolidifyGeometry], [CombineGeometry], [MirrorGeometry], [MergeCurves]",
+  "InputUis": [
+    {
+      "InputId": "2d8e0c3e-589f-4029-9b8a-dd642fed2022"/*Async*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Computes the result on a background thread. The previous result stays visible until the new one is ready."
+    },
+    {
+      "InputId": "b500d545-10bc-4db6-a8e3-a2385bc1a636"/*Operation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Union joins everything to one surface. Subtract cuts the other geometries out of Geometry. Intersect keeps only what lies in all of them.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "baa254a4-0e36-42ff-be18-941fcabd47d8"/*SetCut*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the faces coming from the other geometries with 1, e.g. the walls of a hole. Use it in the Selection of a later operator. Leave empty to mark nothing.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "bdee449e-e570-4cb9-b22b-02aa783c5170"/*OtherGeometries*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "The solids to add, to cut out or to intersect with. Intersect keeps what lies in all of them."
+    },
+    {
+      "InputId": "f36d3242-d7fd-4779-b5f3-1ac0aa60d3f6"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "The solids to change."
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "0aaf2080-49c0-4d44-bed8-bbf367b8a2fa"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "OutputId": "686bf8b2-f140-493f-a21b-5e2c5ab4db86"/*HasChanged*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 100.0
+      }
+    }
+  ]
+}

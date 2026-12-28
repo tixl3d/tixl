@@ -1,0 +1,40 @@
+{
+  "FormatVersion": 3,
+  "Id": "4892f539-1f7f-4f2d-ac0d-72b07d18bbb6"/*SolidifyGeometry*/,
+  "Description": "Merges overlapping parts into one closed surface with nothing inside.\n\nUseful for shapes built from several solids, such as repeated cubes or letters that touch: everything hidden inside is removed, and new edges appear where surfaces cross. This is what 3D printing, transparent materials and [BevelGeometry] need. Faces keep their colors, materials, UVs and other attributes. Parts that grow together become one part, separate ones stay separate. Cavities stay hollow.\n\nPieces that aren't closed stay unchanged, and a warning tells how many there are.\n\nAKA: weld, fuse, union, merge, remesh, manifold, clean up, watertight\n\nTips\n- Put [CombineGeometry] in front to merge several inputs, or use [BooleanGeometry] with Union.\n- Turn on Async for many parts: a thousand of them can take a second.\n\nSee also: [BooleanGeometry], [MergeVertices], [SeparateLooseParts]",
+  "InputUis": [
+    {
+      "InputId": "4dc0c535-0fe0-48ef-9cc6-a0163a56f5b8"/*Async*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "Computes the result on a background thread. The previous result stays visible until the new one is ready."
+    },
+    {
+      "InputId": "7b4993e3-b906-4d2a-9a4b-74245cb4b9cd"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "c10171f8-7774-4a0c-a612-6903324f3324"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "OutputId": "6f378786-a4c3-49f2-8c55-860f51a642eb"/*HasChanged*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 100.0
+      }
+    }
+  ]
+}

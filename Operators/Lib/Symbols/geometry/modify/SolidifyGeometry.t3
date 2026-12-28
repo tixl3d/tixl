@@ -1,0 +1,16 @@
+{
+  "FormatVersion": 3,
+  "Id": "4892f539-1f7f-4f2d-ac0d-72b07d18bbb6"/*SolidifyGeometry*/,
+  "Inputs": [
+    {
+      "Id": "4dc0c535-0fe0-48ef-9cc6-a0163a56f5b8"/*Async*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "7b4993e3-b906-4d2a-9a4b-74245cb4b9cd"/*Geometry*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

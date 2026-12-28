@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ALLOWED = {
     "MIT", "MIT-0", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "Zlib",
-    "Unlicense", "MS-PL",
+    "Unlicense", "MS-PL", "BSL-1.0",
     # Only dynamically linked, which keeps TiXL itself under its own licence
     "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
     # File-level copyleft: only changes to the library's own files would have to be published, and TiXL uses
@@ -34,6 +34,7 @@ ALLOWED = {
 
 # NuGet packages whose .nuspec names a licence file or URL instead of an SPDX expression; checked by hand.
 NUGET_LICENCES_CHECKED_BY_HAND = {
+    "Clipper2": "BSL-1.0",
     "Microsoft.ML.OnnxRuntime": "MIT",
     "Microsoft.ML.OnnxRuntime.Managed": "MIT",
     "JeremyAnsel.Media.Dds": "MIT",
