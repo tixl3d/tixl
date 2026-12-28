@@ -17,6 +17,7 @@ internal static class GpuTextureMemory
 
         var description = texture.Description;
         var bytes = (long)description.Width * description.Height
+                    * Math.Max(1, description.ArraySize)
                     * Math.Max(1, FormatSizes.BytesPerPixel(description.Format))
                     * Math.Max(1, description.SampleDescription.Count);
 

@@ -1,11 +1,13 @@
 #nullable enable
+using Lib.Utils;
 using T3.Graphics.Compat;
+using T3.Core.Operator.Interfaces;
 using T3.Core.Utils;
 
 namespace Lib.image.use;
 
 [Guid("a783908a-63c2-4961-94ca-b97d17ed0788")]
-internal sealed class KeepInTextureArray : Instance<KeepInTextureArray>
+internal sealed class KeepInTextureArray : Instance<KeepInTextureArray>, IReleasableGpuResources
 {
     [Output(Guid = "bc99ae41-3f32-481f-b88a-277e71468f0e")]
     public readonly Slot<Texture2D?> SelectedSlice = new();
@@ -17,6 +19,7 @@ internal sealed class KeepInTextureArray : Instance<KeepInTextureArray>
     {
         SelectedSlice.UpdateAction += Update;
         TextureArray.UpdateAction += Update;
+        ReleasableGpuResources.Register(this);
     }
     
     private void Update(EvaluationContext context)
@@ -32,7 +35,8 @@ internal sealed class KeepInTextureArray : Instance<KeepInTextureArray>
         
 
         var writeIndex = WriteIndex.GetValue(context);
-        if (TriggerWrite.GetValue(context))
+        _isWriting = TriggerWrite.GetValue(context);
+        if (_isWriting)
         {
             CopyIntoArray(sourceTexture, arraySize, writeIndex);
         }
@@ -153,14 +157,45 @@ internal sealed class KeepInTextureArray : Instance<KeepInTextureArray>
     
     
     
+    public long ReleasableBytes => _isWriting
+                                       ? GpuTextureMemory.GetAllocatedBytes(_arrayTexture) + GpuTextureMemory.GetAllocatedBytes(_sliceTexture)
+                                       : 0;
+
+    /// <summary>
+    /// While writing, the slices are a running history that fills up again. With writing off they are captured
+    /// images that nothing would restore.
+    /// </summary>
+    public bool TryReleaseGpuResources()
+    {
+        if (!_isWriting || _arrayTexture == null)
+            return false;
+
+        DisposeTextures();
+
+        // The textures are gone; consumers pulling before the next update must not get them.
+        TextureArray.Value = null;
+        SelectedSlice.Value = null;
+        TextureArray.DirtyFlag.ForceInvalidate();
+        SelectedSlice.DirtyFlag.ForceInvalidate();
+        return true;
+    }
+
     protected override void Dispose(bool isDisposing)
     {
         if (!isDisposing)
             return;
 
+        ReleasableGpuResources.Unregister(this);
+        DisposeTextures();
+    }
+
+    private void DisposeTextures()
+    {
         T3.Graphics.Compat.GraphicsUtilities.Dispose(ref _sliceTexture);
         T3.Graphics.Compat.GraphicsUtilities.Dispose(ref _arrayTexture);
     }
+
+    private bool _isWriting;
 
     private Texture2D? _sliceTexture;
     private Texture2DDescription _sliceDesc;
