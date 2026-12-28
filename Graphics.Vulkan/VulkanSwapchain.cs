@@ -54,9 +54,7 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
             return;
         }
 
-        _backend.WaitForDeviceIdle();
-        DestroyImagesAndSwapchain();
-        Create(width, height);
+        Recreate(width, height);
     }
 
     public override void Present(int syncInterval)
@@ -214,10 +212,8 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
 
         if (_needsRecreation)
         {
-            _backend.WaitForDeviceIdle();
-            DestroyImagesAndSwapchain();
-            Create(_requestedWidth > 0 ? _requestedWidth : Description.Width,
-                   _requestedHeight > 0 ? _requestedHeight : Description.Height);
+            Recreate(_requestedWidth > 0 ? _requestedWidth : Description.Width,
+                     _requestedHeight > 0 ? _requestedHeight : Description.Height);
             _requestedWidth = 0;
             _requestedHeight = 0;
         }
@@ -251,7 +247,34 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
         _backend.RegisterAcquiredSwapchain(this);
     }
 
-    private void Create(int width, int height)
+    /// <summary>
+    /// Replaces the swapchain. An idle device says nothing about presents, which may still be waiting on the old
+    /// images' semaphores. So the old swapchain is handed to the new one and goes first, and its semaphores follow
+    /// once further frames have passed. Destroying them first can crash the driver in vkDestroySwapchainKHR.
+    /// </summary>
+    private void Recreate(int width, int height)
+    {
+        _backend.WaitForDeviceIdle();
+
+        var oldSwapchain = _swapchain;
+        var oldImages = _images;
+        var oldSemaphores = _renderFinished;
+        _swapchain = VkSwapchainKHR.Null;
+        _images = [];
+        _renderFinished = [];
+
+        try
+        {
+            Create(width, height, oldSwapchain);
+        }
+        finally
+        {
+            DestroyImagesAndSwapchain(oldImages, oldSwapchain);
+            _backend.Retire(api => DestroySemaphores(api, oldSemaphores));
+        }
+    }
+
+    private void Create(int width, int height, VkSwapchainKHR oldSwapchain = default)
     {
         var api = _backend.Api;
         var instanceApi = _backend.InstanceApi;
@@ -288,7 +311,7 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
                                                       compositeAlpha = VkCompositeAlphaFlagsKHR.Opaque,
                                                       presentMode = _presentMode,
                                                       clipped = true,
-                                                      oldSwapchain = VkSwapchainKHR.Null,
+                                                      oldSwapchain = oldSwapchain,
                                                   };
 
         // Only Fifo paces frames to refreshes, so only there do reports say anything about dropped ones. With
@@ -511,25 +534,22 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
                    };
     }
 
-    private void DestroyImagesAndSwapchain()
+    private void DestroyImagesAndSwapchain(VulkanTexture[] images, VkSwapchainKHR swapchain)
     {
-        foreach (var image in _images)
+        foreach (var image in images)
         {
             image.Dispose();
         }
 
-        foreach (var semaphore in _renderFinished)
-        {
-            _backend.Api.vkDestroySemaphore(semaphore);
-        }
+        if (!swapchain.IsNull)
+            _backend.Api.vkDestroySwapchainKHR(swapchain);
+    }
 
-        _images = [];
-        _renderFinished = [];
-
-        if (!_swapchain.IsNull)
+    private static void DestroySemaphores(VkDeviceApi api, VkSemaphore[] semaphores)
+    {
+        foreach (var semaphore in semaphores)
         {
-            _backend.Api.vkDestroySwapchainKHR(_swapchain);
-            _swapchain = VkSwapchainKHR.Null;
+            api.vkDestroySemaphore(semaphore);
         }
     }
 
@@ -537,12 +557,13 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
     {
         _backend.Untrack(this);
         _backend.WaitForDeviceIdle();
-        DestroyImagesAndSwapchain();
+        DestroyImagesAndSwapchain(_images, _swapchain);
+        _images = [];
+        _swapchain = VkSwapchainKHR.Null;
 
-        foreach (var semaphore in _imageAvailable)
-        {
-            _backend.Api.vkDestroySemaphore(semaphore);
-        }
+        DestroySemaphores(_backend.Api, _renderFinished);
+        DestroySemaphores(_backend.Api, _imageAvailable);
+        _renderFinished = [];
 
         var surface = _surface;
         var instanceApi = _backend.InstanceApi;
