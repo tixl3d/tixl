@@ -13,44 +13,32 @@ namespace T3.Editor.UiModel.Modification;
 
 internal static partial class InputsAndOutputs
 {
-    internal readonly record struct RemovedSlot(int Index, string Source);
-
     /// <param name="nestedEnumToRemove">An enum copied into the class by <see cref="AddInputToSymbol(Guid,string,bool,Type,Symbol,Type?,out string?)"/>.</param>
-    public static bool RemoveInputsAndOutputsFromSymbol(Guid[] inputIdsToRemove, Guid[] outputIdsToRemove, Symbol symbol,
-                                                       string? nestedEnumToRemove = null, List<RemovedSlot>? removedSlots = null)
+    public static bool RemoveInputsAndOutputsFromSymbol(Guid[] inputIdsToRemove, Guid[] outputIdsToRemove, Symbol symbol, string? nestedEnumToRemove = null)
     {
         if (inputIdsToRemove.Length == 0 && outputIdsToRemove.Length == 0 && nestedEnumToRemove == null)
             return true;
         
-        var declaration = FindClassDeclaration(symbol);
-        if (declaration == null)
+        var syntaxTree = GraphUtils.GetSyntaxTree(symbol);
+        if (syntaxTree == null)
         {
-            Log.Error($"Can't find the class declaration of '{symbol.Name}'.");
+            Log.Error($"Error getting syntax tree from symbol '{symbol.Name}' source.");
             return false;
         }
         
-        HashSet<Guid> remaining = [.. inputIdsToRemove, .. outputIdsToRemove];
-        var fields = new List<FieldDeclarationSyntax>();
-        foreach (var field in declaration.Members.OfType<FieldDeclarationSyntax>())
-        {
-            foreach (var attribute in field.AttributeLists.SelectMany(list => list.Attributes))
-            {
-                if (attribute.Name.GetLastToken().ValueText is not ("Input" or "InputAttribute" or "Output" or "OutputAttribute")
-                    || GetSlotId(attribute) is not { } id || !remaining.Remove(id))
-                    continue;
+        var root = syntaxTree.GetRoot();
 
-                fields.Add(field);
-                break;
-            }
+        if (inputIdsToRemove.Length > 0)
+        {
+            if (!TryRemoveNodesByIdFromTree(inputIdsToRemove, root, out root))
+                return false;
         }
 
-        if (remaining.Count > 0)
+        if (outputIdsToRemove.Length > 0)
         {
-            Log.Error($"Can't find all requested slots in '{symbol.Name}': {string.Join(", ", remaining)}");
-            return false;
+            if (!TryRemoveNodesByIdFromTree(outputIdsToRemove, root, out root))
+                return false;
         }
-
-        var root = declaration.SyntaxTree.GetRoot().RemoveNodes(fields, SyntaxRemoveOptions.KeepNoTrivia)!;
 
         if (nestedEnumToRemove != null)
             root = RemoveNestedEnum(root, symbol.Name, nestedEnumToRemove);
@@ -58,52 +46,39 @@ internal static partial class InputsAndOutputs
         var newSource = root.GetText().ToString();
         Log.Debug(newSource);
 
-        if (!EditableSymbolProject.RecompileSymbol(symbol, newSource, true, out _))
-            return false;
+        return EditableSymbolProject.RecompileSymbol(symbol, newSource, true, out _);
 
-        // Only a successful edit supplies an undo record. Keep the declarations, not the entire syntax tree.
-        if (removedSlots != null)
+        static bool TryRemoveNodesByIdFromTree(Guid[] inputIdsToRemove, SyntaxNode root, [NotNullWhen(true)] out SyntaxNode? rootWithoutRemoved)
         {
-            foreach (var field in fields)
-                removedSlots.Add(new RemovedSlot(declaration.Members.IndexOf(field), field.ToFullString()));
-        }
+            var nodeFinder = new NodeByAttributeIdFinder(inputIdsToRemove);
+            var newRoot = nodeFinder.Visit(root);
 
-        return true;
+            rootWithoutRemoved = newRoot.RemoveNodes(nodeFinder.NodesToRemove, SyntaxRemoveOptions.KeepNoTrivia);
+            return rootWithoutRemoved != null;
+        }
     }
 
-    internal static bool RestoreSlots(Symbol symbol, List<RemovedSlot> slots)
+    private sealed class NodeByAttributeIdFinder(Guid[]? inputIds) : CSharpSyntaxRewriter
     {
-        var declaration = FindClassDeclaration(symbol);
-        if (declaration == null)
-            return false;
-
-        var members = declaration.Members;
-        foreach (var slot in slots)
+        public override SyntaxNode VisitFieldDeclaration(FieldDeclarationSyntax node)
         {
-            if (SyntaxFactory.ParseMemberDeclaration(slot.Source) is not FieldDeclarationSyntax field)
-                return false;
+            if (node.AttributeLists.Count > 0) {
+                var attrList = node.AttributeLists[0];
+                var searchedNodes = (from attribute in attrList.Attributes
+                                    from id in _ids
+                                    where attribute.ToString().ToLower().Contains(id.ToString().ToLower())
+                                    select attribute).ToArray();
 
-            members = members.Insert(Math.Min(slot.Index, members.Count), field);
+                if (searchedNodes.Length > 0)
+                {
+                    NodesToRemove.Add(node);
+                }
+            }
+            return node;
         }
 
-        var root = declaration.SyntaxTree.GetRoot().ReplaceNode(declaration, declaration.WithMembers(members));
-        return EditableSymbolProject.RecompileSymbol(symbol, root.ToFullString(), false, out _);
-    }
-
-    private static Guid? GetSlotId(AttributeSyntax attribute)
-    {
-        if (attribute.ArgumentList == null)
-            return null;
-
-        foreach (var argument in attribute.ArgumentList.Arguments)
-        {
-            if (argument.NameEquals?.Name.Identifier.ValueText == "Guid"
-                && argument.Expression is LiteralExpressionSyntax literal
-                && Guid.TryParse(literal.Token.ValueText, out var id))
-                return id;
-        }
-
-        return null;
+        private readonly Guid[] _ids = inputIds ?? Array.Empty<Guid>();
+        public List<SyntaxNode> NodesToRemove { get; } = new();
     }
 
     private sealed class InputNodeByTypeFinder : CSharpSyntaxRewriter

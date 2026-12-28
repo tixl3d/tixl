@@ -1,4 +1,6 @@
 #nullable enable
+using System.IO;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using T3.Core.Operator;
 using T3.Core.Operator.Slots;
@@ -31,7 +33,7 @@ internal sealed class PublishAsInputCommand : ICommand
         _inputName = FindUniqueInputName(input.Name, compositionSymbol);
         _inputType = input.DefaultValue.ValueType;
         _value = input.Value.Clone();
-        _inputUiSettings = SymbolUiJson.SerializeInputUiSettings(sourceInputUi);
+        _inputUiSettings = SerializeInputUiSettings(sourceInputUi);
         _posOnCanvas = posOnCanvas;
     }
 
@@ -109,6 +111,22 @@ internal sealed class PublishAsInputCommand : ICommand
         }
 
         return name;
+    }
+
+    /// <summary>
+    /// Uses the persistence format because it covers every setting, unlike <see cref="IInputUi.Clone"/>.
+    /// </summary>
+    private static JToken SerializeInputUiSettings(IInputUi inputUi)
+    {
+        using var stringWriter = new StringWriter();
+        using (var writer = new JsonTextWriter(stringWriter))
+        {
+            writer.WriteStartObject();
+            inputUi.Write(writer);
+            writer.WriteEndObject();
+        }
+
+        return JToken.Parse(stringWriter.ToString());
     }
 
     private readonly Guid _compositionSymbolId;

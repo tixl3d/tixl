@@ -254,11 +254,20 @@ internal static partial class InputsAndOutputs
         foreach (var attribute in root.DescendantNodes().OfType<AttributeSyntax>())
         {
             var name = attribute.Name.ToString();
-            if (name is not ("Input" or "InputAttribute") || GetSlotId(attribute) != inputId)
+            if (name is not ("Input" or "InputAttribute") || attribute.ArgumentList == null)
                 continue;
 
-            inputAttribute = attribute;
-            return true;
+            foreach (var argument in attribute.ArgumentList.Arguments)
+            {
+                if (argument.NameEquals?.Name.Identifier.ValueText == "Guid"
+                    && argument.Expression is LiteralExpressionSyntax literal
+                    && Guid.TryParse(literal.Token.ValueText, out var id)
+                    && id == inputId)
+                {
+                    inputAttribute = attribute;
+                    return true;
+                }
+            }
         }
 
         inputAttribute = null;

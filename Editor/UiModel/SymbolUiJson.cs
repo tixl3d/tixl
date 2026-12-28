@@ -1,6 +1,5 @@
 #nullable enable
 using System.Diagnostics.CodeAnalysis;
-using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using T3.Core.DataTypes.Vector;
@@ -49,22 +48,6 @@ internal static class SymbolUiJson
             Log.Error($"Error writing symbol ui for {symbolUi.Symbol.Name} {symbolUi.Symbol.Id} to json: {e}");
             throw;
         }
-    }
-
-    /// <summary>
-    /// Uses the persistence format because it covers every setting, unlike <see cref="IInputUi.Clone"/>.
-    /// </summary>
-    internal static JToken SerializeInputUiSettings(IInputUi inputUi)
-    {
-        using var stringWriter = new StringWriter();
-        using (var writer = new JsonTextWriter(stringWriter))
-        {
-            writer.WriteStartObject();
-            inputUi.Write(writer);
-            writer.WriteEndObject();
-        }
-
-        return JToken.Parse(stringWriter.ToString());
     }
 
     private static void WriteInputUis(SymbolUi symbolUi, JsonTextWriter writer)

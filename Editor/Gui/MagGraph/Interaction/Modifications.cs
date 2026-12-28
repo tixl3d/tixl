@@ -497,11 +497,9 @@ internal static class Modifications
         {
             // Executed after the child deletes above, so the command only captures the connections
             // still present (child-side connections were already removed by DeleteSymbolChildrenCommand).
-            var removeSlots = new RemoveInputsOrOutputsCommand(compositionUi.Symbol.Id,
-                                                              deletedInputUis.Select(entry => entry.Id).ToArray(),
-                                                              deletedOutputUis.Select(entry => entry.Id).ToArray());
-            if (removeSlots.TryDo())
-                macroCommand.AddExecutedCommandForUndo(removeSlots);
+            macroCommand.AddAndExecCommand(new RemoveInputsOrOutputsCommand(compositionUi.Symbol.Id,
+                                                                            deletedInputUis.Select(entry => entry.Id).ToArray(),
+                                                                            deletedOutputUis.Select(entry => entry.Id).ToArray()));
         }
 
         if (deletedSections.Count > 0)
@@ -512,8 +510,7 @@ internal static class Modifications
             }
         }
 
-        if (macroCommand.Count > 0)
-            UndoRedoStack.Add(macroCommand);
+        UndoRedoStack.Add(macroCommand);
         
         context.Layout.FlagStructureAsChanged();
         context.Selector.Clear();

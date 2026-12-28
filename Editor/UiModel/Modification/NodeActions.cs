@@ -70,7 +70,7 @@ internal static class NodeActions
                                               List<IInputUi>? selectedInputUis = null,
                                               List<IOutputUi>? selectedOutputUis = null)
     {
-        var deleteCommand = new MacroCommand("Delete elements");
+        var commands = new List<ICommand>();
         selectedChildUis ??= nodeSelection.GetSelectedChildUis().ToList();
 
         // Deleting a collapsed section deletes its hidden contents with it - once the
@@ -102,7 +102,8 @@ internal static class NodeActions
 
         if (childUisToDelete.Count != 0)
         {
-            deleteCommand.AddAndExecCommand(new DeleteSymbolChildrenCommand(compositionSymbolUi, childUisToDelete));
+            var cmd = new DeleteSymbolChildrenCommand(compositionSymbolUi, childUisToDelete);
+            commands.Add(cmd);
         }
 
         var sectionIdsToDelete = new HashSet<Guid>();
@@ -111,7 +112,8 @@ internal static class NodeActions
             if (!sectionIdsToDelete.Add(sectionToDelete.Id))
                 continue;
 
-            deleteCommand.AddAndExecCommand(new DeleteSectionCommand(compositionSymbolUi, sectionToDelete));
+            var cmd = new DeleteSectionCommand(compositionSymbolUi, sectionToDelete);
+            commands.Add(cmd);
         }
 
         if (!compositionSymbolUi.Symbol.SymbolPackage.IsReadOnly)
@@ -122,16 +124,14 @@ internal static class NodeActions
             {
                 // Added after the child/section deletes so its undo restores the slots before
                 // those commands restore child-side connections (see RemoveInputsOrOutputsCommand).
-                var removeSlots = new RemoveInputsOrOutputsCommand(compositionSymbolUi.Symbol.Id,
-                                                                  selectedInputUis.Select(entry => entry.Id).ToArray(),
-                                                                  selectedOutputUis.Select(entry => entry.Id).ToArray());
-                if (removeSlots.TryDo())
-                    deleteCommand.AddExecutedCommandForUndo(removeSlots);
+                commands.Add(new RemoveInputsOrOutputsCommand(compositionSymbolUi.Symbol.Id,
+                                                              selectedInputUis.Select(entry => entry.Id).ToArray(),
+                                                              selectedOutputUis.Select(entry => entry.Id).ToArray()));
             }
         }
 
-        if (deleteCommand.Count > 0)
-            UndoRedoStack.Add(deleteCommand);
+        var deleteCommand = new MacroCommand("Delete elements", commands);
+        UndoRedoStack.AddAndExecute(deleteCommand);
         nodeSelection.Clear();
     }
 
