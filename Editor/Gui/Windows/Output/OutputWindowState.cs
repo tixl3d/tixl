@@ -24,6 +24,12 @@ internal sealed class OutputWindowState
     [JsonConverter(typeof(StringEnumConverter))]
     public GizmoVisibility ShowGizmos = GizmoVisibility.On;
 
+    /// <summary>Null in projects saved before the grid had its own setting; it then follows the gizmos.</summary>
+    public bool? ShowGrid;
+
+    [JsonIgnore]
+    internal bool IsGridShown => ShowGrid ?? ShowGizmos != GizmoVisibility.Off;
+
     [JsonConverter(typeof(StringEnumConverter))]
     public TransformGizmoModes TransformGizmoMode = TransformGizmoModes.Move;
 
@@ -69,6 +75,7 @@ internal sealed class OutputWindowState
     public float[] CameraPosition = [0, 0, 2.4142134f]; // DefaultCameraDistance
     public float[] CameraTarget = [0, 0, 0];
     public float CameraRoll;
+    public bool CameraIsOrthographic;
     public float CameraSpeed = 1;
 
     // Resolution

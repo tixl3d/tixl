@@ -18,10 +18,28 @@ internal sealed class GeometryTableView
     /// <summary>Changes whenever the selection does, so consumers can rebuild only then.</summary>
     public int SelectionVersion { get; private set; }
 
-    /// <summary>The row under the mouse in the last <see cref="Draw"/>, or -1.</summary>
+    /// <summary>The row under the mouse in the last <see cref="Draw"/> or set by <see cref="SetHoveredRow"/>, or -1.</summary>
     public int HoveredRow { get; private set; } = -1;
 
     public void ClearHover() => HoveredRow = -1;
+
+    /// <summary>For an element hovered in the 3d view. Call after <see cref="Draw"/>.</summary>
+    internal void SetHoveredRow(int row) => HoveredRow = row;
+
+    /// <summary>A click on an element in the 3d view, handled like a click on its row. -1 for a click next to all elements.</summary>
+    internal void HandleElementClick(int row)
+    {
+        if (row >= 0)
+        {
+            HandleRowClick(row);
+            _rowToReveal = row;
+            return;
+        }
+
+        var io = ImGui.GetIO();
+        if (!io.KeyShift && !io.KeyCtrl && SelectedCount > 0)
+            ClearSelection();
+    }
 
     public bool IsSelected(int row) => row < _isSelected.Length && _isSelected[row];
 
@@ -91,6 +109,9 @@ internal sealed class GeometryTableView
             var clipperData = new ImGuiListClipper();
             var clipper = new ImGuiListClipperPtr(&clipperData);
             clipper.Begin(model.RowCount);
+            if (_rowToReveal >= 0 && _rowToReveal < model.RowCount)
+                clipper.IncludeItemByIndex(_rowToReveal);
+
             while (clipper.Step())
             {
                 for (var row = clipper.DisplayStart; row < clipper.DisplayEnd; row++)
@@ -100,6 +121,7 @@ internal sealed class GeometryTableView
             }
 
             clipper.End();
+            _rowToReveal = -1;
         }
 
         ImGui.PopFont();
@@ -138,6 +160,9 @@ internal sealed class GeometryTableView
 
         if (ImGui.IsItemHovered())
             HoveredRow = row;
+
+        if (row == _rowToReveal && !ImGui.IsItemVisible())
+            ImGui.SetScrollHereY(0.5f);
 
         ImGui.PopID();
         ImGui.SameLine(0, 0);
@@ -239,6 +264,7 @@ internal sealed class GeometryTableView
     private bool[] _isSelected = [];
     private int _selectionRowLimit;
     private int _rangeStartRow = -1;
+    private int _rowToReveal = -1;
     private Guid _selectionChildId;
     private int _selectionDomainIndex = -1;
 }

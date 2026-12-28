@@ -12,8 +12,8 @@ related-help:
   - ../.help/docs/using/ProceduralGeometry.md
 ---
 
-The Output Window renders CPU point lists, curves and geometry without draw ops. One segmented control at the top
-left hides the sidebar or shows a table per domain or the stats in it; the render stays visible next to the sidebar.
+The Output Window renders CPU point lists, curves and geometry without draw ops. A button at the top
+left opens a sidebar, and the segmented control next to it picks the table of a domain or the stats; the render stays visible next to the sidebar.
 
 ## Step: CPU points
 
@@ -21,7 +21,7 @@ left hides the sidebar or shows a table per domain or the stats in it; the rende
 Select the [RadialCPoints] and look at the Output Window.
 
 **Expected:**
-- A segmented control floats at the top left: closed eye (sidebar hidden), points with their count, info.
+- A segmented control floats at the top left: points with their count, info. A button left of it opens the sidebar.
 - The points are drawn as with a [VisualizePoints] with default settings; dragging orbits the camera.
 - The points icon opens a sidebar with the point table; hovering a row marks that point with a blue dot on the render.
 
@@ -39,7 +39,7 @@ Select a [DefineLensFlare] (its output is a list of sprites, not points).
 Select the [StringToCurves] with the text `TiXL`.
 
 **Expected:**
-- The control shows seven segments: closed eye, points, vertices, edges, primitives, parts (each with its count in
+- The control shows six segments: points, vertices, edges, primitives, parts (each with its count in
   small text) and info.
 - With the sidebar hidden, the glyph outlines are drawn as thin lines with a dot on each curve point, and the summary
   next to the control names the curves and parts.
@@ -48,7 +48,7 @@ Select the [StringToCurves] with the text `TiXL`.
 ## Step: Tables in the sidebar
 
 **Action:**
-Click the parts segment, then the primitives and the points segment.
+Open the sidebar with its button at the top left. Click the parts segment, then the primitives and the points segment.
 
 **Expected:**
 - The sidebar opens on the left with the default window background; the render moves into the area right of the

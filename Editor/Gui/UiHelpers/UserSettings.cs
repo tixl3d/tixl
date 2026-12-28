@@ -14,6 +14,8 @@ using T3.Editor.Gui.Windows.TimeLine;
 using T3.Editor.UiModel.Helpers;
 
 using T3.Editor.Gui.Windows.OutputSetup;
+using T3.Editor.Gui.Interaction.Camera;
+using T3.Serialization;
 
 namespace T3.Editor.Gui.UiHelpers;
 
@@ -95,6 +97,9 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
         /// is an instance path of Guids joined by '/', stored as text because Guid lists don't deserialize reliably.
         /// </summary>
         public readonly Dictionary<Guid, string?[]> OperatorBookmarks = new();
+
+        /// <summary>Views of the output window per project, keyed like <see cref="OperatorBookmarks"/>.</summary>
+        public readonly Dictionary<Guid, ViewBookmark?[]> ViewBookmarks = new();
 
         [JsonConverter(typeof(StringEnumConverter))]
         public GraphHoverModes HoverMode = GraphHoverModes.LastValue;
@@ -213,7 +218,12 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
         public bool AddSpacesToParameterNames = true;
 
         public float ClickThreshold = 5; // Increase for high-res display and pen tablets
-        public bool AdjustCameraSpeedWithMouseWheel = false;
+
+        /** What the mouse buttons and the wheel do in 3d views. */
+        [JsonConverter(typeof(SafeEnumConverter<CameraMouseSchemes>))]
+        public CameraMouseSchemes CameraMouseScheme = CameraMouseSchemes.Orbit;
+        public bool ShowViewCube = true;
+
         public float CameraSpeed = 1;
 
         public bool MiddleMouseButtonZooms = false;
@@ -369,6 +379,16 @@ public sealed class UserSettings : Settings<UserSettings.ConfigData>
         Max1080p = 1080,
         Max1440p = 1440,
         Max2160p = 2160,
+    }
+
+    /** Stored by name. */
+    public enum CameraMouseSchemes
+    {
+        /** Left drag orbits, right drag pans, the wheel zooms. */
+        Orbit,
+
+        /** Leaves the left button free; holding the right button flies. */
+        Select,
     }
 
     /** Who an input device drives; Editor means the camera of the output. Stored by name. */

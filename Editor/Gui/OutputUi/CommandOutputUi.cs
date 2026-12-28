@@ -81,7 +81,10 @@ internal sealed class CommandOutputUi : OutputUi<Command>
         // Evaluate the operator
         slot.Update(context);
 
-        if (context.ShowGizmos != T3.Core.Operator.GizmoVisibility.Off)
+        var showsGrid = context.PreviewOverlay.IsSet
+                            ? context.PreviewOverlay.ShowsGrid
+                            : context.ShowGizmos != T3.Core.Operator.GizmoVisibility.Off;
+        if (showsGrid)
         {
             // Draw the grid with the same camera as the command list: camera operators restore their
             // matrices after their subtree, so read them back from the operator. Otherwise the grid stays
@@ -105,8 +108,11 @@ internal sealed class CommandOutputUi : OutputUi<Command>
             if(_gridOutputs != null && _gridOutputs.Count > 0)
             {
                 var outputSlot = _gridOutputs[0];
+                var previousObjectToWorld = context.ObjectToWorld;
+                context.ObjectToWorld = context.PreviewOverlay.GridToWorld ?? previousObjectToWorld;
                 outputSlot.InvalidateGraph();
                 outputSlot.Update(context);
+                context.ObjectToWorld = previousObjectToWorld;
             }
         }
 

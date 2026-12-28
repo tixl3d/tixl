@@ -89,8 +89,40 @@ The following is a list of the **default keyboard** short-cuts. With v4.0.4 you 
 | Move Left / Right     | A / D             |
 | Move Forward / Back   | W / S             |
 | Move Up / Down        | E / Q             |
-| Reset Camera          | F                 |
+| Center Selection / Reset View | F         |
 | Focus Selection       | C                 |
+| Look at Selection     | Shift + F         |
+| Apply View Bookmark   | 0 ... 9           |
+| Set View Bookmark     | Shift + 0 ... 9   |
+
+**View bookmarks** work like the operator bookmarks in the graph, while the output window is focused. 1, 2 and 3 show the front, side and top until you store something else on them. A stored view includes position, target, roll, field of view and whether it is orthographic. Storing the same view on its key again removes it. All bookmarks are listed under *View* in the camera menu.
+
+If a [Camera] is selected, a bookmark also sets its position, target and roll. Its field of view stays as it is. This can be undone.
+
+**F** centers the selected elements of a geometry or the selected operator with a gizmo. If they are already centered or nothing is selected, it resets the view.
+
+What the mouse does in 3D views is set with **Camera control** in *Settings → Interface*, or with *View → Camera Control* in the camera menu of the output window:
+
+| Mouse       | Left Mouse Orbits (default)       | Left Mouse Selects                     |
+| ----------- | --------------------------------- | -------------------------------------- |
+| Left drag   | Orbit                             | Free for gizmos and operators          |
+| Right drag  | Pan                               | Look around, and fly with WASD         |
+| Middle drag | Look around                       | Pan                                    |
+| Wheel       | Zoom                              | Zoom; speed while flying               |
+| Alt         | Left drag pans                    | Left drag orbits, right drag zooms     |
+| Ctrl        | Left drag looks around            | -                                      |
+
+When a geometry is shown, **Left Mouse Selects** also lets you click its points, vertices, edges, primitives or parts in the view. The buttons at the top left choose which. The button next to them opens the sidebar with their table. Ctrl+click adds or removes one, Shift+click selects a range of rows, and a click next to the geometry clears the selection.
+
+**Look at Selection** looks straight at the faces, edges or points selected in a geometry and moves the grid onto them. View bookmarks and resetting the view move the grid back to the floor.
+
+A right click without dragging opens a menu to reset the view or fit the image, together with the camera menu.
+
+With **Left Mouse Selects**, the keys for moving the camera only work while the right mouse button is held.
+
+**Orthographic Mode** under *View* in the camera menu shows the output window's own view without perspective. Moving forward and back zooms there. Looking along an axis, the grid is drawn behind everything. While a scene camera is shown, it switches to **Viewer** first, so the scene camera is not changed.
+
+The **view cube** in the top right corner shows how the view is turned. It is hidden while both gizmos and grid are off, and can be turned off with *View → View Cube* in the camera menu. Click a face, edge or corner to look from there, or drag it to orbit. Clicking the letter of the side you already look at straight on switches between perspective and orthographic. The letters are underlined while the view is orthographic. While a scene camera is shown and not selected, using the cube or a view bookmark switches the camera menu to **Viewer**, so the scene camera is not changed.
 
 ### Bookmarks and Layouts
 

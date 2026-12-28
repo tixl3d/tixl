@@ -37,8 +37,7 @@ internal sealed partial class OutputWindow
     /// </summary>
     private void DrawPreviewOverlayMenu()
     {
-        if (_shownValueType != typeof(Geometry) && _shownValueType != typeof(MeshBuffers)
-                                                 && _shownValueType != typeof(BufferWithViews) && _shownValueType != typeof(StructuredList))
+        if (!HasPreviewOverlays)
             return;
 
         ImGui.SameLine();
@@ -74,6 +73,115 @@ internal sealed partial class OutputWindow
         }
 
         ImGui.EndPopup();
+    }
+
+    private void FitOrResetView(Type? drawnType)
+    {
+        if (drawnType == typeof(Texture2D))
+        {
+            _imageCanvas.SetViewMode(ImageOutputCanvas.Modes.Fitted);
+        }
+        else if (drawnType == typeof(Command))
+        {
+            _camSelectionHandling.ResetView();
+        }
+    }
+
+    /// <summary>
+    /// Opens on a right click into the view. Holding the right button steers the view, so the menu only opens on
+    /// release, and only if nothing was steered in between.
+    /// </summary>
+    private void DrawViewContextMenu(Type? drawnType, bool canOpen)
+    {
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+        {
+            _canRightClickOpenMenu = canOpen
+                                     && (drawnType == typeof(Command) || drawnType == typeof(Texture2D))
+                                     && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByPopup);
+        }
+
+        if (_canRightClickOpenMenu)
+        {
+            var io = ImGui.GetIO();
+            var clickThreshold = UserSettings.Config.ClickThreshold;
+            if (io.MouseDragMaxDistanceSqr[(int)ImGuiMouseButton.Right] > clickThreshold * clickThreshold
+                || io.MouseWheel != 0
+                || _camSelectionHandling.IsMovedByKeyboard)
+            {
+                _canRightClickOpenMenu = false;
+            }
+            else if (ImGui.IsMouseReleased(ImGuiMouseButton.Right))
+            {
+                _canRightClickOpenMenu = false;
+                ImGui.OpenPopup(ViewContextMenuId);
+            }
+        }
+
+        if (!ImGui.IsPopupOpen(ViewContextMenuId))
+            return;
+
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(6, 6));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(6, 6) * T3Ui.UiScaleFactor);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, 6);
+        if (ImGui.BeginPopup(ViewContextMenuId))
+        {
+            var canCenter = drawnType == typeof(Command) && _camSelectionHandling.HasSelectionToCenter;
+            if (canCenter && CustomComponents.DrawMenuItem(40, "Center Selection", UserActions.FocusSelection.ListShortcuts(), reserveIconColumn: false))
+                _camSelectionHandling.CenterSelectionOrResetView();
+
+            if (CustomComponents.DrawMenuItem(41, drawnType == typeof(Texture2D) ? "Fit View" : "Reset View",
+                                              canCenter ? null : UserActions.FocusSelection.ListShortcuts(), reserveIconColumn: false))
+                FitOrResetView(drawnType);
+
+            ImGui.Separator();
+            if (_camSelectionHandling.DrawCameraMenuItems())
+                SaveStateToProject();
+
+            ImGui.EndPopup();
+        }
+
+        ImGui.PopStyleVar(3);
+    }
+
+    private const string ViewContextMenuId = "##viewContextMenu";
+    private bool _canRightClickOpenMenu;
+
+    private bool HasPreviewOverlays => _shownValueType == typeof(Geometry) || _shownValueType == typeof(MeshBuffers)
+                                                                           || _shownValueType == typeof(BufferWithViews)
+                                                                           || _shownValueType == typeof(StructuredList);
+
+    /** What the view shows besides its content, for the View menu. */
+    private void DrawDisplayMenuItems()
+    {
+        var showsGizmos = State.ShowGizmos != GizmoVisibility.Off;
+        var showsGrid = State.IsGridShown;
+        if (CustomComponents.DrawMenuItem(60, "Show Gizmos", isChecked: showsGizmos, reserveIconColumn: false))
+        {
+            State.ShowGrid = showsGrid;
+            State.ShowGizmos = showsGizmos ? GizmoVisibility.Off : GizmoVisibility.On;
+            FlagSymbolUiAsModified();
+        }
+
+        if (CustomComponents.DrawMenuItem(61, "Show Grid", isChecked: showsGrid, reserveIconColumn: false))
+        {
+            State.ShowGrid = !showsGrid;
+            FlagSymbolUiAsModified();
+        }
+
+        if (!CustomComponents.DrawSubMenu(62, "Preview Overlays", HasPreviewOverlays))
+            return;
+
+        for (var index = 0; index < PreviewOverlayItems.Length; index++)
+        {
+            var (overlay, icon, label) = PreviewOverlayItems[index];
+            if (!CustomComponents.DrawMenuItem(63 + index, icon, label, isChecked: (State.PreviewOverlays & overlay) != 0))
+                continue;
+
+            State.PreviewOverlays ^= overlay;
+            FlagSymbolUiAsModified();
+        }
+
+        ImGui.EndMenu();
     }
 
     private const string PreviewOverlayPopupId = "##previewOverlays";
@@ -128,14 +236,7 @@ internal sealed partial class OutputWindow
                                                  ? CustomComponents.ButtonStates.Disabled
                                                  : CustomComponents.ButtonStates.Emphasized))
             {
-                if (drawnType == typeof(Texture2D))
-                {
-                    _imageCanvas.SetViewMode(ImageOutputCanvas.Modes.Fitted);
-                }
-                else if (drawnType == typeof(Command))
-                {
-                    _camSelectionHandling.ResetView();
-                }
+                FitOrResetView(drawnType);
             }
 
             var label = drawnType == typeof(Texture2D) ? "Fit image to view" : "Reset view or camera position";
@@ -147,12 +248,13 @@ internal sealed partial class OutputWindow
         {
             ImGui.SameLine();
 
-            var showGizmos = State.ShowGizmos != GizmoVisibility.Off;
+            var showGizmos = State.IsGridShown || State.ShowGizmos != GizmoVisibility.Off;
             if (CustomComponents.ToggleIconButton(ref showGizmos, Icon.Grid, Vector2.One * ImGui.GetFrameHeight()))
             {
                 State.ShowGizmos = showGizmos
                                        ? GizmoVisibility.On
                                        : GizmoVisibility.Off;
+                State.ShowGrid = showGizmos;
                 FlagSymbolUiAsModified();
             }
 

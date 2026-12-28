@@ -21,8 +21,8 @@ type, so only 64-byte strides (the size of a point) can be shown as points.
 Select the [RadialPoints] and look at the Output Window.
 
 **Expected:**
-- A segmented control floats at the top left: a closed eye (hidden sidebar, selected), a point icon with the
-  point count in small text, and an info icon.
+- A segmented control floats at the top left: a point icon with the point count in small text, and an info icon. A button
+  left of it opens the sidebar.
 - The points are drawn as with a [VisualizePoints] with default settings, on top of the grid.
 - Next to the control, the count, `64 bytes` and the buffer size.
 - Dragging in the output orbits the camera; the toolbar shows the camera controls as for a rendered scene.
@@ -68,7 +68,7 @@ Set **Start** to 10 and **Count** to 5.
 Select an op that outputs a buffer with another stride (e.g. a particle simulation's or a custom compute shader's buffer).
 
 **Expected:**
-- Nothing is rendered: the sidebar covers the whole view, and the hidden-sidebar segment is grayed out.
+- Nothing is rendered: the sidebar covers the whole view, and the button for closing it is not shown.
 - The table shows one column per float, labelled `[0]`, `[1]`, ...
 
 ## Step: Connection tooltip
@@ -95,7 +95,7 @@ Connect the points to a [ReadPointsFromGpu] and select it.
 Connect a [CubeGeometry] to a [GeometryToMesh] and select the [GeometryToMesh].
 
 **Expected:**
-- The mesh is rendered like [VisualizeMesh]; the control offers hidden sidebar, vertices (24), triangles (12) and info.
+- The mesh is rendered like [VisualizeMesh]; the control offers vertices (24), triangles (12) and info.
 - **Vertices** lists `Position.x` ... `ColorRgb` per vertex; hovering a row marks that vertex with a blue dot on the render.
 - **Triangles** lists three whole-number vertex indices per row.
 - Info shows `24 vertices, 12 triangles`.

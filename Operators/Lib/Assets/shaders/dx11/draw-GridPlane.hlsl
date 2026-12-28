@@ -54,7 +54,10 @@ vsOutput vsMain(uint vertexId: SV_VertexID)
     //output.position.xyz /= output.position.w;
 
     output.texCoord = quadVertex*float2(0.5, -0.5) + 0.5;
-    output.scale = mul(float4(1, 1,1,1), WorldToObject).xy / Size;
+    // From the lengths of the axes, so that moving or turning the grid keeps its spacing
+    float2 objectScale = float2(length(mul(float4(1, 0, 0, 0), ObjectToWorld).xyz),
+                                length(mul(float4(0, 1, 0, 0), ObjectToWorld).xyz));
+    output.scale = 1 / (objectScale * Size);
     return output;
 }
 

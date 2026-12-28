@@ -63,7 +63,7 @@ internal sealed class BufferWithViewsOutputUi : OutputUi<BufferWithViews>
             sidebar.BeginView(context);
             var previousOverlay = context.PreviewOverlay;
             var overlay = previousOverlay;
-            var hasHovered = view.TableView.TryGetHoveredPosition(out var hovered) && sidebar.Selected == TableSegment;
+            var hasHovered = view.TableView.TryGetHoveredPosition(out var hovered) && sidebar.IsShowing(TableSegment);
             overlay.Hovered = view.HoveredPoint.Get(hasHovered, hovered);
             context.PreviewOverlay = overlay;
             view.IsPresentingPoints = _pointsPreview.Render(bufferSlot, context);
@@ -74,7 +74,7 @@ internal sealed class BufferWithViewsOutputUi : OutputUi<BufferWithViews>
         if (!view.IsPresentingPoints)
             EvaluateWithoutGizmos(slot, context);
 
-        if (bufferSlot.Value != null && sidebar.Selected == TableSegment)
+        if (bufferSlot.Value != null && sidebar.IsShowing(TableSegment))
             view.TableView.UpdateReadback(bufferSlot.Value);
     }
 
@@ -114,7 +114,7 @@ internal sealed class BufferWithViewsOutputUi : OutputUi<BufferWithViews>
             return;
         }
 
-        if (sidebar.Selected == TableSegment)
+        if (sidebar.IsShowing(TableSegment))
         {
             view.TableView.DrawRangeControls(buffer!.ElementCount);
             view.TableView.DrawTable();
@@ -182,11 +182,10 @@ internal sealed class BufferWithViewsOutputUi : OutputUi<BufferWithViews>
                    };
     }
 
-    private const int TableSegment = 1;
+    private const int TableSegment = 0;
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainPoints, "Read the buffer back from the GPU and list its values.\nOrange values grew since the last frame, blue ones shrank."),
             new(Icon.Info, "Element count, stride and size."),
         ];

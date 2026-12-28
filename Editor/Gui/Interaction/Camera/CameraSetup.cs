@@ -122,6 +122,20 @@ public sealed class CameraSetup
     }
 
     /// <summary>
+    /// Moves the camera around its target so that it looks from the given side, keeping the distance. Straight from
+    /// above and below, the front side is at the bottom of the image.
+    /// </summary>
+    internal void LookFrom(Vector3 side)
+    {
+        var distance = Vector3.Distance(Position, Target);
+        if (distance < MinDistance || side.LengthSquared() < MinDistance)
+            return;
+
+        GetYawPitch(-Vector3.Normalize(side), out var yaw, out var pitch);
+        Position = Target - FromYawPitch(yaw, Math.Clamp(pitch, -MaxPitchRad, MaxPitchRad)) * distance;
+    }
+
+    /// <summary>
     /// Applies yaw and pitch to a normalized direction in world space. The pitch limit only blocks moving further, so
     /// a camera already looking straight down doesn't snap.
     /// </summary>

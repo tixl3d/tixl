@@ -96,6 +96,8 @@ internal enum UserActions
     CameraDown,
     CameraReset,
     CameraFocusSelection,
+    CameraLookAtSelection,
+    CameraToggleOrthographic,
 
     // Layout and window management
     ToggleAllUiElements,
@@ -124,6 +126,12 @@ internal enum UserActions
     SetOperatorBookmark0, SetOperatorBookmark1, SetOperatorBookmark2, SetOperatorBookmark3, SetOperatorBookmark4,
     SetOperatorBookmark5, SetOperatorBookmark6, SetOperatorBookmark7, SetOperatorBookmark8, SetOperatorBookmark9,
     
+    // View bookmarks of the output window (0-9)
+    ApplyViewBookmark0, ApplyViewBookmark1, ApplyViewBookmark2, ApplyViewBookmark3, ApplyViewBookmark4,
+    ApplyViewBookmark5, ApplyViewBookmark6, ApplyViewBookmark7, ApplyViewBookmark8, ApplyViewBookmark9,
+    SetViewBookmark0, SetViewBookmark1, SetViewBookmark2, SetViewBookmark3, SetViewBookmark4,
+    SetViewBookmark5, SetViewBookmark6, SetViewBookmark7, SetViewBookmark8, SetViewBookmark9,
+
     // Misc
     RenderScreenshot,
     RenderAnimation,

@@ -29,6 +29,40 @@ internal static partial class CustomComponents
         if (!ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             return;
 
+        DrawTooltip(color, message, additionalNotes, useHoverDelay);
+    }
+
+    /// <summary>
+    /// For menu items: opens beside the menu instead of at the mouse, where it would cover the item it explains and
+    /// the ones below. Uses the left side where the right one has no space.
+    /// </summary>
+    internal static void TooltipBesideLastItem(string message)
+    {
+        if (!ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            return;
+
+        FrameStats.Current.SomethingWithTooltipHovered = true;
+        if (_toolTipHoverDelay > 0)
+            return;
+
+        const float wrapWidth = 300;
+        var gap = 4 * T3Ui.UiScaleFactor;
+        var menuMin = ImGui.GetWindowPos();
+        var menuMaxX = menuMin.X + ImGui.GetWindowWidth();
+        var viewport = ImGui.GetWindowViewport();
+        var fitsRight = menuMaxX + gap + (wrapWidth + 20) * T3Ui.UiScaleFactor < viewport.Pos.X + viewport.Size.X;
+        var y = ImGui.GetItemRectMin().Y;
+        ImGui.SetNextWindowPos(new Vector2(fitsRight ? menuMaxX + gap : menuMin.X - gap, y), ImGuiCond.Always, new Vector2(fitsRight ? 0 : 1, 0));
+
+        BeginTooltip(wrapWidth);
+        ImGui.TextColored(UiColors.Text, message);
+        ImGui.PopTextWrapPos();
+        EndTooltip();
+    }
+
+    /// <summary>For things drawn without an ImGui item. Call every frame while hovered, so the hover delay can pass.</summary>
+    internal static void DrawTooltip(Color color, string message, string additionalNotes = null, bool useHoverDelay = true)
+    {
         FrameStats.Current.SomethingWithTooltipHovered = true;
         if (!useHoverDelay)
             _toolTipHoverDelay = 0;

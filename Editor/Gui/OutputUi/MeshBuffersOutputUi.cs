@@ -72,7 +72,7 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
             sidebar.BeginView(context);
             var previousOverlay = context.PreviewOverlay;
             var overlay = previousOverlay;
-            var hasHovered = view.VertexTable.TryGetHoveredPosition(out var hovered) && sidebar.Selected == VerticesSegment;
+            var hasHovered = view.VertexTable.TryGetHoveredPosition(out var hovered) && sidebar.IsShowing(VerticesSegment);
             overlay.Hovered = view.HoveredPoint.Get(hasHovered, hovered);
             context.PreviewOverlay = overlay;
             view.IsPresentingMesh = _preview.Render(meshSlot, context);
@@ -87,9 +87,9 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
         if (mesh == null)
             return;
 
-        if (sidebar.Selected == VerticesSegment && IsDefined(mesh.VertexBuffer))
+        if (sidebar.IsShowing(VerticesSegment) && IsDefined(mesh.VertexBuffer))
             view.VertexTable.UpdateReadback(mesh.VertexBuffer);
-        else if (sidebar.Selected == TrianglesSegment && IsDefined(mesh.IndicesBuffer))
+        else if (sidebar.IsShowing(TrianglesSegment) && IsDefined(mesh.IndicesBuffer))
             view.TriangleTable.UpdateReadback(mesh.IndicesBuffer);
     }
 
@@ -192,12 +192,11 @@ internal sealed class MeshBuffersOutputUi : OutputUi<MeshBuffers>
         view.Counts[TrianglesSegment] = PreviewSidebar.FormatCount(triangleCount);
     }
 
-    private const int VerticesSegment = 1;
-    private const int TrianglesSegment = 2;
+    private const int VerticesSegment = 0;
+    private const int TrianglesSegment = 1;
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainVertices, "Vertices: read the vertex buffer back from the GPU, one row per vertex with position, normal, tangents, UVs and color."),
             new(Icon.DomainPrimitives, "Triangles: the three vertex indices of each triangle."),
             new(Icon.Info, "Vertex and triangle counts."),

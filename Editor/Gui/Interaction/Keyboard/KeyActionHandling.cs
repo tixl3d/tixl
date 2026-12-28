@@ -159,7 +159,7 @@ internal static class KeyActionHandling
     {
         RegisterActionsFlags(UserActions.Save, Flags.KeyPressOnly);
         RegisterActionsFlags(UserActions.Exit, Flags.KeyPressOnly);
-        RegisterActionsFlags(UserActions.FocusSelection, Flags.NeedsWindowHover);
+        RegisterActionsFlags(UserActions.FocusSelection, Flags.NeedsWindowHover | Flags.KeyPressOnly);
         RegisterActionsFlags(UserActions.Duplicate, Flags.NeedsWindowFocus);
         RegisterActionsFlags(UserActions.DuplicateWithConnections, Flags.NeedsWindowFocus);
         RegisterActionsFlags(UserActions.DeleteSelection, Flags.NeedsWindowFocus);
@@ -218,6 +218,8 @@ internal static class KeyActionHandling
         {
             RegisterActionsFlags(UserActions.SelectOperatorBookmark0 + index, Flags.NeedsWindowFocus | Flags.KeyPressOnly);
             RegisterActionsFlags(UserActions.SetOperatorBookmark0 + index, Flags.NeedsWindowFocus | Flags.KeyPressOnly);
+            RegisterActionsFlags(UserActions.ApplyViewBookmark0 + index, Flags.NeedsWindowFocus | Flags.KeyPressOnly);
+            RegisterActionsFlags(UserActions.SetViewBookmark0 + index, Flags.NeedsWindowFocus | Flags.KeyPressOnly);
         }
 
         // Camera controls
@@ -229,8 +231,11 @@ internal static class KeyActionHandling
         RegisterActionsFlags(UserActions.CameraDown, Flags.NeedsWindowHover | Flags.KeyHoldOnly | Flags.RemainActiveWhenItemActive);
         
         // Camera reset and focus
-        RegisterActionsFlags(UserActions.CameraReset, Flags.NeedsWindowHover);
+        RegisterActionsFlags(UserActions.CameraReset, Flags.NeedsWindowHover | Flags.KeyPressOnly);
         RegisterActionsFlags(UserActions.CameraFocusSelection, Flags.NeedsWindowHover);
+        RegisterActionsFlags(UserActions.CameraLookAtSelection, Flags.NeedsWindowHover | Flags.NeedsWindowFocus | Flags.KeyPressOnly);
+        RegisterActionsFlags(UserActions.CameraToggleOrthographic, Flags.NeedsWindowHover | Flags.NeedsWindowFocus | Flags.KeyPressOnly);
+
         RegisterActionsFlags(UserActions.RenderAnimation, Flags.KeyPressOnly);
 
         return;

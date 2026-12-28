@@ -6,8 +6,12 @@ using T3.Core.Rendering;
 using T3.Core.Operator;
 using T3.Core.Operator.Slots;
 using T3.Editor.Gui.Input;
+using T3.Editor.Gui.Interaction.Camera;
+using T3.Editor.Gui.Interaction.TransformGizmos;
+using T3.Editor.Gui.Windows;
 using T3.Editor.Gui.OutputUi.Previews;
 using T3.Editor.Gui.Styling;
+using T3.Editor.Gui.UiHelpers;
 
 namespace T3.Editor.Gui.OutputUi.GeometryViews;
 
@@ -23,6 +27,10 @@ namespace T3.Editor.Gui.OutputUi.GeometryViews;
 /// </remarks>
 internal sealed class GeometryOutputUi : OutputUi<Geometry>
 {
+    /** Everything the element under the mouse depends on. */
+    private readonly record struct PickSearch(Geometry Geometry, int Version, UnifiedGeometryTableModel.Domains Domain, Matrix4x4 WorldToClip,
+                                              Vector2 ViewMin, Vector2 ViewMax, Vector2 Mouse);
+
     /** What one view of the output shows and has measured. */
     private sealed class View
     {
@@ -37,6 +45,15 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         public readonly string?[] Counts = new string?[Segments.Length];
         public readonly DomainAttributeNotes AttributeNotes = new(Segments.Length);
         public bool IsPresentingRender;
+
+        /** Of the last render, for finding elements under the mouse. */
+        public Matrix4x4 WorldToClip;
+        public bool IsMousePressed;
+
+        /** Not behind the graph, where clicks belong to the graph. */
+        public bool IsInOutputWindow;
+        public PickSearch LastPickSearch;
+        public int LastPickedRow = -1;
 
         public readonly GeometryStatsPanel Panel = new();
         public readonly UnifiedGeometryTableModel Model = new();
@@ -78,7 +95,9 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         {
             view.Sidebar.BeginView(context);
             var previousOverlay = context.PreviewOverlay;
+            view.IsInOutputWindow = previousOverlay.IsSet;
             context.PreviewOverlay = GetPreviewOverlay(view, previousOverlay);
+            view.WorldToClip = context.WorldToCamera * context.CameraToClipSpace;
             view.IsPresentingRender = _preview.Render(geometrySlot, context);
             context.PreviewOverlay = previousOverlay;
             view.Sidebar.EndView(context);
@@ -125,13 +144,14 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
 
         var childId = slot.Parent.SymbolChildId;
         UpdateDomain(view, geometry, childId);
-        var showsTable = TryGetDomain(view.Sidebar.Selected, out _);
+        var showsTable = view.Sidebar.IsOpen && TryGetDomain(view.Sidebar.Selected, out _);
         if (showsTable || view.TableView.SelectedCount > 0)
             view.Model.Update(geometry, view.Domain);
 
         if (view.IsPresentingRender)
         {
             DrawRendered(view, viewId);
+            SelectionPlane.SelectedElements = view.TableView.SelectedCount > 0 ? view.SelectedSubset.Result : null;
         }
 
         var disabledMask = geometry.Parts.Length > 0 ? 0 : 1 << PartsSegment;
@@ -141,6 +161,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
             view.TableView.ClearHover();
             UpdateSummary(view);
             PreviewLayout.DrawSummary(view.Summary);
+            HandlePicking(view, geometry);
             return;
         }
 
@@ -148,7 +169,8 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         if (UpdateDomain(view, geometry, childId))
             view.Model.Update(geometry, view.Domain);
 
-        if (TryGetDomain(view.Sidebar.Selected, out _))
+        showsTable = TryGetDomain(view.Sidebar.Selected, out _);
+        if (showsTable)
         {
             view.TableView.Draw(view.Model);
         }
@@ -159,6 +181,78 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         }
 
         view.Sidebar.End();
+        HandlePicking(view, geometry);
+    }
+
+    /// <summary>
+    /// With the mouse scheme that keeps the left button free, elements of the domain picked in the sidebar's control can
+    /// be hovered and selected in the view.
+    /// </summary>
+    private static void HandlePicking(View view, Geometry geometry)
+    {
+        var mouse = ImGui.GetMousePos();
+        var io = ImGui.GetIO();
+        if (UserSettings.Config.CameraMouseScheme != UserSettings.CameraMouseSchemes.Select
+            || !view.IsPresentingRender
+            || !view.IsInOutputWindow
+            || !TryGetDomain(view.Sidebar.Selected, out _)
+            || !TryGetRenderRect(view, out var viewRect)
+            || !viewRect.Contains(mouse)
+            || !ImGui.IsWindowHovered()
+            || CameraInteraction.WasMouseClaimedByPanel
+            || TransformGizmoHandling.IsHoveredOrDragged
+            || io.KeyAlt
+            || ImGui.IsMouseDown(ImGuiMouseButton.Right)
+            || ImGui.IsMouseDown(ImGuiMouseButton.Middle))
+        {
+            view.IsMousePressed = false;
+            return;
+        }
+
+        // Searching a million faces takes long enough to drop frames, so those are only searched on a click
+        var canHover = geometry.VertexCount <= MaxVerticesForHover;
+        if (canHover)
+            view.TableView.SetHoveredRow(FindRowAt(view, geometry, viewRect, mouse));
+
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            view.IsMousePressed = true;
+
+        if (!view.IsMousePressed || !ImGui.IsMouseReleased(ImGuiMouseButton.Left))
+            return;
+
+        view.IsMousePressed = false;
+        var clickThreshold = UserSettings.Config.ClickThreshold;
+        if (io.MouseDragMaxDistanceSqr[(int)ImGuiMouseButton.Left] <= clickThreshold * clickThreshold)
+            view.TableView.HandleElementClick(FindRowAt(view, geometry, viewRect, mouse));
+    }
+
+    /** Beside the sidebar, or the image on the output canvas while it is closed. */
+    private static bool TryGetRenderRect(View view, out ImRect rect)
+    {
+        if (view.Sidebar.TryGetViewRect(out rect))
+            return true;
+
+        if (view.Sidebar.IsOpen || ImageOutputCanvas.Current is not { LastTexture: { IsDisposed: false } texture } canvas)
+            return false;
+
+        var min = canvas.TransformPosition(Vector2.Zero);
+        var size = canvas.TransformDirection(new Vector2(texture.Description.Width, texture.Description.Height));
+        rect = new ImRect(min, min + size);
+        return true;
+    }
+
+    /** Searches again only when something changed since the last call. */
+    private static int FindRowAt(View view, Geometry geometry, ImRect viewRect, Vector2 mouse)
+    {
+        var search = new PickSearch(geometry, geometry.Version, view.Domain, view.WorldToClip, viewRect.Min, viewRect.Max, mouse);
+        if (search == view.LastPickSearch)
+            return view.LastPickedRow;
+
+        var picker = new GeometryPicker(geometry, view.WorldToClip, viewRect.Min, viewRect.GetSize(), mouse,
+                                        PickRadius * T3Ui.UiScaleFactor, out var isValid);
+        view.LastPickSearch = search;
+        view.LastPickedRow = isValid ? picker.FindRow(view.Domain) : -1;
+        return view.LastPickedRow;
     }
 
     /** Allocates only the first time a view shows this output; the set of view ids is small and fixed. */
@@ -339,25 +433,27 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
                            : $"{headline}, {selectedCount:N0} {DomainLabels[(int)view.Domain]} selected";
     }
 
-    private const int PointsSegment = 1;
-    private const int VerticesSegment = 2;
-    private const int EdgesSegment = 3;
-    private const int PrimitivesSegment = 4;
-    private const int PartsSegment = 5;
+    private const float PickRadius = 8;
+    private const int MaxVerticesForHover = 400_000;
+
+    private const int PointsSegment = 0;
+    private const int VerticesSegment = 1;
+    private const int EdgesSegment = 2;
+    private const int PrimitivesSegment = 3;
+    private const int PartsSegment = 4;
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainPoints, "Points",
-                "Positions in space. Primitives can share a point, so moving it moves all of them."),
+                "Positions in space. Primitives can share a point, so moving it moves all of them.", WorksWhileClosed: true),
             new(Icon.DomainVertices, "Vertices",
-                "The corners of primitives. Each vertex uses one point. Where faces meet, they share the point, but each has its own vertex with its own normal and UVs."),
+                "The corners of primitives. Each vertex uses one point. Where faces meet, they share the point, but each has its own vertex with its own normal and UVs.", WorksWhileClosed: true),
             new(Icon.DomainEdges, "Edges",
-                "The lines between the corners of polygons. An edge with only one polygon is open; its second primitive is listed as -1."),
+                "The lines between the corners of polygons. An edge with only one polygon is open; its second primitive is listed as -1.", WorksWhileClosed: true),
             new(Icon.DomainPrimitives, "Primitives",
-                "Polygons and curves. Each connects a series of vertices."),
+                "Polygons and curves. Each connects a series of vertices.", WorksWhileClosed: true),
             new(Icon.DomainParts, "Parts",
-                "Groups of primitives with their own pivot, such as the letters of a text or the pieces of a fractured object."),
+                "Groups of primitives with their own pivot, such as the letters of a text or the pieces of a fractured object.", WorksWhileClosed: true),
             new(Icon.Info, "Stats",
                 "Element counts, size, bounds, attributes, and whether the surface is closed."),
         ];
@@ -365,7 +461,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
     /** In the order of <see cref="Segments"/>. */
     private static readonly AttributeDomain?[] SegmentDomains =
         [
-            null, AttributeDomain.Point, AttributeDomain.Vertex, AttributeDomain.Edge, AttributeDomain.Primitive, AttributeDomain.Part, null,
+            AttributeDomain.Point, AttributeDomain.Vertex, AttributeDomain.Edge, AttributeDomain.Primitive, AttributeDomain.Part, null,
         ];
 
     private static readonly Guid PreviewSymbolId = Guid.Parse("70c1d6d4-1e97-4c9d-93c8-93702000ab5b");
@@ -373,7 +469,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
     private static readonly string[] DomainLabels = ["points", "vertices", "primitives", "edges", "parts"];
 
     /** Shared by all geometry outputs and views, so switching ops keeps the layout. */
-    private static readonly PreviewSidebar.State _sidebarState = new();
+    private static readonly PreviewSidebar.State _sidebarState = new() { Selected = PrimitivesSegment };
 
     /** Shared by the views: each renders it and draws the result before the next view renders. */
     private readonly CommandPreview<Geometry> _preview = new(PreviewSymbolId, PreviewInputId, "_OutputPreviewGeometry");

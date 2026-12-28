@@ -71,7 +71,13 @@ internal sealed partial class OutputWindow
         // Prepare context
         EvaluationContext.Reset();
         EvaluationContext.ShowGizmos = State.ShowGizmos;
-        EvaluationContext.PreviewOverlay = new PreviewOverlayState { IsSet = true, Overlays = State.PreviewOverlays };
+        EvaluationContext.PreviewOverlay = new PreviewOverlayState
+                                               {
+                                                   IsSet = true,
+                                                   Overlays = State.PreviewOverlays,
+                                                   ShowsGrid = State.IsGridShown,
+                                                   GridToWorld = _camSelectionHandling.GetGridToWorld(),
+                                               };
         _shownValueType = evaluatedOutputUi.Type;
         EvaluationContext.TransformGizmoMode = State.TransformGizmoMode;
         EvaluationContext.BypassCameras = _camSelectionHandling.BypassCamera;

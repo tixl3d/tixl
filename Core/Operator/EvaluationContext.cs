@@ -89,12 +89,27 @@ public sealed class EvaluationContext
             fov = GraphicsMath.DefaultCamFovDegrees.ToRadians();
 
         var aspectRatio = (float)RequestedResolution.Width / RequestedResolution.Height;
-        CameraToClipSpace = GraphicsMath.PerspectiveFovRH(fov, aspectRatio, 0.01f, 1000);
+        if (camera is ViewCamera { IsOrthographic: true })
+        {
+            var distance = Vector3.Distance(camera.CameraPosition, camera.CameraTarget);
+            var height = MathF.Max(2 * distance * MathF.Tan(fov * 0.5f), 0.0001f);
+            CameraToClipSpace = Matrix4x4.CreateOrthographic(height * aspectRatio, height, OrthographicViewNear, 1000);
+        }
+        else
+        {
+            CameraToClipSpace = GraphicsMath.PerspectiveFovRH(fov, aspectRatio, 0.01f, 1000);
+        }
 
-        var rollRotation = Matrix4x4.CreateFromAxisAngle(Vector3.UnitZ, -camera.CameraRoll * MathUtils.ToRad);
-        WorldToCamera = GraphicsMath.LookAtRH(camera.CameraPosition, camera.CameraTarget, VectorT3.Up) * rollRotation;
+        WorldToCamera = ComputeWorldToCamera(camera);
 
         ObjectToWorld = Matrix4x4.Identity;
+    }
+
+    /// <summary>The view matrix from position, target and roll, without the offsets some camera operators add.</summary>
+    public static Matrix4x4 ComputeWorldToCamera(ICamera camera)
+    {
+        var rollRotation = Matrix4x4.CreateFromAxisAngle(Vector3.UnitZ, -camera.CameraRoll * MathUtils.ToRad);
+        return GraphicsMath.LookAtRH(camera.CameraPosition, camera.CameraTarget, VectorT3.Up) * rollRotation;
     }
 
     public void SetDefaultCamera()
@@ -107,6 +122,12 @@ public sealed class EvaluationContext
     }
 
     private static ICamera _defaultCamera = new ViewCamera();
+
+    /// <summary>
+    /// Behind the camera, because zooming in moves it closer and would otherwise cut off what lies in front of the
+    /// target. Not further, because ray-marched fields start their rays at the near plane.
+    /// </summary>
+    private const float OrthographicViewNear = -100;
 
         
     #region timing

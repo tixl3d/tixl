@@ -92,6 +92,7 @@ internal static class FactoryKeyMap
                 // Camera reset and focus
                 new(UserActions.CameraReset, new KeyCombination(Key.F)),
                 new(UserActions.CameraFocusSelection, new KeyCombination(Key.C)),
+                new(UserActions.CameraLookAtSelection, new KeyCombination(Key.F, shift: true)),
 
                 // Layout and window management
                 new(UserActions.ToggleAllUiElements, new KeyCombination(Key.Esc, shift: true)),
@@ -117,6 +118,10 @@ internal static class FactoryKeyMap
             keyBindings.Add(new KeyBinding(saveAction, new KeyCombination(numberKeys[i], ctrl: true, shift: true)));
             keyBindings.Add(new KeyBinding(UserActions.SelectOperatorBookmark0 + i, new KeyCombination(numberKeys[i])));
             keyBindings.Add(new KeyBinding(UserActions.SetOperatorBookmark0 + i, new KeyCombination(numberKeys[i], shift: true)));
+
+            // The same keys as for operators: which ones apply depends on the focused window
+            keyBindings.Add(new KeyBinding(UserActions.SetViewBookmark0 + i, new KeyCombination(numberKeys[i], shift: true)));
+            keyBindings.Add(new KeyBinding(UserActions.ApplyViewBookmark0 + i, new KeyCombination(numberKeys[i])));
         }
 
         var fKeys = new[] { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10 };

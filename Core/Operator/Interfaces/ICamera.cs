@@ -143,6 +143,9 @@ public class ViewCamera : ICamera
     /** Vertical field of view in radians; taken over from a scene camera so switching to the viewer keeps the framing. */
     public float FieldOfView { get; set; } = GraphicsMath.DefaultCamFovDegrees.ToRadians();
 
+    /** Shows the same height at the target as <see cref="FieldOfView"/> does, so switching keeps the framing. */
+    public bool IsOrthographic { get; set; }
+
     public Matrix4x4 WorldToCamera { get; }
     public Matrix4x4 CameraToClipSpace { get; }
     public CameraDefinition CameraDefinition => new(); // Not implemented

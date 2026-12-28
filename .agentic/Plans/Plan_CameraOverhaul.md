@@ -135,6 +135,24 @@ is height).
 
 ## Edit mode by default
 
+> **2026-12-28:** instead of a View/Edit toggle and a new default, this is an opt-in mouse scheme, **Select**, next to
+> the two existing ones (`UserSettings.CameraMouseScheme`; camera menu and Settings). Orbit stays the default, because
+> users have strong habits. Implemented: fly on right hold, Alt+left orbit, middle pan, Alt+right or wheel zoom. Still
+> missing is what the left button picks: geometry elements, colors in images, later the content of rendered 3D scenes.
+> Trackpad gestures are the same in all schemes.
+>
+> **2026-12-28:** the viewer camera has an orthographic switch (`ViewCamera.IsOrthographic`, saved in
+> `OutputWindowState`), without a blend yet. Its height follows from the distance to the target. Shaders that take the
+> eye position from `CameraToWorld` still compute highlights as in perspective. Confirmed by the maintainer: PBR shading
+> looks visibly off in the orthographic view. Deferred, to be fixed with the Phase 3 shader work.
+>
+> **2026-12-28:** view cube (`ViewCube`). While a scene camera is shown they continue with the
+> viewer camera from the same pose, so that camera is neither moved nor keyed.
+>
+> **2026-12-28:** view bookmarks (`ViewBookmark`, per project in the user settings like the operator bookmarks) replace
+> fixed keys for axis views. They store roll, field of view and projection, but only position, target and roll are
+> applied to a selected camera op. The grid is separate from the gizmos (`OutputWindowState.ShowGrid`).
+
 Decided 2026-11-20 for shape editing (`Plan_ShapeEditing.md`): the left mouse button in the Output window belongs to
 editing, not to orbiting. Holding the right button flies (as above); Alt+left orbits, middle drag pans, Alt+right and
 the wheel dolly. A View/Edit toggle in the Output window toolbar keeps a navigation mode where left drag orbits as

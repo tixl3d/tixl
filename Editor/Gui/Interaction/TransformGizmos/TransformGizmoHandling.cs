@@ -126,6 +126,18 @@ internal static class TransformGizmoHandling
     }
 
     private static Vector3 _selectedCenter;
+    private static int _frameSelectionWasShown = -10;
+    private static int _frameGizmoWasHovered = -10;
+
+    /// <summary>Whether a click would move the gizmo rather than hit what is behind it.</summary>
+    internal static bool IsHoveredOrDragged => IsDragging || ImGui.GetFrameCount() - _frameGizmoWasHovered <= 1;
+
+    /// <summary>The center of the selected operator whose gizmo is shown, if any.</summary>
+    internal static bool TryGetShownSelectionCenter(out Vector3 center)
+    {
+        center = _selectedCenter;
+        return _selectedTransformables.Count > 0 && ImGui.GetFrameCount() - _frameSelectionWasShown <= 1;
+    }
 
     public static Vector3 GetLatestSelectionCenter()
     {
@@ -181,13 +193,15 @@ internal static class TransformGizmoHandling
         _planeGizmoSize = 0.5f * gizmoScale / _canvas.Scale.X;
         //var lineThickness = 2;
 
+        var isHovered = false;
+
         // Handle different gizmo modes
         switch (context.TransformGizmoMode)
         {
             case TransformGizmoModes.Move:
                 if (_transformable.TranslationInput != null)
                 {
-                    HandlePositionGizmos();
+                    isHovered = HandlePositionGizmos();
                 }
 
                 break;
@@ -195,7 +209,7 @@ internal static class TransformGizmoHandling
             case TransformGizmoModes.Scale:
                 if (_transformable.ScaleInput != null)
                 {
-                    HandleScaleGizmos();
+                    isHovered = HandleScaleGizmos();
                 }
 
                 break;
@@ -203,11 +217,14 @@ internal static class TransformGizmoHandling
             case TransformGizmoModes.Rotate:
                 if (_transformable.RotationInput != null || _transformable.AimTargetInput != null)
                 {
-                    HandleRotationGizmos(context);
+                    isHovered = HandleRotationGizmos(context);
                 }
 
                 break;
         }
+
+        if (isHovered)
+            _frameGizmoWasHovered = ImGui.GetFrameCount();
     }
 
     // Extract position gizmo handling into separate method
@@ -238,8 +255,8 @@ internal static class TransformGizmoHandling
         
 
         var translation = TryGetVectorFromInput(_transformable.TranslationInput) + _transformable.GizmoOffset;
-        var center = Vector3.TransformNormal(translation, _objectToWorld);
-        _selectedCenter = center;
+        _selectedCenter = Vector3.Transform(translation, _objectToWorld);
+        _frameSelectionWasShown = ImGui.GetFrameCount();
 
         _localToObject = GraphicsMath.CreateTransformationMatrix(
                                                                  scalingCenter: Vector3.Zero,
@@ -314,10 +331,11 @@ internal static class TransformGizmoHandling
         if (!IsDragging)
         {
             // Check if mouse is over the handle
-            isHovering = (_mousePosInScreen.X >= handleMin.X && _mousePosInScreen.X <= handleMax.X &&
+            isHovering = !IsAxisFacingViewer(axisStartInScreen, axisEndInScreen) &&
+                         (_mousePosInScreen.X >= handleMin.X && _mousePosInScreen.X <= handleMax.X &&
                           _mousePosInScreen.Y >= handleMin.Y && _mousePosInScreen.Y <= handleMax.Y);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartScaleDragging(mode);
             }
@@ -366,7 +384,7 @@ internal static class TransformGizmoHandling
             isHovering = (_mousePosInScreen.X >= handleMin.X && _mousePosInScreen.X <= handleMax.X &&
                           _mousePosInScreen.Y >= handleMin.Y && _mousePosInScreen.Y <= handleMax.Y);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartScaleDragging(GizmoParts.ScaleUniform);
             }
@@ -507,9 +525,10 @@ internal static class TransformGizmoHandling
         var isHovering = false;
         if (!IsDragging)
         {
-            isHovering = IsPointOnLine(_mousePosInScreen, axisStartInScreen, axisEndInScreen);
+            isHovering = !IsAxisFacingViewer(axisStartInScreen, axisEndInScreen)
+                         && IsPointOnLine(_mousePosInScreen, axisStartInScreen, axisEndInScreen);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartPositionDragging(mode, true);
             }
@@ -565,7 +584,7 @@ internal static class TransformGizmoHandling
         {
             isHovering = IsPointInQuad(_mousePosInScreen, pointsOnScreen);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartPositionDragging(mode, true);
             }
@@ -620,7 +639,7 @@ internal static class TransformGizmoHandling
         {
             isHovering = (_mousePosInScreen.X > screenSquaredMin.X && _mousePosInScreen.X < screenSquaredMax.X &&
                           _mousePosInScreen.Y > screenSquaredMin.Y && _mousePosInScreen.Y < screenSquaredMax.Y);
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartPositionDragging(GizmoParts.PositionInScreenPlane, true);
             }
@@ -811,7 +830,7 @@ internal static class TransformGizmoHandling
         {
             isHovering = IsPointNearPolygon(_mousePosInScreen, circlePoints);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartRotationDragging(mode, axis);
             }
@@ -839,7 +858,9 @@ internal static class TransformGizmoHandling
             
             Matrix4x4.Invert(context.WorldToCamera, out var cameraToWorld);            
             Vector3 cameraWorldPos = Vector3.Transform(Vector3.Zero, cameraToWorld); 
-            Vector3 dirWorld = Vector3.Normalize(_initialOriginWorld - cameraWorldPos);
+            Vector3 dirWorld = IsOrthographic(context.CameraToClipSpace)
+                                   ? Vector3.Normalize(Vector3.TransformNormal(-Vector3.UnitZ, cameraToWorld))
+                                   : Vector3.Normalize(_initialOriginWorld - cameraWorldPos);
             _viewDirLocal = Vector3.TransformNormal(dirWorld, _initialObjectToLocal);
             
             for (int i = 0; i < circleSegments; i++)
@@ -920,7 +941,7 @@ internal static class TransformGizmoHandling
             // Check if mouse is in the ring between inner and outer circles
             isHovering = IsPointInRing(_mousePosInScreen, _originInScreen, innerRadius, outerRadius);
 
-            if (isHovering && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (isHovering && IsGrabClicked())
             {
                 StartRotationDragging(GizmoParts.RotationScreen, Vector3.Zero);
             }
@@ -1131,6 +1152,22 @@ internal static class TransformGizmoHandling
         _dragNotStopped = false;
     }
     
+    /** In the Select scheme Alt+left orbits, also when it starts on a gizmo. */
+    private static bool IsGrabClicked()
+    {
+        return ImGui.IsMouseClicked(ImGuiMouseButton.Left)
+               && !(UserSettings.Config.CameraMouseScheme == UserSettings.CameraMouseSchemes.Select && ImGui.GetIO().KeyAlt);
+    }
+
+    /// <summary>
+    /// An axis pointing at the viewer shrinks to a dot on the center handle. It can't be dragged and would keep that
+    /// handle from being grabbed, which matters most in orthographic front, top and side views.
+    /// </summary>
+    private static bool IsAxisFacingViewer(Vector2 axisStartInScreen, Vector2 axisEndInScreen)
+    {
+        return Vector2.Distance(axisStartInScreen, axisEndInScreen) < 8 * T3Ui.UiScaleFactor;
+    }
+
     // Add this helper method to check if point is near a polygon
     private static bool IsPointNearPolygon(Vector2 point, Vector2[] polygon, float threshold = 5f)
     {
@@ -1211,9 +1248,17 @@ internal static class TransformGizmoHandling
                                         float gizmoSize)
     {
         var localToCamera = localToObject * context.ObjectToWorld * context.WorldToCamera;
-        var distance = localToCamera.Translation.Length(); // distance of local origin to cam
+        // Without perspective the size depends on the height of the view, so use the distance that would show the same height
+        var distance = IsOrthographic(context.CameraToClipSpace)
+                           ? 1 / (MathF.Abs(context.CameraToClipSpace.M22) * MathF.Tan(GraphicsMath.DefaultCamFovDegrees.ToRadians() * 0.5f))
+                           : localToCamera.Translation.Length(); // distance of local origin to cam
         var denom = Math.Sqrt(width * width + height * height) * Math.Tan(fovInDegree.ToRadians());
         return (float)Math.Max(0.0001, (distance / denom) * gizmoSize);
+    }
+
+    private static bool IsOrthographic(in Matrix4x4 cameraToClipSpace)
+    {
+        return cameraToClipSpace.M34 == 0;
     }
 
     private static Vector2 LocalPosToScreenPos(Vector3 posInLocal)
@@ -1285,6 +1330,7 @@ internal static class TransformGizmoHandling
                 secondAxis = Vector3.UnitZ;
                 break;
             case GizmoParts.ScaleUniform:
+            case GizmoParts.PositionInScreenPlane:
                 // For uniform scaling, use a plane perpendicular to the view direction
                 firstAxis = Vector3.UnitX;
                 secondAxis = Vector3.UnitY;

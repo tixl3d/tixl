@@ -113,7 +113,7 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
             return;
         }
 
-        if (sidebar.Selected == TableSegment)
+        if (sidebar.IsShowing(TableSegment))
         {
             DrawTable(view, typedSlot, list);
             view.HoveredRow = TableList.LastHoveredRow;
@@ -182,7 +182,7 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
     private static Geometry? GetHoveredPoint(View view, StructuredList? list)
     {
         var row = view.HoveredRow;
-        if (view.Sidebar.Selected != TableSegment || list is not StructuredList<Point> points || row < 0 || row >= points.NumElements)
+        if (!view.Sidebar.IsShowing(TableSegment) || list is not StructuredList<Point> points || row < 0 || row >= points.NumElements)
             return null;
 
         return view.HoveredPoint.Get(true, points.TypedElements[row].Position);
@@ -191,11 +191,10 @@ internal sealed class StructuredListOutputUi : OutputUi<StructuredList>
     private static readonly Guid PreviewSymbolId = Guid.Parse("0c3eb144-a156-4d72-bc7e-afdf13ba61f7");
     private static readonly Guid PreviewInputId = Guid.Parse("37e80d44-7206-4046-9c11-2a8ba34e6929");
 
-    private const int TableSegment = 1;
+    private const int TableSegment = 0;
 
     private static readonly PreviewSidebar.Segment[] Segments =
         [
-            new(Icon.Hidden, "Hide sidebar with tables"),
             new(Icon.DomainPoints, "List the values of the points."),
             new(Icon.Info, "Point count."),
         ];

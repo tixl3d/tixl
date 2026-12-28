@@ -8,6 +8,7 @@ using T3.Core.DataTypes.Vector;
 using T3.Core.Operator;
 using T3.Core.Video;
 using T3.Editor.Gui.Interaction;
+using T3.Editor.Gui.Interaction.Camera;
 using T3.Editor.Gui.Interaction.Keyboard;
 using T3.Editor.Gui.OutputUi;
 using T3.Editor.Gui.Styling;
@@ -35,7 +36,7 @@ internal sealed partial class OutputWindow : Window
         Config.Visible = true;
         WindowFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
 
-        _camSelectionHandling = new CameraSelectionHandling();
+        _camSelectionHandling = new CameraSelectionHandling { DrawDisplayOptions = DrawDisplayMenuItems };
         _drawOutputMenuExtras = DrawOutputMenuExtras;
         OutputWindowInstances.Add(this);
     }
@@ -198,10 +199,22 @@ internal sealed partial class OutputWindow : Window
             }
             else if (graphCanvas != null)
             {
+                ViewCube.IsViewCovered = false;
+                SelectionPlane.SelectedElements = null;
                 ShownOutputType = UpdateAndDrawOutput(drawnInstance, out var drawnType);
                 ImageOutputCanvas.Deactivate();
+                _camSelectionHandling.SelectedElements = SelectionPlane.SelectedElements;
                 // An operator drawing in the output, like Sketch, uses the same drags that would steer the view camera.
                 var isInputCapturedByOperator = T3.SystemUi.OperatorKeyboardCapture.CapturedBy != Guid.Empty;
+                if (drawnType == typeof(Command) && !SkillTraining.IsInPlayMode && !ViewCube.IsViewCovered)
+                {
+                    var cubeTopRight = _lastScreenRectMin + new Vector2(_lastScreenRectMax.X - _lastScreenRectMin.X, 0)
+                                       + new Vector2(-2, 42) * T3Ui.UiScaleFactor;
+                    var isCubeVisible = UserSettings.Config.ShowViewCube && (State.IsGridShown || State.ShowGizmos != GizmoVisibility.Off);
+                    if (_camSelectionHandling.DrawViewCube(isCubeVisible, !isInputCapturedByOperator, cubeTopRight))
+                        SaveStateToProject();
+                }
+
                 _camSelectionHandling.Update(drawnInstance, drawnType, isInputCapturedByOperator);
                 var editingFlags = _camSelectionHandling.PreventImageCanvasInteraction
                                    | SkillTraining.IsInPlayMode
@@ -216,15 +229,15 @@ internal sealed partial class OutputWindow : Window
 
                 T3Ui.UiScaleFactor = keepScale;
 
-                if (UserActions.FocusSelection.Triggered())
+                if (UserActions.FocusSelection.Triggered() || (drawnType == typeof(Command) && UserActions.CameraReset.Triggered()))
                 {
-                    if (drawnType == typeof(Texture2D))
+                    if (drawnType == typeof(Command))
                     {
-                        _imageCanvas.SetViewMode(ImageOutputCanvas.Modes.Fitted);
+                        _camSelectionHandling.CenterSelectionOrResetView();
                     }
-                    else if (drawnType == typeof(Command))
+                    else
                     {
-                        _camSelectionHandling.ResetView();
+                        FitOrResetView(drawnType);
                     }
                 }
 
@@ -242,6 +255,9 @@ internal sealed partial class OutputWindow : Window
                 }
                 
                 ImGui.PopStyleColor(6);
+
+                if (!SkillTraining.IsInPlayMode)
+                    DrawViewContextMenu(drawnType, canOpen: !isInputCapturedByOperator && !ViewCube.IsViewCovered);
             }
 
             CustomComponents.DrawWindowFocusFrame();

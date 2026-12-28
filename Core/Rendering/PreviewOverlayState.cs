@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Numerics;
 using T3.Core.DataTypes;
 
 namespace T3.Core.Rendering;
@@ -38,6 +39,12 @@ public struct PreviewOverlayState
 
     /// <summary>The element under the mouse in the table, like <see cref="Selected"/>, or null.</summary>
     public Geometry? Hovered;
+
+    /// <summary>Where the output window draws its grid, or null for the floor.</summary>
+    public Matrix4x4? GridToWorld;
+
+    /// <summary>Whether the output window shows its grid. Views that don't set the state show it together with the gizmos.</summary>
+    public bool ShowsGrid;
 
     public readonly bool Shows(PreviewOverlays overlay) => ((IsSet ? Overlays : Defaults) & overlay) != 0;
 }

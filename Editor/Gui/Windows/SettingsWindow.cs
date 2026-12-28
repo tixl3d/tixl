@@ -7,6 +7,7 @@ using T3.Core.Settings;
 using T3.Core.SystemUi;
 using T3.Core.Utils;
 using T3.Editor.Gui.Input;
+using T3.Editor.Gui.Interaction.Camera;
 using T3.Editor.Gui.Interaction.Keyboard;
 using T3.Editor.Gui.Interaction.Midi;
 using T3.Editor.Gui.Styling;
@@ -289,6 +290,12 @@ internal sealed partial class SettingsWindow : Window
                                                       """,
                                                       UserSettings.Defaults.UseTouchPadPanning);
 
+                    changed |= FormInputs.AddEnumDropdown(ref UserSettings.Config.CameraMouseScheme,
+                                                          "Camera control",
+                                                          CameraMouseSchemeTexts.AllDescriptions,
+                                                          UserSettings.Defaults.CameraMouseScheme,
+                                                          CameraMouseSchemeTexts.GetLabel);
+
                     FormInputs.AddVerticalSpace();
                     FormInputs.AddSectionSubHeader("Timeline");
 
@@ -344,11 +351,6 @@ internal sealed partial class SettingsWindow : Window
                                                       ref UserSettings.Config.MouseWheelEditsNeedCtrlKey,
                                                       "In parameter window you can edit numeric values by using the mouse wheel. This setting will prevent accidental modifications while scrolling because by using " + KeyCombination.CtrlLabel + " key for activation.",
                                                       UserSettings.Defaults.MouseWheelEditsNeedCtrlKey);
-
-                    changed |= FormInputs.AddCheckBox("Mousewheel adjust flight speed",
-                                                      ref UserSettings.Config.AdjustCameraSpeedWithMouseWheel,
-                                                      "If enabled, scrolling the mouse wheel while holding left of right mouse button will control navigation speed with WASD keys. This is similar to Unity and Unreal",
-                                                      UserSettings.Defaults.AdjustCameraSpeedWithMouseWheel);
 
                     changed |= FormInputs.AddCheckBox("Balance soundtrack visualizer",
                                                       ref UserSettings.Config.ExpandSpectrumVisualizerVertically,

@@ -10,21 +10,23 @@ using T3.Editor.Gui.UiHelpers;
 namespace T3.Editor.Gui.OutputUi.Previews;
 
 /// <summary>
-/// The data sidebar shared by output views with a rendered preview (geometry, point buffers, point lists). One
-/// segmented control picks <c>Hidden</c> (segment 0) or what the sidebar shows (tables per domain, stats); a vertical
-/// splitter sizes the sidebar and a toggle maximizes it over the whole view. While the sidebar is open, the render is
+/// The data sidebar shared by output views with a rendered preview (geometry, point buffers, point lists). A button
+/// opens it, and a segmented control picks what it shows (tables per domain, stats). For geometry, the domains also set
+/// which elements can be selected in the render, so they can be picked while the sidebar is closed. A vertical splitter sizes the sidebar and a toggle maximizes it over the whole view. While the sidebar is open, the render is
 /// contained in the rectangle right of it (<see cref="BeginView"/>, <see cref="TryGetViewRect"/>), so nothing is drawn
 /// behind the toolbar or the table and orbiting turns around the middle of what you see. Without the sidebar the
-/// control floats over the render, which fills the output window as usual.
+/// controls float over the render, which fills the output window as usual.
 /// </summary>
 internal sealed class PreviewSidebar
 {
     /// <param name="Explanation">Shown small and muted at the end of the tooltip.</param>
-    public readonly record struct Segment(Icon Icon, string Tooltip, string? Explanation = null);
+    /// <param name="WorksWhileClosed">Picking it while the sidebar is closed is useful by itself and doesn't open it.</param>
+    public readonly record struct Segment(Icon Icon, string Tooltip, string? Explanation = null, bool WorksWhileClosed = false);
 
     /// <summary>Kept per kind of view, so all geometry outputs (or all point buffers) share their layout.</summary>
     public sealed class State
     {
+        public bool IsOpen;
         public int Selected;
         public float Width = 340;
         public bool IsMaximized;
@@ -36,14 +38,13 @@ internal sealed class PreviewSidebar
         _drawTooltip = DrawTooltip;
     }
 
-    /// <summary>0 is hidden; otherwise the index into the segments.</summary>
-    public int Selected
-    {
-        get => _state.Selected;
-        set => _state.Selected = value;
-    }
+    /// <summary>The index into the segments, also while the sidebar is closed.</summary>
+    public int Selected => _state.Selected;
 
-    public bool IsOpen => _state.Selected > 0;
+    /// <summary>Without a preview there is only the sidebar to show, so it is then always open.</summary>
+    public bool IsOpen => _state.IsOpen || _hasNoPreview;
+
+    public bool IsShowing(int segment) => IsOpen && _state.Selected == segment;
 
     /// <summary>True when the preview is visible and worth rendering.</summary>
     public bool ShowsPreview => !(IsOpen && _state.IsMaximized);
@@ -100,8 +101,7 @@ internal sealed class PreviewSidebar
     /// <param name="counts">Small text after an icon, e.g. an element count; null for none. Cache the strings.</param>
     /// <param name="disabledMask">Bit i set disables segment i.</param>
     /// <param name="hasNoPreview">
-    /// Nothing can be rendered (e.g. a buffer that isn't made of points): the sidebar stays open over the whole view and
-    /// Hidden is disabled.
+    /// Nothing can be rendered (e.g. a buffer that isn't made of points): the sidebar stays open over the whole view.
     /// </param>
     /// <param name="markerCounts">Dots drawn after a segment's count, at most <see cref="MaxMarkers"/>.</param>
     /// <param name="drawTooltipDetails">Draws more into the tooltip of the segment with the given index. Cache the delegate.</param>
@@ -112,9 +112,6 @@ internal sealed class PreviewSidebar
         _origin = ImGui.GetCursorScreenPos();
         _size = ImGui.GetContentRegionAvail();
         _hasNoPreview = hasNoPreview;
-        if (hasNoPreview)
-            disabledMask |= 1;
-
         if (_state.Selected >= segments.Length || (disabledMask & (1 << _state.Selected)) != 0)
             _state.Selected = FirstEnabled(segments.Length, disabledMask);
 
@@ -126,6 +123,7 @@ internal sealed class PreviewSidebar
         }
 
         var isMaximized = _state.IsMaximized || hasNoPreview;
+        ViewCube.IsViewCovered |= isMaximized;
         _width = isMaximized
                      ? _size.X
                      : Math.Clamp(_state.Width * scale, MinWidth * scale, MathF.Max(MinWidth * scale, _size.X - MinViewWidth * scale));
@@ -223,6 +221,12 @@ internal sealed class PreviewSidebar
         var rounding = 4 * scale;
         var inset = 2 * scale;
         var drawList = ImGui.GetWindowDrawList();
+        if (!_hasNoPreview)
+        {
+            DrawToggle(drawList, height, rounding);
+            ImGui.SameLine(0, ControlsPadding * scale);
+        }
+
         var start = ImGui.GetCursorScreenPos();
 
         ImGui.PushFont(Fonts.FontSmall);
@@ -252,7 +256,10 @@ internal sealed class PreviewSidebar
 
             ImGui.PushID(index);
             if (ImGui.InvisibleButton("##segment", new Vector2(width, height)) && !isDisabled)
+            {
                 _state.Selected = index;
+                _state.IsOpen |= !segment.WorksWhileClosed;
+            }
 
             ImGui.PopID();
             _tooltipSegment = segment;
@@ -287,6 +294,25 @@ internal sealed class PreviewSidebar
 
         ImGui.PopID();
         ImGui.PopFont();
+    }
+
+    private void DrawToggle(ImDrawListPtr drawList, float height, float rounding)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var size = new Vector2(height);
+        if (ImGui.InvisibleButton("##previewSidebarToggle", size))
+            _state.IsOpen = !_state.IsOpen;
+
+        var isHovered = ImGui.IsItemHovered();
+        if (isHovered)
+            CameraInteraction.ClaimMouseForPanel();
+
+        CustomComponents.TooltipForLastItem(IsOpen ? "Close the sidebar" : "Open the sidebar with tables");
+        drawList.AddRectFilled(min, min + size, IsOpen ? UiColors.BackgroundButton : UiColors.BackgroundInputField, rounding);
+        var color = IsOpen ? UiColors.ForegroundFull : isHovered ? UiColors.Text : UiColors.TextMuted;
+        Icons.GetGlyphDefinition(Icon.SidePanelLeft, out _, out var iconSize);
+        var iconPos = min + (size - iconSize) * 0.5f;
+        Icons.DrawIconAtScreenPosition(Icon.SidePanelLeft, new Vector2(MathF.Round(iconPos.X), MathF.Round(iconPos.Y)), drawList, color);
     }
 
     private void DrawTooltip()
