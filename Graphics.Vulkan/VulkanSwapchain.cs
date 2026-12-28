@@ -54,7 +54,7 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
             return;
         }
 
-        _backend.Api.vkDeviceWaitIdle();
+        _backend.WaitForDeviceIdle();
         DestroyImagesAndSwapchain();
         Create(width, height);
     }
@@ -214,7 +214,7 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
 
         if (_needsRecreation)
         {
-            _backend.Api.vkDeviceWaitIdle();
+            _backend.WaitForDeviceIdle();
             DestroyImagesAndSwapchain();
             Create(_requestedWidth > 0 ? _requestedWidth : Description.Width,
                    _requestedHeight > 0 ? _requestedHeight : Description.Height);
@@ -235,7 +235,17 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
             return;
         }
 
+        // Any other failure leaves the semaphore unsignalled, and a submit waiting on it would never finish.
+        if (result is not VkResult.SuboptimalKHR)
+            result.CheckResult();
+
         _imageIndex = (int)imageIndex;
+
+        // The submit waits for the acquire at this stage. Starting the image's first barrier from it keeps the layout
+        // transition from running while the display still reads the image.
+        _images[_imageIndex].LastStage = VulkanBackend.AcquireWaitStage;
+        _images[_imageIndex].LastAccess = VkAccessFlags2.None;
+
         _acquireSemaphore = semaphore;
         _acquired = true;
         _backend.RegisterAcquiredSwapchain(this);
@@ -526,7 +536,7 @@ internal sealed unsafe class VulkanSwapchain : GpuSwapchain
     protected override void ReleaseWhenRetired()
     {
         _backend.Untrack(this);
-        _backend.Api.vkDeviceWaitIdle();
+        _backend.WaitForDeviceIdle();
         DestroyImagesAndSwapchain();
 
         foreach (var semaphore in _imageAvailable)

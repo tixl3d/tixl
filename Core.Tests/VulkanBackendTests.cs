@@ -1074,6 +1074,35 @@ public class VulkanBackendTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Between two frames, a resource the submitted frame still reads can be disposed: by an event handler, or by
+    /// the finalizer thread. It has to outlive that frame, not just the one before it.
+    /// </summary>
+    [Fact]
+    public void AResourceDisposedBetweenFramesOutlivesTheSubmittedFrame()
+    {
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        var device = new Device(backend);
+        var context = device.ImmediateContext;
+        var description = new BufferDescription { SizeInBytes = 16, BindFlags = BindFlags.ConstantBuffer, Usage = ResourceUsage.Default };
+        using var destination = new Buffer(device, description);
+
+        for (var frameIndex = 0; frameIndex < 4; frameIndex++)
+        {
+            var source = new Buffer(device, description);
+            device.BeginFrame();
+            context.CopyResource(source, destination);
+            device.EndFrame();
+            source.Dispose();
+        }
+
+        AssertValidationStayedQuiet();
+    }
+
+    /// <summary>
     /// The validation layer reports through the backend's messenger, and the count is process-wide, so a
     /// test that pushes it up fails even if its own pixels looked right.
     /// </summary>

@@ -498,6 +498,9 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
     /// <summary>How many frames may be recorded before the oldest has to have finished.</summary>
     internal const int FramesInFlight = 2;
 
+    /// <summary>Where a frame waits for its swapchain images. Work before it doesn't need the image and can start early.</summary>
+    internal const VkPipelineStageFlags2 AcquireWaitStage = VkPipelineStageFlags2.ColorAttachmentOutput;
+
     #region resources
     public GpuTexture CreateTexture(in TextureDescription description, ReadOnlySpan<byte> initialData, string? label = null)
     {
@@ -1113,6 +1116,11 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
         // Everything disposed while this slot's work was in flight is now unreferenced.
         RunRetired(ref frame);
 
+        lock (_frames)
+        {
+            _lastStartedFrameIndex = _frameIndex;
+        }
+
         Api.vkResetCommandPool(frame.Pool, VkCommandPoolResetFlags.None).CheckResult();
 
         foreach (var pool in frame.DescriptorPools)
@@ -1163,7 +1171,7 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
                 continue;
 
             waitSemaphores[waitCount] = swapchain.AcquireSemaphore;
-            waitStages[waitCount] = VkPipelineStageFlags.ColorAttachmentOutput;
+            waitStages[waitCount] = (VkPipelineStageFlags)AcquireWaitStage;
             waitCount++;
         }
 
@@ -1224,6 +1232,15 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
         Api.vkWaitForFences(1, &fence, true, ulong.MaxValue).CheckResult();
     }
 
+    /// <summary>Waiting for the device uses its queue, which a loader thread may be submitting to.</summary>
+    internal void WaitForDeviceIdle()
+    {
+        lock (_queueLock)
+        {
+            Api.vkDeviceWaitIdle();
+        }
+    }
+
     internal void RegisterAcquiredSwapchain(VulkanSwapchain swapchain)
     {
         if (!_acquiredSwapchains.Contains(swapchain))
@@ -1253,8 +1270,9 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
     internal bool IsFrameActive => _frameActive;
 
     /// <summary>
-    /// Hands work to the slot that is currently recording: by the time that slot comes round again its fence
-    /// has been waited on, so nothing the GPU could still be reading is freed.
+    /// Hands work to the slot of the last started frame: by the time that slot comes round again its fence
+    /// has been waited on, so nothing the GPU could still be reading is freed. Between frames that is the frame just
+    /// submitted, not the slot recorded next, whose fence says nothing about it.
     /// </summary>
     internal void Retire(Action<VkDeviceApi> release)
     {
@@ -1264,7 +1282,7 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
             if (_deviceDestroyed)
                 return;
 
-            _frames[_frameIndex].Retired.Add(release);
+            _frames[_lastStartedFrameIndex].Retired.Add(release);
         }
     }
 
@@ -2255,6 +2273,9 @@ public sealed unsafe class VulkanBackend : IGraphicsBackend, IDisposable
     private readonly bool _debugNamesAvailable;
     private readonly VkDebugUtilsMessengerEXT _debugMessenger = VkDebugUtilsMessengerEXT.Null;
     private readonly object _queueLock = new();
+
+    /** Unlike the recording slot, it stays on a submitted frame until the next one starts. Guarded by the lock on the frames. */
+    private int _lastStartedFrameIndex;
     private readonly VulkanCommandList _commands;
     private readonly FrameSlot[] _frames = new FrameSlot[FramesInFlight];
     private readonly Dictionary<GraphicsPipelineDescription, VulkanPipeline?> _pipelines = [];
