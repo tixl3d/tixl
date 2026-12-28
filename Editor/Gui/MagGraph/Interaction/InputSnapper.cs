@@ -55,34 +55,22 @@ internal static class InputSnapper
             context.StartMacroCommand("Create connection");
         }
 
-        var symbol = context.CompositionInstance.Symbol;
-        var lines = BestInputMatch.Item.InputLines;
-        var multiInputIndex = BestInputMatch.MultiInputIndex;
-        var inputLineIndex = -1;
-        Symbol.Connection? replaced = null;
-        for (var i = 0; i < lines.Length; i++)
+        // Only multi-inputs can take more than one dragged connection...
+        var targetIsMultiInput = false;
+        foreach (var line in BestInputMatch.Item.InputLines)
         {
-            var line = lines[i];
             if (line.Id != BestInputMatch.SlotId)
                 continue;
-            if (inputLineIndex < 0)
-                inputLineIndex = i;
-            if (line.MultiInputIndex == multiInputIndex && line.ConnectionIn != null)
-            {
-                if (BestInputMatch.InputSnapType is InputSnapTypes.Normal or InputSnapTypes.ReplaceMultiInput)
-                    replaced = line.ConnectionIn.ModelConnection;
-                break;
-            }
+
+            targetIsMultiInput = line.InputUi?.InputDefinition.IsMultiInput ?? false;
+            break;
         }
 
-        if (inputLineIndex < 0)
-            return false;
-
-        var targetIsMultiInput = lines[inputLineIndex].InputUi?.InputDefinition.IsMultiInput ?? false;
         var connectionCount = targetIsMultiInput ? context.TempConnections.Count : 1;
 
         var targetParentOrChildId = BestInputMatch.Item.Variant == MagGraphItem.Variants.Output ? Guid.Empty : BestInputMatch.Item.Id;
 
+        var multiInputIndex = BestInputMatch.MultiInputIndex;
         var adjustedMultiInputIndex = multiInputIndex + (BestInputMatch.InputSnapType == InputSnapTypes.InsertAfterMultiInput ? 1 : 0);
 
         var addedCount = 0;
@@ -96,16 +84,24 @@ internal static class InputSnapper
                                                         targetParentOrChildId,
                                                         BestInputMatch.SlotId);
 
-            if (Structure.CheckForCycle(symbol, connectionToAdd))
+            if (Structure.CheckForCycle(context.CompositionInstance.Symbol, connectionToAdd))
             {
                 Log.Debug("This action is not allowed. This connection would create a cycle.");
                 continue;
             }
 
-            if (addedCount == 0 && replaced != null)
-                context.MacroCommand!.AddAndExecCommand(new DeleteConnectionCommand(symbol, replaced));
+            if (addedCount == 0 && BestInputMatch.InputSnapType is InputSnapTypes.Normal or InputSnapTypes.ReplaceMultiInput)
+            {
+                var symbol = context.CompositionInstance.Symbol;
+                var existing = symbol.Connections.Where(c => c.IsTargetOf(targetParentOrChildId, BestInputMatch.SlotId))
+                                     .ElementAtOrDefault(multiInputIndex);
+                if (existing != null)
+                    context.MacroCommand!.AddAndExecCommand(new DeleteConnectionCommand(symbol, existing, multiInputIndex));
+            }
 
-            context.MacroCommand!.AddAndExecCommand(new AddConnectionCommand(symbol, connectionToAdd, adjustedMultiInputIndex + addedCount));
+            context.MacroCommand!.AddAndExecCommand(new AddConnectionCommand(context.CompositionInstance.Symbol,
+                                                                             connectionToAdd,
+                                                                             adjustedMultiInputIndex + addedCount));
             MagItemMovement.MakeRoomForRevealedOutputRow(context, tempConnection.SourceItem, tempConnection.SourceOutput.Id);
             addedCount++;
         }
@@ -115,12 +111,19 @@ internal static class InputSnapper
 
         // Push down other items
         {
-            var wasConnected = lines[inputLineIndex].ConnectionIn != null;
+            var lines = BestInputMatch.Item.InputLines;
+            var inputLineIndex = 0;
+            while ( inputLineIndex < lines.Length && lines[inputLineIndex].Id != BestInputMatch.SlotId)
+            {
+                inputLineIndex++;
+            }
+
+            var wasInputLineWasConnected = lines[inputLineIndex].ConnectionIn != null;
 
             var hasHeightChanged = (BestInputMatch.InputSnapType == InputSnapTypes.InsertAfterMultiInput ||
                                     BestInputMatch.InputSnapType == InputSnapTypes.InsertBeforeMultiInput)
                                    || (BestInputMatch.InputSnapType == InputSnapTypes.Normal
-                                       && !wasConnected
+                                       && !wasInputLineWasConnected
                                        && BestInputMatch.Item.Variant == MagGraphItem.Variants.Operator
                                        && lines[inputLineIndex].InputUi.Relevancy == Relevancy.Optional
                                        && inputLineIndex > 0);
@@ -128,7 +131,7 @@ internal static class InputSnapper
             // Every connection beyond the first adds another input line...
             var rowsToInsert = hasHeightChanged ? addedCount : addedCount - 1;
 
-            if (rowsToInsert > 0)
+            if (rowsToInsert > 0 && inputLineIndex < lines.Length)
             {
                 var insertionIndex = inputLineIndex + adjustedMultiInputIndex;
                 var yThreshold = BestInputMatch.Item.PosOnCanvas.Y + MagGraphItem.GridSize.Y * (insertionIndex - 0.5f);

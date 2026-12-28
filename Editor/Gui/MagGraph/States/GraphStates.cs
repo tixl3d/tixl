@@ -613,7 +613,9 @@ namespace T3.Editor.Gui.MagGraph.States
 
                                   // Remove existing connection
                                   context.StartMacroCommand("Reconnect from input")
-                                         .AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, connection.ModelConnection));
+                                         .AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol,
+                                                                                        connection.AsSymbolConnection(),
+                                                                                        connection.MultiInputIndex));
 
                                   if (MagItemMovement.DisconnectedInputWouldCollapseLine(connection))
                                   {
@@ -640,6 +642,7 @@ namespace T3.Editor.Gui.MagGraph.States
                                                                SourceOutput = connection.SourceOutput,
                                                                OutputLineIndex = 0,
                                                                VisibleOutputIndex = 0,
+                                                               ConnectionHash = 0,
                                                                IsTemporary = true,
                                                                WasDisconnected = true,
                                                            };
@@ -744,7 +747,9 @@ namespace T3.Editor.Gui.MagGraph.States
 
                                       // Remove existing connections
                                       context.MacroCommand!
-                                             .AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, connection.ModelConnection));
+                                             .AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol,
+                                                                                            connection.AsSymbolConnection(),
+                                                                                            h.Connection.MultiInputIndex));
 
                                       //if (connection.MultiInputIndex > 0)
                                       //    continue;
@@ -902,6 +907,7 @@ namespace T3.Editor.Gui.MagGraph.States
                                                     SourceOutput = itemOutputLine.Output,
                                                     OutputLineIndex = itemOutputLine.VisibleIndex,
                                                     VisibleOutputIndex = 0,
+                                                    ConnectionHash = 0,
                                                     IsTemporary = true,
                                                     MultiInputIndex = index,
                                                 });

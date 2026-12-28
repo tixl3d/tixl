@@ -5,7 +5,7 @@ using T3.Editor.UiModel;
 
 namespace T3.Editor.Gui.MagGraph.Model;
 
-internal sealed class MagGraphConnection(Symbol.Connection modelConnection = null)
+internal sealed class MagGraphConnection
 {
     public ConnectionStyles Style;
     public Vector2 SourcePos;
@@ -52,8 +52,7 @@ internal sealed class MagGraphConnection(Symbol.Connection modelConnection = nul
     public int InputLineIndex;
     public int OutputLineIndex;
     public int VisibleOutputIndex; // Do we need that?
-    public readonly Symbol.Connection ModelConnection = modelConnection;
-    public readonly int ConnectionHash = RuntimeHelpers.GetHashCode(modelConnection);
+    public int ConnectionHash;
     public int MultiInputIndex;
 
     public bool IsSnapped => Style < ConnectionStyles.BottomToTop;
@@ -83,6 +82,16 @@ internal sealed class MagGraphConnection(Symbol.Connection modelConnection = nul
         TargetItem.Variant == MagGraphItem.Variants.Output ? Guid.Empty : TargetItem.Id;
 
     internal ConnectionRoutes.Key RouteKey => new(SourceParentOrChildId, SourceOutput.Id, TargetParentOrChildId, TargetInput.Id);
+
+    public Symbol.Connection AsSymbolConnection()
+    {
+        return new Symbol.Connection(
+                                     SourceParentOrChildId,
+                              SourceOutput.Id,
+                              TargetParentOrChildId,
+                              TargetInput.Id
+                             );
+    }
 
     public int GetItemInputHash()
     {

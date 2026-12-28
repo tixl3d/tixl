@@ -438,7 +438,7 @@ internal sealed partial class MagItemMovement
             if (DraggedItems.Contains(mc.TargetItem))
                 continue;
 
-            outgoingConnections.Add((mc, CountConnectionsToInput(symbol, mc.ModelConnection)));
+            outgoingConnections.Add((mc, CountConnectionsToInput(symbol, mc.AsSymbolConnection())));
         }
 
         if (!hasBorderConnections)
@@ -462,7 +462,7 @@ internal sealed partial class MagItemMovement
         var collapses = new List<(MagGraphItem TargetItem, float YThreshold)>();
         foreach (var (mc, countBefore) in outgoingConnections)
         {
-            if (CountConnectionsToInput(symbol, mc.ModelConnection) >= countBefore)
+            if (CountConnectionsToInput(symbol, mc.AsSymbolConnection()) >= countBefore)
                 continue;
 
             if (!DisconnectedInputWouldCollapseLine(mc))
@@ -820,7 +820,12 @@ internal sealed partial class MagItemMovement
             
             unsnappedConnections.Add(mc);
 
-            context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, mc.ModelConnection));
+            var targetItemInputLine = mc.TargetItem.InputLines[mc.InputLineIndex];
+            var connection = mc.AsSymbolConnection();
+
+            context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol,
+                                                                               connection,
+                                                                               targetItemInputLine.MultiInputIndex));
             mc.IsTemporary = true;
         }
 
@@ -1604,7 +1609,9 @@ internal sealed partial class MagItemMovement
             return false;
         }
 
-        context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, connection.ModelConnection));
+        context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol,
+                                                                           connection.AsSymbolConnection(),
+                                                                           connection.MultiInputIndex));
         context.MacroCommand.AddAndExecCommand(new AddConnectionCommand(context.CompositionInstance.Symbol,
                                                                         connectionIntoSplice, 0));
 

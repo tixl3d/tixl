@@ -903,7 +903,7 @@ internal sealed class MagGraphLayout
                     continue;
                 }
 
-                var connectionFromSymbolInput = new MagGraphConnection(c)
+                var connectionFromSymbolInput = new MagGraphConnection
                                                     {
                                                         Style = MagGraphConnection.ConnectionStyles.Unknown,
                                                         SourceItem = symbolInputItem,
@@ -912,6 +912,7 @@ internal sealed class MagGraphLayout
                                                         //TargetInput = targetInput,
                                                         InputLineIndex = targetInputIndex,
                                                         OutputLineIndex = 0,
+                                                        ConnectionHash = c.GetHashCode(),
                                                         MultiInputIndex = targetMultiInputIndex,
                                                         VisibleOutputIndex = 0,
                                                     };
@@ -955,7 +956,7 @@ internal sealed class MagGraphLayout
 
                 var visibleOutputIndex = sourceItem2.OutputLines[outputLineIndex2].VisibleIndex;
 
-                var connectionToSymbolOutput = new MagGraphConnection(c)
+                var connectionToSymbolOutput = new MagGraphConnection
                                                     {
                                                         Style = MagGraphConnection.ConnectionStyles.Unknown,
                                                         SourceItem = sourceItem2,
@@ -964,6 +965,7 @@ internal sealed class MagGraphLayout
                                                         //TargetInput = targetInput,
                                                         InputLineIndex = 0,
                                                         OutputLineIndex = outputLineIndex2,
+                                                        ConnectionHash = c.GetHashCode(),
                                                         MultiInputIndex = 0,
                                                         VisibleOutputIndex = visibleOutputIndex,
                                                     };
@@ -1022,7 +1024,7 @@ internal sealed class MagGraphLayout
                 outputLineIndex = sourceItem.OutputLines.Length - 1;
             }
 
-            var snapGraphConnection = new MagGraphConnection(c)
+            var snapGraphConnection = new MagGraphConnection
                                           {
                                               Style = MagGraphConnection.ConnectionStyles.Unknown,
                                               SourceItem = sourceItem,
@@ -1030,6 +1032,7 @@ internal sealed class MagGraphLayout
                                               TargetItem = targetItem,
                                               InputLineIndex = inputLineIndex,
                                               OutputLineIndex = outputLineIndex,
+                                              ConnectionHash = c.GetHashCode(),
                                               MultiInputIndex = multiInputIndex2,
                                               VisibleOutputIndex = sourceItem.OutputLines[outputLineIndex].VisibleIndex,
                                           };
