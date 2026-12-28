@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "dbaeebea-8d46-416f-9624-867af10d9c07"/*BevelGeometry*/,
-  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. A Selection limits the bevel to some edges; where it ends, the untouched edges get shorter. Method decides how short edges and thin faces limit the width. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet",
+  "Description": "Bevels the edges of a geometry: faces are inset, edges become rounded profile strips, vertices become corner patches.\n\nEdges between faces that meet at less than FlatAngle are skipped: those faces are merged into one polygon first and points on straight edges are dropped, which keeps the polygon count low on fractured or triangulated input without changing its look. A Selection limits the bevel to some edges; where it ends, the untouched edges get shorter. Method decides how short edges and thin faces limit the width. Bevel Corners rounds the corners of flat, separate faces. Works on polygons; curve primitives pass through unchanged and come after all parts.\n\nAKA: chamfer, round edges, fillet, rounded rectangle",
   "InputUis": [
     {
       "InputId": "091c932c-a7bb-487e-97c5-093e9838a700"/*Roundness*/,
@@ -17,7 +17,7 @@
         "X": 0.0,
         "Y": 225.0
       },
-      "Description": "Builds rounded patches at the vertices instead of flat fans. Needs more than one segment."
+      "Description": "Builds rounded patches where beveled edges meet instead of flat fans. Needs more than one segment. For the corners of flat, separate faces, use BevelCorners."
     },
     {
       "InputId": "46a2c9e2-7b5d-45ce-9955-b1c0b1bb01db"/*Geometry*/,
@@ -63,6 +63,14 @@
         "Y": 270.0
       },
       "Description": "Computes the result on a background thread. The previous result stays visible until the new one is ready."
+    },
+    {
+      "InputId": "a4d17e36-5b82-4f0c-9c61-3e8f2d7b5a90"/*BevelCorners*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 247.5
+      },
+      "Description": "Rounds the corners in the outline of open surfaces, e.g. of separate quads: borders stay in place and the corners between two border edges get the bevel profile, up to half the length of the shorter edge. Off, faces shrink at their borders and corners stay sharp. No effect on closed surfaces. Follows the Selection."
     },
     {
       "InputId": "c86a32c2-feeb-4c05-b2c0-cf54076247bb"/*FlatShading*/,

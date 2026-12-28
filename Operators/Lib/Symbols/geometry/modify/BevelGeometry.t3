@@ -31,6 +31,10 @@
       "DefaultValue": true
     },
     {
+      "Id": "a4d17e36-5b82-4f0c-9c61-3e8f2d7b5a90"/*BevelCorners*/,
+      "DefaultValue": false
+    },
+    {
       "Id": "c86a32c2-feeb-4c05-b2c0-cf54076247bb"/*FlatShading*/,
       "DefaultValue": true
     },
