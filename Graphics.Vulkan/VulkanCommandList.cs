@@ -689,6 +689,9 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
         // A staging destination is a buffer, which is how a readback actually reaches the CPU.
         if (to.Image.IsNull && !to.StagingBuffer.IsNull)
         {
+            if (!FitsStagingBuffer(from.Description, to))
+                return;
+
             Transition(from, VkImageLayout.TransferSrcOptimal,
                        VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferRead);
 
@@ -708,6 +711,9 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
 
         if (from.Image.IsNull && !from.StagingBuffer.IsNull)
         {
+            if (!FitsStagingBuffer(to.Description, from))
+                return;
+
             Transition(to, VkImageLayout.TransferDstOptimal,
                        VkPipelineStageFlags2.Copy, VkAccessFlags2.TransferWrite);
 
@@ -739,6 +745,19 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
 
         backend.Api.vkCmdCopyImage(_commandBuffer, from.Image, VkImageLayout.TransferSrcOptimal, to.Image, VkImageLayout.TransferDstOptimal,
                                    1, &copy);
+    }
+
+    /// <summary>
+    /// Copying more than the buffer holds loses the device. D3D11 ignores copies between textures that don't match.
+    /// </summary>
+    private static bool FitsStagingBuffer(in TextureDescription copied, VulkanTexture staging)
+    {
+        if (VulkanBackend.SizeOf(copied) <= VulkanBackend.SizeOf(staging.Description))
+            return true;
+
+        GraphicsLog.WarnOnce($"Skipped copying {copied.Width}x{copied.Height} {copied.Format} through a smaller staging texture "
+                             + $"({staging.Description.Width}x{staging.Description.Height} {staging.Description.Format}).");
+        return false;
     }
 
     public void CopyBuffer(GpuBuffer source, int sourceOffset, GpuBuffer destination, int destinationOffset, int size)
@@ -785,6 +804,9 @@ internal sealed unsafe class VulkanCommandList(VulkanBackend backend) : ICommand
                 GraphicsLog.WarnOnce("Copying from a mip of a staging texture is not implemented; the copy is skipped.");
                 return;
             }
+
+            if (!FitsStagingBuffer(from.Description with { Format = to.Description.Format }, from))
+                return;
 
             EndRenderingIfActive();
             Transition(to, VkImageLayout.TransferDstOptimal,
