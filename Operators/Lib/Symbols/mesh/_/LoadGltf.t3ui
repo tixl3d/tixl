@@ -1,7 +1,7 @@
 {
   "FormatVersion": 3,
   "Id": "92b18d2b-1022-488f-ab8e-a4dcca346a23"/*LoadGltf*/,
-  "Description": "Loads the mesh of a single node from a glTF file.\n\nOnly the first primitive of the selected child of the default scene is converted. Positions, normals and the first UV set are read; materials, textures, animations and transforms are ignored. For complete glTF scenes use [LoadGltfScene] with [DrawScene].\n\nSaving the project .gltf or .glb reloads the mesh. Changes to linked or external files are picked up when the operator next evaluates. Editing only an external .bin file does not trigger a reload. If loading fails, the previous mesh stays visible. Clearing Path releases the mesh.\n\nSee also: [LoadGltfScene], [LoadObj]",
+  "Description": "Loads the mesh of a single node from a glTF file.\n\nOnly the first primitive of the selected child of the default scene is converted. Positions, normals and the first UV set are read; materials, textures, animations and transforms are ignored. For complete glTF scenes use [LoadGltfScene] with [DrawScene].\n\nSaving the project .gltf or .glb reloads the mesh. Editing only an external .bin file does not trigger a reload. If loading fails, the previous mesh stays visible. Clearing Path releases the mesh.\n\nSee also: [LoadGltfScene], [LoadObj]",
   "SymbolTags": "64",
   "InputUis": [
     {

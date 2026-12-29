@@ -11,9 +11,9 @@ prerequisites:
 
 ## Step: Reload cached images
 
-**Action:** Enable *Cache Resources* on [ui:LoadImage]. Edit A, switch to B, edit A again, then return to A. Load and repair a corrupt project PNG. Repeat with a linked or external PNG, then reevaluate without changing *Path*.
+**Action:** Enable *Cache Resources* on [ui:LoadImage]. Edit A, switch to B, edit A again, then return to A. Load and repair a corrupt project PNG.
 
-**Expected:** A refreshes on save and on return. B stays visible while selected. Switching from A to a corrupt PNG keeps A visible and reports an error. Both repaired images appear and their errors clear.
+**Expected:** A refreshes on save and on return. B stays visible while selected. Switching from A to a corrupt PNG keeps A visible and reports an error. The repaired image appears and the error clears.
 
 ## Step: Rename and repair an OBJ
 
@@ -26,9 +26,3 @@ prerequisites:
 **Action:** Render [ui:LoadGltf] with a normal map. Switch *Child Index*, corrupt the GLB, then save valid edits repeatedly.
 
 **Expected:** Switching changes the mesh. Failure preserves it. Valid saves clear the error. Shading stays smooth and GPU memory stays stable.
-
-## Step: Refresh external and linked meshes
-
-**Action:** Edit both meshes and reevaluate. Relink, then recreate the same link to a different folder. Load a locked OBJ, unlock it and reevaluate after one second.
-
-**Expected:** Edits appear without reselection. Existing and new loaders use the current folder. The unlocked OBJ loads without another save.

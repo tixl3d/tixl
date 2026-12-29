@@ -11,7 +11,7 @@ internal sealed class LoadObjEdges : Instance<LoadObjEdges>, IDescriptiveFilenam
 
     public LoadObjEdges()
     {
-        _edges = new Resource<StructuredList<Point>>(Path, TryLoadEdges, allowDisposal: false) { CheckUnwatchedFilesOnUpdate = true };
+        _edges = new Resource<StructuredList<Point>>(Path, TryLoadEdges, allowDisposal: false);
         _edges.AddDependentSlots(Data);
         Data.UpdateAction += Update;
     }
@@ -31,7 +31,7 @@ internal sealed class LoadObjEdges : Instance<LoadObjEdges>, IDescriptiveFilenam
     private static bool TryLoadEdges(FileResource file, StructuredList<Point> currentValue,
                                      out StructuredList<Point> newValue, out string failureReason)
     {
-        if (ObjMesh.LoadFromFile(file.AbsolutePath) is { } mesh)
+        if (ObjMesh.TryLoadFromFile(file.AbsolutePath, out var mesh))
         {
             var hashSet = new HashSet<(int From, int To)>();
 

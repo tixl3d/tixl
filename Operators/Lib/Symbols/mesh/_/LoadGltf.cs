@@ -14,7 +14,7 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
     public LoadGltf()
     {
         // The output owns the buffers so a failed reload can keep the previous mesh visible.
-        _meshResource = new Resource<MeshBuffers>(Path, TryLoadMesh, allowDisposal: false) { CheckUnwatchedFilesOnUpdate = true };
+        _meshResource = new Resource<MeshBuffers>(Path, TryLoadMesh, allowDisposal: false);
         _meshResource.AddDependentSlots(Data);
         Data.UpdateAction += Update;
     }

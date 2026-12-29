@@ -101,8 +101,6 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
 
         if (_cache.TryGetValue(filePath, out var cached))
         {
-            if (cached.Texture == null)
-                cached.Resource.CheckForFileChanges();
             Show(cached);
             return;
         }

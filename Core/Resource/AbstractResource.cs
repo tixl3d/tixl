@@ -56,9 +56,6 @@ public sealed class Resource<T> : IDisposable, IResource
     #endregion
     public bool IsDisposed => _isDisposed;
 
-    /// <summary>On reevaluation, check external and linked files that have no package change hook.</summary>
-    public bool CheckUnwatchedFilesOnUpdate { get; init; }
-
     public T? Value
     {
         get
@@ -104,30 +101,13 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private T? GetCachedValue()
     {
-        if (CheckUnwatchedFilesOnUpdate)
-            CheckForFileChanges();
-
-        if (_retryReadAtMs != 0 && Environment.TickCount64 >= _retryReadAtMs)
+        // A missing file had no hook. Retry once the project watcher has indexed it.
+        if (_fileResource == null && _lazyValue.IsValueCreated && AssetRegistry.TryGetAsset(_userPath, out var asset)
+            && asset.Package != AssetRegistry.ExternalAssetsPackage && asset.FolderLinkMountId == Guid.Empty)
             MarkFileAsChanged();
 
         return _lazyValue.Value;
     }
-
-    /// <summary>Invalidate a cached result if a missing file appeared or an unwatched file changed.</summary>
-    public void CheckForFileChanges()
-    {
-        if (!_lazyValue.IsValueCreated || _isDisposed)
-            return;
-
-        var changed = _fileResource == null
-                          ? FileResource.CanRetryMissingFile(_userPath)
-                          : (_fileResource.Asset.FolderLinkMountId != Guid.Empty || _fileResource.ResourcePackage == AssetRegistry.ExternalAssetsPackage)
-                            && GetFileStamp(_fileResource.FileInfo) != _fileStamp;
-        if (changed)
-            MarkFileAsChanged();
-    }
-
-    private static (DateTime, long) GetFileStamp(FileInfo? file) => file is { Exists: true } ? (file.LastWriteTimeUtc, file.Length) : default;
 
     public bool TryGetValue(EvaluationContext context, [NotNullWhen(true)] out T? value)
     {
@@ -156,7 +136,6 @@ public sealed class Resource<T> : IDisposable, IResource
     #region File Handling
     public void MarkFileAsChanged()
     {
-        _retryReadAtMs = 0;
         ResetLazyValue();
 
         // Watcher callbacks run outside the graph invalidation pass.
@@ -205,9 +184,6 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private void OnFileUpdate(object? sender, WatcherChangeTypes changeTypes)
     {
-        if (_fileResource is { IsRegistered: false })
-            ReleaseFileResource();
-
         // AssetRegistry rewrites moved inputs before the watcher dispatches this callback.
         if (changeTypes.WasMoved() && _slot is { HasInputConnections: false })
             _slot.DirtyFlag.ForceInvalidate();
@@ -224,9 +200,7 @@ public sealed class Resource<T> : IDisposable, IResource
         T? newValue;
         var hasFileResource = _fileResource != null || SetAddress(_userPath);
 
-        var fileInfo = _fileResource?.FileInfo;
-        _fileStamp = GetFileStamp(fileInfo);
-        if (hasFileResource && _fileResource != null && fileInfo is { Exists: true })
+        if (hasFileResource && _fileResource != null && _fileResource!.FileInfo is { Exists : true })
         {
             try
             {
@@ -236,10 +210,6 @@ public sealed class Resource<T> : IDisposable, IResource
             }
             catch (Exception e)
             {
-                // A lock can clear without a file change. Exclude subclasses like EndOfStreamException (truncated data).
-                if (e.GetType() == typeof(IOException))
-                    _retryReadAtMs = Environment.TickCount64 + ReadRetryDelayMs;
-
                 failureReason = e.Message;
                 success = false;
                 newValue = default;
@@ -248,21 +218,34 @@ public sealed class Resource<T> : IDisposable, IResource
         else
         {
             success = false;
+
+            // #if !DEBUG
             failureReason = "File not found";
+            // #else
+            //     failureReason = "File not found:\n" + Environment.StackTrace;
+            // #endif
             newValue = default;
         }
 
-        if (success || _fileResource == null)
+        if (success) 
             return newValue;
+        
+        // Log error state with readable warning
+        var absolute = _fileResource?.AbsolutePath !=null ?
+                           $"'{_fileResource?.AbsolutePath}'"
+                           :string.Empty;
 
+        if (string.IsNullOrEmpty(absolute))
+            return newValue;
+            
         var reason = failureReason ?? "Failed";
-        var errorLog = $"{reason} '{_userPath}' '{_fileResource.AbsolutePath}' for {typeof(T).Name}";
+        var errorLog = $"{reason} '{_userPath}' {absolute} for {typeof(T).Name}";
 
         if (_owner != null)
         {
             if (_owner is Instance instance)
             {
-                instance.LogErrorState(errorLog);
+                instance.LogErrorState(errorLog);    
             }
             else
             {
@@ -330,14 +313,11 @@ public sealed class Resource<T> : IDisposable, IResource
     private readonly EqualityComparer<T?> _equalityComparer;
 
     // file handling
-    private const int ReadRetryDelayMs = 1000;
-    private long _retryReadAtMs;
-    private (DateTime LastWriteUtc, long Length) _fileStamp;
     private FileResource? _fileResource; // We keep this for now to handle live hooks
     private readonly EventHandler<WatcherChangeTypes> _onFileChanged;
     private readonly IResourceConsumer? _owner;
     private string? _slotPath;
-    private string? _userPath; // Slash-normalized address for lookup and retries.
+    private string? _userPath; // Slash-normalized address for lookup.
     private readonly InputSlot<string>? _slot;
 
     // Value handling
