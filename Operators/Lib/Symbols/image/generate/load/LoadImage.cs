@@ -113,13 +113,23 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         if (bytesOverLimit > 0)
             ReleaseLeastRecentlyUsed(bytesOverLimit);
 
+        LoadAndCache(filePath);
+    }
+
+    private void LoadAndCache(string filePath)
+    {
         var resource = ResourceManager.CreateTextureResource(filePath, this);
-        resource.AddDependentSlots(Texture);
-        resource.Changed += () => _pruneCache = true;
+        resource.Changed += () =>
+        {
+            _pruneCache = true;
+            if (Texture.Value is { IsDisposed: true } || filePath == _status.FailedPath)
+                Texture.DirtyFlag.ForceInvalidate();
+        };
         var added = new CachedImage(resource);
         _cache[filePath] = added;
         Show(added);
     }
+
 
     private void Show(CachedImage image)
     {
@@ -136,6 +146,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
             image.Resource.Dispose();
             return;
         }
+
 
         _allocationRetry.Reset();
         image.LastUse = ++_useCounter;
