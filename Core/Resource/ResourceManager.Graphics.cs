@@ -57,13 +57,7 @@ public static partial class ResourceManager
                                                          [NotNullWhen(true)] out Texture2D? resource, 
                                                          [NotNullWhen(false)] out string? failureReason)
     {
-        if (!fileResource.TryOpenFileStream(out var fileStream, out failureReason, FileAccess.Read))
-        {
-            resource = null;
-            return false;
-        }
-        
-        using var stream = fileStream;
+        using var stream = File.OpenRead(fileResource.AbsolutePath);
         
         if (Texture2D.TryLoadFromStream(stream, out resource, out failureReason))
         {

@@ -39,8 +39,8 @@ public static class AssetRegistry
         if (string.IsNullOrWhiteSpace(address))
             return false;
 
-        // 1. High-performance registry lookup
-        if (TryGetAsset(address, out var asset))
+        // External files aren't shared packages. Resolve their absolute paths below, even after registration.
+        if (TryGetAsset(address, out var asset) && asset.Package != ExternalAssetsPackage)
         {
             if (asset.FileSystemInfo != null && asset.IsDirectory == isFolder)
             {
@@ -443,36 +443,39 @@ public static class AssetRegistry
         }
     }
 
-    public static Asset GetOrRegisterExternalFileAsset(string absolutePath)
+    // Registry addresses ignore case, but physical paths may refer to different files.
+    internal static StringComparison PathComparison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    internal static Asset GetFileAsset(string absolutePath)
     {
-        // 1. Normalize the path to ensure consistent IDs
-        absolutePath.ToForwardSlashesUnsafe();
-    
-        // 2. If it's already registered (e.g. by another address), return the existing one
-        if (TryToGetAssetFromFilepath(absolutePath, false, out var existingAsset))
+        if (TryToGetAssetFromFilepath(absolutePath, false, out var existingAsset)
+            && absolutePath.Equals(existingAsset.FullPath, PathComparison))
         {
             return existingAsset;
         }
-        
-        // 3. Create a new Ad-hoc Asset
+
         // For external files, the Address IS the absolute path
         var asset = new Asset(absolutePath)
                         {
-                            PackageId = ExternalAssetsPackage.Id, // Use Empty if no package owns it
+                            PackageId = ExternalAssetsPackage.Id,
                             FileSystemInfo = new FileInfo(absolutePath),
                             FullPath = absolutePath,
                             IsDirectory = false,
                             Package = ExternalAssetsPackage,
                         };
 
-        // 4. Determine AssetType for the UI/Compiler
         AssetType.TryGetForFilePath(asset.FileSystemInfo.Name, out asset.AssetType, out asset.ExtensionId);
+        return asset;
+    }
 
-        // 5. Register in the lookup dictionary
-        _assetsByAddress[absolutePath] = asset;
-    
-        // Also add to filename lookup for quick searches
-        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo.Name, _ => []);
+    public static Asset GetOrRegisterExternalFileAsset(string absolutePath)
+    {
+        var asset = GetFileAsset(absolutePath.ToForwardSlashes());
+        if (asset.Package != ExternalAssetsPackage)
+            return asset;
+
+        _assetsByAddress[asset.Address] = asset;
+        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo!.Name, _ => []);
         lock (list)
         {
             if (!list.Contains(asset)) list.Add(asset);
@@ -557,7 +560,7 @@ public static class AssetRegistry
     /// </summary>
     public static Asset? UpdateMovedAsset(string oldPath, string newPath)
     {
-        var isDir = Directory.Exists(newPath);
+        var isDir = IsDirectoryMove(oldPath, newPath);
 
         if (!TryConvertFilepathToAddress(new string(oldPath), isDir, out var oldAddress, out _)
             || !_assetsByAddress.TryGetValue(oldAddress, out var oldAsset))
@@ -575,16 +578,16 @@ public static class AssetRegistry
             return null;
         }
 
-        var movedAssets = new Dictionary<string, Asset>(StringComparer.OrdinalIgnoreCase);
-        var oldFolderPrefix = oldAsset.FullPath.TrimEnd('/') + "/";
-        var newAsset = MoveRegisteredAsset(oldAsset, newPath, isDir, targetPackage, movedAssets);
+        var movedAssets = new Dictionary<string, Asset>(_assetsByAddress.Comparer);
+        var newAsset = MoveRegisteredAsset(oldAsset, oldAddress, newPath, isDir, targetPackage, movedAssets);
 
         if (isDir)
         {
+            var oldFolderPrefix = oldPath.ToForwardSlashes().TrimEnd('/') + "/";
             var containedAssets = new List<Asset>();
             foreach (var asset in _assetsByAddress.Values)
             {
-                if (asset.FullPath.StartsWith(oldFolderPrefix, StringComparison.OrdinalIgnoreCase))
+                if (asset.FullPath.StartsWith(oldFolderPrefix, PathComparison))
                     containedAssets.Add(asset);
             }
 
@@ -592,14 +595,14 @@ public static class AssetRegistry
             foreach (var asset in containedAssets)
             {
                 var movedPath = newFolderPrefix + asset.FullPath[oldFolderPrefix.Length..];
-                MoveRegisteredAsset(asset, movedPath, asset.IsDirectory, targetPackage, movedAssets);
+                MoveRegisteredAsset(asset, asset.Address, movedPath, asset.IsDirectory, targetPackage, movedAssets);
             }
         }
 
         ResourceFileWatcher.FileStateChangeCounter++;
 
         var rewrittenSymbolIds = new HashSet<Guid>();
-        RewriteMovedAddresses(movedAssets, rewrittenSymbolIds);
+        RewriteMovedAddresses(movedAssets, rewrittenSymbolIds, oldAsset.Package.AssetsFolder);
         foreach (var symbolId in rewrittenSymbolIds)
         {
             SymbolReferencesRewritten?.Invoke(symbolId);
@@ -614,11 +617,25 @@ public static class AssetRegistry
     /// </summary>
     public static event Action<Guid>? SymbolReferencesRewritten;
 
-    private static Asset MoveRegisteredAsset(Asset oldAsset, string newPath, bool isDir, IResourcePackage targetPackage,
+    internal static bool IsDirectoryMove(string oldPath, string newPath)
+    {
+        // A second rename can remove the destination before the watcher dispatches the first.
+        if (File.Exists(newPath))
+            return false;
+
+        oldPath = oldPath.ToForwardSlashes();
+        return Directory.Exists(newPath) || (TryToGetAssetFromFilepath(oldPath, true, out var folder) && folder.FullPath.Equals(oldPath, PathComparison));
+    }
+
+    private static Asset MoveRegisteredAsset(Asset oldAsset, string oldAddress, string newPath, bool isDir, IResourcePackage targetPackage,
                                              Dictionary<string, Asset> movedAssets)
     {
-        _assetsByAddress.TryRemove(oldAsset.Address, out _);
-        ReferencesForAssetId.Remove(oldAsset.Id);
+        // The case-insensitive registry may have returned a different sibling.
+        if (oldAsset.Address.Equals(oldAddress, PathComparison))
+        {
+            _assetsByAddress.TryRemove(oldAddress, out _);
+            ReferencesForAssetId.Remove(oldAsset.Id);
+        }
 
         // Paths below a linked folder need their virtual mount address
         FileSystemInfo info = isDir ? new DirectoryInfo(newPath) : new FileInfo(newPath);
@@ -626,11 +643,11 @@ public static class AssetRegistry
                            ? RegisterLinkedEntry(info, mount, $"{mount.VirtualDir}/{mountRelativePart}", isDir)
                            : RegisterPackageEntry(info, targetPackage, isDir);
 
-        movedAssets[oldAsset.Address] = newAsset;
+        movedAssets[oldAddress] = newAsset;
         return newAsset;
     }
 
-    private static void RewriteMovedAddresses(Dictionary<string, Asset> movedAssets, HashSet<Guid> rewrittenSymbolIds)
+    private static void RewriteMovedAddresses(Dictionary<string, Asset> movedAssets, HashSet<Guid> rewrittenSymbolIds, string sourceRoot)
     {
         foreach (var package in SymbolPackage.AllPackages)
         {
@@ -639,11 +656,12 @@ public static class AssetRegistry
                 foreach (var inputDefinition in symbol.InputDefinitions)
                 {
                     if (inputDefinition.DefaultValue is not InputValue<string> defaultValue
-                        || !TryGetMovedAddress(movedAssets, defaultValue.Value, out var newAsset, out var newAddress))
+                        || !TryGetMovedAddress(movedAssets, sourceRoot, defaultValue.Value, out var newAsset, out var newAddress))
                         continue;
 
                     defaultValue.Value = newAddress;
                     AddAssetReference(newAsset, symbol.Id, Guid.Empty, inputDefinition.Id);
+                    InvalidateMovedInput(symbol.InstancesOfSelf, inputDefinition.Id, isDefault: true);
                     rewrittenSymbolIds.Add(symbol.Id);
                 }
 
@@ -653,12 +671,12 @@ public static class AssetRegistry
                     {
                         if (input.IsDefault
                             || input.Value is not InputValue<string> stringValue
-                            || !TryGetMovedAddress(movedAssets, stringValue.Value, out var newAsset, out var newAddress))
+                            || !TryGetMovedAddress(movedAssets, sourceRoot, stringValue.Value, out var newAsset, out var newAddress))
                             continue;
 
                         stringValue.Value = newAddress;
                         AddAssetReference(newAsset, symbol.Id, child.Id, input.Id);
-                        symbol.InvalidateInputInAllChildInstances(input.Id, child.Id);
+                        InvalidateMovedInput(child.Instances, input.Id, isDefault: false);
                         rewrittenSymbolIds.Add(symbol.Id);
                     }
                 }
@@ -666,8 +684,19 @@ public static class AssetRegistry
         }
     }
 
+    private static void InvalidateMovedInput(IEnumerable<Instance> instances, Guid inputId, bool isDefault)
+    {
+        // A watcher can rewrite the path after the graph already visited this input this tick.
+        foreach (var instance in instances)
+        foreach (var slot in instance.Inputs)
+        {
+            if (slot.Id == inputId && slot.Input.IsDefault == isDefault)
+                slot.DirtyFlag.ForceInvalidate();
+        }
+    }
+
     /** Folder inputs may omit the trailing slash the registry uses for folders; the rewritten value keeps that style. */
-    private static bool TryGetMovedAddress(Dictionary<string, Asset> movedAssets, string? address,
+    private static bool TryGetMovedAddress(Dictionary<string, Asset> movedAssets, string sourceRoot, string? address,
                                            [NotNullWhen(true)] out Asset? newAsset, [NotNullWhen(true)] out string? newAddress)
     {
         newAddress = null;
@@ -675,16 +704,20 @@ public static class AssetRegistry
         if (string.IsNullOrEmpty(address))
             return false;
 
-        if (movedAssets.TryGetValue(address, out newAsset))
-        {
-            newAddress = newAsset.Address;
-            return true;
-        }
-
-        if (address.EndsWith('/') || !movedAssets.TryGetValue(address + "/", out newAsset))
+        address = address.ToForwardSlashes();
+        var lookup = movedAssets.GetAlternateLookup<ReadOnlySpan<char>>();
+        if (!lookup.TryGetValue(address, out var original, out newAsset)
+            && (address.EndsWith('/') || !lookup.TryGetValue(address + "/", out original, out newAsset)))
             return false;
 
-        newAddress = newAsset.Address.TrimEnd('/');
+        // An alias follows the move unless its spelling still names a distinct sibling on disk.
+        var pathStart = address.IndexOf(PackageSeparator) + 1;
+        var relativePath = address.AsSpan(pathStart);
+        if (!OperatingSystem.IsWindows() && !original.AsSpan(pathStart, relativePath.Length).SequenceEqual(relativePath)
+            && Path.Exists(Path.Join(sourceRoot, relativePath)))
+            return false;
+
+        newAddress = original.Length == address.Length ? newAsset.Address : newAsset.Address.TrimEnd('/');
         return true;
     }
 

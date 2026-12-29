@@ -30,6 +30,7 @@ public sealed class Resource<T> : IDisposable, IResource
         : this(slot.Value, slot.Parent, tryGenerate, allowDisposal, comparer)
     {
         _slot = slot;
+        _slotPath = slot.Value;
     }
 
     internal Resource(string? address, IResourceConsumer? owner, TryGenerate<T> tryGenerate, 
@@ -49,11 +50,14 @@ public sealed class Resource<T> : IDisposable, IResource
         if (owner != null)
             owner.Disposing += _onDispose;
 
-        SetAddress(address);
+        SetAddress(address?.ToForwardSlashes());
         _lazyValue = new Lazy<T?>(_valueFactory, ThreadSafetyMode);
     }
     #endregion
     public bool IsDisposed => _isDisposed;
+
+    /// <summary>On reevaluation, check external and linked files that have no package change hook.</summary>
+    public bool CheckUnwatchedFilesOnUpdate { get; init; }
 
     public T? Value
     {
@@ -71,7 +75,7 @@ public sealed class Resource<T> : IDisposable, IResource
 
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-            return _lazyValue.Value;
+            return GetCachedValue();
         }
     }
 
@@ -79,34 +83,51 @@ public sealed class Resource<T> : IDisposable, IResource
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        if (_slot is not { IsDirty: true })
-            return _lazyValue.Value;
+        if (_slot == null)
+            return GetCachedValue();
 
-        var oldValue = _slot.Value;
-        
-        var newAddress = _slot.GetValue(context);
-        var hasChanged = oldValue != newAddress;
-        
-        if(!hasChanged)
-            return _lazyValue.Value;
-        
-        if (!string.IsNullOrWhiteSpace(newAddress))
-        {
-            if (_slot.HasInputConnections)
-            {
-                newAddress = newAddress.ToForwardSlashes();
-            }
-            else
-            {
-                newAddress.ToForwardSlashesUnsafe();
-            }
-        }
+        // SetTypedInputValue can replace the slot value before we evaluate it.
+        var newAddress = _slot.IsDirty ? _slot.GetValue(context) : _slot.Value;
+        if (newAddress == _slotPath)
+            return GetCachedValue();
+
+        _slotPath = newAddress;
+        newAddress = newAddress?.ToForwardSlashes();
+        if (newAddress == _userPath)
+            return GetCachedValue();
 
         SetAddress(newAddress);
         MarkFileAsChanged();
 
         return _lazyValue.Value;
     }
+
+    private T? GetCachedValue()
+    {
+        if (CheckUnwatchedFilesOnUpdate)
+            CheckForFileChanges();
+
+        if (_retryReadAtMs != 0 && Environment.TickCount64 >= _retryReadAtMs)
+            MarkFileAsChanged();
+
+        return _lazyValue.Value;
+    }
+
+    /// <summary>Invalidate a cached result if a missing file appeared or an unwatched file changed.</summary>
+    public void CheckForFileChanges()
+    {
+        if (!_lazyValue.IsValueCreated || _isDisposed)
+            return;
+
+        var changed = _fileResource == null
+                          ? FileResource.CanRetryMissingFile(_userPath)
+                          : (_fileResource.Asset.FolderLinkMountId != Guid.Empty || _fileResource.ResourcePackage == AssetRegistry.ExternalAssetsPackage)
+                            && GetFileStamp(_fileResource.FileInfo) != _fileStamp;
+        if (changed)
+            MarkFileAsChanged();
+    }
+
+    private static (DateTime, long) GetFileStamp(FileInfo? file) => file is { Exists: true } ? (file.LastWriteTimeUtc, file.Length) : default;
 
     public bool TryGetValue(EvaluationContext context, [NotNullWhen(true)] out T? value)
     {
@@ -135,11 +156,10 @@ public sealed class Resource<T> : IDisposable, IResource
     #region File Handling
     public void MarkFileAsChanged()
     {
+        _retryReadAtMs = 0;
         ResetLazyValue();
-            
-        // force-invalidate all dependent slots
-        // it must be forced since this is called outside of the main invalidation loop
-        // this isn't the prettiest solution but it works for now. 
+
+        // Watcher callbacks run outside the graph invalidation pass.
         foreach (var slot in _dependentSlots)
             slot.DirtyFlag.ForceInvalidate();
 
@@ -163,36 +183,15 @@ public sealed class Resource<T> : IDisposable, IResource
     /// <returns>True if we have a file resource</returns>
     private bool SetAddress(string? newAddress)
     {
-        // 1. Check if the address actually changed
-        if (_asset != null && _userPath == newAddress)
-            return true;
-
         ReleaseFileResource();
         _userPath = newAddress;
 
-        // 2. Use AssetRegistry as the primary lookup
-        if (!AssetRegistry.TryGetAsset(newAddress, out var asset))
-        {
-            // Fallback: If it's not in the registry, it might be an absolute path
-            // or a new file not yet indexed.
-            if (!FileResource.TryGetFileResource(newAddress, _owner, out var fileResource))
-                return false;
-            
-            _fileResource = fileResource;
-        }
-        else
-        {
-            _asset = asset;
-            // 3. Map the Asset to a FileResource for change tracking
-            if (!FileResource.TryGetFileResource(asset.Address, _owner, out var fileResource))
-                return false;
-                
-            _fileResource = fileResource;
-        }
+        if (!FileResource.TryGetFileResource(newAddress, _owner, out _fileResource))
+            return false;
 
         _fileResource.Claim(this);
         _fileResource.FileChanged += _onFileChanged;
-        return true;        
+        return true;
     }
 
     private void ReleaseFileResource()
@@ -206,23 +205,12 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private void OnFileUpdate(object? sender, WatcherChangeTypes changeTypes)
     {
-        //Log.Debug($"Resource file '{_fileResource!.AbsolutePath}' changed: {changeTypes}");
-        // change type-in value to the new path
-        if (changeTypes.WasMoved())
-        {
-            // We know the fileResource is not null because this is only called by the file resource
-            var newPath = _fileResource!.AbsolutePath;
+        if (_fileResource is { IsRegistered: false })
+            ReleaseFileResource();
 
-            if (AssetRegistry.TryConvertFilepathToAddress(newPath, false, out var relativePath, out _))
-            {
-                newPath = relativePath;
-            }
-                
-            _userPath = newPath;
-
-            if (_slot is { HasInputConnections: false })
-                _slot.SetTypedInputValue(newPath.ToForwardSlashes());
-        }
+        // AssetRegistry rewrites moved inputs before the watcher dispatches this callback.
+        if (changeTypes.WasMoved() && _slot is { HasInputConnections: false })
+            _slot.DirtyFlag.ForceInvalidate();
 
         MarkFileAsChanged();
     }
@@ -236,7 +224,9 @@ public sealed class Resource<T> : IDisposable, IResource
         T? newValue;
         var hasFileResource = _fileResource != null || SetAddress(_userPath);
 
-        if (hasFileResource && _fileResource != null && _fileResource!.FileInfo is { Exists : true })
+        var fileInfo = _fileResource?.FileInfo;
+        _fileStamp = GetFileStamp(fileInfo);
+        if (hasFileResource && _fileResource != null && fileInfo is { Exists: true })
         {
             try
             {
@@ -246,6 +236,10 @@ public sealed class Resource<T> : IDisposable, IResource
             }
             catch (Exception e)
             {
+                // A lock can clear without a file change. Exclude subclasses like EndOfStreamException (truncated data).
+                if (e.GetType() == typeof(IOException))
+                    _retryReadAtMs = Environment.TickCount64 + ReadRetryDelayMs;
+
                 failureReason = e.Message;
                 success = false;
                 newValue = default;
@@ -254,34 +248,21 @@ public sealed class Resource<T> : IDisposable, IResource
         else
         {
             success = false;
-
-            // #if !DEBUG
             failureReason = "File not found";
-            // #else
-            //     failureReason = "File not found:\n" + Environment.StackTrace;
-            // #endif
             newValue = default;
         }
 
-        if (success) 
+        if (success || _fileResource == null)
             return newValue;
-        
-        // Log error state with readable warning
-        var absolute = _fileResource?.AbsolutePath !=null ?
-                           $"'{_fileResource?.AbsolutePath}'"
-                           :string.Empty;
 
-        if (string.IsNullOrEmpty(absolute))
-            return newValue;
-            
         var reason = failureReason ?? "Failed";
-        var errorLog = $"{reason} '{_userPath}' {absolute} for {typeof(T).Name}";
+        var errorLog = $"{reason} '{_userPath}' '{_fileResource.AbsolutePath}' for {typeof(T).Name}";
 
         if (_owner != null)
         {
             if (_owner is Instance instance)
             {
-                instance.LogErrorState(errorLog);    
+                instance.LogErrorState(errorLog);
             }
             else
             {
@@ -349,11 +330,14 @@ public sealed class Resource<T> : IDisposable, IResource
     private readonly EqualityComparer<T?> _equalityComparer;
 
     // file handling
-    private Asset? _asset; // New: Reference the Asset directly
+    private const int ReadRetryDelayMs = 1000;
+    private long _retryReadAtMs;
+    private (DateTime LastWriteUtc, long Length) _fileStamp;
     private FileResource? _fileResource; // We keep this for now to handle live hooks
     private readonly EventHandler<WatcherChangeTypes> _onFileChanged;
     private readonly IResourceConsumer? _owner;
-    private string? _userPath; // The address (e.g., "lib:shaders/test.hlsl")
+    private string? _slotPath;
+    private string? _userPath; // Slash-normalized address for lookup and retries.
     private readonly InputSlot<string>? _slot;
 
     // Value handling
