@@ -1,5 +1,6 @@
 using Lib.Utils;
 using T3.Core.Operator.Interfaces;
+using T3.Core.Stats;
 
 namespace Lib.image.generate.load;
 
@@ -34,6 +35,37 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         }
         else
             _status.Clear(this);
+
+        if (cached && _pruneCache)
+            PruneCache(previous);
+    }
+
+    private void PruneCache(Texture2D previous)
+    {
+        _pruneCache = false;
+        foreach (var (path, image) in _cache)
+        {
+            if (path == Path.Value || image.Texture is not { IsDisposed: true })
+                continue;
+
+            // Refresh the displayed fallback only if the selected image still failed.
+            if (image.Texture == previous && _status.FailedPath != null)
+            {
+                var fallback = image.Resource.Value;
+                if (fallback is { IsAllocated: true })
+                {
+                    image.Texture = fallback;
+                    Texture.Value = fallback;
+                    continue;
+                }
+
+                // A failed fallback decode can overwrite the selected file's diagnostic.
+                this.LogErrorState(_status.Message);
+            }
+
+            _cache.Remove(path);
+            image.Resource.Dispose();
+        }
     }
 
     private void UpdateUncached(EvaluationContext context)
@@ -74,19 +106,6 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
 
         var filePath = Path.GetValue(context);
 
-        // A rename can leave a disposed texture and its watcher under the old path.
-        if (_pruneCache)
-        {
-            _pruneCache = false;
-            foreach (var (path, image) in _cache)
-            {
-                if (path != filePath && image.Texture is { IsDisposed: true })
-                {
-                    _cache.Remove(path);
-                    image.Resource.Dispose();
-                }
-            }
-        }
 
         // Keep the failed image subscribed for repairs only while selected.
         if (_status.FailedPath is { } failedPath && filePath != failedPath && _cache.Remove(failedPath, out var failed))

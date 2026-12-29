@@ -11,9 +11,9 @@ prerequisites:
 
 ## Step: Reload cached images
 
-**Action:** Enable *Cache Resources* on [ui:LoadImage]. Edit A, switch to B, edit A again, then return to A. Load and repair a corrupt project PNG.
+**Action:** Enable *Cache Resources* on [ui:LoadImage]. Edit A, switch to B, edit A again, then return to A. Select a corrupt project PNG, edit A again, then repair the PNG.
 
-**Expected:** A refreshes on save and on return. B stays visible while selected. Switching from A to a corrupt PNG keeps A visible and reports an error. The repaired image appears and the error clears.
+**Expected:** A refreshes on save and on return. B stays visible while selected. A keeps updating while the error names the corrupt PNG. The repaired image appears and the error clears.
 
 ## Step: Rename and repair an OBJ
 
