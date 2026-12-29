@@ -153,6 +153,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
     private void OnCachedImageChanged()
     {
         _pruneCache = true;
+        // Resource<T> disposes the stale texture before raising Changed.
         if (Texture.Value is { IsDisposed: true })
             Texture.DirtyFlag.ForceInvalidate();
     }
