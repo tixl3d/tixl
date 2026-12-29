@@ -19,7 +19,7 @@
         "X": 51.512096,
         "Y": 121.99597
       },
-      "Description": "Keeps every loaded file in a cache of this operator, so switching back to a previously loaded path is instant. Useful if the path is animated."
+      "Description": "Caches textures for fast switching. Project images reload on save. Disable to clear the cache."
     }
   ],
   "SymbolChildUis": [],

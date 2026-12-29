@@ -1,3 +1,4 @@
+using Lib.Utils;
 using SharpGLTF.Schema2;
 using T3.Core.Rendering;
 using T3.Core.Utils.Math3d;
@@ -12,102 +13,75 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
 
     public LoadGltf()
     {
+        // The output owns the buffers so a failed reload can keep the previous mesh visible.
+        _meshResource = new Resource<MeshBuffers>(Path, TryLoadMesh, allowDisposal: false) { CheckUnwatchedFilesOnUpdate = true };
+        _meshResource.AddDependentSlots(Data);
         Data.UpdateAction += Update;
     }
 
     private void Update(EvaluationContext context)
     {
-        var pathChanged = Path.DirtyFlag.IsDirty;
-        var childIndexChanged = ChildIndex.DirtyFlag.IsDirty;
-
         var childIndex = ChildIndex.GetValue(context);
 
-        if (pathChanged || childIndexChanged)
+        if (childIndex != _childIndex)
         {
-            var path = Path.GetValue(context);
-            if (!TryGetFilePath(path, out var fullPath))
-            {
-                ShowError($"Gltf File not found: {path}");
-                return;
-            }
-
-            try
-            {            
-                var model = ModelRoot.Load(fullPath);
-                _lastErrorMessage = null;
-                UpdateBuffers(model, childIndex);
-            }
-            catch (Exception e)
-            {
-                ShowError($"Failed loading gltf: {e.Message}");
-            }
+            _childIndex = childIndex;
+            _meshResource.MarkFileAsChanged();
         }
-    }
 
-    private void ShowError(string message)
-    {
-        _lastErrorMessage = message;
-        Log.Warning(_lastErrorMessage, this);
-    }
-
-    private void UpdateBuffers(ModelRoot model, int childIndex)
-    {
-        var children = model.DefaultScene.VisualChildren.ToList();
-        if (childIndex < 0 || childIndex >= children.Count)
+        if (!_meshResource.TryGetValue(context, out var mesh) && !string.IsNullOrWhiteSpace(Path.Value))
         {
-            ShowError($"gltf child index {childIndex} exceeds visible children in default scene {children.Count}");
+            _status.ReportFailure(this, Path.Value);
             return;
         }
 
-        var child = children[childIndex];
-        Data.Value = GenerateMeshDataFromGltfChild(child);
+        var previous = Data.Value;
+        if (!ReferenceEquals(previous, mesh))
+        {
+            Data.Value = mesh;
+            previous?.Dispose();
+        }
+        _status.Clear(this);
     }
-    
-    private MeshBuffers GenerateMeshDataFromGltfChild(Node child)
+
+    protected override void Dispose(bool isDisposing)
     {
-        //var newData = new GltfDataSet();
-        var newMesh = new MeshBuffers();
-        
-        var vertexBufferData = Array.Empty<PbrVertex>();
-        var indexBufferData = Array.Empty<Int3>();
+        if (isDisposing)
+            Data.Value?.Dispose();
+    }
+
+    private bool TryLoadMesh(FileResource file, MeshBuffers currentValue, out MeshBuffers newMesh, out string failureReason)
+    {
+        var model = ModelRoot.Load(file.AbsolutePath);
+        var child = model.DefaultScene?.VisualChildren.ElementAtOrDefault(_childIndex);
+        if (child == null)
+            throw new InvalidDataException($"No child at index {_childIndex} in the default scene.");
+        if (child.Mesh == null || child.Mesh.Primitives.Count == 0)
+            throw new InvalidDataException($"Child {_childIndex} has no mesh primitives.");
+
+        newMesh = new MeshBuffers();
+
+        PbrVertex[] vertexBufferData;
+        Int3[] indexBufferData;
 
         try
         {
             // Convert vertices
-            int verticesCount = 0;
+            int verticesCount;
             {
                 var vertexAccessors = child.Mesh.Primitives[0].VertexAccessors;
-                var keys = vertexAccessors.Keys;
-                var keys2 = string.Join(",", keys);
-                Log.Debug($"found attributes :{keys2}", this);
 
                 // Collect positions
-                if (!vertexAccessors.TryGetValue("POSITION", out var positionAccessor))
-                {
-                    ShowError("Can't find POSITION attribute in gltf mesh");
-                    return null;
-                }
+                if (!vertexAccessors.TryGetValue("POSITION", out var positionAccessor) || positionAccessor.Count == 0)
+                    throw new InvalidDataException("No vertex positions found.");
 
                 verticesCount = positionAccessor.Count;
-
-                if (vertexBufferData.Length != verticesCount)
-                    vertexBufferData = new PbrVertex[verticesCount];
+                vertexBufferData = new PbrVertex[verticesCount];
 
                 var positions = positionAccessor.AsVector3Array();
 
-                // Collect normals
-                Vector3[] normals = null;
-                if (vertexAccessors.TryGetValue("NORMAL", out var normalAccess))
-                {
-                    normals = normalAccess.AsVector3Array().ToArray();
-                }
-
-                // Collect texture coords
-                Vector2[] texCoords = null;
-                if (vertexAccessors.TryGetValue("TEXCOORD_0", out var texAccess))
-                {
-                    texCoords = texAccess.AsVector2Array().ToArray();
-                }
+                var normals = vertexAccessors.TryGetValue("NORMAL", out var normalAccess) ? normalAccess.AsVector3Array() : null;
+                var texCoords = vertexAccessors.TryGetValue("TEXCOORD_0", out var texAccess) ? texAccess.AsVector2Array() : null;
 
                 // Write vertex buffer
                 for (var vertexIndex = 0; vertexIndex < positions.Count; vertexIndex++)
@@ -134,8 +108,10 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
             {
                 var indices = child.Mesh.Primitives[0].GetTriangleIndices().ToList();
                 faceCount = indices.Count;
-                if (indexBufferData.Length != faceCount)
-                    indexBufferData = new Int3[faceCount];
+                if (faceCount == 0)
+                    throw new InvalidDataException("No faces found.");
+
+                indexBufferData = new Int3[faceCount];
 
                 var faceIndex = 0;
                 foreach (var (a, b, c) in indices)
@@ -164,21 +140,7 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
 
                     faceIndex++;
                 }
-
-                if (faceCount == 0)
-                {
-                    Log.Warning("No faces found", this);
-                    return null;
-                }
             }
-
-            if (verticesCount == 0)
-            {
-                Log.Warning("No vertices found", this);
-                return null;
-            }
-
-            Log.Debug($"  loaded gltf-child:  {verticesCount} vertices  {faceCount} faces", this);
 
             const int stride = 3 * 4;
             ResourceManager.SetupStructuredBuffer(indexBufferData, stride * faceCount, stride, ref newMesh.IndicesBuffer.Buffer);
@@ -191,16 +153,19 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
             ResourceManager.CreateStructuredBufferSrv(newMesh.VertexBuffer.Buffer, ref newMesh.VertexBuffer.Srv);
             ResourceManager.CreateStructuredBufferUav(newMesh.VertexBuffer.Buffer, UnorderedAccessViewBufferFlags.None,
                                                       ref newMesh.VertexBuffer.Uav);
+
+            if (newMesh.IndicesBuffer.Srv == null || newMesh.IndicesBuffer.Uav == null || newMesh.VertexBuffer.Srv == null || newMesh.VertexBuffer.Uav == null)
+                throw new InvalidOperationException("Failed to create mesh buffer views.");
         }
-        catch (Exception e)
+        catch
         {
-            Log.Warning($"Failed loading gltf: {e.Message}", this);
+            newMesh.Dispose();
+            throw;
         }
 
-        return newMesh;
+        failureReason = null;
+        return true;
     }
-    
-    
 
     public InputSlot<string> SourcePathSlot => Path;
 
@@ -209,17 +174,11 @@ internal sealed class LoadGltf : Instance<LoadGltf>, IDescriptiveFilename, IStat
 
     [Input(Guid = "38232F5A-71A6-4213-BF04-AB80A0E448DB")]
     public readonly InputSlot<int> ChildIndex = new();
-    
 
-    public IStatusProvider.StatusLevel GetStatusLevel()
-    {
-        return string.IsNullOrEmpty(_lastErrorMessage) ? IStatusProvider.StatusLevel.Success : IStatusProvider.StatusLevel.Warning;
-    }
+    public IStatusProvider.StatusLevel GetStatusLevel() => _status.Level;
+    public string GetStatusMessage() => _status.Message;
 
-    public string GetStatusMessage()
-    {
-        return _lastErrorMessage;
-    }
-
-    private string _lastErrorMessage;
+    private FileLoadStatus _status;
+    private readonly Resource<MeshBuffers> _meshResource;
+    private int _childIndex;
 }

@@ -14,7 +14,7 @@ See also: [LoadImageFromUrl], [LoadSvgAsTexture2D], [ImageSequenceClip]
 | Name (Relevancy & Type) | Description |
 |---|---|
 | **Path** (String) | — |
-| **CacheResources** (Boolean) | Keeps every loaded file in a cache of this operator, so switching back to a previously loaded path is instant. Useful if the path is animated. |
+| **CacheResources** (Boolean) | Caches textures for fast switching. Project images reload on save. Disable to clear the cache. |
 
 ## Outputs
 | Name | Type |
