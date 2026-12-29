@@ -18,16 +18,20 @@ namespace T3.Core.Resource;
 /// </summary>
 public sealed class ResourceFileWatcher : IDisposable
 {
-    public ResourceFileWatcher(string watchedFolder)
-    {
-        Directory.CreateDirectory(watchedFolder);
-        _watchedDirectory = watchedFolder;
+    public ResourceFileWatcher(string watchedFolder) : this(watchedFolder, isExternal: false) { }
 
-        // Watch unconditionally (not only while file hooks exist): external changes to the
-        // assets folder must keep the AssetRegistry and asset library in sync.
+    internal ResourceFileWatcher(string watchedFolder, bool isExternal)
+    {
+        if (!isExternal)
+            Directory.CreateDirectory(watchedFolder);
+
+        _isExternal = isExternal;
+        _watchedDirectory = Path.GetFullPath(watchedFolder).ToForwardSlashes();
         _fsWatcher = CreateFsWatcher();
         ResourcePackageManager.RegisterWatcher(this);
     }
+
+    internal bool WatchesExternalFolder(string folder) => _isExternal && _watchedDirectory.Equals(folder.ToForwardSlashes(), AssetRegistry.PathComparison);
 
     public void Dispose()
     {
@@ -44,7 +48,8 @@ public sealed class ResourceFileWatcher : IDisposable
 
         ArgumentNullException.ThrowIfNull(action);
 
-        if (!FilepathStartsWith(filepath,_watchedDirectory))
+        filepath = filepath.ToForwardSlashes();
+        if (!CanWatch(filepath))
         {
             Log.Error($"Cannot watch file outside of watched directory: \"{filepath}\" is not in \"{_watchedDirectory}\"");
             return;
@@ -59,29 +64,18 @@ public sealed class ResourceFileWatcher : IDisposable
         existingActions.Add(action);
     }
 
-    private bool FilepathStartsWith(string path, string start)
+    private bool CanWatch(string path)
     {
-        if (path.Length < start.Length)
-            return false;
+        if (_isExternal)
+            return Path.GetDirectoryName(path.AsSpan()).Equals(_watchedDirectory, AssetRegistry.PathComparison);
 
-        for (var index = 0; index < start.Length; index++)
-        {
-            var cA = path[index];
-            var cB = start[index];
-            if (cA == cB)
-                continue;
-
-            if ((cA == '/' || cA == '\\') && (cB == '/' || cB == '\\'))
-                continue;
-
-            return false;
-        }
-
-        return true;
+        return path.StartsWith(_watchedDirectory, AssetRegistry.PathComparison)
+               && (path.Length == _watchedDirectory.Length || _watchedDirectory.EndsWith('/') || path[_watchedDirectory.Length] == '/');
     }
 
     internal void RemoveFileHook(string absolutePathFs, FileWatcherAction onResourceChanged)
     {
+        absolutePathFs = absolutePathFs.ToForwardSlashes();
         if (!_fileChangeActions.TryGetValue(absolutePathFs, out var actions))
             return;
 
@@ -90,6 +84,8 @@ public sealed class ResourceFileWatcher : IDisposable
             return;
 
         _fileChangeActions.Remove(absolutePathFs, out _);
+        if (_isExternal && _fileChangeActions.IsEmpty)
+            Dispose();
     }
 
     internal void RaiseQueuedFileChanges()
@@ -126,7 +122,7 @@ public sealed class ResourceFileWatcher : IDisposable
                     FileRenamed?.Invoke(oldPath, path);
 
                     // Notify both paths without moving hooks: resources unregister by their original path.
-                    if (oldPath != path && _fileChangeActions.TryGetValue(oldPath, out var oldActions))
+                    if (!oldPath.Equals(path, AssetRegistry.PathComparison) && _fileChangeActions.TryGetValue(oldPath, out var oldActions))
                         QueueHooks(oldActions, path);
 
                     // A folder rename may be the only event for all files below it.
@@ -212,6 +208,11 @@ public sealed class ResourceFileWatcher : IDisposable
             isRenamed = true;
         }
 
+        // A shared external directory can contain unrelated, frequently written files.
+        if (_isExternal && !_fileChangeActions.ContainsKey(e.FullPath)
+                        && (e is not RenamedEventArgs move || !_fileChangeActions.ContainsKey(move.OldFullPath)))
+            return;
+
         var fileKey = new FileKey(e.FullPath, e.ChangeType, isRenamed);
         lock (_eventLock)
         {
@@ -250,7 +251,7 @@ public sealed class ResourceFileWatcher : IDisposable
     {
         var fsWatcher = new FileSystemWatcher(_watchedDirectory)
                             {
-                                IncludeSubdirectories = true,
+                                IncludeSubdirectories = !_isExternal,
                                 EnableRaisingEvents = true,
                                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName
                             };
@@ -288,10 +289,11 @@ public sealed class ResourceFileWatcher : IDisposable
 
     private readonly Dictionary<FileKey, FileWatchDetails> _newFileEvents = new();
     private readonly Lock _eventLock = new();
+    private readonly bool _isExternal;
     private readonly string _watchedDirectory;
     private FileSystemWatcher? _fsWatcher;
 
-    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new();
+    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     private readonly Queue<FileWatchQueuedAction> _queuedActions = new();
     public event EventHandler<string>? FileCreated;
     public event EventHandler<string>? FileDeleted;

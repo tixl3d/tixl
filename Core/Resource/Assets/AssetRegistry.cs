@@ -39,8 +39,8 @@ public static class AssetRegistry
         if (string.IsNullOrWhiteSpace(address))
             return false;
 
-        // 1. High-performance registry lookup
-        if (TryGetAsset(address, out var asset))
+        // External files aren't shared packages. Resolve their absolute paths below, even after registration.
+        if (TryGetAsset(address, out var asset) && asset.Package != ExternalAssetsPackage)
         {
             if (asset.FileSystemInfo != null && asset.IsDirectory == isFolder)
             {
@@ -446,36 +446,36 @@ public static class AssetRegistry
     // Registry addresses ignore case, but physical paths may refer to different files.
     internal static StringComparison PathComparison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
-    public static Asset GetOrRegisterExternalFileAsset(string absolutePath)
+    internal static Asset GetFileAsset(string absolutePath)
     {
-        // 1. Normalize the path to ensure consistent IDs
-        absolutePath.ToForwardSlashesUnsafe();
-    
-        // 2. If it's already registered (e.g. by another address), return the existing one
-        if (TryToGetAssetFromFilepath(absolutePath, false, out var existingAsset))
+        if (TryToGetAssetFromFilepath(absolutePath, false, out var existingAsset)
+            && absolutePath.Equals(existingAsset.FullPath, PathComparison))
         {
             return existingAsset;
         }
-        
-        // 3. Create a new Ad-hoc Asset
+
         // For external files, the Address IS the absolute path
         var asset = new Asset(absolutePath)
                         {
-                            PackageId = ExternalAssetsPackage.Id, // Use Empty if no package owns it
+                            PackageId = ExternalAssetsPackage.Id,
                             FileSystemInfo = new FileInfo(absolutePath),
                             FullPath = absolutePath,
                             IsDirectory = false,
                             Package = ExternalAssetsPackage,
                         };
 
-        // 4. Determine AssetType for the UI/Compiler
         AssetType.TryGetForFilePath(asset.FileSystemInfo.Name, out asset.AssetType, out asset.ExtensionId);
+        return asset;
+    }
 
-        // 5. Register in the lookup dictionary
-        _assetsByAddress[absolutePath] = asset;
-    
-        // Also add to filename lookup for quick searches
-        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo.Name, _ => []);
+    public static Asset GetOrRegisterExternalFileAsset(string absolutePath)
+    {
+        var asset = GetFileAsset(absolutePath.ToForwardSlashes());
+        if (asset.Package != ExternalAssetsPackage)
+            return asset;
+
+        _assetsByAddress[asset.Address] = asset;
+        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo!.Name, _ => []);
         lock (list)
         {
             if (!list.Contains(asset)) list.Add(asset);

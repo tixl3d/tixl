@@ -16,6 +16,8 @@ public sealed class FileResource: IResource
 {
     public Asset Asset { get; private set; }
     
+    internal bool IsRegistered => _registered;
+
     // Delegate to the asset for convenience
     public string AbsolutePath => Asset.FullPath;
     public IResourcePackage? ResourcePackage => Asset.Package; // Resolved via Registry
@@ -82,45 +84,62 @@ public sealed class FileResource: IResource
     }
     
     
+    internal static void InvalidateLinkMount(Guid mountId)
+    {
+        if (mountId == Guid.Empty)
+            return;
+
+        // Relinking preserves asset IDs. Retire the old bindings before any callback can reclaim an ID.
+        List<FileResource> affected = [];
+        lock (CollectionLock)
+        {
+            foreach (var resource in FileResourcesByAssetId.Values)
+            {
+                if (resource.Asset.FolderLinkMountId == mountId)
+                    affected.Add(resource);
+            }
+
+            foreach (var resource in affected)
+                Unregister(resource);
+        }
+
+        foreach (var resource in affected)
+            resource.FileChanged?.Invoke(resource, WatcherChangeTypes.Changed);
+    }
+
     public static bool TryGetFileResource(string? address, IResourceConsumer? owner, [NotNullWhen(true)] out FileResource? resource)
+    {
+        return TryGetFileResource(address, owner, out resource, watchMissing: false);
+    }
+
+    internal static bool TryGetFileResource(string? address, IResourceConsumer? owner, [NotNullWhen(true)] out FileResource? resource, bool watchMissing)
     {
         resource = null;
         if (string.IsNullOrWhiteSpace(address))
             return false;
 
-        // 1. Strict Registry Lookup: If it was registered on startup, use it.
-        if (!AssetRegistry.TryGetAsset(address, out var asset))
+        if (!AssetRegistry.TryGetAsset(address, out var asset) || asset.Package == AssetRegistry.ExternalAssetsPackage)
         {
-            // 2. Not in registry? Treat it strictly as a disk path.
-            // We normalize to forward slashes to match AssetRegistry conventions.
-            var diskPath = address.ToForwardSlashes();
-        
-            if (File.Exists(diskPath))
+            var path = address.ToForwardSlashes();
+            // A resource can subscribe before creation, but a plain lookup must still report a missing file.
+            if (!File.Exists(path))
             {
-                // Register as an external file once. 
-                // RegisterExternalFile handles deduplication internally.
-                asset = AssetRegistry.GetOrRegisterExternalFileAsset(diskPath);
+                if (!watchMissing || !Path.IsPathFullyQualified(path) || Path.EndsInDirectorySeparator(path) || path.Contains('\0'))
+                    return false;
+
+                if (!Directory.Exists(Path.GetDirectoryName(path)) || Directory.Exists(path))
+                    return false;
             }
+
+            asset = AssetRegistry.GetFileAsset(Path.GetFullPath(path).ToForwardSlashes());
         }
 
-        // 3. Final Check: If we still don't have an asset, it's a "File Not Found" state.
-        if (asset == null)
-        {
-            #if DEBUG
-            Log.Warning($"Resource not found: '{address}'", owner!);
-            #endif
-            return false;
-        }
-
-        // 4. Use Asset.Id to deduplicate the live FileResource instance.
         lock (CollectionLock)
         {
             if (FileResourcesByAssetId.TryGetValue(asset.Id, out resource))
                 return true;
 
             resource = new FileResource(asset);
-            // Register(resource) is called inside Claim() or the constructor 
-            // depending on your specific lifecycle implementation.
         }
 
         return true;
@@ -140,13 +159,21 @@ public sealed class FileResource: IResource
             }
         }
 
-        // Use the absolute path from the Asset for the OS-level file watcher hook
-        var path = asset.FullPath;
-        if (!string.IsNullOrEmpty(path))
+        if (asset.FolderLinkMountId != Guid.Empty)
         {
-            resource.ResourcePackage?.FileWatcher?.AddFileHook(path, resource._onResourceChanged);
+            if (AssetLinkFolders.TryGetMountById(asset.FolderLinkMountId, out var mount))
+                resource._watcher = mount.Watcher;
         }
-    
+        else if (asset.Package == AssetRegistry.ExternalAssetsPackage)
+        {
+            resource._watcher = ResourcePackageManager.GetExternalWatcher(asset.FullPath);
+        }
+        else
+        {
+            resource._watcher = asset.Package.FileWatcher;
+        }
+
+        resource._watcher?.AddFileHook(asset.FullPath, resource._onResourceChanged);
         resource._registered = true;
     }
 
@@ -157,18 +184,14 @@ public sealed class FileResource: IResource
 
         lock (CollectionLock)
         {
-            if (!FileResourcesByAssetId.Remove(assetId, out _))
+            if (!resource._registered || !FileResourcesByAssetId.Remove(assetId, out _))
             {
                 return;
             }
         }
 
-        var path = asset.FullPath.ToForwardSlashes();
-        if (!string.IsNullOrEmpty(path))
-        {
-            resource.ResourcePackage?.FileWatcher?.RemoveFileHook(path, resource._onResourceChanged);
-        }
-    
+        resource._watcher?.RemoveFileHook(asset.FullPath, resource._onResourceChanged);
+        resource._watcher = null;
         resource._registered = false;
     }
     
@@ -229,6 +252,7 @@ public sealed class FileResource: IResource
     public event EventHandler<WatcherChangeTypes>? FileChanged;
     
     private readonly FileWatcherAction _onResourceChanged;
+    private ResourceFileWatcher? _watcher;
     private bool _registered;
     
     private static readonly Dictionary<Guid, FileResource> FileResourcesByAssetId = new();

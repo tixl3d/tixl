@@ -103,7 +103,7 @@ public sealed class Resource<T> : IDisposable, IResource
     {
         // A missing file had no hook. Retry once the project watcher has indexed it.
         if (_fileResource == null && _lazyValue.IsValueCreated && AssetRegistry.TryGetAsset(_userPath, out var asset)
-            && asset.Package != AssetRegistry.ExternalAssetsPackage && asset.FolderLinkMountId == Guid.Empty)
+            && asset.Package != AssetRegistry.ExternalAssetsPackage)
             MarkFileAsChanged();
 
         return _lazyValue.Value;
@@ -165,7 +165,7 @@ public sealed class Resource<T> : IDisposable, IResource
         ReleaseFileResource();
         _userPath = newAddress;
 
-        if (!FileResource.TryGetFileResource(newAddress, _owner, out _fileResource))
+        if (!FileResource.TryGetFileResource(newAddress, _owner, out _fileResource, watchMissing: true))
             return false;
 
         _fileResource.Claim(this);
@@ -184,6 +184,9 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private void OnFileUpdate(object? sender, WatcherChangeTypes changeTypes)
     {
+        if (_fileResource is { IsRegistered: false })
+            ReleaseFileResource();
+
         // AssetRegistry rewrites moved inputs before the watcher dispatches this callback.
         if (changeTypes.WasMoved() && _slot is { HasInputConnections: false })
             _slot.DirtyFlag.ForceInvalidate();
