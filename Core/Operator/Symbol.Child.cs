@@ -631,7 +631,7 @@ public partial class Symbol
             }
         }
 
-        internal void InvalidateInputDefaultInInstances(in Guid inputId)
+        internal void InvalidateInputInInstances(in Guid inputId, bool isDefault, bool force)
         {
             lock (_creationLock)
             {
@@ -641,13 +641,13 @@ public partial class Symbol
                     for (int i = 0; i < inputSlots.Count; i++)
                     {
                         var slot = inputSlots[i];
-                        if (slot.Id != inputId)
+                        if (slot.Id != inputId || slot.Input.IsDefault != isDefault)
                             continue;
 
-                        if (!slot.Input.IsDefault)
-                            continue;
-
-                        slot.DirtyFlag.Invalidate();
+                        if (force)
+                            slot.DirtyFlag.ForceInvalidate();
+                        else
+                            slot.DirtyFlag.Invalidate();
                         break;
                     }
                 }

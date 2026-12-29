@@ -661,7 +661,8 @@ public static class AssetRegistry
 
                     defaultValue.Value = newAddress;
                     AddAssetReference(newAsset, symbol.Id, Guid.Empty, inputDefinition.Id);
-                    InvalidateMovedInput(symbol.InstancesOfSelf, inputDefinition.Id, isDefault: true);
+                    // A watcher can rewrite a path after the graph already visited the input this tick.
+                    symbol.InvalidateInputDefaultInInstances(inputDefinition.Id, force: true);
                     rewrittenSymbolIds.Add(symbol.Id);
                 }
 
@@ -676,22 +677,11 @@ public static class AssetRegistry
 
                         stringValue.Value = newAddress;
                         AddAssetReference(newAsset, symbol.Id, child.Id, input.Id);
-                        InvalidateMovedInput(child.Instances, input.Id, isDefault: false);
+                        child.InvalidateInputInInstances(input.Id, isDefault: false, force: true);
                         rewrittenSymbolIds.Add(symbol.Id);
                     }
                 }
             }
-        }
-    }
-
-    private static void InvalidateMovedInput(IEnumerable<Instance> instances, Guid inputId, bool isDefault)
-    {
-        // A watcher can rewrite the path after the graph already visited this input this tick.
-        foreach (var instance in instances)
-        foreach (var slot in instance.Inputs)
-        {
-            if (slot.Id == inputId && slot.Input.IsDefault == isDefault)
-                slot.DirtyFlag.ForceInvalidate();
         }
     }
 
