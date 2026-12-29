@@ -121,8 +121,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
             ReleaseLeastRecentlyUsed(bytesOverLimit);
 
         var resource = ResourceManager.CreateTextureResource(filePath, this);
-        resource.AddDependentSlots(Texture);
-        resource.Changed += () => _pruneCache = true;
+        resource.Changed += OnCachedImageChanged;
         var texture = resource.Value;
         if (texture is { IsAllocated: true })
         {
@@ -149,6 +148,13 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         }
 
         resource.Dispose();
+    }
+
+    private void OnCachedImageChanged()
+    {
+        _pruneCache = true;
+        if (Texture.Value is { IsDisposed: true })
+            Texture.DirtyFlag.ForceInvalidate();
     }
 
     private void Show(CachedImage image)
