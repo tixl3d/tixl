@@ -122,6 +122,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         resource.Changed += () =>
         {
             _pruneCache = true;
+            // Resource<T> disposes the stale texture before raising Changed.
             if (Texture.Value is { IsDisposed: true } || filePath == _status.FailedPath)
                 Texture.DirtyFlag.ForceInvalidate();
         };
@@ -129,7 +130,6 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         _cache[filePath] = added;
         Show(added);
     }
-
 
     private void Show(CachedImage image)
     {
@@ -146,7 +146,6 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
             image.Resource.Dispose();
             return;
         }
-
 
         _allocationRetry.Reset();
         image.LastUse = ++_useCounter;
