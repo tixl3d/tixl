@@ -29,21 +29,15 @@ public sealed class ObjMesh
         {
             if (string.IsNullOrEmpty(objFilePath) || !new FileInfo(objFilePath).Exists)
                 return false;
-
-            mesh = LoadFromFile(objFilePath);
-            return mesh != null;
         }
         catch (Exception e)
         {
             Log.Warning("Failed to load object path:" + objFilePath + "\\n" + e);
             return false;
         }
-    }
 
-    /// <summary>Returns null for invalid OBJ data. I/O errors propagate so the caller can retry.</summary>
-    public static ObjMesh? LoadFromFile(string objFilePath)
-    {
-        var mesh = new ObjMesh();
+        mesh = new ObjMesh();
+            
         var line = "";
         try
         {
@@ -117,10 +111,10 @@ public sealed class ObjMesh
                 }
             }
         }
-        catch (Exception e) when (e is not IOException)
+        catch (Exception e)
         {
             Log.Error($"Failed to load obj cloud:{e.Message} '{line}'");
-            return null;
+            return false;
         }
 
         if (mesh.Colors.Count > 0 && mesh.Colors.Count != mesh.Positions.Count)
@@ -129,7 +123,7 @@ public sealed class ObjMesh
         }
 
         // Line drawings and point clouds have no faces, so positions alone make a usable mesh.
-        return mesh.Positions.Count != 0 ? mesh : null;
+        return mesh.Positions.Count != 0;
     }
 
     private static void SplitFaceIndices(string v0, out int positionIndex, out int textureIndex, out int normalIndex)

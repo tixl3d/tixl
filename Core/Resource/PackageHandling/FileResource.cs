@@ -15,7 +15,6 @@ namespace T3.Core.Resource;
 public sealed class FileResource: IResource
 {
     public Asset Asset { get; private set; }
-    internal bool IsRegistered => _registered;
     
     // Delegate to the asset for convenience
     public string AbsolutePath => Asset.FullPath;
@@ -81,41 +80,8 @@ public sealed class FileResource: IResource
             }
         }
     }
-
-    internal static void InvalidateLinkMount(Guid mountId)
-    {
-        if (mountId == Guid.Empty)
-            return;
-
-        // Relinking preserves asset IDs. Retire the old bindings before any callback can reclaim an ID.
-        List<FileResource> affected = [];
-        lock (CollectionLock)
-        {
-            foreach (var resource in FileResourcesByAssetId.Values)
-            {
-                if (resource.Asset.FolderLinkMountId == mountId)
-                    affected.Add(resource);
-            }
-
-            foreach (var resource in affected)
-                Unregister(resource);
-        }
-
-        foreach (var resource in affected)
-            resource.FileChanged?.Invoke(resource, WatcherChangeTypes.Changed);
-    }
-
-    /// <summary>Checks a previously missing, slash-normalized address without resolving it again.</summary>
-    internal static bool CanRetryMissingFile(string? normalizedAddress)
-    {
-        if (string.IsNullOrWhiteSpace(normalizedAddress))
-            return false;
-
-        return IsPackageAddress(normalizedAddress) ? AssetRegistry.TryGetAsset(normalizedAddress, out _) : File.Exists(normalizedAddress);
-    }
-
-    private static bool IsPackageAddress(string path) => path.IndexOf(AssetRegistry.PackageSeparator) > 1 && !Path.IsPathRooted(path);
-
+    
+    
     public static bool TryGetFileResource(string? address, IResourceConsumer? owner, [NotNullWhen(true)] out FileResource? resource)
     {
         resource = null;
@@ -123,24 +89,17 @@ public sealed class FileResource: IResource
             return false;
 
         // 1. Strict Registry Lookup: If it was registered on startup, use it.
-        if (!AssetRegistry.TryGetAsset(address, out var asset) || asset.Package == AssetRegistry.ExternalAssetsPackage)
+        if (!AssetRegistry.TryGetAsset(address, out var asset))
         {
-            // 2. Check disk for external files and files not yet indexed by the watcher.
+            // 2. Not in registry? Treat it strictly as a disk path.
             // We normalize to forward slashes to match AssetRegistry conventions.
             var diskPath = address.ToForwardSlashes();
-
+        
             if (File.Exists(diskPath))
             {
-                asset = AssetRegistry.GetFileAsset(diskPath);
-            }
-            else if (IsPackageAddress(diskPath) && !diskPath.Contains("../", StringComparison.Ordinal)
-                     && AssetRegistry.TryResolveAddress(diskPath, owner, out var absolutePath, out var package) && package != null)
-            {
-                asset = AssetRegistry.RegisterNewFile(new FileInfo(absolutePath), package);
-            }
-            else
-            {
-                asset = null;
+                // Register as an external file once. 
+                // RegisterExternalFile handles deduplication internally.
+                asset = AssetRegistry.GetOrRegisterExternalFileAsset(diskPath);
             }
         }
 
@@ -160,6 +119,8 @@ public sealed class FileResource: IResource
                 return true;
 
             resource = new FileResource(asset);
+            // Register(resource) is called inside Claim() or the constructor 
+            // depending on your specific lifecycle implementation.
         }
 
         return true;
@@ -181,7 +142,7 @@ public sealed class FileResource: IResource
 
         // Use the absolute path from the Asset for the OS-level file watcher hook
         var path = asset.FullPath;
-        if (asset.FolderLinkMountId == Guid.Empty && !string.IsNullOrEmpty(path))
+        if (!string.IsNullOrEmpty(path))
         {
             resource.ResourcePackage?.FileWatcher?.AddFileHook(path, resource._onResourceChanged);
         }
@@ -196,14 +157,14 @@ public sealed class FileResource: IResource
 
         lock (CollectionLock)
         {
-            if (!resource._registered || !FileResourcesByAssetId.Remove(assetId, out _))
+            if (!FileResourcesByAssetId.Remove(assetId, out _))
             {
                 return;
             }
         }
 
         var path = asset.FullPath.ToForwardSlashes();
-        if (asset.FolderLinkMountId == Guid.Empty && !string.IsNullOrEmpty(path))
+        if (!string.IsNullOrEmpty(path))
         {
             resource.ResourcePackage?.FileWatcher?.RemoveFileHook(path, resource._onResourceChanged);
         }

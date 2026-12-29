@@ -101,23 +101,12 @@ public static class AssetLinkFolders
     {
         linkFilePath = linkFilePath.ToForwardSlashes();
 
-        if (!TryGetMountForLinkFile(linkFilePath, out var previousMount))
-            return TryMountNew(linkFilePath, package);
-
-        // A change callback can immediately reload the file. Let it see the replacement, not the gap.
-        Detach(previousMount);
-        try
+        // A remount replaces the previous state of the same marker file
+        if (TryGetMountForLinkFile(linkFilePath, out var previousMount))
         {
-            return TryMountNew(linkFilePath, package);
+            Unmount(previousMount);
         }
-        finally
-        {
-            FileResource.InvalidateLinkMount(previousMount.Id);
-        }
-    }
 
-    private static bool TryMountNew(string linkFilePath, IResourcePackage package)
-    {
         LinkFileContent? content;
         try
         {
@@ -290,12 +279,6 @@ public static class AssetLinkFolders
 
     private static void Unmount(AssetLinkFolder mount)
     {
-        Detach(mount);
-        FileResource.InvalidateLinkMount(mount.Id);
-    }
-
-    private static void Detach(AssetLinkFolder mount)
-    {
         mount.Watcher?.Dispose();
         mount.Watcher = null;
         _mounts.Remove(mount);
@@ -448,11 +431,9 @@ public static class AssetLinkFolders
             return false;
         }
 
-        if (TryMount(linkFilePath, package))
-            return true;
-
-        error = $"Could not mount linked folder '{target}'.";
-        return false;
+        UnmountLinkFile(linkFilePath);
+        TryMount(linkFilePath, package);
+        return true;
     }
 
     /// <summary> Returns why <paramref name="folderPath"/> can't be linked, or null if it can. </summary>
