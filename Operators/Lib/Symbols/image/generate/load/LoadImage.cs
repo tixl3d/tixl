@@ -1,6 +1,5 @@
 using Lib.Utils;
 using T3.Core.Operator.Interfaces;
-using T3.Core.Stats;
 
 namespace Lib.image.generate.load;
 
@@ -60,7 +59,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
                 }
 
                 // A failed fallback decode can overwrite the selected file's diagnostic.
-                this.LogErrorState(_status.Message);
+                _status.Restore(this);
             }
 
             _cache.Remove(path);
@@ -105,7 +104,6 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
             Texture.Value = null;
 
         var filePath = Path.GetValue(context);
-
 
         // Keep the failed image subscribed for repairs only while selected.
         if (_status.FailedPath is { } failedPath && filePath != failedPath && _cache.Remove(failedPath, out var failed))

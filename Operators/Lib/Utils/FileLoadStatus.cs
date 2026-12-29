@@ -25,6 +25,15 @@ internal struct FileLoadStatus
         FailedPath = path;
     }
 
+    public void Restore(Instance owner)
+    {
+        if (_problem == null || (OperatorDiagnostics.TryGetOwnProblem(owner, out var current) && ReferenceEquals(current, _problem)))
+            return;
+
+        owner.LogErrorState(_problem.Message);
+        OperatorDiagnostics.TryGetOwnProblem(owner, out _problem);
+    }
+
     public void Clear(Instance owner)
     {
         if (FailedPath == null)
