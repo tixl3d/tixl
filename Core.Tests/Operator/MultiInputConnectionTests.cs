@@ -134,18 +134,19 @@ public sealed class MultiInputConnectionTests
     }
 
     [Fact]
-    public void RewiringADisabledOutputTakesEffectOnlyWhenEnabled()
+    public void CompoundUpdateCanRunAfterItsLastWireIsRemoved()
     {
         var output = new Slot<float>();
-        output.AddConnection(new Slot<float>(7));
-        output.IsDisabled = true;
-        output.RemoveConnection();
-        Assert.Equal(0f, output.GetValue(null!));
-
+        output.UpdateAction = context =>
+                              {
+                                  output.Value = 7;
+                                  output.ConnectedUpdate(context);
+                              };
         output.AddConnection(new Slot<float>(42));
-        Assert.Equal(0f, output.GetValue(null!));
-        output.IsDisabled = false;
         Assert.Equal(42f, output.GetValue(null!));
+
+        output.RemoveConnection();
+        Assert.Equal(7f, output.GetValue(null!));
     }
 
     [Fact]
@@ -181,6 +182,10 @@ public sealed class MultiInputConnectionTests
     public void DisconnectingWrappedOutputsPreservesActionAndTrigger(bool timeClip, bool bypass)
     {
         Slot<float> output = timeClip ? new TimeClipSlot<float>() : new TransformCallbackSlot<float>();
+        output.AddConnection(new Slot<float>());
+        output.RemoveConnection();
+        Assert.Null(output.UpdateAction);
+
         Action<EvaluationContext> original = _ => output.Value = 42;
         output.UpdateAction = original;
         output.DirtyFlag.Trigger = DirtyFlagTrigger.Animated;

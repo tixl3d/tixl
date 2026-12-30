@@ -371,7 +371,9 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
 
     public void ConnectedUpdate(EvaluationContext context)
     {
-        Value = InputConnections[0].GetValue(context)!;
+        // Compound operators can call this directly after their inner wire is removed.
+        if (HasInputConnections)
+            Value = InputConnections[0].GetValue(context)!;
     }
         
     protected void ByPassUpdate(EvaluationContext context)
@@ -397,8 +399,8 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
 
         if (!HasInputConnections)
         {
-            _actionBeforeAddingConnecting = HasOutputOverride ? _keepOriginalUpdateAction : UnwrappedUpdateAction;
-            var keepCompoundUpdate = _actionBeforeAddingConnecting != null && _parentIsICompoundWithUpdate && !_isInputSlot && _parent.Children.Count > 0;
+            _actionBeforeConnection = HasOutputOverride ? _keepOriginalUpdateAction : UnwrappedUpdateAction;
+            var keepCompoundUpdate = _actionBeforeConnection != null && _parentIsICompoundWithUpdate && !_isInputSlot && _parent.Children.Count > 0;
             if (!keepCompoundUpdate)
             {
                 if (HasOutputOverride)
@@ -407,7 +409,8 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
                     UpdateAction = ConnectedUpdate;
             }
 
-            _dirtyFlag.SourceVersion = sourceSlot.DirtyFlag.SourceVersion;
+            if (!HasOutputOverride)
+                _dirtyFlag.SourceVersion = sourceSlot.DirtyFlag.SourceVersion;
         }
             
         ArrayUtils.InsertAtIndexOrEnd(ref InputConnections, (Slot<T>)sourceSlot, index);
@@ -421,7 +424,7 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
 
     // Rewiring changes what the output resumes, not its active bypass or disable action.
     private bool HasOutputOverride => _isDisabled || _targetInputForBypass != null;
-    private Action<EvaluationContext>? _actionBeforeAddingConnecting;
+    private Action<EvaluationContext>? _actionBeforeConnection;
 
     public void RemoveConnection(int index = 0)
     {
@@ -442,13 +445,9 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
         if (!HasInputConnections)
         {
             if (HasOutputOverride)
-            {
-                _keepOriginalUpdateAction = _actionBeforeAddingConnecting;
-            }
-            else if (_actionBeforeAddingConnecting != null)
-            {
-                UpdateAction = _actionBeforeAddingConnecting;
-            }
+                _keepOriginalUpdateAction = _actionBeforeConnection;
+            else if (_actionBeforeConnection != null)
+                UpdateAction = _actionBeforeConnection;
             else
             {
                 RestoreUpdateAction();
@@ -505,6 +504,13 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
             return _dirtyFlag.SourceVersion;
         }
 
+        // A disabled output must not publish the source's version while returning its cached value.
+        if (_isDisabled && ReferenceEquals(_updateAction, EmptyAction))
+        {
+            _dirtyFlag.InvalidationTick = globalTick;
+            return _dirtyFlag.SourceVersion;
+        }
+
         // MultiInputSlot, TimeClipSlot, TransformCallbackSlot, etc
         if (HasInvalidationOverride) 
         {
@@ -534,13 +540,6 @@ public class Slot<T> : ISlot, ITimeClipRemapTarget, ICachedGizmoSlot
             return _dirtyFlag.SourceVersion;
         }
 
-        // A disabled output returns its cached value without reading the operator's inputs.
-        // Keep its current version so consumers can still see changes already made to the slot.
-        if (_isDisabled && ReferenceEquals(_updateAction, EmptyAction))
-        {
-            _dirtyFlag.InvalidationTick = globalTick;
-            return _dirtyFlag.SourceVersion;
-        }
 
         // unconnected output slots
         var parentInputs = _parent.Inputs;

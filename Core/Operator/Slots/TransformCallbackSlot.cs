@@ -28,7 +28,7 @@ public sealed class TransformCallbackSlot<T> : Slot<T>
         set
         {
             _baseUpdateAction = value;
-            base.UpdateAction = Update;
+            base.UpdateAction = value == null ? null : Update;
         }
     }
         
