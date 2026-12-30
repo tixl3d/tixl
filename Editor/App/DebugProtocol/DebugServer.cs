@@ -37,6 +37,7 @@ using T3.Editor.Gui.Windows.RenderExport;
 using T3.Editor.UiModel;
 using T3.Editor.UiModel.Commands;
 using T3.Editor.UiModel.Commands.Graph;
+using T3.Editor.UiModel.Modification;
 using T3.Editor.UiModel.ProjectHandling;
 
 namespace T3.Editor.App.DebugProtocol;
@@ -659,6 +660,27 @@ internal static partial class DebugServer
                 }
 
                 context.SendOk(new JObject { ["changed"] = changed, ["selectedIds"] = selectedIds });
+                break;
+            }
+
+            case "disconnectSelection":
+            {
+                var view = ProjectView.Focused;
+                if (view?.GraphView is not MagGraphView graph || view.CompositionInstance == null)
+                {
+                    context.SendError("NO_COMPOSITION", "No graph view focused");
+                    break;
+                }
+
+                if (graph.HasActiveInteraction || view.NodeSelection.Selection.Count == 0)
+                {
+                    context.SendError("INVALID_STATE", "Disconnect requires a selection and an idle graph");
+                    break;
+                }
+
+                NodeActions.DisconnectNodes(view.CompositionInstance, view.NodeSelection.Selection.ToList());
+                graph.FlagStructureAsChanged();
+                context.SendOk(new JObject());
                 break;
             }
 
@@ -2978,7 +3000,7 @@ internal static partial class DebugServer
             "stopAudioRecording", "startRender", "getRenderStatus", "cancelRender", "connect", "deleteOp",
             "pin", "setBypass", "outputSetup", "resetView", "reload", "stallMainThread", "setVSync",
             "releaseGpuResources", "setTargetFrameRate", "setFrameLatency", "layoutSelection",
-            "deleteSelection", "moveOperators", "undo", "redo", "setTime", "setPlayback", "runBenchmark", "getBenchmarkStatus", "getBenchmarkHistory",
+            "disconnectSelection", "deleteSelection", "moveOperators", "undo", "redo", "setTime", "setPlayback", "runBenchmark", "getBenchmarkStatus", "getBenchmarkHistory",
             "exportOperatorDocs", "setSnapshotEnabled", "saveSnapshot", "getSnapshots", "applySnapshot", "syncSkillQuest"
         ];
 

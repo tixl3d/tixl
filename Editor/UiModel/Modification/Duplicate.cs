@@ -116,36 +116,27 @@ internal static class Duplicate
         cmd.Do();
         cmd.OldToNewChildIds.ToList().ForEach(x => oldToNewIdMap.Add(x.Key, x.Value));
 
-        // Now copy connection from/to inputs/outputs that are not copied with the command 
-        // todo: same code as in Symbol.SetInstanceType, factor out common code
-        var connectionsToCopy = sourceSymbol.Connections.FindAll(c => c.IsConnectedToSymbolInput || c.IsConnectedToSymbolOutput);
-        var connectionEntriesToReplace = new List<ConnectionEntry>(connectionsToCopy.Count);
-        foreach (var con in connectionsToCopy)
+        // Child-to-child wires were copied above, but still count toward each input's row order.
+        var counts = new Dictionary<(Guid, Guid), int>();
+        foreach (var conToCopy in sourceSymbol.Connections)
         {
-            var entry = new Duplicate.ConnectionEntry
-                            {
-                                Connection = con,
-                                MultiInputIndex = sourceSymbol.Connections.FindAll(c => c.TargetParentOrChildId == con.TargetParentOrChildId
-                                                                                        && c.TargetSlotId == con.TargetSlotId)
-                                                               // ReSharper disable once PossibleUnintendedReferenceComparison
-                                                              .FindIndex(cc => cc == con)
-                            };
-            connectionEntriesToReplace.Add(entry);
-        }
+            var target = (conToCopy.TargetParentOrChildId, conToCopy.TargetSlotId);
+            counts.TryGetValue(target, out var index);
+            counts[target] = index + 1;
 
-        foreach (var conEntry in connectionEntriesToReplace)
-        {
-            var conToCopy = conEntry.Connection;
             var isInputConnection = conToCopy.IsConnectedToSymbolInput;
-            var newSourceSlotId = isInputConnection ? oldToNewIdMap[conToCopy.SourceSlotId] : conToCopy.SourceSlotId;
+            var isOutputConnection = conToCopy.IsConnectedToSymbolOutput;
+            if (!isInputConnection && !isOutputConnection)
+                continue;
+
+            var newSourceSlotId = isInputConnection ? oldToNewIdMap.GetValueOrDefault(conToCopy.SourceSlotId, conToCopy.SourceSlotId) : conToCopy.SourceSlotId;
             var newSourceId = isInputConnection ? conToCopy.SourceParentOrChildId : oldToNewIdMap[conToCopy.SourceParentOrChildId];
 
-            var isOutputConnection = conToCopy.IsConnectedToSymbolOutput;
-            var newTargetSlotId = isOutputConnection ? oldToNewIdMap[conToCopy.TargetSlotId] : conToCopy.TargetSlotId;
+            var newTargetSlotId = isOutputConnection ? oldToNewIdMap.GetValueOrDefault(conToCopy.TargetSlotId, conToCopy.TargetSlotId) : conToCopy.TargetSlotId;
             var newTargetId = isOutputConnection ? conToCopy.TargetParentOrChildId : oldToNewIdMap[conToCopy.TargetParentOrChildId];
 
             var newConnection = new Symbol.Connection(newSourceId, newSourceSlotId, newTargetId, newTargetSlotId);
-            newSymbol.AddConnection(newConnection, conEntry.MultiInputIndex);
+            newSymbol.AddConnection(newConnection, index);
         }
 
         // Copy the values of the input of the duplicated type: default values of symbol and the ones in composition context
@@ -277,9 +268,8 @@ internal static class Duplicate
     }
 
     /// <summary>
-    /// Checks up front whether the duplicate could compile in the target project, so the dialog can
-    /// refuse with an explanation instead of the raw compiler output. User projects compile against
-    /// Core only — never against Lib, Io or other operator packages — so a duplicate that references
+    /// Checks whether the graph can be copied and compiled in the target project.
+    /// User projects compile against Core only, not operator packages. A duplicate that references
     /// any type or namespace of its source package, or a third-party library the package pulls in,
     /// can only live inside that package. Syntax-only heuristics: a false negative still ends in the
     /// compile-failure dialog, a false positive would need an identifier that happens to share its
@@ -287,6 +277,23 @@ internal static class Duplicate
     /// </summary>
     public static bool TryGetDuplicationBlocker(Symbol sourceSymbol, EditableSymbolProject targetProject, out string reason)
     {
+        if (!sourceSymbol.TryGetSymbolUi(out var sourceUi))
+        {
+            reason = $"Can't find the graph layout for [{sourceSymbol.Name}].";
+            return true;
+        }
+
+        bool CanCopy(Guid id) => id == Guid.Empty || (sourceSymbol.Children.ContainsKey(id) && sourceUi.ChildUis.ContainsKey(id));
+
+        foreach (var connection in sourceSymbol.Connections)
+        {
+            if (CanCopy(connection.SourceParentOrChildId) && CanCopy(connection.TargetParentOrChildId))
+                continue;
+
+            reason = $"[{sourceSymbol.Name}] has a connection to a missing child. Restore the child or remove the connection before duplicating.";
+            return true;
+        }
+
         reason = null;
         var sourcePackage = sourceSymbol.SymbolPackage;
         if (ReferenceEquals(sourcePackage, targetProject))
@@ -460,12 +467,6 @@ internal static class Duplicate
         var oldGuid = newSource[start..end];
         var newGuid = newSymbolId.ToString();
         return newSource.Replace(oldGuid, newGuid);
-    }
-
-    private sealed class ConnectionEntry
-    {
-        public Symbol.Connection Connection { get; set; }
-        public int MultiInputIndex { get; set; }
     }
 
     private sealed class NamespaceRenameRewriter : CSharpSyntaxRewriter

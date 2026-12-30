@@ -119,10 +119,8 @@ internal static class GraphContextMenu
             }
 
             var selectedIds = new HashSet<Guid>(selectedChildUis.Select(c => c.Id));
-            var canDisconnect = selectedChildUis.Exists(c => context.Layout.Items.TryGetValue(c.Id, out var item)
-                                                             && (Array.Exists(item.InputLines, l => l.ConnectionIn != null
-                                                                                                    && !selectedIds.Contains(l.ConnectionIn.SourceItem.Id))
-                                                                 || Array.Exists(item.OutputLines, l => l.ConnectionsOut.Exists(o => !selectedIds.Contains(o.TargetItem.Id)))));
+            var canDisconnect = compositionSymbolUi.Symbol.Connections.Exists(c => selectedIds.Contains(c.SourceParentOrChildId)
+                                                                                  != selectedIds.Contains(c.TargetParentOrChildId));
 
             if (CustomComponents.DrawMenuItem((int)MenuItemIds.Disconnect, Icon.None, "Disconnect",
                                               UserActions.Disconnect.ListShortcuts(), isChecked: false, isEnabled: canDisconnect,

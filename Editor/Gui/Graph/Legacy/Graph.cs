@@ -114,6 +114,7 @@ internal sealed partial class Graph
             foreach (var c in _connectionSorter.Lines)
             {
                 c.IsSelected = false;
+                c.SourcePosition = c.TargetPosition = new Vector2(float.NaN);
             }
         }
 
@@ -218,8 +219,8 @@ internal sealed partial class Graph
     internal sealed class ConnectionLineUi
     {
         public readonly Symbol.Connection Connection;
-        public Vector2 TargetPosition;
-        public Vector2 SourcePosition;
+        public Vector2 TargetPosition = new(float.NaN);
+        public Vector2 SourcePosition = new(float.NaN);
         public Color ColorForType;
 
         public bool IsSelected;
@@ -238,6 +239,10 @@ internal sealed partial class Graph
 
         internal void Draw(Vector2 canvasScale, ImDrawListPtr drawList)
         {
+            // An unavailable socket has no position and cannot be drawn or split.
+            if (float.IsNaN(SourcePosition.X) || float.IsNaN(TargetPosition.X))
+                return;
+
             var color = IsSelected
                             ? ColorVariations.Highlight.Apply(ColorForType)
                             : ColorVariations.ConnectionLines.Apply(ColorForType);

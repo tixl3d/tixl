@@ -740,6 +740,7 @@ internal sealed class MagGraphLayout
                                                InputUi = inputUi,
                                                VisibleIndex = visibleIndex,
                                                MultiInputIndex = multiConIndex,
+                                               MultiInputConnection = connectionsToInput[multiConIndex],
                                                ConnectionState = MagGraphItem.InputLineStates.Connected,
                                            });
                         virtualConnectionCount++;
@@ -891,13 +892,12 @@ internal sealed class MagGraphLayout
                     || !Items.TryGetValue(c.SourceSlotId, out var symbolInputItem))
                     continue;
 
-                Debug.Assert(targetFromInputItem.Instance != null);
+                var symbolInput = composition.GetInput(c.SourceSlotId);
+                var targetInput = targetFromInputItem.Instance?.GetInput(c.TargetSlotId);
+                if (symbolInput == null || targetInput == null || symbolInputItem.OutputLines.Length == 0)
+                    continue;
 
-                var symbolInput = composition.Inputs.FirstOrDefault(i => i.Id == c.SourceSlotId);
-                var targetInput = targetFromInputItem.Instance.Inputs.FirstOrDefault(i => i.Input.InputDefinition.Id == c.TargetSlotId);
-                Debug.Assert(targetInput != null);
-
-                if (!TryFindVisibleIndex(targetFromInputItem, targetInput, out var targetInputIndex, out var targetMultiInputIndex))
+                if (!TryFindVisibleIndex(targetFromInputItem, c, out var targetInputIndex, out var targetMultiInputIndex))
                 {
                     ReportHiddenConnection(c, targetFromInputItem, symbolInput, targetInput);
                     continue;
@@ -927,17 +927,11 @@ internal sealed class MagGraphLayout
             {
                 if (!Items.TryGetValue(c.SourceParentOrChildId, out var sourceItem2)
                     || !Items.TryGetValue(c.TargetSlotId, out var symbolOutputItem))
-                {
-                    Log.Warning("Inconsistent output connection " + c);
                     continue;
-                }
 
-                Debug.Assert(sourceItem2.Instance != null);
-
-                //var symbolOutput = composition.Outputs.FirstOrDefault((o => o.Id == c.TargetSlotId));
-                var sourceOutput = sourceItem2.Instance.Outputs.FirstOrDefault(o => o.Id == c.SourceSlotId);
-
-                Debug.Assert(sourceOutput != null);
+                var sourceOutput = sourceItem2.Instance?.Outputs.FirstOrDefault(o => o.Id == c.SourceSlotId);
+                if (sourceOutput == null || symbolOutputItem.InputLines.Length == 0)
+                    continue;
 
                 // Find the position within OutputLines (not OutputLine.OutputIndex, which indexes
                 // instance.Outputs and diverges once hidden outputs are skipped)
@@ -951,7 +945,7 @@ internal sealed class MagGraphLayout
                 if (outputLineIndex2 >= sourceItem2.OutputLines.Length)
                 {
                     Log.Warning($"Can't find output line for connection to symbol output in {sourceItem2}");
-                    outputLineIndex2 = sourceItem2.OutputLines.Length - 1;
+                    continue;
                 }
 
                 var visibleOutputIndex = sourceItem2.OutputLines[outputLineIndex2].VisibleIndex;
@@ -997,15 +991,11 @@ internal sealed class MagGraphLayout
                              ? sourceItem.Instance.Inputs.FirstOrDefault(o => o.Id == c.SourceSlotId)
                              : sourceItem.Instance.Outputs.FirstOrDefault(o => o.Id == c.SourceSlotId);
 
-            var input = targetItem.Instance.Inputs.FirstOrDefault(i => i.Input.InputDefinition.Id == c.TargetSlotId);
-
+            var input = targetItem.Instance.GetInput(c.TargetSlotId);
             if (output == null || input == null)
-            {
-                Log.Warning("Unable to find connected items?");
                 continue;
-            }
 
-            if (!TryFindVisibleIndex(targetItem, input, out var inputLineIndex, out var multiInputIndex2))
+            if (!TryFindVisibleIndex(targetItem, c, out var inputLineIndex, out var multiInputIndex2))
             {
                 ReportHiddenConnection(c, targetItem, output, input);
                 continue;
@@ -1021,7 +1011,7 @@ internal sealed class MagGraphLayout
             if (outputLineIndex >= sourceItem.OutputLines.Length)
             {
                 Log.Warning($"OutputIndex {outputLineIndex} exceeds number of output lines {sourceItem.OutputLines.Length} in {sourceItem}");
-                outputLineIndex = sourceItem.OutputLines.Length - 1;
+                continue;
             }
 
             var snapGraphConnection = new MagGraphConnection
@@ -1053,10 +1043,6 @@ internal sealed class MagGraphLayout
     }
 
     /// <summary>
-    /// This method needs to be rethought and cleaned up.
-    /// MultiInputIndex will always return max count?
-    /// </summary>
-    /// <summary>
     /// Reports, once per connection, a connection that has no visible input line, usually because the editor rejected
     /// it: its source type no longer matches the input after an operator changed a slot's type. The entry carries the
     /// target instance, so clicking it in the log focuses the operator.
@@ -1076,35 +1062,24 @@ internal sealed class MagGraphLayout
     /** Connections already reported by <see cref="ReportHiddenConnection"/>, so the log isn't flooded on every layout pass. */
     private readonly HashSet<int> _reportedHiddenConnections = new();
 
-    /// <returns>False if the input has no visible line for another connection.</returns>
-    private static bool TryFindVisibleIndex(MagGraphItem targetItem, IInputSlot input, out int visibleInputIndex, out int multiInputIndex)
+    private static bool TryFindVisibleIndex(MagGraphItem targetItem, Symbol.Connection connection, out int visibleInputIndex, out int multiInputIndex)
     {
-        // Find connected index
-        multiInputIndex = 0;
         for (visibleInputIndex = 0; visibleInputIndex < targetItem.InputLines.Length; visibleInputIndex++)
         {
-            // Count other inputs
-            var targetItemInputLine = targetItem.InputLines[visibleInputIndex];
-            if (targetItemInputLine.Id != input.Id)
+            ref readonly var line = ref targetItem.InputLines[visibleInputIndex];
+            if (line.Id != connection.TargetSlotId || line.ConnectionIn != null
+                || line.ConnectionState is MagGraphItem.InputLineStates.TempConnection or MagGraphItem.InputLineStates.MissingConnection)
                 continue;
 
-            // Skip temp connections and lines reserved for missing operators
-            if (targetItemInputLine.ConnectionState is MagGraphItem.InputLineStates.TempConnection
-                                                       or MagGraphItem.InputLineStates.MissingConnection)
+            // A missing source leaves its row empty; later wires must still edit their own occurrence.
+            if (line.MultiInputConnection != null && !ReferenceEquals(line.MultiInputConnection, connection))
                 continue;
 
-            // Skip already connected multi-inputs slots...
-            // (This assumes ConnectionIn to be nullified before using this)
-            if (targetItemInputLine.ConnectionIn != null && visibleInputIndex < targetItem.InputLines.Length)
-            {
-                multiInputIndex++;
-                continue;
-            }
-
-            // Is a match
+            multiInputIndex = line.MultiInputIndex;
             return true;
         }
 
+        multiInputIndex = 0;
         return false;
     }
 
