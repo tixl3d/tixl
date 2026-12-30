@@ -91,7 +91,7 @@ namespace Lib.io.video.mediapipe
 
             OutputTexture.Value = inputTexture;
 
-            if (_worker.NeedsStart ||
+            if (_worker.Current == null ||
                 maxFaces != _activeMaxFaces || 
                 Math.Abs(minFaceDetectionConfidence - _activeMinFaceDetectionConfidence) > 0.001f ||
                 Math.Abs(minFacePresenceConfidence - _activeMinFacePresenceConfidence) > 0.001f ||
@@ -115,7 +115,13 @@ namespace Lib.io.video.mediapipe
                 aspectRatio = (float)inputTexture.Description.Width / inputTexture.Description.Height;
             }
 
-            _currentResult = worker.TakeLatest(_currentResult);
+            while (worker.Results.TryDequeue(out var result))
+            {
+                if (result.FaceCount > 0)
+                {
+                    _currentResult = result;
+                }
+            }
 
             if (_currentResult != null)
             {
@@ -140,19 +146,17 @@ namespace Lib.io.video.mediapipe
 
         private void ClearOutputs()
         {
-            FaceData.Value = _emptyFaceData;
+            FaceData.Value = new Dict<float>(0f);
             FaceCount.Value = 0;
             _landmarksArray = null;
             _currentResult = null;
             PointBuffer.Value = null;
             DebugTexture.Value = null;
-            Blendshapes.Value = _emptyBlendshapes;
+            Blendshapes.Value = new Dict<float>(0f);
         }
 
         #region Worker Thread
-        private readonly MediaPipeWorker<FaceLandmarkRequest, FaceLandmarkResultPacket?> _worker = new();
-        private readonly Dict<float> _emptyFaceData = new(0f);
-        private readonly Dict<float> _emptyBlendshapes = new(0f);
+        private readonly MediaPipeWorker<FaceLandmarkRequest, FaceLandmarkResultPacket> _worker = new();
         private FaceLandmarkResultPacket? _currentResult;
         private Point[]? _landmarksArray;
         
@@ -169,7 +173,7 @@ namespace Lib.io.video.mediapipe
         private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
         
         private readonly ConcurrentBag<Mat> _matPool = new();
-        private readonly ConcurrentBag<byte[]> _bufferPool = new();
+        private readonly MediaPipePixelBufferPool _bufferPool = new();
         private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
         private readonly object _poolLock = new object();
 
@@ -188,7 +192,6 @@ namespace Lib.io.video.mediapipe
                 if (!File.Exists(modelPath))
                 {
                     if (debug) Log.Error($"[FaceLandmark] Model not found: {modelPath}", this);
-                    _worker.DeferRetry();
                     return;
                 }
 
@@ -206,17 +209,16 @@ namespace Lib.io.video.mediapipe
 
                 _worker.Start(() => FaceLandmarker.CreateFromOptions(options),
                               ProcessFrame,
-                              request => ReturnBufferToPool(request.PixelData),
+                              request => _bufferPool.Return(request.PixelData),
                               ex => { if (debug) Log.Error($"[FaceLandmark] Worker error: {ex.Message}", this); });
             }
             catch (Exception ex)
             {
-                _worker.DeferRetry();
                 if (debug) Log.Error($"[FaceLandmark] Init Failed: {ex.Message}", this);
             }
         }
 
-        private FaceLandmarkResultPacket? ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request)
+        private FaceLandmarkResultPacket ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request)
         {
             using var image = new Image(ImageFormat.Types.Format.Srgba, request.Width, request.Height, request.Width * 4, request.PixelData!);
 
@@ -233,7 +235,7 @@ namespace Lib.io.video.mediapipe
                 };
             }
 
-            return null;
+            return new FaceLandmarkResultPacket { Landmarks = Array.Empty<Point>() };
         }
     
         private void DrawDebugVisuals(Mat mat, FaceLandmarkResultPacket result)
@@ -553,17 +555,6 @@ namespace Lib.io.video.mediapipe
             }
         }
         
-        private byte[] GetBuffer(int size)
-        {
-            if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-            return new byte[size];
-        }
-
-        private void ReturnBufferToPool(byte[]? b)
-        {
-            if (b != null) _bufferPool.Add(b);
-        }
-        
         private Point[] GetPointArray(int size)
         {
             if (!_pointArrayPool.TryGetValue(size, out var pool))
@@ -624,7 +615,7 @@ namespace Lib.io.video.mediapipe
 
             try
             {
-                byte[] buffer = GetBuffer(width * height * 4);
+                byte[] buffer = _bufferPool.Rent(width * height * 4);
                 unsafe
                 {
                     byte* src = (byte*)dataBox.DataPointer;

@@ -87,7 +87,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.NeedsStart || model != _activeModel)
+        if (_worker.Current == null || model != _activeModel)
         {
             InitializeWorker(debug, model);
         }
@@ -157,7 +157,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly object _poolLock = new object();
 
     #endregion
@@ -193,7 +193,6 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ImageSegmentation] Model not found: {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -211,12 +210,11 @@ public class ImageSegmentation : Instance<ImageSegmentation>
 
             _worker.Start(() => ImageSegmenter.CreateFromOptions(options),
                           (detector, request) => ProcessFrame(detector, request, debug),
-                          request => ReturnBufferToPool(request.PixelData),
+                          request => _bufferPool.Return(request.PixelData),
                           ex => { if (debug) Log.Error($"[ImageSegmentation] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
-            _worker.DeferRetry();
             if (debug) Log.Error($"[ImageSegmentation] Init Failed: {ex.Message}", this);
         }
     }
@@ -289,17 +287,6 @@ public class ImageSegmentation : Instance<ImageSegmentation>
         }
     }
     
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
-    }
-
     private ImageSegmentationRequest? CreateRequestFromTexture(Texture2D texture, string? selectedCategories, string categoryAllowlist)
     {
         var device = ResourceManager.Device;
@@ -318,7 +305,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;

@@ -87,7 +87,7 @@ namespace Lib.io.video.mediapipe
 
             OutputTexture.Value = inputTexture;
 
-            if (_worker.NeedsStart)
+            if (_worker.Current == null)
                 InitializeWorker(debug);
 
             if (_worker.Current is not { } worker)
@@ -147,7 +147,7 @@ namespace Lib.io.video.mediapipe
         private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
         
         private readonly ConcurrentBag<Mat> _matPool = new();
-        private readonly ConcurrentBag<byte[]> _bufferPool = new();
+        private readonly MediaPipePixelBufferPool _bufferPool = new();
         private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
         private readonly object _poolLock = new object();
 
@@ -165,7 +165,6 @@ namespace Lib.io.video.mediapipe
                 if (!modelFound)
                 {
                     if (debug) Log.Error($"[FaceDetection] Model not found: {fullPath}", this);
-                    _worker.DeferRetry();
                     return;
                 }
 
@@ -183,12 +182,11 @@ namespace Lib.io.video.mediapipe
 
                 _worker.Start(() => Mediapipe.Tasks.Vision.FaceDetector.FaceDetector.CreateFromOptions(options),
                               (detector, request) => ProcessFrame(detector, request, debug),
-                              request => ReturnBufferToPool(request.PixelData),
+                              request => _bufferPool.Return(request.PixelData),
                               ex => { if (debug) Log.Error($"[FaceDetection] Worker error: {ex.Message}", this); });
             }
             catch (Exception ex)
             {
-                _worker.DeferRetry();
                 if (debug) Log.Error($"[FaceDetection] Init Failed: {ex.Message}", this);
             }
         }
@@ -411,17 +409,6 @@ namespace Lib.io.video.mediapipe
             }
         }
         
-        private byte[] GetBuffer(int size)
-        {
-            if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-            return new byte[size];
-        }
-
-        private void ReturnBufferToPool(byte[]? b)
-        {
-            if (b != null) _bufferPool.Add(b);
-        }
-        
         private Point[] GetPointArray(int size)
         {
             if (!_pointArrayPool.TryGetValue(size, out var pool))
@@ -482,7 +469,7 @@ namespace Lib.io.video.mediapipe
 
             try
             {
-                byte[] buffer = GetBuffer(width * height * 3);
+                byte[] buffer = _bufferPool.Rent(width * height * 3);
                 unsafe
                 {
                     IntPtr srcPtr = dataBox.DataPointer;

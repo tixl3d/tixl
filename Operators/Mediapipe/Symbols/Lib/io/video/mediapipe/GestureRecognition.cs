@@ -117,7 +117,7 @@ public class GestureRecognition : Instance<GestureRecognition>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.NeedsStart || maxHands != _activeMaxHands)
+        if (_worker.Current == null || maxHands != _activeMaxHands)
             InitializeWorker(maxHands, debug);
 
         if (_worker.Current is not { IsReady: true } worker)
@@ -207,7 +207,7 @@ public class GestureRecognition : Instance<GestureRecognition>
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
     private readonly object _poolLock = new object();
 
@@ -227,7 +227,6 @@ public class GestureRecognition : Instance<GestureRecognition>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[GestureRecognition] Model not found: {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -237,7 +236,6 @@ public class GestureRecognition : Instance<GestureRecognition>
             if (fileInfo.Length == 0)
             {
                 if (debug) Log.Error($"[GestureRecognition] Model file is empty (check Git LFS?): {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -254,12 +252,11 @@ public class GestureRecognition : Instance<GestureRecognition>
 
             _worker.Start(() => HandLandmarker.CreateFromOptions(options),
                           (detector, request) => ProcessFrame(detector, request, debug),
-                          request => ReturnBufferToPool(request.PixelData),
+                          request => _bufferPool.Return(request.PixelData),
                           ex => { if (debug) Log.Error($"[GestureRecognition] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
-            _worker.DeferRetry();
             if (debug) Log.Error($"[GestureRecognition] Init Failed: {ex.Message}", this);
         }
     }
@@ -313,17 +310,6 @@ public class GestureRecognition : Instance<GestureRecognition>
         {
             _matPool.Add(mat);
         }
-    }
-    
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
     
     private Point[] GetPointArray(int size)
@@ -386,7 +372,7 @@ public class GestureRecognition : Instance<GestureRecognition>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;

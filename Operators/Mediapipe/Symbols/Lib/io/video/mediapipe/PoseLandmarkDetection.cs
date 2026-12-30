@@ -87,7 +87,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.NeedsStart ||
+        if (_worker.Current == null ||
             maxPoses != _activeMaxPoses ||
             Math.Abs(minPoseDetectionConfidence - _activeMinPoseDetectionConfidence) > 0.001f ||
             Math.Abs(minPosePresenceConfidence - _activeMinPosePresenceConfidence) > 0.001f ||
@@ -111,15 +111,13 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             {
                 if (_currentResult != null)
                 {
-                    ReturnPointArrayToPool(_currentResult.Landmarks);
-                    ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+                    ReleaseResult(_currentResult);
                 }
                 _currentResult = result;
             }
             else
             {
-                ReturnPointArrayToPool(result.Landmarks);
-                ReturnPointArrayToPool(result.WorldLandmarks);
+                ReleaseResult(result);
             }
         }
 
@@ -143,6 +141,12 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         }
     }
 
+    private void ReleaseResult(PoseLandmarkDetectionResultPacket? result)
+    {
+        if (result == null) return;
+        ReleaseResult(result);
+    }
+
     private void ClearOutputs()
     {
         PoseCount.Value = 0;
@@ -150,8 +154,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         
         if (_currentResult != null)
         {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+            ReleaseResult(_currentResult);
             _currentResult = null;
         }
         
@@ -179,7 +182,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
     private readonly object _poolLock = new object();
 
@@ -202,7 +205,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[PoseLandmarkDetection] Model not found: {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -223,12 +225,11 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
             _worker.Start(() => PoseLandmarker.CreateFromOptions(options),
                           (detector, request) => ProcessFrame(detector, request, maxPoses),
-                          request => ReturnBufferToPool(request.PixelData),
-                          ex => { if (debug) Log.Error($"[PoseLandmarkDetection] Worker error: {ex.Message}", this); });
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[PoseLandmarkDetection] Worker error: {ex.Message}", this); }, ReleaseResult);
         }
         catch (Exception ex)
         {
-            _worker.DeferRetry();
             if (debug) Log.Error($"[PoseLandmarkDetection] Init Failed: {ex.Message}", this);
         }
     }
@@ -282,17 +283,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         {
             _matPool.Add(mat);
         }
-    }
-    
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
     
     private Point[] GetPointArray(int size)
@@ -355,7 +345,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -782,6 +772,8 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         if (!isDisposing) return;
 
         _worker.Dispose();
+        ReleaseResult(_currentResult);
+        _currentResult = null;
 
         _textureReader.Dispose();
 
@@ -797,13 +789,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         lock (_poolLock)
         {
             _bufferPool.Clear();
-        }
-
-        if (_currentResult != null)
-        {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
-            _currentResult = null;
         }
 
         lock (_poolLock)

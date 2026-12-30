@@ -96,7 +96,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.NeedsStart ||
+        if (_worker.Current == null ||
             maxHands != _activeMaxHands ||
             Math.Abs(minHandDetectionConfidence - _activeMinHandDetectionConfidence) > 0.001f ||
             Math.Abs(minHandPresenceConfidence - _activeMinHandPresenceConfidence) > 0.001f ||
@@ -120,15 +120,13 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             {
                 if (_currentResult != null)
                 {
-                    ReturnPointArrayToPool(_currentResult.Landmarks);
-                    ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+                    ReleaseResult(_currentResult);
                 }
                 _currentResult = result;
             }
             else
             {
-                ReturnPointArrayToPool(result.Landmarks);
-                ReturnPointArrayToPool(result.WorldLandmarks);
+                ReleaseResult(result);
             }
         }
 
@@ -152,6 +150,12 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         }
     }
 
+    private void ReleaseResult(HandLandmarkDetectionResultPacket? result)
+    {
+        if (result == null) return;
+        ReturnPointArrayToPool(result.WorldLandmarks);
+    }
+
     private void ClearOutputs()
     {
         HandCount.Value = 0;
@@ -159,8 +163,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         
         if (_currentResult != null)
         {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+            ReleaseResult(_currentResult);
             _currentResult = null;
         }
         
@@ -188,7 +191,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
     private readonly object _poolLock = new object();
 
@@ -211,7 +214,6 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[HandLandmarkDetection] Model not found: {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -231,12 +233,11 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
 
             _worker.Start(() => HandLandmarker.CreateFromOptions(options),
                           (detector, request) => ProcessFrame(detector, request, maxHands),
-                          request => ReturnBufferToPool(request.PixelData),
-                          ex => { if (debug) Log.Error($"[HandLandmarkDetection] Worker error: {ex.Message}", this); });
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[HandLandmarkDetection] Worker error: {ex.Message}", this); }, ReleaseResult);
         }
         catch (Exception ex)
         {
-            _worker.DeferRetry();
             if (debug) Log.Error($"[HandLandmarkDetection] Init Failed: {ex.Message}", this);
         }
     }
@@ -287,17 +288,6 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         {
             _matPool.Add(mat);
         }
-    }
-    
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
     
     private Point[] GetPointArray(int size)
@@ -360,7 +350,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -664,6 +654,8 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         if (!isDisposing) return;
 
         _worker.Dispose();
+        ReleaseResult(_currentResult);
+        _currentResult = null;
 
         _textureReader.Dispose();
 
@@ -688,13 +680,6 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
                 pool.Clear();
             }
             _pointArrayPool.Clear();
-        }
-
-        if (_currentResult != null)
-        {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
-            _currentResult = null;
         }
 
         if (_worldLandmarksBufferWithViews != null)

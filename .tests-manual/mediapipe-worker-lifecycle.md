@@ -26,9 +26,9 @@ Run the steps for [FaceDetection], [FaceLandmarkDetection], [GestureRecognition]
 
 ## Step: Clear a previous landmark preview
 
-**Action:** Enable Debug on [FaceLandmarkDetection]. Once a face is marked, move it out of view without changing any settings. Bring it back, change MaxFaces, then disable the operator.
+**Action:** Enable Debug on [FaceLandmarkDetection] and view DebugTexture. Once a face is marked, move it out of view, change MaxFaces, then disable the operator.
 
-**Expected:** When the face leaves, FaceCount drops to zero, FaceData and Blendshapes empty, and PointBuffer and DebugTexture clear. Tracking resumes when the face returns. The old preview disappears on restart and remains absent while disabled.
+**Expected:** The previous annotated frame disappears on restart and remains absent while disabled.
 
 ## Step: Delete an active operator
 

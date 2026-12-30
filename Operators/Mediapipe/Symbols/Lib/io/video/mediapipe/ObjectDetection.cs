@@ -106,7 +106,7 @@ public class ObjectDetection : Instance<ObjectDetection>
         bool allowlistChanged = categoryAllowlist != _activeCategoryAllowlist;
         bool denylistChanged = categoryDenylist != _activeCategoryDenylist;
 
-        if (_worker.NeedsStart || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
+        if (_worker.Current == null || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
         {
             InitializeWorker(maxObjects, minDetectionConfidence, debug, model, categoryAllowlist!, categoryDenylist!);
         }
@@ -180,7 +180,7 @@ public class ObjectDetection : Instance<ObjectDetection>
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
 
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Detection[]>> _detectionArrayPool = new();
     private readonly object _poolLock = new object();
     #endregion
@@ -207,7 +207,6 @@ public class ObjectDetection : Instance<ObjectDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ObjectDetection] Model not found: {fullPath}", this);
-                _worker.DeferRetry();
                 return;
             }
 
@@ -234,12 +233,11 @@ public class ObjectDetection : Instance<ObjectDetection>
 
             _worker.Start(() => ObjectDetector.CreateFromOptions(options),
                           (detector, request) => ProcessFrame(detector, request, debug),
-                          request => ReturnBufferToPool(request.PixelData),
+                          request => _bufferPool.Return(request.PixelData),
                           ex => { if (debug) Log.Error($"[ObjectDetection] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
-            _worker.DeferRetry();
             if (debug) Log.Error($"[ObjectDetection] Init Failed: {ex.Message}", this);
         }
     }
@@ -291,17 +289,6 @@ public class ObjectDetection : Instance<ObjectDetection>
         {
             _matPool.Add(mat);
         }
-    }
-
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
 
     private Detection[] GetDetectionArray(int size)
@@ -368,7 +355,7 @@ public class ObjectDetection : Instance<ObjectDetection>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
