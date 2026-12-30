@@ -111,14 +111,8 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             return;
         }
 
-        if (worker.CanSubmit)
-        {
-            var request = CreateRequestFromTexture(inputTexture);
-            if (request != null)
-            {
-                worker.Submit(request);
-            }
-        }
+        if (worker.CanSubmit && CreateRequestFromTexture(inputTexture) is { } request)
+            worker.Submit(request);
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -214,30 +208,6 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         try
         {
             var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
-
-            // string modelPath = "../../../../Operators/Mediapipe/Resources/hand_landmarker.task";
-            // string fullPath = System.IO.Path.GetFullPath(modelPath);
-            // AssetRegistry.TryResolveAddress("Lib:resources/mediapipe/hand_landmarker.task", this, out var absolutePath, out _);
-            // string[] possibleModelPaths = {
-            //     absolutePath,
-            //     fullPath,
-            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "hand_landmarker.task"),
-            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "hand_landmarker.task"),
-            //     "../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task",
-            //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task"
-            // };
-            //
-            // bool modelFound = false;
-            // foreach (string path in possibleModelPaths)
-            // {
-            //     if (System.IO.File.Exists(path))
-            //     {
-            //         fullPath = System.IO.Path.GetFullPath(path);
-            //         modelFound = true;
-            //         break;
-            //     }
-            // }
-
             if (!modelFound)
             {
                 if (debug) Log.Error($"[HandLandmarkDetection] Model not found: {fullPath}", this);
@@ -259,7 +229,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             );
 
             _worker.Start(() => HandLandmarker.CreateFromOptions(options),
-                          (detector, request) => ProcessFrame(detector, request, maxHands, debug),
+                          (detector, request) => ProcessFrame(detector, request, maxHands),
                           request => ReturnBufferToPool(request.PixelData),
                           ex => { if (debug) Log.Error($"[HandLandmarkDetection] Worker error: {ex.Message}", this); });
         }
@@ -269,7 +239,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         }
     }
 
-    private HandLandmarkDetectionResultPacket ProcessFrame(HandLandmarker landmarker, HandLandmarkDetectionRequest request, int maxHands, bool debug)
+    private HandLandmarkDetectionResultPacket ProcessFrame(HandLandmarker landmarker, HandLandmarkDetectionRequest request, int maxHands)
     {
         using var image = new Image(Mediapipe.ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
@@ -286,15 +256,8 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
                 WorldLandmarks = worldLandmarks
             };
         }
-        else
-        {
-            return new HandLandmarkDetectionResultPacket
-            {
-                Landmarks = null,
-                HandCount = 0,
-                WorldLandmarks = null
-            };
-        }
+
+        return new HandLandmarkDetectionResultPacket();
     }
 
     #endregion

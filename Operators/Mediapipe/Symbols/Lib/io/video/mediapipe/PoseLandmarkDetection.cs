@@ -102,14 +102,8 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             return;
         }
 
-        if (worker.CanSubmit)
-        {
-            var request = CreateRequestFromTexture(inputTexture);
-            if (request != null)
-            {
-                worker.Submit(request);
-            }
-        }
+        if (worker.CanSubmit && CreateRequestFromTexture(inputTexture) is { } request)
+            worker.Submit(request);
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -205,30 +199,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         try
         {
             var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:pose_landmarker.task", this, out var fullPath, out _, logWarnings: true);
-
-            //
-            // string modelPath = "../../../../Operators/Mediapipe/Resources/pose_landmarker.task";
-            // string fullPath = System.IO.Path.GetFullPath(modelPath);
-            //
-            // string[] possibleModelPaths = {
-            //     fullPath,
-            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "pose_landmarker.task"),
-            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "pose_landmarker.task"),
-            //     "../../Mediapipe-Sharp/src/Mediapipe/Models/pose_landmarker.task",
-            //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/pose_landmarker.task"
-            // };
-            //
-            // bool modelFound = false;
-            // foreach (string path in possibleModelPaths)
-            // {
-            //     if (System.IO.File.Exists(path))
-            //     {
-            //         fullPath = System.IO.Path.GetFullPath(path);
-            //         modelFound = true;
-            //         break;
-            //     }
-            // }
-
             if (!modelFound)
             {
                 if (debug) Log.Error($"[PoseLandmarkDetection] Model not found: {fullPath}", this);
@@ -251,7 +221,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             );
 
             _worker.Start(() => PoseLandmarker.CreateFromOptions(options),
-                          (detector, request) => ProcessFrame(detector, request, maxPoses, debug),
+                          (detector, request) => ProcessFrame(detector, request, maxPoses),
                           request => ReturnBufferToPool(request.PixelData),
                           ex => { if (debug) Log.Error($"[PoseLandmarkDetection] Worker error: {ex.Message}", this); });
         }
@@ -261,7 +231,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         }
     }
 
-    private PoseLandmarkDetectionResultPacket ProcessFrame(PoseLandmarker landmarker, PoseLandmarkDetectionRequest request, int maxPoses, bool debug)
+    private PoseLandmarkDetectionResultPacket ProcessFrame(PoseLandmarker landmarker, PoseLandmarkDetectionRequest request, int maxPoses)
     {
         using var image = new Image(ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
@@ -281,16 +251,8 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
                 SegmentationMask = segmentationMask
             };
         }
-        else
-        {
-            return new PoseLandmarkDetectionResultPacket
-            {
-                Landmarks = null,
-                PoseCount = 0,
-                WorldLandmarks = null,
-                SegmentationMask = null
-            };
-        }
+
+        return new PoseLandmarkDetectionResultPacket();
     }
 
     #endregion

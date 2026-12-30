@@ -99,14 +99,9 @@ namespace Lib.io.video.mediapipe
                 return;
             }
 
-            if (worker.CanSubmit)
-            {
-                var request = CreateRequestFromTexture(inputTexture, confidenceThreshold, maxFaces, correctAspectRatio, zScale);
-                if (request != null)
-                {
-                    worker.Submit(request);
-                }
-            }
+            if (worker.CanSubmit &&
+                CreateRequestFromTexture(inputTexture, confidenceThreshold, maxFaces, correctAspectRatio, zScale) is { } request)
+                worker.Submit(request);
 
             while (worker.Results.TryDequeue(out var result))
             {
@@ -178,30 +173,6 @@ namespace Lib.io.video.mediapipe
             try
             {
                 var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:blaze_face_short_range.tflite", this, out var fullPath, out _);
-
-                // string modelPath = "../../../../Operators/Mediapipe/Resources/blaze_face_short_range.tflite";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                //
-                // string[] possibleModelPaths = {
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "blaze_face_short_range.tflite"),
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "blaze_face_short_range.tflite"),
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "blaze_face_short_range.tflite"),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "blaze_face_short_range.tflite"),
-                //     "../../Mediapipe-Sharp/src/Mediapipe/Models/blaze_face_short_range.tflite"
-                // };
-
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
-
                 if (!modelFound)
                 {
                     if (debug) Log.Error($"[FaceDetection] Model not found: {fullPath}", this);
@@ -246,15 +217,8 @@ namespace Lib.io.video.mediapipe
                     FaceData = CalculateFaceData(result, request.Width, request.Height, request.ConfidenceThreshold, request.MaxFaces)
                 };
             }
-            else
-            {
-                return new FaceDetectionResultPacket
-                {
-                    FaceCount = 0,
-                    Detections = Array.Empty<Point>(),
-                    FaceData = null
-                };
-            }
+
+            return new FaceDetectionResultPacket { Detections = Array.Empty<Point>() };
         }
 
         private Point[]? ConvertDetectionResultToPoints(DetectionResult result, int imageWidth, int imageHeight, float confidenceThreshold, int maxFaces, bool correctAspectRatio, float zScale, bool debug)

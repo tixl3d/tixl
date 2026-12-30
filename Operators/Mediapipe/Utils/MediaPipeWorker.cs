@@ -8,7 +8,7 @@ namespace Lib.io.video.mediapipe;
 /// </summary>
 internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRequest : class
 {
-    internal sealed class Run(Action<TRequest> release)
+    internal sealed class Run(Action<TRequest> release, Action<Exception> report)
     {
         internal readonly ConcurrentQueue<TResult> Results = new();
         internal bool CanSubmit => Volatile.Read(ref _pending) == null && !Stopped;
@@ -22,7 +22,37 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
                 Drain();
         }
 
-        internal void Process<TDetector>(TDetector detector, Func<TDetector, TRequest, TResult> process, Action<Exception> report)
+        internal async Task ExecuteAsync<TDetector>(Task previous, Func<TDetector> create, Func<TDetector, TRequest, TResult> process)
+            where TDetector : class, IDisposable
+        {
+            TDetector? detector = null;
+            try
+            {
+                if (Stopped)
+                    return;
+
+                detector = create();
+                Process(detector, process);
+            }
+            catch (Exception ex)
+            {
+                report(ex);
+            }
+            finally
+            {
+                Stopped = true;
+                try
+                {
+                    Drain();
+                }
+                finally
+                {
+                    await DisposeInOrder(previous, detector, report).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private void Process<TDetector>(TDetector detector, Func<TDetector, TRequest, TResult> process)
         {
             while (!Stopped)
             {
@@ -53,7 +83,7 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
             }
         }
 
-        internal void Drain()
+        private void Drain()
         {
             if (Interlocked.Exchange(ref _pending, null) is { } pending)
                 release(pending);
@@ -73,36 +103,9 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
                 return;
 
             var previous = Stop();
-            var run = new Run(release);
+            var run = new Run(release, report);
+            _completion = Task.Run(() => run.ExecuteAsync(previous, create, process));
             _current = run;
-            _completion = Task.Run(async () =>
-            {
-                TDetector? detector = null;
-                try
-                {
-                    if (!run.Stopped)
-                    {
-                        detector = create();
-                        run.Process(detector, process, report);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    report(ex);
-                }
-                finally
-                {
-                    run.Stopped = true;
-                    try
-                    {
-                        run.Drain();
-                    }
-                    finally
-                    {
-                        await DisposeInOrder(previous, detector, report).ConfigureAwait(false);
-                    }
-                }
-            });
         }
     }
 

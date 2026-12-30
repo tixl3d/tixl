@@ -106,14 +106,8 @@ namespace Lib.io.video.mediapipe
                 return;
             }
 
-            if (worker.CanSubmit)
-            {
-                var request = CreateRequestFromTexture(inputTexture);
-                if (request != null)
-                {
-                    worker.Submit(request);
-                }
-            }
+            if (worker.CanSubmit && CreateRequestFromTexture(inputTexture) is { } request)
+                worker.Submit(request);
 
             float aspectRatio = 1.0f;
             if (correctAspectRatio && inputTexture != null)
@@ -196,26 +190,6 @@ namespace Lib.io.video.mediapipe
             try
             {
                 AssetRegistry.TryResolveAddress("Mediapipe:face_landmarker.task", this, out var modelPath, out _, logWarnings:true);
-                // AssetRegistry.TryResolveAddress("Mediapipe:resources/face_landmarker.task", this, out var absolutePath, out _);
-                //
-                // string modelPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "face_landmarker.task"));
-                // if (!File.Exists(modelPath))
-                // {
-                //     string[] possiblePaths = {
-                //                                      absolutePath,
-                //         "../../../../Operators/Mediapipe/Resources/face_landmarker.task"
-                //     };
-                //     foreach (var p in possiblePaths)
-                //     {
-                //         var abs = Path.GetFullPath(p);
-                //         if (File.Exists(abs))
-                //         {
-                //             modelPath = abs;
-                //             break;
-                //         }
-                //     }
-                // }
-
                 if (!File.Exists(modelPath))
                 {
                     if (debug) Log.Error($"[FaceLandmark] Model not found: {modelPath}", this);
@@ -235,7 +209,7 @@ namespace Lib.io.video.mediapipe
                 );
 
                 _worker.Start(() => FaceLandmarker.CreateFromOptions(options),
-                              (detector, request) => ProcessFrame(detector, request, debug),
+                              ProcessFrame,
                               request => ReturnBufferToPool(request.PixelData),
                               ex => { if (debug) Log.Error($"[FaceLandmark] Worker error: {ex.Message}", this); });
             }
@@ -245,7 +219,7 @@ namespace Lib.io.video.mediapipe
             }
         }
 
-        private FaceLandmarkResultPacket ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request, bool debug)
+        private FaceLandmarkResultPacket ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request)
         {
             using var image = new Image(ImageFormat.Types.Format.Srgba, request.Width, request.Height, request.Width * 4, request.PixelData!);
 
@@ -261,16 +235,8 @@ namespace Lib.io.video.mediapipe
                     Blendshapes = CalculateBlendshapes(result)
                 };
             }
-            else
-            {
-                return new FaceLandmarkResultPacket
-                {
-                    FaceCount = 0,
-                    Landmarks = Array.Empty<Point>(),
-                    FaceData = null,
-                    Blendshapes = null
-                };
-            }
+
+            return new FaceLandmarkResultPacket { Landmarks = Array.Empty<Point>() };
         }
     
         private void DrawDebugVisuals(Mat mat, FaceLandmarkResultPacket result)

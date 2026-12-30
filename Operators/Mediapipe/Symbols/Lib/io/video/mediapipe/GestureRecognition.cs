@@ -131,14 +131,9 @@ public class GestureRecognition : Instance<GestureRecognition>
             return;
         }
 
-        if (worker.CanSubmit)
-        {
-            var request = CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!);
-            if (request != null)
-            {
-                worker.Submit(request);
-            }
-        }
+        if (worker.CanSubmit &&
+            CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!) is { } request)
+            worker.Submit(request);
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -239,29 +234,6 @@ public class GestureRecognition : Instance<GestureRecognition>
         try
         {
             var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
-
-            // string modelPath = "../../../../Operators/Mediapipe/Resources/hand_landmarker.task";
-            // string fullPath = System.IO.Path.GetFullPath(modelPath);
-            //
-            // string[] possibleModelPaths = {
-            //     fullPath,
-            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "hand_landmarker.task"),
-            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "hand_landmarker.task"),
-            //     "../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task",
-            //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task"
-            // };
-            //
-            // bool modelFound = false;
-            // foreach (string path in possibleModelPaths)
-            // {
-            //     if (System.IO.File.Exists(path))
-            //     {
-            //         fullPath = System.IO.Path.GetFullPath(path);
-            //         modelFound = true;
-            //         break;
-            //     }
-            // }
-
             if (!modelFound)
             {
                 if (debug) Log.Error($"[GestureRecognition] Model not found: {fullPath}", this);
@@ -319,16 +291,8 @@ public class GestureRecognition : Instance<GestureRecognition>
                 WorldLandmarks = worldLandmarks
             };
         }
-        else
-        {
-            return new GestureRecognitionResultPacket
-            {
-                Landmarks = null,
-                HandCount = 0,
-                Handedness = null,
-                WorldLandmarks = null
-            };
-        }
+
+        return new GestureRecognitionResultPacket();
     }
 
     #endregion

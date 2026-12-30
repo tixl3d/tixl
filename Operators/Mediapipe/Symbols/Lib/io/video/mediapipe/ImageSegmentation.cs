@@ -98,14 +98,8 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             return;
         }
 
-        if (worker.CanSubmit)
-        {
-            var request = CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!);
-            if (request != null)
-            {
-                worker.Submit(request);
-            }
-        }
+        if (worker.CanSubmit && CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!) is { } request)
+            worker.Submit(request);
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -196,29 +190,6 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             }
 
             var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings:true);
-
-            // string modelPath = $"../../../../Operators/Mediapipe/Resources/{modelName}";
-            // string fullPath = System.IO.Path.GetFullPath(modelPath);
-            //
-            // string[] possibleModelPaths = {
-            //     fullPath,
-            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", modelName),
-            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", modelName),
-            //     $"../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}",
-            //     $"../../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}"
-            // };
-            //
-            // bool modelFound = false;
-            // foreach (string path in possibleModelPaths)
-            // {
-            //     if (System.IO.File.Exists(path))
-            //     {
-            //         fullPath = System.IO.Path.GetFullPath(path);
-            //         modelFound = true;
-            //         break;
-            //     }
-            // }
-
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ImageSegmentation] Model not found: {fullPath}", this);
@@ -276,25 +247,17 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             }
             
             return new ImageSegmentationResultPacket
-                             {
-                                 MaskData = maskData,
-                                 Width = maskWidth,
-                                 Height = maskHeight,
-                                 Confidence = 1.0f,
-                                 CategoryMaskData = categoryMaskData,
-                                 ConfidenceMaskData = confidenceMaskData
-                             };
-        }
-        else
-        {
-            return new ImageSegmentationResultPacket
             {
-                MaskData = null,
-                Width = request.Width,
-                Height = request.Height,
-                Confidence = 0.0f
+                MaskData = maskData,
+                Width = maskWidth,
+                Height = maskHeight,
+                Confidence = 1.0f,
+                CategoryMaskData = categoryMaskData,
+                ConfidenceMaskData = confidenceMaskData
             };
         }
+
+        return new ImageSegmentationResultPacket { Width = request.Width, Height = request.Height };
     }
 
     #endregion

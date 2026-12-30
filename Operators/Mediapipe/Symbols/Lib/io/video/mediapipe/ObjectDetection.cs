@@ -117,14 +117,9 @@ public class ObjectDetection : Instance<ObjectDetection>
             return;
         }
 
-        if (worker.CanSubmit)
-        {
-            var request = CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!);
-            if (request != null)
-            {
-                worker.Submit(request);
-            }
-        }
+        if (worker.CanSubmit &&
+            CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!) is { } request)
+            worker.Submit(request);
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -210,29 +205,6 @@ public class ObjectDetection : Instance<ObjectDetection>
                                    : "efficientdet_lite0.tflite";
 
             var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings: true);
-
-            // string modelPath = $"../../../../Operators/Mediapipe/Resources/{modelName}";
-            // string fullPath = System.IO.Path.GetFullPath(modelPath);
-            //
-            // string[] possibleModelPaths = {
-            //     fullPath,
-            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", modelName),
-            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", modelName),
-            //     $"../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}",
-            //     $"../../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}"
-            // };
-            //
-            // bool modelFound = false;
-            // foreach (string path in possibleModelPaths)
-            // {
-            //     if (System.IO.File.Exists(path))
-            //     {
-            //         fullPath = System.IO.Path.GetFullPath(path);
-            //         modelFound = true;
-            //         break;
-            //     }
-            // }
-
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ObjectDetection] Model not found: {fullPath}", this);
@@ -281,23 +253,15 @@ public class ObjectDetection : Instance<ObjectDetection>
         {
             var detections = ConvertDetectionResultToDetections(result, request.MinDetectionConfidence, request.MaxObjects, debug);
             return new ObjectDetectionResultPacket
-                             {
-                                 Detections = detections,
-                                 ObjectCount = detections != null ? detections.Length : 0,
-                                 ImageWidth = request.Width,
-                                 ImageHeight = request.Height
-                             };
+            {
+                Detections = detections,
+                ObjectCount = detections != null ? detections.Length : 0,
+                ImageWidth = request.Width,
+                ImageHeight = request.Height
+            };
         }
-        else
-        {
-            return new ObjectDetectionResultPacket
-                                     {
-                                         Detections = null,
-                                         ObjectCount = 0,
-                                         ImageWidth = request.Width,
-                                         ImageHeight = request.Height
-                                     };
-        }
+
+        return new ObjectDetectionResultPacket { ImageWidth = request.Width, ImageHeight = request.Height };
     }
 
     #endregion Worker Thread
