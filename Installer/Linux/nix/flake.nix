@@ -60,10 +60,41 @@
 
       dotnet_sdk = pkgs.dotnetCorePackages.sdk_10_0;
 
+      # The source-built runtime requires a newer glibc ABI than Ubuntu 24.04 provides. Use the
+      # binary SDK's pinned Microsoft packs for Player only, before nixpkgs patches their ELF hosts.
+      playerPacks =
+        let
+          packs = pkgs.dotnetCorePackages.sdk_10_0-bin.targetPackages.linux-x64;
+          portablePack =
+            kind:
+            let
+              name = "Microsoft.NETCore.App.${kind}.linux-x64";
+              pack = lib.findFirst (p: p.pname == name) (throw "Missing ${name}") packs;
+            in
+            "${pack.overrideAttrs { dontFixup = true; }}/share/nuget/packages/${lib.toLower name}";
+        in
+        pkgs.linkFarm "tixl-player-packs" {
+          "Microsoft.NETCore.App.Ref" = "${dotnet_sdk}/share/dotnet/packs/Microsoft.NETCore.App.Ref";
+          "Microsoft.NETCore.App.Host.linux-x64" = portablePack "Host";
+          "Microsoft.NETCore.App.Runtime.linux-x64" = portablePack "Runtime";
+        };
+
+      # Skia is exported with Operators/Lib. nixpkgs normally patches it inside the NuGet package.
+      dotnet = pkgs.dotnetCorePackages.overrideScope (
+        _: prev: {
+          fetchNupkg =
+            args:
+            if args.pname == "SkiaSharp.NativeAssets.Linux" then
+              (prev.fetchNupkg args).overrideAttrs { dontAutoPatchelf = true; }
+            else
+              prev.fetchNupkg args;
+        }
+      );
+
       # deps.json pins every NuGet package the restore pulls, because the build sandbox has no network.
       # Regenerate it after changing a PackageReference or the SDK version:
       #   nix run .#fetch-deps -- "$PWD/deps.json"
-      tixl = pkgs.buildDotnetModule (finalAttrs: {
+      tixl = dotnet.buildDotnetModule (finalAttrs: {
         pname = "tixl";
         inherit version;
 
@@ -120,6 +151,7 @@
             --configuration Release \
             --runtime linux-x64 \
             --self-contained \
+            -p:NetCoreTargetingPackRoot=${playerPacks} \
             -p:PublishDir="$PWD/Player/bin/ReleasePublished/" \
             ${lib.escapeShellArgs finalAttrs.dotnetFlags}
 
@@ -139,15 +171,15 @@
         installPhase = ''
           runHook preInstall
 
+          # Install the export payload separately, after the editor's ELF fixups.
+          stage=Installer/Linux/Output/tixl-linux-x64
+          mv "$stage/"{Player,Operators} "$NIX_BUILD_TOP/"
+
           mkdir -p $out/lib/tixl $out/share
-          cp -a Installer/Linux/Output/tixl-linux-x64/. $out/lib/tixl/
+          cp -a "$stage/." $out/lib/tixl/
           cp -a $out/lib/tixl/share/. $out/share/
           # The tarball's dependency notes and installer: Nix brings the SDK, Vulkan and slangc along itself.
           rm -rf $out/lib/tixl/share $out/lib/tixl/install-dependencies.sh $out/lib/tixl/DEPENDENCIES.md
-
-          # .NET's optional LTTng tracing provider: nothing loads it unless tracing is switched on, and its
-          # liblttng-ust.so.0 is older than the one nixpkgs ships.
-          find $out/lib/tixl -name libcoreclrtraceptprovider.so -delete
 
           runHook postInstall
         '';
@@ -161,12 +193,21 @@
           "libGLES_CM.so.1"
         ];
 
-        # The Player is patched along with the editor, unlike in a tarball build: its runtime comes from the
-        # nixpkgs .NET packs, whose host and native libraries already point into the store, so an exported
-        # player stays bound to this machine either way. Keeping it loadable here at least lets exports be
-        # tested.
         postFixup = ''
           wrapDotnetProgram $out/lib/tixl/TiXL $out/bin/tixl
+
+          # On NixOS, bypass the portable apphost's /lib64 interpreter.
+          makeWrapperArgs+=(--add-flags ./Player.dll)
+          wrapDotnetProgram ${dotnet_sdk}/bin/dotnet $out/bin/tixl-player
+        '';
+
+        postPhases = [ "installExports" ];
+        installExports = ''
+          mv "$NIX_BUILD_TOP/"{Player,Operators} "$out/lib/tixl/"
+          if LC_ALL=C grep -raFl /nix/store/ "$out/lib/tixl/"{Player,Operators}; then
+            echo "Export files contain Nix store references" >&2
+            exit 1
+          fi
         '';
 
         makeWrapperArgs = [

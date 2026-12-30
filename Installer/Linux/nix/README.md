@@ -33,6 +33,15 @@ nix run --impure github:nix-community/nixGL#nixGLNvidia -- \
 }
 ```
 
+## Running an exported Player
+
+Copy the whole export folder. On x86-64 Linux distributions such as Ubuntu 24.04, run the
+executable named after the project. The export includes .NET and does not need Nix, but the
+[Linux system dependencies](../DEPENDENCIES.md#required) still apply.
+
+On NixOS, install the TiXL package and run `tixl-player` from inside the export folder.
+It launches `Player.dll` with the same native libraries as the editor.
+
 ## Dependency locking
 
 `deps.json` pins every NuGet package the restore pulls, because the build sandbox has no network.
@@ -47,5 +56,3 @@ nix run .#fetch-deps -- "$PWD/deps.json"
 - The editor compiles shaders with nixpkgs' `shader-slang`, not the Slang release TiXL pins, so the wrapper
   sets `TIXL_SLANGC_UNPINNED=1` and the startup check logs the version in use instead of asking for the
   pinned one.
-- Exported players are bound to this machine: their .NET runtime comes from the nixpkgs packs, which point
-  into the Nix store. Build the tarball (`Installer/Linux/build-tarball.sh`) for players to hand around.
