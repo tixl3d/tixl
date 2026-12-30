@@ -87,11 +87,8 @@ namespace Lib.io.video.mediapipe
 
             OutputTexture.Value = inputTexture;
 
-            if (_worker.Current == null ||
-                maxFaces != _activeMaxFaces || Math.Abs(confidenceThreshold - _activeConfidenceThreshold) > 0.001f)
-            {
-                InitializeWorker(maxFaces, confidenceThreshold, debug);
-            }
+            if (_worker.Current == null)
+                InitializeWorker(debug);
 
             if (_worker.Current is not { } worker)
             {
@@ -99,9 +96,8 @@ namespace Lib.io.video.mediapipe
                 return;
             }
 
-            if (worker.CanSubmit &&
-                CreateRequestFromTexture(inputTexture, confidenceThreshold, maxFaces, correctAspectRatio, zScale) is { } request)
-                worker.Submit(request);
+            if (worker.CanSubmit)
+                worker.Submit(CreateRequestFromTexture(inputTexture, confidenceThreshold, maxFaces, correctAspectRatio, zScale));
 
             while (worker.Results.TryDequeue(out var result))
             {
@@ -127,10 +123,7 @@ namespace Lib.io.video.mediapipe
             }
             else
             {
-                FaceCount.Value = 0;
-                FaceData.Value = new Dict<float>(0f);
-                PointBuffer.Value = null!;
-                DebugTexture.Value = null!;
+                ClearOutputs();
             }
         }
 
@@ -149,8 +142,6 @@ namespace Lib.io.video.mediapipe
         private readonly object _timestampLock = new object();
         
         private FaceDetectionResultPacket? _currentResult;
-        private int _activeMaxFaces = -1;
-        private float _activeConfidenceThreshold = -1f;
         
         /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
         private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
@@ -163,12 +154,10 @@ namespace Lib.io.video.mediapipe
         #endregion
         
         #region Worker Thread
-        private void InitializeWorker(int maxFaces, float confidence, bool debug)
+        private void InitializeWorker(bool debug)
         {
             _worker.Stop();
             _currentResult = null;
-            _activeMaxFaces = maxFaces;
-            _activeConfidenceThreshold = confidence;
 
             try
             {

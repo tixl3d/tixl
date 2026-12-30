@@ -117,9 +117,8 @@ public class ObjectDetection : Instance<ObjectDetection>
             return;
         }
 
-        if (worker.CanSubmit &&
-            CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!) is { } request)
-            worker.Submit(request);
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!));
 
         while (worker.Results.TryDequeue(out var result))
         {

@@ -28,7 +28,7 @@ public sealed class MediaPipeWorkerTests
                          events.Enqueue("returned");
                          return detector.Id;
                      }, events.Enqueue, ex => events.Enqueue(ex.Message));
-        var run = worker.Current!;
+        var run = Ready(worker);
         run.Submit("in-flight");
         await entered.Task.WaitAsync(Timeout);
         run.Submit("pending");
@@ -69,6 +69,7 @@ public sealed class MediaPipeWorkerTests
                      }, events.Enqueue, ex => events.Enqueue(ex.Message));
         await entered.Task.WaitAsync(Timeout);
         var run = worker.Current!;
+        Assert.False(run.CanSubmit);
         run.Submit("queued");
         var stopped = worker.Stop();
         finish.Set();
@@ -78,45 +79,76 @@ public sealed class MediaPipeWorkerTests
         Assert.Equal(["queued", "disposed", "late"], events);
     }
 
-    [Fact]
-    public async Task ReplacementsProcessTheirOwnFramesWhileDisposalsStayInStartOrder()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestartsAllowOneReplacementAndCoalesceWaitingStarts(bool stopWhileWaiting)
     {
         using var worker = new MediaPipeWorker<string, int>();
         var closed = new ConcurrentQueue<int>();
         var errors = new ConcurrentQueue<Exception>();
         using var finish = new ManualResetEventSlim();
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        worker.Start(() => new Detector(0, closed.Enqueue), (detector, frame) =>
+        var created = new ConcurrentQueue<int>();
+        Detector Create(int id)
+        {
+            created.Enqueue(id);
+            return new Detector(id, closed.Enqueue);
+        }
+
+        worker.Start(() => Create(0), (detector, frame) =>
                      {
                          entered.SetResult();
                          if (!finish.Wait(Timeout))
                              throw new TimeoutException();
                          return detector.Id;
                      }, _ => { }, errors.Enqueue);
-        worker.Current!.Submit("first");
+        Ready(worker).Submit("first");
         await entered.Task.WaitAsync(Timeout);
         try
         {
-            for (var i = 1; i <= 8; i++)
+            var released = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            worker.Start(() => Create(1), (detector, _) => detector.Id, released.SetResult, errors.Enqueue);
+            var replacement = Ready(worker);
+            replacement.Submit("second");
+            Assert.Equal("second", await released.Task.WaitAsync(Timeout));
+            Assert.Equal(1, Assert.Single(replacement.Results));
+
+            for (var i = 2; i <= 20; i++)
             {
                 var id = i;
-                var released = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-                worker.Start(() => new Detector(id, closed.Enqueue), (detector, _) => detector.Id, released.SetResult, errors.Enqueue);
-                var run = worker.Current!;
-                run.Submit($"frame {id}");
-                Assert.Equal($"frame {id}", await released.Task.WaitAsync(Timeout));
-                Assert.Equal(id, Assert.Single(run.Results));
-                Assert.Empty(closed);
+                worker.Start(() => Create(id), (detector, _) => detector.Id, _ => { }, errors.Enqueue);
+                Assert.False(worker.Current!.CanSubmit);
             }
+
+            Assert.Equal([0, 1], created);
+            Assert.Empty(closed);
+            if (stopWhileWaiting)
+                _ = worker.Stop();
         }
         finally
         {
             finish.Set();
         }
 
+        if (stopWhileWaiting)
+        {
+            await worker.Stop().WaitAsync(Timeout);
+            Assert.Null(worker.Current);
+            Assert.Empty(errors);
+            Assert.Equal([0, 1], created);
+            Assert.Equal([0, 1], closed);
+            return;
+        }
+
+        var latest = Ready(worker);
+        latest.Submit("latest");
+        Assert.True(SpinWait.SpinUntil(() => !latest.Results.IsEmpty, Timeout));
+        Assert.Equal(20, Assert.Single(latest.Results));
         await worker.Stop().WaitAsync(Timeout);
         Assert.Empty(errors);
-        Assert.Equal(Enumerable.Range(0, 9), closed);
+        Assert.Equal([0, 1, 20], created);
+        Assert.Equal([0, 1, 20], closed);
     }
 
     [Fact]
@@ -138,17 +170,47 @@ public sealed class MediaPipeWorkerTests
                          if (ex.Message == "release")
                              failed.SetResult();
                      });
-        worker.Current!.Submit("bad frame");
+        Ready(worker).Submit("bad frame");
         await failed.Task.WaitAsync(Timeout);
 
         var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         worker.Start(() => new Detector(2, closed.Enqueue), (detector, _) => detector.Id,
                      _ => released.SetResult(), ex => errors.Enqueue(ex.Message));
-        worker.Current!.Submit("good frame");
+        Ready(worker).Submit("good frame");
         await released.Task.WaitAsync(Timeout);
         await worker.Stop().WaitAsync(Timeout);
         Assert.Equal(["inference", "release", "dispose"], errors);
         Assert.Equal([1, 2], closed);
+    }
+
+    [Fact]
+    public async Task FailedCreationNeverRequestsAFrameAndCanBeRetried()
+    {
+        using var worker = new MediaPipeWorker<string, int>();
+        var error = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
+        worker.Start<Detector>(() => throw new InvalidOperationException("model unavailable"),
+                               (detector, _) => detector.Id, _ => { }, error.SetResult);
+        Assert.False(worker.Current?.CanSubmit ?? false);
+        Assert.Equal("model unavailable", (await error.Task.WaitAsync(Timeout)).Message);
+        await worker.Stop().WaitAsync(Timeout);
+
+        var released = new ConcurrentQueue<string>();
+        worker.Start(() => new Detector(2, _ => { }), (detector, _) => detector.Id, released.Enqueue, error.SetResult);
+        var run = Ready(worker);
+        run.Submit(null);
+        Assert.True(run.CanSubmit);
+        run.Submit("retry");
+        Assert.True(SpinWait.SpinUntil(() => !run.Results.IsEmpty, Timeout));
+        await worker.Stop().WaitAsync(Timeout);
+        Assert.Equal(2, Assert.Single(run.Results));
+        Assert.Equal(["retry"], released);
+    }
+
+    private static MediaPipeWorker<string, int>.Run Ready(MediaPipeWorker<string, int> worker)
+    {
+        var run = worker.Current!;
+        Assert.True(SpinWait.SpinUntil(() => run.CanSubmit, Timeout));
+        return run;
     }
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);

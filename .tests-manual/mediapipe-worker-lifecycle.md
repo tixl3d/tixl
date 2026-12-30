@@ -18,6 +18,18 @@ Run the steps for [FaceDetection], [FaceLandmarkDetection], [GestureRecognition]
 
 **Expected:** The editor stays responsive. The output clears when disabled. After re-enabling, the count or mask responds to the video with the last selected settings.
 
+## Step: Change filters during playback
+
+**Action:** With [FaceDetection], animate ConfidenceThreshold and MaxFaces. With [GestureRecognition], animate MinHandDetectionConfidence and MinHandPresenceConfidence while keeping MaxHands fixed.
+
+**Expected:** Tracking continues to update while the controls move, without repeatedly resetting the output.
+
+## Step: Clear a previous landmark preview
+
+**Action:** Enable Debug on [FaceLandmarkDetection] and view DebugTexture. Once a face is marked, move it out of view, change MaxFaces, then disable the operator.
+
+**Expected:** The previous annotated frame disappears on restart and remains absent while disabled.
+
 ## Step: Delete an active operator
 
 **Action:** Delete the operator while the video is playing. Undo, select its output again and repeat several times.

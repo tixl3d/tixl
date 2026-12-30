@@ -3,22 +3,31 @@ using System.Collections.Concurrent;
 namespace Lib.io.video.mediapipe;
 
 /// <summary>
-/// Each run owns its detector and queues. Only disposal is ordered across restarts, so a slow
-/// inference cannot stall evaluation or keep the next detector from processing frames.
+/// One replacement can start while its predecessor finishes. Further restarts replace the
+/// waiting configuration, never the detector of an in-flight call.
 /// </summary>
 internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRequest : class
 {
     internal sealed class Run(Action<TRequest> release, Action<Exception> report)
     {
         internal readonly ConcurrentQueue<TResult> Results = new();
-        internal bool CanSubmit => Volatile.Read(ref _pending) == null && !Stopped;
-        internal volatile bool Stopped;
+        internal bool CanSubmit => IsReady && Volatile.Read(ref _pending) == null;
+        internal bool IsReady => _initialized && !IsStopped;
+        internal volatile bool IsStopped;
 
-        // Single producer, at most one frame waiting behind the in-flight frame.
-        internal void Submit(TRequest request)
+        /// <summary>Queues one frame from the evaluation thread. A failed readback produces no request.</summary>
+        internal void Submit(TRequest? request)
         {
-            Interlocked.Exchange(ref _pending, request);
-            if (Stopped)
+            if (request == null)
+                return;
+
+            if (!IsReady || Interlocked.CompareExchange(ref _pending, request, null) != null)
+            {
+                release(request);
+                return;
+            }
+
+            if (IsStopped)
                 Drain();
         }
 
@@ -28,10 +37,11 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
             TDetector? detector = null;
             try
             {
-                if (Stopped)
+                if (IsStopped)
                     return;
 
                 detector = create();
+                _initialized = true;
                 Process(detector, process);
             }
             catch (Exception ex)
@@ -40,21 +50,23 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
             }
             finally
             {
-                Stopped = true;
+                IsStopped = true;
                 try
                 {
                     Drain();
                 }
                 finally
                 {
-                    await DisposeInOrder(previous, detector, report).ConfigureAwait(false);
+                    // Keep disposal ordered even across cancelled starts (Banidu, banidu-512/tixl-extensions-banidu).
+                    await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                    DisposeDetector(detector);
                 }
             }
         }
 
         private void Process<TDetector>(TDetector detector, Func<TDetector, TRequest, TResult> process)
         {
-            while (!Stopped)
+            while (!IsStopped)
             {
                 var request = Interlocked.Exchange(ref _pending, null);
                 if (request == null)
@@ -65,11 +77,11 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
 
                 try
                 {
-                    if (Stopped)
+                    if (IsStopped)
                         return;
 
                     var result = process(detector, request);
-                    if (!Stopped)
+                    if (!IsStopped)
                         Results.Enqueue(result);
                 }
                 catch (Exception ex)
@@ -89,10 +101,24 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
                 release(pending);
         }
 
+        private void DisposeDetector(IDisposable? detector)
+        {
+            try
+            {
+                // Close alone leaks the native TaskRunner.
+                detector?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                report(ex);
+            }
+        }
+
+        private volatile bool _initialized;
         private TRequest? _pending;
     }
 
-    internal Run? Current => _current is { Stopped: false } run ? run : null;
+    internal Run? Current => _current is { IsStopped: false } run ? run : null;
 
     internal void Start<TDetector>(Func<TDetector> create, Func<TDetector, TRequest, TResult> process,
                                    Action<TRequest> release, Action<Exception> report) where TDetector : class, IDisposable
@@ -102,25 +128,18 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
             if (_disposed)
                 return;
 
-            var previous = Stop();
+            StopCurrent();
             var run = new Run(release, report);
-            _completion = Task.Run(() => run.ExecuteAsync(previous, create, process));
             _current = run;
+            _pendingStart = previous => run.ExecuteAsync(previous, create, process);
+            StartNext();
         }
     }
 
     internal Task Stop()
     {
         lock (_gate)
-        {
-            if (_current is { } run)
-            {
-                run.Stopped = true;
-                _current = null;
-            }
-
-            return _completion;
-        }
+            return StopCurrent();
     }
 
     public void Dispose()
@@ -128,27 +147,52 @@ internal sealed class MediaPipeWorker<TRequest, TResult> : IDisposable where TRe
         lock (_gate)
         {
             _disposed = true;
-            Stop();
+            StopCurrent();
         }
     }
 
-    // Adapted from Banidu's MediaPipeWorkerReaper (banidu-512/tixl-extensions-banidu).
-    private static async Task DisposeInOrder(Task previous, IDisposable? detector, Action<Exception> report)
+    /** Called under _gate. Count a detector until native disposal has returned. */
+    private void StartNext()
     {
-        // Even a cancelled start must preserve teardown order. Close alone leaks the native TaskRunner.
-        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        try
+        if (_running == 2 || _pendingStart is not { } start)
+            return;
+
+        _pendingStart = null;
+        _running++;
+        var previous = _completion;
+        _completion = Task.Run(async () =>
         {
-            detector?.Dispose();
-        }
-        catch (Exception ex)
+            try
+            {
+                await start(previous).ConfigureAwait(false);
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    _running--;
+                    StartNext();
+                }
+            }
+        });
+    }
+
+    private Task StopCurrent()
+    {
+        if (_current is { } run)
         {
-            report(ex);
+            run.IsStopped = true;
+            _pendingStart = null;
+            _current = null;
         }
+
+        return _completion;
     }
 
     private readonly object _gate = new();
     private volatile Run? _current;
+    private int _running;
+    private Func<Task, Task>? _pendingStart;
     private Task _completion = Task.CompletedTask;
     private bool _disposed;
 }

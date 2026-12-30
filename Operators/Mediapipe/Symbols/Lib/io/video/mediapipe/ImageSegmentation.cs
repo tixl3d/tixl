@@ -98,8 +98,8 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             return;
         }
 
-        if (worker.CanSubmit && CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!) is { } request)
-            worker.Submit(request);
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!));
 
         while (worker.Results.TryDequeue(out var result))
         {

@@ -117,23 +117,17 @@ public class GestureRecognition : Instance<GestureRecognition>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.Current == null ||
-            maxHands != _activeMaxHands ||
-            Math.Abs(minHandDetectionConfidence - _activeMinHandDetectionConfidence) > 0.001f ||
-            Math.Abs(minHandPresenceConfidence - _activeMinHandPresenceConfidence) > 0.001f)
-        {
-            InitializeWorker(maxHands, minHandDetectionConfidence, minHandPresenceConfidence, debug);
-        }
+        if (_worker.Current == null || maxHands != _activeMaxHands)
+            InitializeWorker(maxHands, debug);
 
-        if (_worker.Current is not { } worker)
+        if (_worker.Current is not { IsReady: true } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (worker.CanSubmit &&
-            CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!) is { } request)
-            worker.Submit(request);
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!));
 
         while (worker.Results.TryDequeue(out var result))
         {
@@ -208,8 +202,6 @@ public class GestureRecognition : Instance<GestureRecognition>
 
     private GestureRecognitionResultPacket? _currentResult;
     private int _activeMaxHands = -1;
-    private float _activeMinHandDetectionConfidence = -1f;
-    private float _activeMinHandPresenceConfidence = -1f;
     
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
@@ -222,14 +214,12 @@ public class GestureRecognition : Instance<GestureRecognition>
     #endregion
     
     #region Worker Thread
-    private void InitializeWorker(int maxHands, float minHandDetectionConfidence, float minHandPresenceConfidence, bool debug)
+    private void InitializeWorker(int maxHands, bool debug)
     {
         _worker.Stop();
         if (_currentResult != null)
             ClearOutputs();
         _activeMaxHands = maxHands;
-        _activeMinHandDetectionConfidence = minHandDetectionConfidence;
-        _activeMinHandPresenceConfidence = minHandPresenceConfidence;
 
         try
         {

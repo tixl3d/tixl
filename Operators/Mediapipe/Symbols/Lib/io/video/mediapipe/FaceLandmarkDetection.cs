@@ -106,8 +106,8 @@ namespace Lib.io.video.mediapipe
                 return;
             }
 
-            if (worker.CanSubmit && CreateRequestFromTexture(inputTexture) is { } request)
-                worker.Submit(request);
+            if (worker.CanSubmit)
+                worker.Submit(CreateRequestFromTexture(inputTexture));
 
             float aspectRatio = 1.0f;
             if (correctAspectRatio && inputTexture != null)
@@ -125,6 +125,7 @@ namespace Lib.io.video.mediapipe
 
             if (_currentResult != null)
             {
+                DebugTexture.Value = null;
                 UpdateOutputsWithProcessing(_currentResult, scale, normalize, showLandmarks, aspectRatio, zScale, useCombinedAIOutput);
                 
                 if (debug)
@@ -139,10 +140,7 @@ namespace Lib.io.video.mediapipe
             }
             else
             {
-                FaceCount.Value = 0;
-                FaceData.Value = new Dict<float>(0f);
-                PointBuffer.Value = null;
-                Blendshapes.Value = new Dict<float>(0f);
+                ClearOutputs();
             }
         }
 
@@ -153,6 +151,7 @@ namespace Lib.io.video.mediapipe
             _landmarksArray = null;
             _currentResult = null;
             PointBuffer.Value = null;
+            DebugTexture.Value = null;
             Blendshapes.Value = new Dict<float>(0f);
         }
 

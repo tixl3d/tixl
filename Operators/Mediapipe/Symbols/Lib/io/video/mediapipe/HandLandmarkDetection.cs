@@ -111,8 +111,8 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             return;
         }
 
-        if (worker.CanSubmit && CreateRequestFromTexture(inputTexture) is { } request)
-            worker.Submit(request);
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture));
 
         while (worker.Results.TryDequeue(out var result))
         {
