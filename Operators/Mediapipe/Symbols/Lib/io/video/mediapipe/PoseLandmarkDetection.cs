@@ -316,31 +316,41 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         }
 
         var result = landmarker?.DetectForVideo(image, request.Timestamp);
-
-        if (result != null && result.Value.PoseLandmarks != null && result.Value.PoseLandmarks.Count > 0)
+        try
         {
-            var landmarks = ConvertPoseLandmarkerResultToLandmarks(result.Value, _activeMaxPoses);
-            var worldLandmarks = ConvertPoseLandmarkerResultToWorldLandmarks(result.Value, _activeMaxPoses);
-            var segmentationMask = ConvertSegmentationMask(result.Value, request.Width, request.Height);
+            if (result != null && result.Value.PoseLandmarks != null && result.Value.PoseLandmarks.Count > 0)
+            {
+                var landmarks = ConvertPoseLandmarkerResultToLandmarks(result.Value, _activeMaxPoses);
+                var worldLandmarks = ConvertPoseLandmarkerResultToWorldLandmarks(result.Value, _activeMaxPoses);
+                var segmentationMask = ConvertSegmentationMask(result.Value, request.Width, request.Height);
             
-            var packet = new PoseLandmarkDetectionResultPacket
+                var packet = new PoseLandmarkDetectionResultPacket
+                {
+                    Landmarks = landmarks,
+                    PoseCount = landmarks != null ? landmarks.Length / 33 : 0,
+                    WorldLandmarks = worldLandmarks,
+                    SegmentationMask = segmentationMask
+                };
+                _outputQueue.Enqueue(packet);
+            }
+            else
             {
-                Landmarks = landmarks,
-                PoseCount = landmarks != null ? landmarks.Length / 33 : 0,
-                WorldLandmarks = worldLandmarks,
-                SegmentationMask = segmentationMask
-            };
-            _outputQueue.Enqueue(packet);
+                _outputQueue.Enqueue(new PoseLandmarkDetectionResultPacket
+                {
+                    Landmarks = null,
+                    PoseCount = 0,
+                    WorldLandmarks = null,
+                    SegmentationMask = null
+                });
+            }
         }
-        else
+        finally
         {
-            _outputQueue.Enqueue(new PoseLandmarkDetectionResultPacket
+            if (result?.SegmentationMasks is { } masks)
             {
-                Landmarks = null,
-                PoseCount = 0,
-                WorldLandmarks = null,
-                SegmentationMask = null
-            });
+                foreach (var mask in masks)
+                    mask.Dispose();
+            }
         }
     }
 

@@ -196,7 +196,7 @@ public sealed class ImageSegmenter : BaseVisionTaskApi
         return TryBuildImageSegmenterResult(outputPackets, ref result);
     }
 
-    private PacketMap SegmentForVideoInternal(Image image, long timestampMillisec,
+    internal PacketMap SegmentForVideoInternal(Image image, long timestampMillisec,
         ImageProcessingOptions? imageProcessingOptions = null)
     {
         ConfigureNormalizedRect(_normalizedRect, imageProcessingOptions, image, false);
@@ -254,28 +254,21 @@ public sealed class ImageSegmenter : BaseVisionTaskApi
         };
     }
 
-    private static bool TryBuildImageSegmenterResult(PacketMap outputPackets, ref ImageSegmenterResult result)
+    internal static bool TryBuildImageSegmenterResult(PacketMap outputPackets, ref ImageSegmenterResult result)
     {
-        bool found = false;
+        using var categoryPacket = outputPackets.At<Image>(_CATEGORY_MASK_STREAM_NAME);
+        using var confidencePacket = outputPackets.At<List<Image>>(_CONFIDENCE_MASKS_STREAM_NAME);
+        if (categoryPacket == null && confidencePacket == null)
+            return false;
+
+        var categoryMask = categoryPacket?.Get();
         List<Image>? confidenceMasks = null;
-        if (outputPackets.TryGet<List<Image>>(_CONFIDENCE_MASKS_STREAM_NAME,
-                out Packet<List<Image>> confidenceMasksPacket))
+        if (confidencePacket != null)
         {
-            found = true;
             confidenceMasks = result.ConfidenceMasks ?? [];
-            confidenceMasksPacket.Get(confidenceMasks);
-            confidenceMasksPacket.Dispose();
+            confidencePacket.Get(confidenceMasks);
         }
 
-        Image? categoryMask = null;
-        if (outputPackets.TryGet<Image>(_CATEGORY_MASK_STREAM_NAME, out Packet<Image> categoryMaskPacket))
-        {
-            found = true;
-            categoryMask = categoryMaskPacket.Get();
-            categoryMaskPacket.Dispose();
-        }
-
-        if (!found) return false;
         result = new ImageSegmenterResult(confidenceMasks, categoryMask);
         return true;
     }

@@ -303,49 +303,64 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             segmenter = _imageSegmenter;
         }
 
-        var result = segmenter?.SegmentForVideo(image, request.Timestamp);
-
-        if (result is { } validResult && validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
+        // CategoryMask borrows its pixels from the output packet map.
+        using var packets = segmenter?.SegmentForVideoInternal(image, request.Timestamp);
+        ImageSegmenterResult validResult = default;
+        if (packets != null)
+            ImageSegmenter.TryBuildImageSegmenterResult(packets, ref validResult);
+        using var categoryMask = validResult.CategoryMask;
+        try
         {
-            var firstMask = validResult.ConfidenceMasks[0];
-            int maskWidth = firstMask.Width();
-            int maskHeight = firstMask.Height();
+            if (validResult.ConfidenceMasks is { Count: > 0 })
+            {
+                var firstMask = validResult.ConfidenceMasks[0];
+                int maskWidth = firstMask.Width();
+                int maskHeight = firstMask.Height();
 
-            var maskData = ConvertSegmentationResultToMask(validResult, maskWidth, maskHeight, request.SelectedCategories, debug);
+                var maskData = ConvertSegmentationResultToMask(validResult, maskWidth, maskHeight, request.SelectedCategories, debug);
             
-            byte[]? categoryMaskData = null;
-            float[]? confidenceMaskData = null;
+                byte[]? categoryMaskData = null;
+                float[]? confidenceMaskData = null;
             
-            if (validResult.CategoryMask != null)
-            {
-                categoryMaskData = ConvertCategoryMask(validResult, maskWidth, maskHeight, debug);
+                if (validResult.CategoryMask != null)
+                {
+                    categoryMaskData = ConvertCategoryMask(validResult, maskWidth, maskHeight, debug);
+                }
+            
+                if (validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
+                {
+                    confidenceMaskData = ConvertConfidenceMask(validResult, maskWidth, maskHeight, debug);
+                }
+            
+                var packet = new ImageSegmentationResultPacket
+                                 {
+                                     MaskData = maskData,
+                                     Width = maskWidth,
+                                     Height = maskHeight,
+                                     Confidence = 1.0f,
+                                     CategoryMaskData = categoryMaskData,
+                                     ConfidenceMaskData = confidenceMaskData
+                                 };
+                _outputQueue.Enqueue(packet);
             }
-            
-            if (validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
+            else
             {
-                confidenceMaskData = ConvertConfidenceMask(validResult, maskWidth, maskHeight, debug);
+                _outputQueue.Enqueue(new ImageSegmentationResultPacket
+                {
+                    MaskData = null,
+                    Width = request.Width,
+                    Height = request.Height,
+                    Confidence = 0.0f
+                });
             }
-            
-            var packet = new ImageSegmentationResultPacket
-                             {
-                                 MaskData = maskData,
-                                 Width = maskWidth,
-                                 Height = maskHeight,
-                                 Confidence = 1.0f,
-                                 CategoryMaskData = categoryMaskData,
-                                 ConfidenceMaskData = confidenceMaskData
-                             };
-            _outputQueue.Enqueue(packet);
         }
-        else
+        finally
         {
-            _outputQueue.Enqueue(new ImageSegmentationResultPacket
+            if (validResult.ConfidenceMasks is { } masks)
             {
-                MaskData = null,
-                Width = request.Width,
-                Height = request.Height,
-                Confidence = 0.0f
-            });
+                foreach (var mask in masks)
+                    mask.Dispose();
+            }
         }
     }
 
