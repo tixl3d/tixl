@@ -144,7 +144,8 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     private void ReleaseResult(PoseLandmarkDetectionResultPacket? result)
     {
         if (result == null) return;
-        ReleaseResult(result);
+        ReturnPointArrayToPool(result.Landmarks);
+        ReturnPointArrayToPool(result.WorldLandmarks);
     }
 
     private void ClearOutputs()

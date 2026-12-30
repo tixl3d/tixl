@@ -14,10 +14,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="NativeDetectorTests.cs" Condition="'$(TestMediaPipeNative)' != 'true'" />
-    <Compile Include="../../Operators/Mediapipe/Utils/MediaPipeWorker.cs" Link="MediaPipeWorker.cs" />
+    <ProjectReference Include="../../Operators/Mediapipe/Mediapipe.csproj" />
+    <ProjectReference Include="../../Core/Core.csproj" />
+    <ProjectReference Include="../../Graphics/Graphics.csproj" />
+    <ProjectReference Include="../../Graphics.Compat/Graphics.Compat.csproj" />
+    <ProjectReference Include="../../Logging/Logging.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TestMediaPipeNative)' == 'true'">
-    <ProjectReference Include="../../Operators/Mediapipe/Mediapipe.csproj" />
     <None Include="../../Operators/Mediapipe/Assets/blaze_face_short_range.tflite" Link="blaze_face_short_range.tflite" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

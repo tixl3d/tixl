@@ -1,28 +1,34 @@
 using System.Collections.Concurrent;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Lib.io.video.mediapipe;
+using Point = T3.Core.DataTypes.Point;
 using Xunit;
 
 namespace Mediapipe.Tests;
 
-// Only the background worker blocks. Test failures must also release it.
-internal sealed class WorkerPause : IDisposable
-{
-    private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TaskCompletionSource _resume = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    public Task Entered => _entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
-    public void Block()
-    {
-        _entered.SetResult();
-        _resume.Task.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
-    }
-
-    public void Resume() => _resume.TrySetResult();
-    public void Dispose() => Resume();
-}
-
 public sealed class MediaPipeWorkerTests
 {
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+    private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // Only the background worker blocks. Test failures must also release it.
+    private sealed class WorkerPause : IDisposable
+    {
+        private readonly TaskCompletionSource _entered = Signal();
+        private readonly TaskCompletionSource _resume = Signal();
+
+        public Task Entered => _entered.Task.WaitAsync(Timeout);
+        public void Block()
+        {
+            _entered.SetResult();
+            _resume.Task.WaitAsync(Timeout).GetAwaiter().GetResult();
+        }
+
+        public void Resume() => _resume.TrySetResult();
+        public void Dispose() => Resume();
+    }
+
     private sealed class Detector(int id, Action<int> onDispose) : IDisposable
     {
         public int Id { get; } = id;
@@ -36,7 +42,7 @@ public sealed class MediaPipeWorkerTests
         var events = new ConcurrentQueue<string>();
         using var pause = new WorkerPause();
         worker.Start(() => new Detector(1, _ => events.Enqueue("disposed")),
-                     (detector, frame) =>
+                     (detector, _) =>
                      {
                          pause.Block();
                          events.Enqueue("returned");
@@ -66,11 +72,8 @@ public sealed class MediaPipeWorkerTests
                      {
                          pause.Block();
                          return new Detector(1, _ => events.Enqueue("disposed"));
-                     }, (detector, frame) =>
-                     {
-                         events.Enqueue("inference");
-                         return detector.Id;
-                     }, events.Enqueue, ex => events.Enqueue(ex.Message));
+                     }, (_, _) => throw new InvalidOperationException("unexpected inference"),
+                     events.Enqueue, ex => events.Enqueue(ex.Message));
         await pause.Entered;
         var run = worker.Current!;
         Assert.False(run.CanSubmit);
@@ -99,24 +102,24 @@ public sealed class MediaPipeWorkerTests
             return new Detector(id, closed.Enqueue);
         }
 
-        worker.Start(() => Create(0), (detector, frame) =>
-                     {
-                         pause.Block();
-                         return detector.Id;
-                     }, _ => { }, errors.Enqueue);
+        void Start(int id)
+        {
+            worker.Start(() => Create(id), (detector, _) =>
+            {
+                if (detector.Id == 0) pause.Block();
+                return detector.Id;
+            }, _ => { }, errors.Enqueue);
+        }
+
+        Start(0);
         Ready(worker).Submit("first");
         await pause.Entered;
-        var released = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        worker.Start(() => Create(1), (detector, _) => detector.Id, released.SetResult, errors.Enqueue);
-        var replacement = Ready(worker);
-        replacement.Submit("second");
-        Assert.Equal("second", await released.Task.WaitAsync(Timeout));
-        Assert.Equal(1, Assert.Single(replacement.Results));
+        Start(1);
+        Assert.Equal(1, ProcessFrame(worker, "second"));
 
         for (var i = 2; i <= 20; i++)
         {
-            var id = i;
-            worker.Start(() => Create(id), (detector, _) => detector.Id, _ => { }, errors.Enqueue);
+            Start(i);
             Assert.False(worker.Current!.CanSubmit);
         }
 
@@ -127,12 +130,7 @@ public sealed class MediaPipeWorkerTests
         pause.Resume();
 
         if (!stopWhileWaiting)
-        {
-            var latest = Ready(worker);
-            latest.Submit("latest");
-            Assert.True(SpinWait.SpinUntil(() => !latest.Results.IsEmpty, Timeout));
-            Assert.Equal(20, Assert.Single(latest.Results));
-        }
+            Assert.Equal(20, ProcessFrame(worker, "latest"));
         await worker.Stop().WaitAsync(Timeout);
         Assert.Null(worker.Current);
         Assert.Empty(errors);
@@ -147,7 +145,7 @@ public sealed class MediaPipeWorkerTests
         using var worker = new MediaPipeWorker<string, int>();
         var closed = new ConcurrentQueue<int>();
         var errors = new ConcurrentQueue<string>();
-        var failed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var failed = Signal();
         worker.Start(() => new Detector(1, id =>
                      {
                          closed.Enqueue(id);
@@ -163,11 +161,9 @@ public sealed class MediaPipeWorkerTests
         Ready(worker).Submit("bad frame");
         await failed.Task.WaitAsync(Timeout);
 
-        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         worker.Start(() => new Detector(2, closed.Enqueue), (detector, _) => detector.Id,
-                     _ => released.SetResult(), ex => errors.Enqueue(ex.Message));
-        Ready(worker).Submit("good frame");
-        await released.Task.WaitAsync(Timeout);
+                     _ => { }, ex => errors.Enqueue(ex.Message));
+        Assert.Equal(2, ProcessFrame(worker, "good frame"));
         await worker.Stop().WaitAsync(Timeout);
         Assert.Equal(["inference", "release", "dispose"], errors);
         Assert.Equal([1, 2], closed);
@@ -199,6 +195,46 @@ public sealed class MediaPipeWorkerTests
     }
 
     [Fact]
+    public void PoseCleanupReturnsBothLandmarkArraysOnce()
+    {
+        var local = new Point[33];
+        var world = new Point[33];
+        var returned = Drain<PoseLandmarkDetection, PoseLandmarkDetectionResultPacket>(
+            new() { Landmarks = local, WorldLandmarks = world, PoseCount = 1 });
+        Assert.Equal(2, returned.Count);
+        Assert.Contains(returned, a => ReferenceEquals(a, local));
+        Assert.Contains(returned, a => ReferenceEquals(a, world));
+    }
+
+    [Fact]
+    public void HandCleanupReturnsOnlyWorldLandmarks()
+    {
+        var world = new Point[21];
+        var returned = Drain<HandLandmarkDetection, HandLandmarkDetectionResultPacket>(
+            new() { Landmarks = new Point[21], WorldLandmarks = world, HandCount = 1 });
+        Assert.Same(world, Assert.Single(returned));
+    }
+
+    private static ConcurrentBag<Point[]> Drain<TOperator, TResult>(TResult packet) where TResult : class, new()
+    {
+        // Instance construction requires editor symbol registration. Only the point pool is used by cleanup.
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var type = typeof(TOperator);
+        var op = RuntimeHelpers.GetUninitializedObject(type);
+        GC.SuppressFinalize(op);
+        var pools = new ConcurrentDictionary<int, ConcurrentBag<Point[]>>();
+        type.GetField("_poolLock", flags)!.SetValue(op, new object());
+        type.GetField("_pointArrayPool", flags)!.SetValue(op, pools);
+        var release = type.GetMethod("ReleaseResult", flags)!.CreateDelegate<Action<TResult>>(op);
+        var run = new MediaPipeWorker<string, TResult>.Run(_ => { }, release);
+        run.Results.Enqueue(new()); // No detection.
+        run.Results.Enqueue(packet);
+        run.Drain();
+        Assert.Empty(run.Results);
+        return Assert.Single(pools).Value;
+    }
+
+    [Fact]
     public void RentedPixelDataKeepsItsAddressDuringCompactingCollection()
     {
         var pool = new MediaPipePixelBufferPool();
@@ -214,7 +250,7 @@ public sealed class MediaPipeWorkerTests
     public async Task IdleWorkerWakesOnSubmissionAndStopsWithoutAnotherFrame()
     {
         using var worker = new MediaPipeWorker<string, string>();
-        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var released = Signal();
         var closed = new ConcurrentQueue<int>();
         worker.Start(() => new Detector(1, closed.Enqueue), (_, frame) => frame,
                      _ => released.SetResult(), ex => released.TrySetException(ex));
@@ -233,5 +269,11 @@ public sealed class MediaPipeWorkerTests
         return run;
     }
 
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+    private static int ProcessFrame(MediaPipeWorker<string, int> worker, string frame)
+    {
+        var run = Ready(worker);
+        run.Submit(frame);
+        Assert.True(SpinWait.SpinUntil(() => !run.Results.IsEmpty, Timeout));
+        return Assert.Single(run.Results);
+    }
 }
