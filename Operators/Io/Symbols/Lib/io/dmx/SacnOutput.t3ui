@@ -117,7 +117,7 @@
         "X": -200.0,
         "Y": 150.0
       },
-      "Description": "The IP address of the network interface to send from. A dropdown shows available addresses. If you have multiple network cards, make sure to select the one connected to your lighting network.",
+      "Description": "Select a local address from the dropdown. For unicast, `Any: 0.0.0.0` lets the OS choose the interface. Multicast requires an explicit address.",
       "Usage": "CustomDropdown"
     }
   ],

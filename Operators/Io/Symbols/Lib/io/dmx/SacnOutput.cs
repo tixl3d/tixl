@@ -1,10 +1,10 @@
 #nullable enable
 using System.Diagnostics;
-using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using System.Threading;
 using T3.Core.Utils;
+using static Lib.Utils.DmxOutputAddresses;
 
 // ReSharper disable MemberCanBePrivate.Global
 
@@ -24,12 +24,10 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
     private readonly object _dataLock = new();
     private readonly object _connectionLock = new();
     private readonly object _senderLock = new();
-    private bool _wasSendingLastFrame;
     private string? _lastErrorMessage;
 
     private IStatusProvider.StatusLevel _lastStatusLevel = IStatusProvider.StatusLevel.Notice;
     private readonly byte[] _cid = Guid.NewGuid().ToByteArray();
-    private double _lastNetworkRefreshTime;
     private double _lastRetryTime;
 
     // --- High-Performance Sending Resources ---
@@ -87,37 +85,25 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
 
     private void Update(EvaluationContext context)
     {
-        var localIpString = LocalIpAddress.GetValue(context);
-
-        if (string.IsNullOrEmpty(localIpString) && context.LocalTime - _lastNetworkRefreshTime > 5.0)
-        {
-            _lastNetworkRefreshTime = context.LocalTime;
-            _networkInterfaces = GetNetworkInterfaces();
-        }
-
-        var settingsChanged = _connectionSettings.Update(
-                                                         localIpString,
-                                                         TargetIpAddress.GetValue(context),
-                                                         TargetPort.GetValue(context),
-                                                         SendUnicast.GetValue(context)
-                                                        );
-
-        bool needsReconnect = Reconnect.GetValue(context) || settingsChanged;
+        var localIp = LocalIpAddress.GetValue(context);
+        var targetIp = TargetIpAddress.GetValue(context);
+        var targetPort = TargetPort.GetValue(context);
+        var sendUnicast = SendUnicast.GetValue(context);
+        var needsReconnect = Reconnect.GetValue(context) || _connectionSettings.Addresses != (localIp, targetIp, targetPort, sendUnicast);
         bool shouldAutoRevive = !_connected && _connectionSettings.LocalIp != null && (_lastRetryTime == 0 || context.LocalTime - _lastRetryTime > 2.0);
 
         if (needsReconnect || shouldAutoRevive)
         {
             Reconnect.SetTypedInputValue(false);
-            bool needsThreadRestart = _wasSendingLastFrame && _senderThread != null;
-            if (needsThreadRestart) StopSenderThread();
+            StopSenderThread();
 
             lock (_connectionLock)
             {
                 CloseSocket();
+                _connectionSettings.Update(localIp, targetIp, targetPort, sendUnicast);
                 _connected = TryConnectSacn(_connectionSettings.LocalIp);
                 if (shouldAutoRevive) _lastRetryTime = context.LocalTime;
             }
-            if (needsThreadRestart) StartSenderThread();
         }
 
         var discoverSources = DiscoverSources.GetValue(context);
@@ -125,11 +111,15 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         else if (!discoverSources && _isDiscovering) StopSacnDiscovery();
 
         var enableSending = SendTrigger.GetValue(context);
-        if (enableSending != _wasSendingLastFrame || (enableSending && _senderThread is { IsAlive: false }))
+        if (enableSending && _connected && _senderThread is not { IsAlive: true })
+            StartSenderThread();
+        else if (!enableSending && _senderCts is { IsCancellationRequested: false })
+            StopSenderThread();
+
+        if (_connectionSettings.Error != null)
         {
-            if (enableSending) StartSenderThread();
-            else StopSenderThread();
-            _wasSendingLastFrame = enableSending;
+            SetStatus(_connectionSettings.Error, IStatusProvider.StatusLevel.Warning);
+            return;
         }
 
         if (!enableSending)
@@ -565,24 +555,8 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         return new IPAddress(new byte[] { 239, 255, (byte)(u >> 8), (byte)(u & 0xFF) });
     }
 
-    private static List<NetworkAdapterInfo> _networkInterfaces = GetNetworkInterfaces();
+    private List<NetworkAdapterInfo> _networkInterfaces = [];
 
-    private static List<NetworkAdapterInfo> GetNetworkInterfaces()
-    {
-        var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost (127.0.0.1)") };
-        try
-        {
-            list.AddRange(from ni in NetworkInterface.GetAllNetworkInterfaces()
-                          where ni.OperationalStatus == OperationalStatus.Up && ni.NetworkInterfaceType != NetworkInterfaceType.Loopback
-                          from ip in ni.GetIPProperties().UnicastAddresses
-                          where ip.Address.AddressFamily == AddressFamily.InterNetwork
-                          select new NetworkAdapterInfo(ip.Address, ip.IPv4Mask, ni.Name));
-        }
-        catch { /* Ignore */ }
-        return list;
-    }
-
-    private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{Name}: {IpAddress}"; }
     private struct SacnPacketOptions { public int MaxFps; public byte Priority; public string SourceName; public bool EnableSync; public ushort SyncUniverse; }
 
     private sealed class ConnectionSettings
@@ -591,21 +565,22 @@ internal sealed class SacnOutput : Instance<SacnOutput>, IStatusProvider, ICusto
         public IPAddress? TargetIp { get; private set; }
         public int TargetPort { get; private set; }
         public bool SendUnicast { get; private set; }
-        private string? _lastLocalIpStr, _lastTargetIpStr;
-        private int _lastTargetPortInt;
-        private bool _lastSendUnicast;
+        public (string? Local, string? Target, int TargetPort, bool Unicast) Addresses { get; private set; }
+        public string? Error { get; private set; }
 
-        public bool Update(string? localIpStr, string? targetIpStr, int targetPortInt, bool sendUnicast)
+        public void Update(string? localIpStr, string? targetIpStr, int targetPortInt, bool sendUnicast)
         {
-            if (_lastLocalIpStr == localIpStr && _lastTargetIpStr == targetIpStr && _lastTargetPortInt == targetPortInt && _lastSendUnicast == sendUnicast) return false;
-            _lastLocalIpStr = localIpStr; _lastTargetIpStr = targetIpStr; _lastTargetPortInt = targetPortInt; _lastSendUnicast = sendUnicast;
-            SendUnicast = sendUnicast; TargetPort = targetPortInt;
-            IPAddress.TryParse(localIpStr, out var parsedLocalIp); LocalIp = parsedLocalIp;
+            Addresses = (localIpStr, targetIpStr, targetPortInt, sendUnicast);
+            SendUnicast = sendUnicast;
+            TargetPort = targetPortInt;
+            IPAddress.TryParse(localIpStr, out var localIp);
             IPAddress? targetIp = null;
-            if (LocalIp != null && LocalIp.Equals(IPAddress.Loopback)) targetIp = IPAddress.Loopback;
+            if (IPAddress.Loopback.Equals(localIp)) targetIp = IPAddress.Loopback;
             else if (sendUnicast) IPAddress.TryParse(targetIpStr, out targetIp);
+
+            Error = GetAnyError(localIp, sendUnicast, targetIp, "Select a local interface for multicast.");
+            LocalIp = Error == null ? localIp : null;
             TargetIp = targetIp;
-            return true;
         }
     }
 

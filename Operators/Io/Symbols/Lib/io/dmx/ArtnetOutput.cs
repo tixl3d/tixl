@@ -1,9 +1,9 @@
 #nullable enable
 using System.Diagnostics;
-using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using System.Threading;
+using static Lib.Utils.DmxOutputAddresses;
 
 namespace Lib.io.dmx
 {
@@ -64,16 +64,13 @@ namespace Lib.io.dmx
         private IStatusProvider.StatusLevel _lastStatusLevel = IStatusProvider.StatusLevel.Notice;
         private int _maxFps;
         private volatile bool _printToLog;
-        private IPAddress? _selectedSubnetMask;
         private CancellationTokenSource? _senderCts;
         private double _lastRetryTime;
-        private double _lastNetworkRefreshTime;
 
         private Thread? _senderThread;
         private Socket? _socket;
         private bool _syncToSend;
         private bool _useArtNet4;
-        private bool _wasSendingLastFrame;
 
         public ArtnetOutput()
         {
@@ -83,40 +80,24 @@ namespace Lib.io.dmx
         private void Update(EvaluationContext context)
         {
             _printToLog = PrintToLog.GetValue(context);
-            var localIpString = LocalIpAddress.GetValue(context);
-            var targetIpString = TargetIpAddress.GetValue(context);
-
-            if (_selectedSubnetMask == null && !string.IsNullOrEmpty(localIpString))
-            {
-                var adapter = _networkInterfaces.FirstOrDefault(ni => ni.IpAddress.ToString() == localIpString);
-                if (adapter == null && context.LocalTime - _lastNetworkRefreshTime > 2.0)
-                {
-                    _lastNetworkRefreshTime = context.LocalTime;
-                    _networkInterfaces = GetNetworkInterfaces();
-                    adapter = _networkInterfaces.FirstOrDefault(ni => ni.IpAddress.ToString() == localIpString);
-                }
-                if (adapter != null) _selectedSubnetMask = adapter.SubnetMask;
-            }
-
-            _connectionSettings.Update(localIpString ?? string.Empty, _selectedSubnetMask, targetIpString ?? string.Empty, SendUnicast.GetValue(context), out bool needsSocketRebind);
-
-            bool needsReconnect = Reconnect.GetValue(context) || needsSocketRebind;
+            var localIp = LocalIpAddress.GetValue(context);
+            var targetIp = TargetIpAddress.GetValue(context);
+            var sendUnicast = SendUnicast.GetValue(context);
+            var needsReconnect = Reconnect.GetValue(context) || _connectionSettings.Addresses != (localIp, targetIp, sendUnicast);
             bool shouldAutoRevive = !_connected && _connectionSettings.LocalIp != null && (context.LocalTime - _lastRetryTime > 2.0);
 
             if (needsReconnect || shouldAutoRevive)
             {
                 Reconnect.SetTypedInputValue(false);
-                bool needsThreadRestart = _wasSendingLastFrame && _senderThread != null;
-                if (needsThreadRestart) StopSenderThread();
+                StopSenderThread();
 
                 lock (_connectionLock)
                 {
                     CloseSocket();
+                    _connectionSettings.Update(localIp, targetIp, sendUnicast);
                     _connected = TryConnectArtNet(_connectionSettings.LocalIp);
                     if (shouldAutoRevive) _lastRetryTime = context.LocalTime;
                 }
-
-                if (needsThreadRestart) StartSenderThread();
             }
 
             var discoverNodes = PrintArtnetPoll.GetValue(context);
@@ -124,11 +105,15 @@ namespace Lib.io.dmx
             else if (!discoverNodes && _isPolling) StopArtPolling();
 
             var enableSending = SendTrigger.GetValue(context);
-            if (enableSending != _wasSendingLastFrame || (enableSending && _senderThread is { IsAlive: false }))
+            if (enableSending && _connected && _senderThread is not { IsAlive: true })
+                StartSenderThread();
+            else if (!enableSending && _senderCts is { IsCancellationRequested: false })
+                StopSenderThread();
+
+            if (_connectionSettings.Error != null)
             {
-                if (enableSending) StartSenderThread();
-                else StopSenderThread();
-                _wasSendingLastFrame = enableSending;
+                SetStatus(_connectionSettings.Error, IStatusProvider.StatusLevel.Warning);
+                return;
             }
 
             if (!enableSending)
@@ -305,8 +290,14 @@ namespace Lib.io.dmx
 
                     Socket? currentSocket;
                     IPEndPoint? targetEndPoint;
+                    bool localIsAny;
 
-                    lock (_connectionSettings) { currentSocket = _socket; targetEndPoint = _connectionSettings.TargetEndPoint; }
+                    lock (_connectionSettings)
+                    {
+                        currentSocket = _socket;
+                        targetEndPoint = _connectionSettings.TargetEndPoint;
+                        localIsAny = IPAddress.Any.Equals(_connectionSettings.LocalIp);
+                    }
 
                     if (currentSocket == null || !isConnected || targetEndPoint == null)
                     {
@@ -340,7 +331,7 @@ namespace Lib.io.dmx
                             _universeSequenceNumbers[currentUniverse] = seq;
 
                             IPEndPoint specificTarget = targetEndPoint;
-                            if (useArtNet4Copy && _universeRoutingTable.TryGetValue(currentUniverse, out var routedEp))
+                            if (!localIsAny && useArtNet4Copy && _universeRoutingTable.TryGetValue(currentUniverse, out var routedEp))
                             {
                                 specificTarget = routedEp;
                             }
@@ -542,8 +533,7 @@ namespace Lib.io.dmx
                         _socket.SendBufferSize = 10 * 1024 * 1024;
                         _socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
 
-                        // Broadcast is allowed even on localhost now
-                        _socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
+                        _socket.EnableBroadcast = !localIp.Equals(IPAddress.Any);
 
                         try { _socket.IOControl(-1744830452, new byte[] { 0 }, null); } catch { }
 
@@ -566,55 +556,32 @@ namespace Lib.io.dmx
             return new IPAddress(broadcastBytes);
         }
 
-        private static List<NetworkAdapterInfo> _networkInterfaces = GetNetworkInterfaces();
-
-        private static List<NetworkAdapterInfo> GetNetworkInterfaces()
-        {
-            var list = new List<NetworkAdapterInfo> { new(IPAddress.Loopback, IPAddress.Parse("255.0.0.0"), "Localhost (127.0.0.1)") };
-            try
-            {
-                list.AddRange(from ni in NetworkInterface.GetAllNetworkInterfaces()
-                              where ni.OperationalStatus == OperationalStatus.Up && ni.NetworkInterfaceType != NetworkInterfaceType.Loopback
-                              from ip in ni.GetIPProperties().UnicastAddresses
-                              where ip.Address.AddressFamily == AddressFamily.InterNetwork
-                              select new NetworkAdapterInfo(ip.Address, ip.IPv4Mask, ni.Name));
-            }
-            catch { }
-            return list;
-        }
-
-        private sealed record NetworkAdapterInfo(IPAddress IpAddress, IPAddress SubnetMask, string Name) { public string DisplayName => $"{Name}: {IpAddress}"; }
+        private List<NetworkAdapterInfo> _networkInterfaces = [];
 
         private sealed class ConnectionSettings
         {
-            private string? _lastLocalIpStr;
+            public (string? Local, string? Target, bool Unicast) Addresses { get; private set; }
             public IPAddress? LocalIp { get; private set; }
             public IPEndPoint? TargetEndPoint { get; private set; }
+            public string? Error { get; private set; }
 
-            public void Update(string localIpStr, IPAddress? subnetMask, string targetIpStr, bool sendUnicast, out bool needsSocketRebind)
+            public void Update(string? localAddress, string? targetAddress, bool unicast)
             {
-                needsSocketRebind = false;
+                Addresses = (localAddress, targetAddress, unicast);
+                IPAddress.TryParse(localAddress, out var localIp);
+                IPAddress? target = null;
+                if (unicast)
+                    IPAddress.TryParse(targetAddress, out target);
 
-                if (_lastLocalIpStr != localIpStr)
+                Error = GetAnyError(localIp, unicast, target, "Select a local interface for broadcast.");
+                if (!unicast && localIp != null && Error == null)
                 {
-                    _lastLocalIpStr = localIpStr;
-                    IPAddress.TryParse(localIpStr, out var parsedLocalIp);
-                    LocalIp = parsedLocalIp;
-                    needsSocketRebind = true;
+                    var mask = GetSubnetMask(localIp);
+                    target = mask == null ? IPAddress.Broadcast : CalculateBroadcastAddress(localIp, mask) ?? IPAddress.Broadcast;
                 }
 
-                IPAddress? targetIp = null;
-                if (sendUnicast && !string.IsNullOrWhiteSpace(targetIpStr))
-                {
-                    IPAddress.TryParse(targetIpStr, out targetIp);
-                }
-                else if (!sendUnicast)
-                {
-                    // Fallback securely to subnet broadcast (or global broadcast if it fails). Works with loopback correctly now!
-                    targetIp = (LocalIp != null && subnetMask != null) ? CalculateBroadcastAddress(LocalIp, subnetMask) ?? IPAddress.Broadcast : IPAddress.Broadcast;
-                }
-
-                TargetEndPoint = targetIp != null ? new IPEndPoint(targetIp, ArtNetPort) : null;
+                LocalIp = Error == null ? localIp : null;
+                TargetEndPoint = Error == null && target != null ? new IPEndPoint(target, ArtNetPort) : null;
             }
         }
         #endregion
@@ -625,8 +592,37 @@ namespace Lib.io.dmx
         public void SetStatus(string m, IStatusProvider.StatusLevel l) { _lastErrorMessage = m; _lastStatusLevel = l; }
 
         string ICustomDropdownHolder.GetValueForInput(Guid inputId) { if (inputId == LocalIpAddress.Id) return LocalIpAddress.Value ?? string.Empty; if (inputId == TargetIpAddress.Id) return TargetIpAddress.Value ?? string.Empty; return string.Empty; }
-        IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId) { if (inputId == LocalIpAddress.Id) { _networkInterfaces = GetNetworkInterfaces(); foreach (var adapter in _networkInterfaces) yield return adapter.DisplayName; } else if (inputId == TargetIpAddress.Id) { if (!_isPolling && _discoveredNodes.IsEmpty) yield return "Enable 'Discover Nodes' to search..."; else if (_isPolling && _discoveredNodes.IsEmpty) yield return "Searching for nodes..."; else foreach (var nodeName in _discoveredNodes.Values.OrderBy(name => name)) yield return nodeName; } }
-        void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem) { if (string.IsNullOrEmpty(selected) || !isAListItem) return; if (inputId == LocalIpAddress.Id) { var foundAdapter = _networkInterfaces.FirstOrDefault(i => i.DisplayName == selected); if (foundAdapter == null) return; LocalIpAddress.SetTypedInputValue(foundAdapter.IpAddress.ToString()); _selectedSubnetMask = foundAdapter.SubnetMask; } else if (inputId == TargetIpAddress.Id) { var finalIp = selected; var match = Regex.Match(selected, @"\(([^)]*)\)"); if (match.Success) finalIp = match.Groups[1].Value; TargetIpAddress.SetTypedInputValue(finalIp); } }
+        IEnumerable<string> ICustomDropdownHolder.GetOptionsForInput(Guid inputId)
+        {
+            if (inputId == LocalIpAddress.Id)
+            {
+                _networkInterfaces = GetNetworkInterfaces();
+                foreach (var adapter in _networkInterfaces)
+                    yield return adapter.DisplayName;
+            }
+            else if (inputId == TargetIpAddress.Id)
+            {
+                if (!_isPolling && _discoveredNodes.IsEmpty) yield return "Enable 'Discover Nodes' to search...";
+                else if (_isPolling && _discoveredNodes.IsEmpty) yield return "Searching for nodes...";
+                else foreach (var nodeName in _discoveredNodes.Values.OrderBy(name => name)) yield return nodeName;
+            }
+        }
+
+        void ICustomDropdownHolder.HandleResultForInput(Guid inputId, string? selected, bool isAListItem)
+        {
+            if (string.IsNullOrEmpty(selected) || !isAListItem) return;
+            if (inputId == LocalIpAddress.Id)
+            {
+                var adapter = _networkInterfaces.FirstOrDefault(a => a.DisplayName == selected);
+                if (adapter != null)
+                    LocalIpAddress.SetTypedInputValue(adapter.IpAddress.ToString());
+            }
+            else if (inputId == TargetIpAddress.Id)
+            {
+                var match = Regex.Match(selected, @"\(([^)]*)\)");
+                TargetIpAddress.SetTypedInputValue(match.Success ? match.Groups[1].Value : selected);
+            }
+        }
 
         [Input(Guid = "F7520A37-C2D4-41FA-A6BA-A6ED0423A4EC")] public readonly MultiInputSlot<List<int>> InputsValues = new();
         [Input(Guid = "B2C3D4E5-F6A7-8901-BCDE-F234567890AB")] public readonly InputSlot<List<int>> UniverseChannels = new();
