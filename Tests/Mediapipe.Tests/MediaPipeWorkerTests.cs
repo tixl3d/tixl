@@ -174,6 +174,31 @@ public sealed class MediaPipeWorkerTests
     }
 
     [Fact]
+    public async Task FailedCreationNeverRequestsAFrameAndCanBeRetried()
+    {
+        using var worker = new MediaPipeWorker<string, int>();
+        var error = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
+        worker.Start<Detector>(() => throw new InvalidOperationException("model unavailable"),
+                               (detector, _) => detector.Id, _ => { }, error.SetResult);
+        Assert.False(worker.Current?.CanSubmit ?? false);
+        Assert.Equal("model unavailable", (await error.Task.WaitAsync(Timeout)).Message);
+        Assert.True(SpinWait.SpinUntil(() => worker.Current == null, Timeout));
+
+        var released = new ConcurrentQueue<string>();
+        var unconsumed = new ConcurrentQueue<int>();
+        worker.Start(() => new Detector(2, _ => { }), (detector, _) => detector.Id, released.Enqueue, error.SetResult, unconsumed.Enqueue);
+        var run = Ready(worker);
+        run.Submit(null);
+        Assert.True(run.CanSubmit);
+        run.Submit("retry");
+        Assert.True(SpinWait.SpinUntil(() => !run.Results.IsEmpty, Timeout));
+        await worker.Stop().WaitAsync(Timeout);
+        Assert.Equal(2, Assert.Single(unconsumed));
+        Assert.Empty(run.Results);
+        Assert.Equal(["retry"], released);
+    }
+
+    [Fact]
     public void RentedPixelDataKeepsItsAddressDuringCompactingCollection()
     {
         var pool = new MediaPipePixelBufferPool();
