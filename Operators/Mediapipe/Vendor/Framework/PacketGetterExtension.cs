@@ -330,12 +330,12 @@ public static class PacketGetterExtension
     /// </exception>
     public static void Get(this Packet<List<Image>> packet, List<Image> value)
     {
+        foreach (Image image in value) image.Dispose();
+        value.Clear();
+
         UnsafeNativeMethods.mp_Packet__GetImageVector(packet.MpPtr, out ImageArray imageArray).Assert();
         try
         {
-            foreach (Image image in value) image.Dispose();
-            value.Clear();
-
             foreach (IntPtr imagePtr in imageArray.AsReadOnlySpan())
                 value.Add(new Image(imagePtr));
         }

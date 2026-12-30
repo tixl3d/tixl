@@ -196,7 +196,7 @@ public sealed class ImageSegmenter : BaseVisionTaskApi
         return TryBuildImageSegmenterResult(outputPackets, ref result);
     }
 
-    internal PacketMap SegmentForVideoInternal(Image image, long timestampMillisec,
+    private PacketMap SegmentForVideoInternal(Image image, long timestampMillisec,
         ImageProcessingOptions? imageProcessingOptions = null)
     {
         ConfigureNormalizedRect(_normalizedRect, imageProcessingOptions, image, false);
@@ -254,23 +254,34 @@ public sealed class ImageSegmenter : BaseVisionTaskApi
         };
     }
 
-    internal static bool TryBuildImageSegmenterResult(PacketMap outputPackets, ref ImageSegmenterResult result)
+    private static bool TryBuildImageSegmenterResult(PacketMap outputPackets, ref ImageSegmenterResult result)
     {
-        using var categoryPacket = outputPackets.At<Image>(_CATEGORY_MASK_STREAM_NAME);
         using var confidencePacket = outputPackets.At<List<Image>>(_CONFIDENCE_MASKS_STREAM_NAME);
-        if (categoryPacket == null && confidencePacket == null)
-            return false;
+        var categoryPacket = outputPackets.At<Image>(_CATEGORY_MASK_STREAM_NAME);
 
-        var categoryMask = categoryPacket?.Get();
-        List<Image>? confidenceMasks = null;
-        if (confidencePacket != null)
+        try
         {
-            confidenceMasks = result.ConfidenceMasks ?? [];
-            confidencePacket.Get(confidenceMasks);
-        }
+            var categoryMask = categoryPacket != null && !categoryPacket.IsEmpty() ? categoryPacket.Get() : null;
+            var hasConfidenceMasks = confidencePacket != null && !confidencePacket.IsEmpty();
+            if (categoryMask == null && !hasConfidenceMasks)
+                return false;
 
-        result = new ImageSegmenterResult(confidenceMasks, categoryMask);
-        return true;
+            result.Dispose();
+            List<Image>? confidenceMasks = null;
+            if (hasConfidenceMasks)
+            {
+                confidenceMasks = result.ConfidenceMasks ?? [];
+                confidencePacket!.Get(confidenceMasks);
+            }
+
+            result = new ImageSegmenterResult(confidenceMasks, categoryMask, categoryPacket);
+            categoryPacket = null;
+            return true;
+        }
+        finally
+        {
+            categoryPacket?.Dispose();
+        }
     }
 
     private List<string> GetLabels()
