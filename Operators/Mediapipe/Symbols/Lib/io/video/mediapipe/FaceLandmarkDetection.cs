@@ -1,6 +1,5 @@
 #nullable enable
 
-using System.Threading;
 using Mediapipe;
 using OpenCvSharp;
 using T3.Graphics.Compat;
@@ -85,14 +84,14 @@ namespace Lib.io.video.mediapipe
             if (!enabled || inputTexture == null || inputTexture.IsDisposed)
             {
                 OutputTexture.Value = inputTexture;
-                StopWorker(debug);
+                _worker.Stop();
                 ClearOutputs();
                 return;
             }
 
             OutputTexture.Value = inputTexture;
 
-            if (_processingTask == null || _processingTask.IsCompleted || _faceLandmarker == null || 
+            if (_worker.Current == null ||
                 maxFaces != _activeMaxFaces || 
                 Math.Abs(minFaceDetectionConfidence - _activeMinFaceDetectionConfidence) > 0.001f ||
                 Math.Abs(minFacePresenceConfidence - _activeMinFacePresenceConfidence) > 0.001f ||
@@ -101,18 +100,18 @@ namespace Lib.io.video.mediapipe
                 InitializeWorker(maxFaces, minFaceDetectionConfidence, minFacePresenceConfidence, minTrackingConfidence, debug);
             }
 
-            if (_faceLandmarker == null)
+            if (_worker.Current is not { } worker)
             {
                 ClearOutputs();
                 return;
             }
 
-            if (_inputQueue.Count < 1)
+            if (worker.CanSubmit)
             {
                 var request = CreateRequestFromTexture(inputTexture);
                 if (request != null)
                 {
-                    _inputQueue.Enqueue(request);
+                    worker.Submit(request);
                 }
             }
 
@@ -122,7 +121,7 @@ namespace Lib.io.video.mediapipe
                 aspectRatio = (float)inputTexture.Description.Width / inputTexture.Description.Height;
             }
 
-            while (_outputQueue.TryDequeue(out var result))
+            while (worker.Results.TryDequeue(out var result))
             {
                 if (result.FaceCount > 0)
                 {
@@ -164,11 +163,7 @@ namespace Lib.io.video.mediapipe
         }
 
         #region Worker Thread
-        private FaceLandmarker? _faceLandmarker;
-        private Task? _processingTask;
-        private CancellationTokenSource? _cancellationTokenSource;
-        private readonly ConcurrentQueue<FaceLandmarkRequest> _inputQueue = new();
-        private readonly ConcurrentQueue<FaceLandmarkResultPacket> _outputQueue = new();
+        private readonly MediaPipeWorker<FaceLandmarkRequest, FaceLandmarkResultPacket> _worker = new();
         private FaceLandmarkResultPacket? _currentResult;
         private Point[]? _landmarksArray;
         
@@ -179,7 +174,6 @@ namespace Lib.io.video.mediapipe
         
         private long _frameCounter = 0;
         private readonly object _timestampLock = new object();
-        private readonly object _faceLandmarkerLock = new object();
         private readonly object _landmarksLock = new object();
         
         /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
@@ -189,11 +183,11 @@ namespace Lib.io.video.mediapipe
         private readonly ConcurrentBag<byte[]> _bufferPool = new();
         private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
         private readonly object _poolLock = new object();
-        private readonly object _workerLock = new object();
 
         private void InitializeWorker(int maxFaces, float minFaceDetectionConfidence, float minFacePresenceConfidence, float minTrackingConfidence, bool debug)
         {
-            StopWorker(debug);
+            _worker.Stop();
+            _currentResult = null;
             _activeMaxFaces = maxFaces;
             _activeMinFaceDetectionConfidence = minFaceDetectionConfidence;
             _activeMinFacePresenceConfidence = minFacePresenceConfidence;
@@ -201,127 +195,81 @@ namespace Lib.io.video.mediapipe
 
             try
             {
-                lock (_workerLock)
+                AssetRegistry.TryResolveAddress("Mediapipe:face_landmarker.task", this, out var modelPath, out _, logWarnings:true);
+                // AssetRegistry.TryResolveAddress("Mediapipe:resources/face_landmarker.task", this, out var absolutePath, out _);
+                //
+                // string modelPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "face_landmarker.task"));
+                // if (!File.Exists(modelPath))
+                // {
+                //     string[] possiblePaths = {
+                //                                      absolutePath,
+                //         "../../../../Operators/Mediapipe/Resources/face_landmarker.task"
+                //     };
+                //     foreach (var p in possiblePaths)
+                //     {
+                //         var abs = Path.GetFullPath(p);
+                //         if (File.Exists(abs))
+                //         {
+                //             modelPath = abs;
+                //             break;
+                //         }
+                //     }
+                // }
+
+                if (!File.Exists(modelPath))
                 {
-                    AssetRegistry.TryResolveAddress("Mediapipe:face_landmarker.task", this, out var modelPath, out _, logWarnings:true);
-                    // AssetRegistry.TryResolveAddress("Mediapipe:resources/face_landmarker.task", this, out var absolutePath, out _);
-                    //
-                    // string modelPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "face_landmarker.task"));
-                    // if (!File.Exists(modelPath))
-                    // {
-                    //     string[] possiblePaths = {
-                    //                                      absolutePath,
-                    //         "../../../../Operators/Mediapipe/Resources/face_landmarker.task"
-                    //     };
-                    //     foreach (var p in possiblePaths)
-                    //     {
-                    //         var abs = Path.GetFullPath(p);
-                    //         if (File.Exists(abs))
-                    //         {
-                    //             modelPath = abs;
-                    //             break;
-                    //         }
-                    //     }
-                    // }
-
-                    if (!File.Exists(modelPath))
-                    {
-                        if (debug) Log.Error($"[FaceLandmark] Model not found: {modelPath}", this);
-                        return;
-                    }
-
-                    var baseOptions = new CoreBaseOptions(modelAssetPath: modelPath, delegateCase: CoreBaseOptions.Delegate.CPU);
-                    var options = new FaceLandmarkerOptions(
-                        baseOptions: baseOptions,
-                        runningMode: VisionRunningMode.VIDEO,
-                        numFaces: _activeMaxFaces,
-                        minFaceDetectionConfidence: _activeMinFaceDetectionConfidence,
-                        minFacePresenceConfidence: _activeMinFacePresenceConfidence,
-                        minTrackingConfidence: _activeMinTrackingConfidence,
-                        outputFaceBlendshapes: true,
-                        outputFaceTransformationMatrixes: false
-                    );
-
-                    lock (_faceLandmarkerLock)
-                    {
-                        _faceLandmarker = FaceLandmarker.CreateFromOptions(options);
-                    }
-                    _cancellationTokenSource = new CancellationTokenSource();
-                    var token = _cancellationTokenSource.Token;
-                    _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                    if (debug) Log.Error($"[FaceLandmark] Model not found: {modelPath}", this);
+                    return;
                 }
+
+                var baseOptions = new CoreBaseOptions(modelAssetPath: modelPath, delegateCase: CoreBaseOptions.Delegate.CPU);
+                var options = new FaceLandmarkerOptions(
+                    baseOptions: baseOptions,
+                    runningMode: VisionRunningMode.VIDEO,
+                    numFaces: _activeMaxFaces,
+                    minFaceDetectionConfidence: _activeMinFaceDetectionConfidence,
+                    minFacePresenceConfidence: _activeMinFacePresenceConfidence,
+                    minTrackingConfidence: _activeMinTrackingConfidence,
+                    outputFaceBlendshapes: true,
+                    outputFaceTransformationMatrixes: false
+                );
+
+                _worker.Start(() => FaceLandmarker.CreateFromOptions(options),
+                              (detector, request) => ProcessFrame(detector, request, debug),
+                              request => ReturnBufferToPool(request.PixelData),
+                              ex => { if (debug) Log.Error($"[FaceLandmark] Worker error: {ex.Message}", this); });
             }
             catch (Exception ex)
             {
                 if (debug) Log.Error($"[FaceLandmark] Init Failed: {ex.Message}", this);
-                lock (_faceLandmarkerLock)
-                {
-                    _faceLandmarker = null;
-                }
             }
         }
 
-        private void WorkerLoop(CancellationToken token, bool debug)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                if (_inputQueue.TryDequeue(out var request))
-                {
-                    try
-                    {
-                        if (_faceLandmarker != null && request.PixelData != null)
-                        {
-                            ProcessFrame(request, debug);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        if (debug) Log.Error($"[FaceLandmark] Worker error: {ex.Message}", this);
-                    }
-                    finally
-                    {
-                        ReturnBufferToPool(request.PixelData);
-                    }
-                }
-                else
-                {
-                    Thread.Sleep(1);
-                }
-            }
-        }
-
-        private void ProcessFrame(FaceLandmarkRequest request, bool debug)
+        private FaceLandmarkResultPacket ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request, bool debug)
         {
             using var image = new Image(ImageFormat.Types.Format.Srgba, request.Width, request.Height, request.Width * 4, request.PixelData!);
-            
-            FaceLandmarker? landmarker;
-            lock (_faceLandmarkerLock)
-            {
-                landmarker = _faceLandmarker;
-            }
-            
-            var result = landmarker?.DetectForVideo(image, request.Timestamp);
 
-            if (result != null && result.Value.FaceLandmarks != null && result.Value.FaceLandmarks.Count > 0)
+            var result = landmarker.DetectForVideo(image, request.Timestamp);
+
+            if (result.FaceLandmarks != null && result.FaceLandmarks.Count > 0)
             {
-                var packet = new FaceLandmarkResultPacket
+                return new FaceLandmarkResultPacket
                 {
-                    FaceCount = result.Value.FaceLandmarks.Count,
-                    Landmarks = RawToPoints(result.Value),
-                    FaceData = CalculateRawBounds(result.Value),
-                    Blendshapes = CalculateBlendshapes(result.Value)
+                    FaceCount = result.FaceLandmarks.Count,
+                    Landmarks = RawToPoints(result),
+                    FaceData = CalculateRawBounds(result),
+                    Blendshapes = CalculateBlendshapes(result)
                 };
-                _outputQueue.Enqueue(packet);
             }
             else
             {
-                _outputQueue.Enqueue(new FaceLandmarkResultPacket
+                return new FaceLandmarkResultPacket
                 {
                     FaceCount = 0,
                     Landmarks = Array.Empty<Point>(),
                     FaceData = null,
                     Blendshapes = null
-                });
+                };
             }
         }
     
@@ -505,43 +453,6 @@ namespace Lib.io.video.mediapipe
             return dict;
         }
 
-        private void StopWorker(bool debug)
-        {
-            lock (_workerLock)
-            {
-                _cancellationTokenSource?.Cancel();
-                try
-                {
-                    if (_processingTask != null && !_processingTask.IsCompleted)
-                    {
-                        _processingTask.Wait(200);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[FaceLandmark] Error waiting for worker task: {ex.Message}", this);
-                }
-                
-                try
-                {
-                    lock (_faceLandmarkerLock)
-                    {
-                        _faceLandmarker?.Close();
-                        _faceLandmarker = null;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[FaceLandmark] Error closing FaceLandmarker: {ex.Message}", this);
-                }
-                
-                while (_inputQueue.TryDequeue(out var req))
-                {
-                    ReturnBufferToPool(req.PixelData);
-                }
-                while (_outputQueue.TryDequeue(out _)) { }
-            }
-        }
         #endregion
 
         #region Main Thread Processing
@@ -1036,7 +947,7 @@ namespace Lib.io.video.mediapipe
         {
             if (isDisposing)
             {
-                StopWorker(false);
+                _worker.Dispose();
                 lock (_bufferLock)
                 {
                     _landmarkBuffer?.Dispose();

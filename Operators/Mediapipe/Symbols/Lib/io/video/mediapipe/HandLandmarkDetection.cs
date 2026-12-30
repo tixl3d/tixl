@@ -2,8 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using OpenCvSharp;
 using T3.Graphics.Compat;
 using T3.Core.DataTypes;
@@ -91,14 +89,14 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         if (!enabled || inputTexture == null || inputTexture.IsDisposed)
         {
             OutputTexture.Value = inputTexture!;
-            StopWorker(debug);
+            _worker.Stop();
             ClearOutputs();
             return;
         }
 
         OutputTexture.Value = inputTexture;
 
-        if (_processingTask == null || _processingTask.IsCompleted || _handLandmarker == null ||
+        if (_worker.Current == null ||
             maxHands != _activeMaxHands ||
             Math.Abs(minHandDetectionConfidence - _activeMinHandDetectionConfidence) > 0.001f ||
             Math.Abs(minHandPresenceConfidence - _activeMinHandPresenceConfidence) > 0.001f ||
@@ -107,22 +105,22 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             InitializeWorker(maxHands, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence, debug);
         }
 
-        if (_handLandmarker == null)
+        if (_worker.Current is not { } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (_inputQueue.Count < 1)
+        if (worker.CanSubmit)
         {
             var request = CreateRequestFromTexture(inputTexture);
             if (request != null)
             {
-                _inputQueue.Enqueue(request);
+                worker.Submit(request);
             }
         }
 
-        while (_outputQueue.TryDequeue(out var result))
+        while (worker.Results.TryDequeue(out var result))
         {
             if (result.HandCount > 0)
             {
@@ -178,17 +176,12 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
     }
 
     #region MediaPipe Integration
-    private HandLandmarker? _handLandmarker;
+    private readonly MediaPipeWorker<HandLandmarkDetectionRequest, HandLandmarkDetectionResultPacket> _worker = new();
     private Point[]? _landmarksArray;
     private long _frameTimestamp;
-    private readonly object _handLandmarkerLock = new object();
     private readonly object _timestampLock = new object();
     private readonly object _landmarksLock = new object();
 
-    private Task? _processingTask;
-    private CancellationTokenSource? _cancellationTokenSource;
-    private readonly ConcurrentQueue<HandLandmarkDetectionRequest> _inputQueue = new();
-    private readonly ConcurrentQueue<HandLandmarkDetectionResultPacket> _outputQueue = new();
     private HandLandmarkDetectionResultPacket? _currentResult;
     
     private int _activeMaxHands = -1;
@@ -196,7 +189,6 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
     private float _activeMinHandPresenceConfidence = -1f;
     private float _activeMinTrackingConfidence = -1f;
     
-    private readonly object _workerLock = new object();
     
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
@@ -211,7 +203,9 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
     #region Worker Thread
     private void InitializeWorker(int maxHands, float minHandDetectionConfidence, float minHandPresenceConfidence, float minTrackingConfidence, bool debug)
     {
-        StopWorker(debug);
+        _worker.Stop();
+        if (_currentResult != null)
+            ClearOutputs();
         _activeMaxHands = maxHands;
         _activeMinHandDetectionConfidence = minHandDetectionConfidence;
         _activeMinHandPresenceConfidence = minHandPresenceConfidence;
@@ -219,174 +213,90 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
 
         try
         {
-            lock (_workerLock)
+            var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
+
+            // string modelPath = "../../../../Operators/Mediapipe/Resources/hand_landmarker.task";
+            // string fullPath = System.IO.Path.GetFullPath(modelPath);
+            // AssetRegistry.TryResolveAddress("Lib:resources/mediapipe/hand_landmarker.task", this, out var absolutePath, out _);
+            // string[] possibleModelPaths = {
+            //     absolutePath,
+            //     fullPath,
+            //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "hand_landmarker.task"),
+            //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "hand_landmarker.task"),
+            //     "../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task",
+            //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task"
+            // };
+            //
+            // bool modelFound = false;
+            // foreach (string path in possibleModelPaths)
+            // {
+            //     if (System.IO.File.Exists(path))
+            //     {
+            //         fullPath = System.IO.Path.GetFullPath(path);
+            //         modelFound = true;
+            //         break;
+            //     }
+            // }
+
+            if (!modelFound)
             {
-                var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
-                
-                // string modelPath = "../../../../Operators/Mediapipe/Resources/hand_landmarker.task";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                // AssetRegistry.TryResolveAddress("Lib:resources/mediapipe/hand_landmarker.task", this, out var absolutePath, out _);
-                // string[] possibleModelPaths = {
-                //     absolutePath,
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "hand_landmarker.task"),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "hand_landmarker.task"),
-                //     "../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task",
-                //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task"
-                // };
-                //
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
-
-                if (!modelFound)
-                {
-                    if (debug) Log.Error($"[HandLandmarkDetection] Model not found: {fullPath}", this);
-                    return;
-                }
-
-                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                    modelAssetPath: fullPath,
-                    delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                );
-
-                HandLandmarkerOptions options = new(
-                    baseOptions,
-                    VisionRunningMode.VIDEO,
-                    maxHands,
-                    minHandDetectionConfidence,
-                    minHandPresenceConfidence,
-                    minTrackingConfidence
-                );
-
-                lock (_handLandmarkerLock)
-                {
-                    _handLandmarker = HandLandmarker.CreateFromOptions(options);
-                }
-                _cancellationTokenSource = new CancellationTokenSource();
-                var token = _cancellationTokenSource.Token;
-                _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                if (debug) Log.Error($"[HandLandmarkDetection] Model not found: {fullPath}", this);
+                return;
             }
+
+            var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                modelAssetPath: fullPath,
+                delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+            );
+
+            HandLandmarkerOptions options = new(
+                baseOptions,
+                VisionRunningMode.VIDEO,
+                maxHands,
+                minHandDetectionConfidence,
+                minHandPresenceConfidence,
+                minTrackingConfidence
+            );
+
+            _worker.Start(() => HandLandmarker.CreateFromOptions(options),
+                          (detector, request) => ProcessFrame(detector, request, maxHands, debug),
+                          request => ReturnBufferToPool(request.PixelData),
+                          ex => { if (debug) Log.Error($"[HandLandmarkDetection] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
             if (debug) Log.Error($"[HandLandmarkDetection] Init Failed: {ex.Message}", this);
-            lock (_handLandmarkerLock)
-            {
-                _handLandmarker = null;
-            }
         }
     }
 
-    private void WorkerLoop(CancellationToken token, bool debug)
-    {
-        while (!token.IsCancellationRequested)
-        {
-            if (_inputQueue.TryDequeue(out var request))
-            {
-                try
-                {
-                    if (_handLandmarker != null && request.PixelData != null)
-                    {
-                        ProcessFrame(request, debug);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[HandLandmarkDetection] Worker error: {ex.Message}", this);
-                }
-                finally
-                {
-                    ReturnBufferToPool(request.PixelData);
-                }
-            }
-            else
-            {
-                Thread.Sleep(1);
-            }
-        }
-    }
-
-    private void ProcessFrame(HandLandmarkDetectionRequest request, bool debug)
+    private HandLandmarkDetectionResultPacket ProcessFrame(HandLandmarker landmarker, HandLandmarkDetectionRequest request, int maxHands, bool debug)
     {
         using var image = new Image(Mediapipe.ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
-        HandLandmarker? landmarker;
-        lock (_handLandmarkerLock)
-        {
-            landmarker = _handLandmarker;
-        }
+        var result = landmarker.DetectForVideo(image, request.Timestamp);
 
-        var result = landmarker?.DetectForVideo(image, request.Timestamp);
-
-        if (result != null && result.Value.HandLandmarks != null && result.Value.HandLandmarks.Count > 0)
+        if (result.HandLandmarks != null && result.HandLandmarks.Count > 0)
         {
-            var landmarks = ConvertHandLandmarkerResultToLandmarks(result.Value, _activeMaxHands);
-            var worldLandmarks = ConvertHandLandmarkerResultToWorldLandmarks(result.Value, _activeMaxHands);
-            var packet = new HandLandmarkDetectionResultPacket
+            var landmarks = ConvertHandLandmarkerResultToLandmarks(result, maxHands);
+            var worldLandmarks = ConvertHandLandmarkerResultToWorldLandmarks(result, maxHands);
+            return new HandLandmarkDetectionResultPacket
             {
                 Landmarks = landmarks,
                 HandCount = landmarks != null ? landmarks.Length / 21 : 0,
                 WorldLandmarks = worldLandmarks
             };
-            _outputQueue.Enqueue(packet);
         }
         else
         {
-            _outputQueue.Enqueue(new HandLandmarkDetectionResultPacket
+            return new HandLandmarkDetectionResultPacket
             {
                 Landmarks = null,
                 HandCount = 0,
                 WorldLandmarks = null
-            });
+            };
         }
     }
 
-    private void StopWorker(bool debug)
-    {
-        lock (_workerLock)
-        {
-            _cancellationTokenSource?.Cancel();
-            try
-            {
-                if (_processingTask != null && !_processingTask.IsCompleted)
-                {
-                    _processingTask.Wait(200);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[HandLandmarkDetection] Error waiting for worker task: {ex.Message}", this);
-            }
-
-            try
-            {
-                lock (_handLandmarkerLock)
-                {
-                    _handLandmarker?.Close();
-                    _handLandmarker = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[HandLandmarkDetection] Error closing HandLandmarker: {ex.Message}", this);
-            }
-
-            while (_inputQueue.TryDequeue(out var req))
-            {
-                ReturnBufferToPool(req.PixelData);
-            }
-            while (_outputQueue.TryDequeue(out _)) { }
-        }
-    }
-    
     #endregion
 
     #region Memory Management
@@ -788,17 +698,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
     {
         if (!isDisposing) return;
 
-        try
-        {
-            lock (_handLandmarkerLock)
-            {
-                _handLandmarker?.Close();
-                _handLandmarker = null;
-            }
-        }
-        catch (Exception)
-        {
-        }
+        _worker.Dispose();
 
         _textureReader.Dispose();
 

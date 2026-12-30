@@ -80,35 +80,35 @@ namespace Lib.io.video.mediapipe
             if (!enabled || inputTexture == null || inputTexture.IsDisposed)
             {
                 OutputTexture.Value = inputTexture!;
-                StopWorker(debug);
+                _worker.Stop();
                 ClearOutputs();
                 return;
             }
 
             OutputTexture.Value = inputTexture;
 
-            if (_processingTask == null || _processingTask.IsCompleted || _faceDetector == null ||
+            if (_worker.Current == null ||
                 maxFaces != _activeMaxFaces || Math.Abs(confidenceThreshold - _activeConfidenceThreshold) > 0.001f)
             {
                 InitializeWorker(maxFaces, confidenceThreshold, debug);
             }
 
-            if (_faceDetector == null)
+            if (_worker.Current is not { } worker)
             {
                 ClearOutputs();
                 return;
             }
 
-            if (_inputQueue.Count < 1)
+            if (worker.CanSubmit)
             {
                 var request = CreateRequestFromTexture(inputTexture, confidenceThreshold, maxFaces, correctAspectRatio, zScale);
                 if (request != null)
                 {
-                    _inputQueue.Enqueue(request);
+                    worker.Submit(request);
                 }
             }
 
-            while (_outputQueue.TryDequeue(out var result))
+            while (worker.Results.TryDequeue(out var result))
             {
                 if (result.FaceCount > 0)
                 {
@@ -149,19 +149,13 @@ namespace Lib.io.video.mediapipe
         }
 
         #region MediaPipe Integration
-        private Mediapipe.Tasks.Vision.FaceDetector.FaceDetector? _faceDetector;
+        private readonly MediaPipeWorker<FaceDetectionRequest, FaceDetectionResultPacket> _worker = new();
         private long _frameTimestamp;
-        private readonly object _faceDetectorLock = new object();
         private readonly object _timestampLock = new object();
         
-        private Task? _processingTask;
-        private CancellationTokenSource? _cancellationTokenSource;
-        private readonly ConcurrentQueue<FaceDetectionRequest> _inputQueue = new();
-        private readonly ConcurrentQueue<FaceDetectionResultPacket> _outputQueue = new();
         private FaceDetectionResultPacket? _currentResult;
         private int _activeMaxFaces = -1;
         private float _activeConfidenceThreshold = -1f;
-        private readonly object _workerLock = new object();
         
         /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
         private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
@@ -176,135 +170,90 @@ namespace Lib.io.video.mediapipe
         #region Worker Thread
         private void InitializeWorker(int maxFaces, float confidence, bool debug)
         {
-            StopWorker(debug);
+            _worker.Stop();
+            _currentResult = null;
             _activeMaxFaces = maxFaces;
             _activeConfidenceThreshold = confidence;
 
             try
             {
-                lock (_workerLock)
+                var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:blaze_face_short_range.tflite", this, out var fullPath, out _);
+
+                // string modelPath = "../../../../Operators/Mediapipe/Resources/blaze_face_short_range.tflite";
+                // string fullPath = System.IO.Path.GetFullPath(modelPath);
+                //
+                // string[] possibleModelPaths = {
+                //     fullPath,
+                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "blaze_face_short_range.tflite"),
+                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "blaze_face_short_range.tflite"),
+                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "blaze_face_short_range.tflite"),
+                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "blaze_face_short_range.tflite"),
+                //     "../../Mediapipe-Sharp/src/Mediapipe/Models/blaze_face_short_range.tflite"
+                // };
+
+                // bool modelFound = false;
+                // foreach (string path in possibleModelPaths)
+                // {
+                //     if (System.IO.File.Exists(path))
+                //     {
+                //         fullPath = System.IO.Path.GetFullPath(path);
+                //         modelFound = true;
+                //         break;
+                //     }
+                // }
+
+                if (!modelFound)
                 {
-                    var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:blaze_face_short_range.tflite", this, out var fullPath, out _);
-                    
-                    // string modelPath = "../../../../Operators/Mediapipe/Resources/blaze_face_short_range.tflite";
-                    // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                    //
-                    // string[] possibleModelPaths = {
-                    //     fullPath,
-                    //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "mediapipe", "blaze_face_short_range.tflite"),
-                    //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "blaze_face_short_range.tflite"),
-                    //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "blaze_face_short_range.tflite"),
-                    //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "blaze_face_short_range.tflite"),
-                    //     "../../Mediapipe-Sharp/src/Mediapipe/Models/blaze_face_short_range.tflite"
-                    // };
-                    
-                    // bool modelFound = false;
-                    // foreach (string path in possibleModelPaths)
-                    // {
-                    //     if (System.IO.File.Exists(path))
-                    //     {
-                    //         fullPath = System.IO.Path.GetFullPath(path);
-                    //         modelFound = true;
-                    //         break;
-                    //     }
-                    // }
-                    
-                    if (!modelFound)
-                    {
-                        if (debug) Log.Error($"[FaceDetection] Model not found: {fullPath}", this);
-                        return;
-                    }
-
-                    var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                        modelAssetPath: fullPath,
-                        delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                    );
-
-                    FaceDetectorOptions options = new(
-                        baseOptions,
-                        VisionRunningMode.VIDEO,
-                        minDetectionConfidence: 0.5f,
-                        minSuppressionThreshold: 0.3f
-                    );
-
-                    lock (_faceDetectorLock)
-                    {
-                        _faceDetector = Mediapipe.Tasks.Vision.FaceDetector.FaceDetector.CreateFromOptions(options);
-                    }
-                    _cancellationTokenSource = new CancellationTokenSource();
-                    var token = _cancellationTokenSource.Token;
-                    _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                    if (debug) Log.Error($"[FaceDetection] Model not found: {fullPath}", this);
+                    return;
                 }
+
+                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                    modelAssetPath: fullPath,
+                    delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+                );
+
+                FaceDetectorOptions options = new(
+                    baseOptions,
+                    VisionRunningMode.VIDEO,
+                    minDetectionConfidence: 0.5f,
+                    minSuppressionThreshold: 0.3f
+                );
+
+                _worker.Start(() => Mediapipe.Tasks.Vision.FaceDetector.FaceDetector.CreateFromOptions(options),
+                              (detector, request) => ProcessFrame(detector, request, debug),
+                              request => ReturnBufferToPool(request.PixelData),
+                              ex => { if (debug) Log.Error($"[FaceDetection] Worker error: {ex.Message}", this); });
             }
             catch (Exception ex)
             {
                 if (debug) Log.Error($"[FaceDetection] Init Failed: {ex.Message}", this);
-                lock (_faceDetectorLock)
-                {
-                    _faceDetector = null;
-                }
             }
         }
 
-        private void WorkerLoop(CancellationToken token, bool debug)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                if (_inputQueue.TryDequeue(out var request))
-                {
-                    try
-                    {
-                        if (_faceDetector != null && request.PixelData != null)
-                        {
-                            ProcessFrame(request, debug);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        if (debug) Log.Error($"[FaceDetection] Worker error: {ex.Message}", this);
-                    }
-                    finally
-                    {
-                        ReturnBufferToPool(request.PixelData);
-                    }
-                }
-                else
-                {
-                    Thread.Sleep(1);
-                }
-            }
-        }
-
-        private void ProcessFrame(FaceDetectionRequest request, bool debug)
+        private FaceDetectionResultPacket ProcessFrame(Mediapipe.Tasks.Vision.FaceDetector.FaceDetector detector, FaceDetectionRequest request, bool debug)
         {
             using var image = new Image(Mediapipe.ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
-            
-            Mediapipe.Tasks.Vision.FaceDetector.FaceDetector? detector;
-            lock (_faceDetectorLock)
-            {
-                detector = _faceDetector;
-            }
-            
-            var result = detector?.DetectForVideo(image, request.Timestamp);
 
-            if (result is { } validResult && validResult.Detections != null && validResult.Detections.Count > 0)
+            var result = detector.DetectForVideo(image, request.Timestamp);
+
+            if (result.Detections != null && result.Detections.Count > 0)
             {
-                var packet = new FaceDetectionResultPacket
+                return new FaceDetectionResultPacket
                 {
-                    FaceCount = validResult.Detections.Count,
-                    Detections = ConvertDetectionResultToPoints(validResult, request.Width, request.Height, request.ConfidenceThreshold, request.MaxFaces, request.CorrectAspectRatio, request.ZScale, debug),
-                    FaceData = CalculateFaceData(validResult, request.Width, request.Height, request.ConfidenceThreshold, request.MaxFaces)
+                    FaceCount = result.Detections.Count,
+                    Detections = ConvertDetectionResultToPoints(result, request.Width, request.Height, request.ConfidenceThreshold, request.MaxFaces, request.CorrectAspectRatio, request.ZScale, debug),
+                    FaceData = CalculateFaceData(result, request.Width, request.Height, request.ConfidenceThreshold, request.MaxFaces)
                 };
-                _outputQueue.Enqueue(packet);
             }
             else
             {
-                _outputQueue.Enqueue(new FaceDetectionResultPacket
+                return new FaceDetectionResultPacket
                 {
                     FaceCount = 0,
                     Detections = Array.Empty<Point>(),
                     FaceData = null
-                });
+                };
             }
         }
 
@@ -480,47 +429,7 @@ namespace Lib.io.video.mediapipe
             return dict;
         }
 
-        private void StopWorker(bool debug)
-        {
-            lock (_workerLock)
-            {
-                _cancellationTokenSource?.Cancel();
-                try
-                {
-                    if (_processingTask != null && !_processingTask.IsCompleted)
-                    {
-                        if (!_processingTask.Wait(1000))
-                        {
-                            if (debug) Log.Warning("[FaceDetection] THREAD SAFETY: Worker task did not complete within timeout", this);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[FaceDetection] THREAD SAFETY: Error waiting for worker task: {ex.Message}", this);
-                }
-                
-                try
-                {
-                    lock (_faceDetectorLock)
-                    {
-                        _faceDetector?.Close();
-                        _faceDetector = null;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[FaceDetection] RESOURCE MANAGEMENT: Error closing FaceDetector: {ex.Message}", this);
-                }
-                
-                while (_inputQueue.TryDequeue(out var req))
-                {
-                    ReturnBufferToPool(req.PixelData);
-                }
-                while (_outputQueue.TryDequeue(out _)) { }
-            }
-        }
-    #endregion Worker Thread
+        #endregion Worker Thread
 
         #region Memory Management
         private Mat GetMat(int rows, int cols, MatType type)
@@ -883,17 +792,7 @@ namespace Lib.io.video.mediapipe
         {
             if (isDisposing)
             {
-                try
-                {
-                    lock (_faceDetectorLock)
-                    {
-                        _faceDetector?.Close();
-                        _faceDetector = null;
-                    }
-                }
-                catch (Exception)
-                {
-                }
+                _worker.Dispose();
                 
                 lock (_bufferLock)
                 {
