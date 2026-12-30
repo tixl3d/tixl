@@ -16,6 +16,15 @@ internal sealed class MediaPipeWorker<TRequest, TResult>(TimeProvider? clock = n
         internal bool IsReady => _initialized && !IsStopped;
         internal bool IsStopped => _stopped;
 
+        // A completed null result clears the previous detection. No completed frame keeps it.
+        internal TResult TakeLatest(TResult previous)
+        {
+            while (Results.TryDequeue(out var result))
+                previous = result;
+
+            return previous;
+        }
+
         internal void Submit(TRequest? request)
         {
             if (request != null && (!IsReady || !_frames.Writer.TryWrite(request)))

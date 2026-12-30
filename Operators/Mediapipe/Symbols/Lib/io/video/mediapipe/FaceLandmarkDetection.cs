@@ -115,13 +115,7 @@ namespace Lib.io.video.mediapipe
                 aspectRatio = (float)inputTexture.Description.Width / inputTexture.Description.Height;
             }
 
-            while (worker.Results.TryDequeue(out var result))
-            {
-                if (result.FaceCount > 0)
-                {
-                    _currentResult = result;
-                }
-            }
+            _currentResult = worker.TakeLatest(_currentResult);
 
             if (_currentResult != null)
             {
@@ -146,17 +140,19 @@ namespace Lib.io.video.mediapipe
 
         private void ClearOutputs()
         {
-            FaceData.Value = new Dict<float>(0f);
+            FaceData.Value = _emptyFaceData;
             FaceCount.Value = 0;
             _landmarksArray = null;
             _currentResult = null;
             PointBuffer.Value = null;
             DebugTexture.Value = null;
-            Blendshapes.Value = new Dict<float>(0f);
+            Blendshapes.Value = _emptyBlendshapes;
         }
 
         #region Worker Thread
-        private readonly MediaPipeWorker<FaceLandmarkRequest, FaceLandmarkResultPacket> _worker = new();
+        private readonly MediaPipeWorker<FaceLandmarkRequest, FaceLandmarkResultPacket?> _worker = new();
+        private readonly Dict<float> _emptyFaceData = new(0f);
+        private readonly Dict<float> _emptyBlendshapes = new(0f);
         private FaceLandmarkResultPacket? _currentResult;
         private Point[]? _landmarksArray;
         
@@ -220,7 +216,7 @@ namespace Lib.io.video.mediapipe
             }
         }
 
-        private FaceLandmarkResultPacket ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request)
+        private FaceLandmarkResultPacket? ProcessFrame(FaceLandmarker landmarker, FaceLandmarkRequest request)
         {
             using var image = new Image(ImageFormat.Types.Format.Srgba, request.Width, request.Height, request.Width * 4, request.PixelData!);
 
@@ -237,7 +233,7 @@ namespace Lib.io.video.mediapipe
                 };
             }
 
-            return new FaceLandmarkResultPacket { Landmarks = Array.Empty<Point>() };
+            return null;
         }
     
         private void DrawDebugVisuals(Mat mat, FaceLandmarkResultPacket result)

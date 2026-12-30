@@ -229,6 +229,23 @@ public sealed class MediaPipeWorkerTests
     }
 
     [Fact]
+    public void NoDetectionClearsPreviousResultButPendingInferenceKeepsIt()
+    {
+        var run = new MediaPipeWorker<string, string?>.Run(_ => { });
+        run.Results.Enqueue("face");
+        var current = run.TakeLatest(null);
+        Assert.Equal("face", run.TakeLatest(current));
+
+        run.Results.Enqueue("face");
+        run.Results.Enqueue(null);
+        Assert.Null(run.TakeLatest(current));
+
+        run.Results.Enqueue(null);
+        run.Results.Enqueue("new face");
+        Assert.Equal("new face", run.TakeLatest(null));
+    }
+
+    [Fact]
     public async Task IdleWorkerWakesOnSubmissionAndStopsWithoutAnotherFrame()
     {
         using var worker = new MediaPipeWorker<string, string>();
