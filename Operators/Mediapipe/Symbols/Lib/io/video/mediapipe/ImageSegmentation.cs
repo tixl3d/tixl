@@ -87,7 +87,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.Current == null || model != _activeModel)
+        if (_worker.NeedsStart || model != _activeModel)
         {
             InitializeWorker(debug, model);
         }
@@ -193,6 +193,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ImageSegmentation] Model not found: {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -215,6 +216,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
         }
         catch (Exception ex)
         {
+            _worker.DeferRetry();
             if (debug) Log.Error($"[ImageSegmentation] Init Failed: {ex.Message}", this);
         }
     }

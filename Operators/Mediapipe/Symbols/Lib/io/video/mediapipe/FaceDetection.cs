@@ -87,7 +87,7 @@ namespace Lib.io.video.mediapipe
 
             OutputTexture.Value = inputTexture;
 
-            if (_worker.Current == null)
+            if (_worker.NeedsStart)
                 InitializeWorker(debug);
 
             if (_worker.Current is not { } worker)
@@ -165,6 +165,7 @@ namespace Lib.io.video.mediapipe
                 if (!modelFound)
                 {
                     if (debug) Log.Error($"[FaceDetection] Model not found: {fullPath}", this);
+                    _worker.DeferRetry();
                     return;
                 }
 
@@ -187,6 +188,7 @@ namespace Lib.io.video.mediapipe
             }
             catch (Exception ex)
             {
+                _worker.DeferRetry();
                 if (debug) Log.Error($"[FaceDetection] Init Failed: {ex.Message}", this);
             }
         }

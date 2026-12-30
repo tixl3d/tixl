@@ -106,7 +106,7 @@ public class ObjectDetection : Instance<ObjectDetection>
         bool allowlistChanged = categoryAllowlist != _activeCategoryAllowlist;
         bool denylistChanged = categoryDenylist != _activeCategoryDenylist;
 
-        if (_worker.Current == null || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
+        if (_worker.NeedsStart || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
         {
             InitializeWorker(maxObjects, minDetectionConfidence, debug, model, categoryAllowlist!, categoryDenylist!);
         }
@@ -207,6 +207,7 @@ public class ObjectDetection : Instance<ObjectDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[ObjectDetection] Model not found: {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -238,6 +239,7 @@ public class ObjectDetection : Instance<ObjectDetection>
         }
         catch (Exception ex)
         {
+            _worker.DeferRetry();
             if (debug) Log.Error($"[ObjectDetection] Init Failed: {ex.Message}", this);
         }
     }

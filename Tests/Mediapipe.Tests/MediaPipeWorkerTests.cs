@@ -12,6 +12,13 @@ public sealed class MediaPipeWorkerTests
         void IDisposable.Dispose() => onDispose(Id);
     }
 
+    private sealed class Clock : TimeProvider
+    {
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => Milliseconds;
+        public long Milliseconds;
+    }
+
     [Fact]
     public async Task DisposeDuringInferenceReturnsBeforeCleanupAndReleasesBothFramesOnce()
     {
@@ -186,13 +193,18 @@ public sealed class MediaPipeWorkerTests
     [Fact]
     public async Task FailedCreationNeverRequestsAFrameAndCanBeRetried()
     {
-        using var worker = new MediaPipeWorker<string, int>();
+        var clock = new Clock();
+        using var worker = new MediaPipeWorker<string, int>(clock);
         var error = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
         worker.Start<Detector>(() => throw new InvalidOperationException("model unavailable"),
                                (detector, _) => detector.Id, _ => { }, error.SetResult);
         Assert.False(worker.Current?.CanSubmit ?? false);
         Assert.Equal("model unavailable", (await error.Task.WaitAsync(Timeout)).Message);
-        await worker.Stop().WaitAsync(Timeout);
+        Assert.True(SpinWait.SpinUntil(() => worker.Current == null, Timeout));
+        clock.Milliseconds = 1999;
+        Assert.False(worker.NeedsStart);
+        clock.Milliseconds++;
+        Assert.True(worker.NeedsStart);
 
         var released = new ConcurrentQueue<string>();
         worker.Start(() => new Detector(2, _ => { }), (detector, _) => detector.Id, released.Enqueue, error.SetResult);
@@ -204,6 +216,33 @@ public sealed class MediaPipeWorkerTests
         await worker.Stop().WaitAsync(Timeout);
         Assert.Equal(2, Assert.Single(run.Results));
         Assert.Equal(["retry"], released);
+    }
+
+    [Fact]
+    public async Task MissingModelDefersRepeatedLookupsUntilReenabled()
+    {
+        using var worker = new MediaPipeWorker<string, int>(new Clock());
+        worker.DeferRetry();
+        Assert.False(worker.NeedsStart);
+        await worker.Stop();
+        Assert.True(worker.NeedsStart);
+    }
+
+    [Fact]
+    public async Task IdleWorkerWakesOnSubmissionAndStopsWithoutAnotherFrame()
+    {
+        using var worker = new MediaPipeWorker<string, string>();
+        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var closed = new ConcurrentQueue<int>();
+        worker.Start(() => new Detector(1, closed.Enqueue), (_, frame) => frame,
+                     _ => released.SetResult(), ex => released.TrySetException(ex));
+        var run = worker.Current!;
+        Assert.True(SpinWait.SpinUntil(() => run.CanSubmit, Timeout));
+        run.Submit("wake");
+        await released.Task.WaitAsync(Timeout);
+        await worker.Stop().WaitAsync(Timeout);
+        Assert.Equal("wake", Assert.Single(run.Results));
+        Assert.Equal(1, Assert.Single(closed));
     }
 
     private static MediaPipeWorker<string, int>.Run Ready(MediaPipeWorker<string, int> worker)

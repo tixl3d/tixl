@@ -96,7 +96,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.Current == null ||
+        if (_worker.NeedsStart ||
             maxHands != _activeMaxHands ||
             Math.Abs(minHandDetectionConfidence - _activeMinHandDetectionConfidence) > 0.001f ||
             Math.Abs(minHandPresenceConfidence - _activeMinHandPresenceConfidence) > 0.001f ||
@@ -211,6 +211,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[HandLandmarkDetection] Model not found: {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -235,6 +236,7 @@ public class HandLandmarkDetection : Instance<HandLandmarkDetection>
         }
         catch (Exception ex)
         {
+            _worker.DeferRetry();
             if (debug) Log.Error($"[HandLandmarkDetection] Init Failed: {ex.Message}", this);
         }
     }

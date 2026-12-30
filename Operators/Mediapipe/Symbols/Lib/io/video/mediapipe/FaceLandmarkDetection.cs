@@ -91,7 +91,7 @@ namespace Lib.io.video.mediapipe
 
             OutputTexture.Value = inputTexture;
 
-            if (_worker.Current == null ||
+            if (_worker.NeedsStart ||
                 maxFaces != _activeMaxFaces || 
                 Math.Abs(minFaceDetectionConfidence - _activeMinFaceDetectionConfidence) > 0.001f ||
                 Math.Abs(minFacePresenceConfidence - _activeMinFacePresenceConfidence) > 0.001f ||
@@ -192,6 +192,7 @@ namespace Lib.io.video.mediapipe
                 if (!File.Exists(modelPath))
                 {
                     if (debug) Log.Error($"[FaceLandmark] Model not found: {modelPath}", this);
+                    _worker.DeferRetry();
                     return;
                 }
 
@@ -214,6 +215,7 @@ namespace Lib.io.video.mediapipe
             }
             catch (Exception ex)
             {
+                _worker.DeferRetry();
                 if (debug) Log.Error($"[FaceLandmark] Init Failed: {ex.Message}", this);
             }
         }

@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <TestMediaPipeNative Condition="'$(TestMediaPipeNative)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</TestMediaPipeNative>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
@@ -12,7 +13,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Exercise the production lifecycle without loading the Windows-only extension. -->
+    <Compile Remove="NativeDetectorTests.cs" Condition="'$(TestMediaPipeNative)' != 'true'" />
     <Compile Include="../../Operators/Mediapipe/Utils/MediaPipeWorker.cs" Link="MediaPipeWorker.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestMediaPipeNative)' == 'true'">
+    <ProjectReference Include="../../Operators/Mediapipe/Mediapipe.csproj" />
+    <None Include="../../Operators/Mediapipe/Assets/blaze_face_short_range.tflite" Link="blaze_face_short_range.tflite" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

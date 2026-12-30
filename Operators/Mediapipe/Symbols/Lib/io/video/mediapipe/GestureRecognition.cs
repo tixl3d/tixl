@@ -117,7 +117,7 @@ public class GestureRecognition : Instance<GestureRecognition>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.Current == null || maxHands != _activeMaxHands)
+        if (_worker.NeedsStart || maxHands != _activeMaxHands)
             InitializeWorker(maxHands, debug);
 
         if (_worker.Current is not { IsReady: true } worker)
@@ -227,6 +227,7 @@ public class GestureRecognition : Instance<GestureRecognition>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[GestureRecognition] Model not found: {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -236,6 +237,7 @@ public class GestureRecognition : Instance<GestureRecognition>
             if (fileInfo.Length == 0)
             {
                 if (debug) Log.Error($"[GestureRecognition] Model file is empty (check Git LFS?): {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -257,6 +259,7 @@ public class GestureRecognition : Instance<GestureRecognition>
         }
         catch (Exception ex)
         {
+            _worker.DeferRetry();
             if (debug) Log.Error($"[GestureRecognition] Init Failed: {ex.Message}", this);
         }
     }

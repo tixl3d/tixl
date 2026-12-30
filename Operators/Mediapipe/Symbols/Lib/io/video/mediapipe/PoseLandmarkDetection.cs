@@ -87,7 +87,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
         OutputTexture.Value = inputTexture;
 
-        if (_worker.Current == null ||
+        if (_worker.NeedsStart ||
             maxPoses != _activeMaxPoses ||
             Math.Abs(minPoseDetectionConfidence - _activeMinPoseDetectionConfidence) > 0.001f ||
             Math.Abs(minPosePresenceConfidence - _activeMinPosePresenceConfidence) > 0.001f ||
@@ -202,6 +202,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             if (!modelFound)
             {
                 if (debug) Log.Error($"[PoseLandmarkDetection] Model not found: {fullPath}", this);
+                _worker.DeferRetry();
                 return;
             }
 
@@ -227,6 +228,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         }
         catch (Exception ex)
         {
+            _worker.DeferRetry();
             if (debug) Log.Error($"[PoseLandmarkDetection] Init Failed: {ex.Message}", this);
         }
     }
