@@ -20,6 +20,7 @@ public sealed class TransformCallbackSlot<T> : Slot<T>
         _baseUpdateAction(context);
     }
 
+    internal override Action<EvaluationContext> UnwrappedUpdateAction => _baseUpdateAction;
     private Action<EvaluationContext> _baseUpdateAction;
 
     public override Action<EvaluationContext> UpdateAction
@@ -67,6 +68,7 @@ public sealed class TransformCallbackSlot<T> : Slot<T>
         }
             
         _keepOriginalUpdateAction = _baseUpdateAction;
+        _keepDirtyFlagTrigger = DirtyFlag.Trigger;
         StashValueForBypass();
         base.UpdateAction = ByPassUpdate;
         DirtyFlag.ForceInvalidate(); // see Slot<T>.TrySetBypassToInput
