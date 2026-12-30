@@ -158,12 +158,10 @@ public sealed partial class Symbol : IDisposable, IResource
         
     public override string ToString() => $"{Namespace}.[{Name}]";
 
-    public bool IsTargetMultiInput(Connection connection)
-    {
-        return Children.TryGetValue(connection.TargetParentOrChildId, out var child) 
-               && child.Inputs.TryGetValue(connection.TargetSlotId, out var targetSlot) 
-               && targetSlot.IsMultiInput;
-    }
+    private Child.Input GetTargetInput(Connection connection)
+        => Children.GetValueOrDefault(connection.TargetParentOrChildId)?.Inputs.GetValueOrDefault(connection.TargetSlotId);
+
+    public bool IsTargetMultiInput(Connection connection) => GetTargetInput(connection) is { IsMultiInput: true };
 
     /// <summary>
     /// Adds a connection to the symbol and its instances.
@@ -171,58 +169,29 @@ public sealed partial class Symbol : IDisposable, IResource
     /// <remarks>Wires on a multi-input follow their order in <see cref="Connections"/>.</remarks>
     public void AddConnection(Connection connection, int multiInputIndex = 0)
     {
-        var isMultiInput = IsTargetMultiInput(connection);
-
-        var connectionsAtInput = Connections.FindAll(c =>
-                                                         (c.TargetParentOrChildId == connection.TargetParentOrChildId
-                                                          || c.TargetParentOrChildId == Guid.Empty) &&
-                                                         c.TargetSlotId == connection.TargetSlotId);
-
-        if (multiInputIndex > connectionsAtInput.Count)
-        {
-            // todo - solve is to ensure that the multi-input slots aren't cleared of quantity when recompiling, or rather are populated in order
-            Log.Error($"Trying to add a connection at the index {multiInputIndex}. Out of bound of the {connectionsAtInput.Count} existing connections.");
-            return;
-        }
-
-        if (!isMultiInput)
-        {
-            // Replace existing on single inputs
-            if (connectionsAtInput.Count > 0)
-            {
-                RemoveConnection(connectionsAtInput[0]);
-            }
-
-            Connections.Add(connection);
-        }
-        else
-        {
-            var append = multiInputIndex == connectionsAtInput.Count;
-            if (append)
-            {
-                if (connectionsAtInput.Count == 0)
-                {
-                    Connections.Add(connection);
-                }
-                else
-                {
-                    Connections.Add( connection);
-                }
-            }
-            else
-            {
-                // Use the target index to find the existing successor among the connections.
-                // Compare by reference: duplicate connections from the same source are value-equal,
-                // so == would match the first duplicate and insert at the wrong position.
-                var existingConnection = connectionsAtInput[multiInputIndex];
-                var insertIndex = Connections.FindIndex(c => ReferenceEquals(c, existingConnection));
-
-                Connections.Insert(insertIndex, connection);
-            }
-        }
-
         lock (_creationLock)
         {
+            var index = FindConnectionIndex(connection, multiInputIndex);
+            if (index < 0)
+            {
+                Log.Error($"Cannot insert {connection} at row {multiInputIndex}.");
+                return;
+            }
+
+            // A missing input may be a multi-input. Only replace a wire on a known single target.
+            if (connection.IsConnectedToSymbolOutput || GetTargetInput(connection) is { IsMultiInput: false })
+            {
+                if (multiInputIndex != 0)
+                    index = FindConnectionIndex(connection, 0);
+                if (index < Connections.Count)
+                    RemoveConnectionAt(index, 0);
+
+                multiInputIndex = 0;
+                index = Connections.Count;
+            }
+
+            Connections.Insert(index, connection);
+
             List<Instance> pending = null;
             foreach (var child in _childrenCreatedFromMe.Values)
                 child.AddConnectionToInstances(connection, multiInputIndex, ref pending);
@@ -238,58 +207,41 @@ public sealed partial class Symbol : IDisposable, IResource
 
     public void RemoveConnection(Connection connection, int multiInputIndex = 0)
     {
-        var targetParentOrChildId = connection.TargetParentOrChildId;
-        var targetSlotId = connection.TargetSlotId;
-
-        List<Connection> connectionsAtInput = new();
-            
-        var connections = Connections;
-
-        foreach (var potentialConnection in connections)
-        {
-            if (potentialConnection.TargetParentOrChildId == targetParentOrChildId &&
-                potentialConnection.TargetSlotId == targetSlotId)
-            {
-                connectionsAtInput.Add(potentialConnection);
-            }
-        }
-
-        var connectionsAtInputCount = connectionsAtInput.Count;
-        if (connectionsAtInputCount == 0 || multiInputIndex >= connectionsAtInputCount)
-        {
-            Log.Error($"Trying to remove a connection that doesn't exist. Index {multiInputIndex} of {connectionsAtInput.Count}");
-            return;
-        }
-
-        var existingConnection = connectionsAtInput[multiInputIndex];
-
-        // Compare by reference: duplicate connections from the same source are value-equal,
-        // so == would remove the first duplicate and reorder the multi-input.
-        bool removed = false;
-        var connectionCount = connections.Count;
-        for (var index = 0; index < connectionCount; index++)
-        {
-            if (ReferenceEquals(connections[index], existingConnection))
-            {
-                connections.RemoveAt(index);
-                removed = true;
-                break;
-            }
-        }
-
-        if (!removed)
-        {
-            Log.Warning($"Failed to remove connection.");
-            return;
-        }
-
         lock (_creationLock)
         {
-            foreach (var child in _childrenCreatedFromMe.Values)
+            var index = FindConnectionIndex(connection, multiInputIndex);
+            if (index < 0 || index == Connections.Count)
             {
-                child.RemoveConnectionFromInstances(connection, multiInputIndex);
+                Log.Error($"Cannot remove {connection} at row {multiInputIndex}.");
+                return;
             }
+
+            RemoveConnectionAt(index, multiInputIndex);
         }
+    }
+
+    // Match by target row, not wire identity. The row after the last wire appends to Connections.
+    private int FindConnectionIndex(Connection connection, int row)
+    {
+        var currentRow = 0;
+        for (var index = 0; index < Connections.Count; index++)
+        {
+            if (!Connections[index].IsTargetOf(connection.TargetParentOrChildId, connection.TargetSlotId))
+                continue;
+
+            if (currentRow++ == row)
+                return index;
+        }
+
+        return row == currentRow ? Connections.Count : -1;
+    }
+
+    private void RemoveConnectionAt(int index, int multiInputIndex)
+    {
+        var connection = Connections[index];
+        Connections.RemoveAt(index);
+        foreach (var child in _childrenCreatedFromMe.Values)
+            child.RemoveConnectionFromInstances(connection, multiInputIndex);
     }
 
     public void CreateOrUpdateActionsForAnimatedChildren()
@@ -319,12 +271,10 @@ public sealed partial class Symbol : IDisposable, IResource
 
     public bool RemoveChild(Guid childId)
     {
-        // first remove all connections to or from the child
-        Connections.RemoveAll(c => c.SourceParentOrChildId == childId || c.TargetParentOrChildId == childId);
-
         if (!_children.Remove(childId, out var symbolChild))
             return false;
 
+        RemoveConnections(c => c.SourceParentOrChildId == childId || c.TargetParentOrChildId == childId);
         BumpChildrenVersion();
 
         // The child's own instance list, not a lookup through the parents: those resolve by id via Children,
@@ -418,19 +368,6 @@ public sealed partial class Symbol : IDisposable, IResource
     private string _lastKnownName;
     private string _lastKnownNamespace;
     
-    private void ReplaceConnection(Connection con)
-    {
-        if(TryGetMultiInputIndexOf(con, out var foundAtConnectionIndex, out _))
-        {
-            Connections.RemoveAt(foundAtConnectionIndex);
-            Connections.Insert(foundAtConnectionIndex, con);
-        }
-        else
-        {
-            Log.Error($"Failed to replace connection {con} in symbol {this}. Connection not found.");
-        }
-    }
-
     internal void ReconnectAll()
     {
         lock (_creationLock)

@@ -36,66 +36,33 @@ public abstract partial class Instance
             childInst.DisconnectInputs();
         }
 
-        // ensure all of our children have their own internall connections connected (recursive)
-        foreach (var child in SymbolChild.Symbol.Children.Values)
+        // Resolve once: retrying a failed constructor mid-replay could bind only its later wires.
+        var children = Children.Values;
+        foreach (var child in children)
         {
-            if (Children.TryGetChildInstance(child.Id, out var childInst) )
+            if (child.NeedsInternalReconnections)
+                child.ReconnectChildren();
+        }
+
+        _unboundInputs = null;
+        var connections = Symbol.Connections;
+        if (connections.Count > 0)
+        {
+            var counts = new Dictionary<(Guid, Guid), int>(connections.Count);
+            foreach (var connection in connections)
             {
-                if(childInst.NeedsInternalReconnections)
-                    childInst.ReconnectChildren();
-            }
-            else
-            {
-                Log.Error($"Failed to create/locate child instance {child.Id} in {SymbolChild}");
+                var target = (connection.TargetParentOrChildId, connection.TargetSlotId);
+                counts.TryGetValue(target, out var index);
+                AddConnection(connection, index, out _);
+                counts[target] = index + 1;
             }
         }
-        
-        // actually create the connections for this instance and its children
-        CreateConnectionsForInstance(this);
-        _status &= ~InstanceStatus.IsReconnecting; // clear reconnecting status
-        return;
-        
-        static void CreateConnectionsForInstance(Instance instance)
-        {
-            // create connections between child instances populated with CreateAndAddNewChildInstance
-            var child = instance.SymbolChild;
-            var symbol = instance.Symbol;
-            var connections = symbol.Connections;
-        
-            // if connections already exist for the symbol, remove any that shouldn't exist anymore
-            if (connections.Count != 0)
-            {
-                var conHashToCount = new Dictionary<ulong, int>(connections.Count);
-                for (var index = 0; index < connections.Count; index++) // warning: the order in which these are processed matters
-                {
-                    var connection = connections[index];
-                    ulong highPart = 0xFFFFFFFF & (ulong)connection.TargetSlotId.GetHashCode();
-                    ulong lowPart = 0xFFFFFFFF & (ulong)connection.TargetParentOrChildId.GetHashCode();
-                    ulong hash = (highPart << 32) | lowPart;
-                    conHashToCount.TryGetValue(hash, out int count);
 
-                    if (!instance.TryAddConnection(connection, count, true))
-                    {
-                        Log.Warning($"Removing obsolete connecting in {symbol}...");
-                        // todo: this removal should be moved into the Symbol class
-                        connections.RemoveAt(index);
-                        index--;
-                        continue;
-                    }
+        Symbol.Animator.CreateUpdateActionsForExistingCurves(children);
+        if (SymbolChild.IsBypassed && !SymbolChild.IsMainOutputDisabled)
+            SetBypassFor(this, true, invalidate: false);
 
-                    conHashToCount[hash] = count + 1;
-                }
-            }
-
-            // connect animations if available
-            // note: by accessing the Values property, all children are guaranteed to be created, even if they are not connected to anything
-            symbol.Animator.CreateUpdateActionsForExistingCurves(instance.Children.Values);
-
-            if (child.IsBypassed && !child.IsMainOutputDisabled)
-            {
-                SetBypassFor(instance, true, invalidate: false);
-            }
-        }
+        _status &= ~InstanceStatus.IsReconnecting;
     }
 
     // disconnects all inputs of this instance - all considered "external" connections
@@ -222,24 +189,85 @@ public abstract partial class Instance
 
     internal void EnsureConnectionEndpoints(Symbol.Connection connection)
     {
-        if (TryGetSourceSlot(connection, out _, allowCreate: true))
-            TryGetTargetSlot(connection, out _, allowCreate: true);
+        if (TryGetSourceSlot(connection, out _, allowCreate: true) && TryGetTargetSlot(connection, out _, allowCreate: true))
+            ReconnectChildren();
+        else
+            WarnMissingEndpoint(connection);
     }
 
-    internal bool TryAddConnection(Symbol.Connection connection, int multiInputIndex, bool allowCreate)
+    internal void AddConnection(Symbol.Connection connection, int inputIndex, out bool missingEndpoint)
     {
-        if (!TryGetSourceSlot(connection, out var sourceSlot, allowCreate) ||
-            !TryGetTargetSlot(connection, out var targetSlot, allowCreate))
-            return false;
+        // Replay is ordered, so AddConnection appends even when earlier wires were skipped.
+        var slotIndex = IsReconnecting ? inputIndex : UpdateInputGaps(connection, inputIndex, inserting: true);
+        TryGetSourceSlot(connection, out var sourceSlot, allowCreate: false);
+        TryGetTargetSlot(connection, out var targetSlot, allowCreate: false);
+        missingEndpoint = sourceSlot == null || targetSlot == null;
 
-        // Rebuilds clear child inputs but keep composition outputs connected.
-        var alreadyConnected = connection.IsConnectedToSymbolOutput
-                               && targetSlot.TryGetFirstConnection(out var current) && current == sourceSlot;
-        if (!alreadyConnected)
-            targetSlot.AddConnection(sourceSlot, multiInputIndex);
+        // Unlike child inputs, composition outputs stay connected across rebuilds unless their source changes or disappears.
+        if (connection.IsConnectedToSymbolOutput && targetSlot != null && targetSlot.TryGetFirstConnection(out var current) && current != sourceSlot)
+            targetSlot.RemoveConnection();
 
+        if (!missingEndpoint && sourceSlot.ValueType == targetSlot.ValueType)
+        {
+            if (!connection.IsConnectedToSymbolOutput || !targetSlot.HasInputConnections)
+                targetSlot.AddConnection(sourceSlot, slotIndex);
+
+            targetSlot.InvalidateGraph();
+            return;
+        }
+
+        (_unboundInputs ??= []).Add((connection.TargetParentOrChildId, connection.TargetSlotId, inputIndex));
+        if (!missingEndpoint)
+            Log.Warning($"Keeping {connection} in {Symbol.Name}: {sourceSlot.ValueType.Name} can't connect to {targetSlot.ValueType.Name}.", this);
+        else if (IsReconnecting)
+            WarnMissingEndpoint(connection);
+    }
+
+    internal void RemoveConnection(Symbol.Connection connection, int inputIndex)
+    {
+        var slotIndex = UpdateInputGaps(connection, inputIndex, inserting: false);
+        if (slotIndex < 0 || !TryGetTargetSlot(connection, out var targetSlot, allowCreate: false))
+            return;
+
+        targetSlot.RemoveConnection(slotIndex);
         targetSlot.InvalidateGraph();
-        return true;
+    }
+
+    private void WarnMissingEndpoint(Symbol.Connection connection)
+        => Log.Warning($"Keeping {connection} in {Symbol.Name}: endpoint unavailable.", this);
+
+    // Only bound wires occupy a slot. Translate against the old positions before shifting later gaps.
+    private int UpdateInputGaps(Symbol.Connection connection, int inputIndex, bool inserting)
+    {
+        if (_unboundInputs == null)
+            return inputIndex;
+
+        var slotIndex = inputIndex;
+        var removedGap = false;
+        for (var i = _unboundInputs.Count - 1; i >= 0; i--)
+        {
+            var gap = _unboundInputs[i];
+            if (!connection.IsTargetOf(gap.Target, gap.Slot))
+                continue;
+
+            if (gap.Index < inputIndex)
+                slotIndex--;
+            else if (!inserting && gap.Index == inputIndex)
+            {
+                _unboundInputs.RemoveAt(i);
+                removedGap = true;
+            }
+            else
+            {
+                gap.Index += inserting ? 1 : -1;
+                _unboundInputs[i] = gap;
+            }
+        }
+
+        if (_unboundInputs.Count == 0)
+            _unboundInputs = null;
+
+        return removedGap ? -1 : slotIndex;
     }
 
     private protected void SetupInputAndOutputsFromType()
@@ -489,4 +517,6 @@ public abstract partial class Instance
             parent.MarkNeedsConnections();
         }
     }
+
+    private List<(Guid Target, Guid Slot, int Index)> _unboundInputs;
 }

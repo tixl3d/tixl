@@ -41,6 +41,10 @@ Inputs that were fed by a missing operator stay visible, so your layout does not
 
 Projects saved before TiXL 4.3 did not store the full name of each operator they use. For those, the warning may show only a short name, the name you gave the operator, or — rarely — just an id. Saving the project once with a current version, while everything is available, stores the full names for next time.
 
+## A connection carries no data
+
+If an operator fails to start or two slots have incompatible types, TiXL keeps the wire when you save. Check the console for the cause. Fix the operator or restore compatible slot types, then reload the project. You don't need to reconnect the wire.
+
 ## See also
 
 - [Backups](Backups.md) — restoring an earlier version of a project.
