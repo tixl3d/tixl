@@ -171,9 +171,17 @@
         installPhase = ''
           runHook preInstall
 
-          # Install the export payload separately, after the editor's ELF fixups.
+          # Run after autoPatchelf, and only when installing (fetch-deps skips install and fixup).
           stage=Installer/Linux/Output/tixl-linux-x64
           mv "$stage/"{Player,Operators} "$NIX_BUILD_TOP/"
+          installExports() {
+            mv "$NIX_BUILD_TOP/"{Player,Operators} "$out/lib/tixl/"
+            if LC_ALL=C grep -raFl /nix/store/ "$out/lib/tixl/"{Player,Operators}; then
+              echo "Export files contain Nix store references" >&2
+              exit 1
+            fi
+          }
+          postFixupHooks+=(installExports)
 
           mkdir -p $out/lib/tixl $out/share
           cp -a "$stage/." $out/lib/tixl/
@@ -197,17 +205,8 @@
           wrapDotnetProgram $out/lib/tixl/TiXL $out/bin/tixl
 
           # On NixOS, bypass the portable apphost's /lib64 interpreter.
-          makeWrapperArgs+=(--add-flags ./Player.dll)
+          makeWrapperArgs+=(--add-flags "exec ./Player.dll")
           wrapDotnetProgram ${dotnet_sdk}/bin/dotnet $out/bin/tixl-player
-        '';
-
-        postPhases = [ "installExports" ];
-        installExports = ''
-          mv "$NIX_BUILD_TOP/"{Player,Operators} "$out/lib/tixl/"
-          if LC_ALL=C grep -raFl /nix/store/ "$out/lib/tixl/"{Player,Operators}; then
-            echo "Export files contain Nix store references" >&2
-            exit 1
-          fi
         '';
 
         makeWrapperArgs = [
