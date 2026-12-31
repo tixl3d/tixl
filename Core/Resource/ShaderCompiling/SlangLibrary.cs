@@ -14,10 +14,9 @@ namespace T3.Core.Resource.ShaderCompiling;
 /// </summary>
 /// <remarks>
 /// The request runs in Slang's command-line mode, so the arguments, the written SPIR-V and reflection JSON
-/// and the diagnostics are exactly slangc's (the SPIR-V is byte-identical). The global session enables
-/// Slang's GLSL module; without it, <c>-allow-glsl</c> fails with "glsl module not available".
-/// Set <c>TIXL_SLANG_IN_PROCESS=0</c> to go back to a process per shader, e.g. to rule this path out when
-/// chasing a compiler crash.
+/// and the diagnostics are exactly slangc's (the SPIR-V is byte-identical).
+/// <c>-allow-glsl</c> requires the GLSL module in the global session.
+/// Set <c>TIXL_SLANG_IN_PROCESS=0</c> to run slangc in a separate process per shader.
 /// </remarks>
 internal static unsafe class SlangLibrary
 {

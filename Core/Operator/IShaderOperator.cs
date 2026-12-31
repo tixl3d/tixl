@@ -8,6 +8,7 @@ using T3.Core.Resource;
 using T3.Core.Stats;
 using T3.Core.Utils;
 using ShaderCompiler = T3.Core.Resource.ShaderCompiling.ShaderCompiler;
+using ShaderInputs = (string? Source, string? EntryPoint, bool IsGlsl);
 
 namespace T3.Core.Operator;
 
@@ -33,11 +34,11 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         EntryPoint.UpdateAction += invalidateShader;
         DebugName.UpdateAction += invalidateShader;
 
-        (string? Source, string? EntryPoint, bool IsGlsl) previous = default;
+        ShaderInputs previous = default;
         ShaderSlot.UpdateAction += context => UpdateShader(context, ref previous);
     }
 
-    private void UpdateShader(EvaluationContext context, ref (string? Source, string? EntryPoint, bool IsGlsl) previous)
+    private void UpdateShader(EvaluationContext context, ref ShaderInputs previous)
     {
         var debugName = DebugName.GetValue(context);
         var shaderSlot = ShaderSlot;

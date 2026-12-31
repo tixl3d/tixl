@@ -106,16 +106,15 @@ Additional inputs: use [FloatsToBuffer] / [IntsToBuffer] for extra constant buff
 
 ### GLSL
 
-Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.glsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The `.glsl` extension selects GLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
+GLSL snippets require Vulkan. On Windows, start the editor or Player with `TIXL_BACKEND=vulkan`.
 
-For example, use `A` to blend the input image with a UV gradient:
+Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.glsl`. Enter only the shader body in `ShaderCode`. For example, to draw a UV gradient:
 
 ```glsl
-vec4 color = texture(ImageA, uv);
-gl_FragColor = mix(color, vec4(uv, 0.0, 1.0), A);
+gl_FragColor = vec4(uv, 0.0, 1.0);
 ```
 
-Enter just the shader body, not a standalone shader or a Shadertoy `mainImage` function. GLSL requires Vulkan. If the editor or exported Windows Player is running on D3D11, restart it with `TIXL_BACKEND=vulkan`.
+The same variables are available as in HLSL. `gl_FragColor` is an alias for `c`. Both `texture` and `texture2D` use `Sampler`.
 
 ## CustomPointShader
 

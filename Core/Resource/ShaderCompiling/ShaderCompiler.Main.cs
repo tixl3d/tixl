@@ -189,7 +189,6 @@ public abstract partial class ShaderCompiler
                                  .Select(x => x[1]);
     }
 
-    /// <summary>Detects GLSL from the source or template file name.</summary>
     internal static bool IsGlslName(string? name) =>
         name?.EndsWith(".glsl", StringComparison.OrdinalIgnoreCase) == true;
 
