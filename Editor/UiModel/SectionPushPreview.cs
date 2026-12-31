@@ -17,7 +17,11 @@ internal sealed class SectionPushPreview
 {
     internal bool IsEngaged => _command != null;
 
-    internal void Engage(SymbolUi symbolUi, Section section, ISelection selector)
+    /// <summary>
+    /// Freezes the neighbors' positions. Elements in <paramref name="draggedIds"/> are never pushed: they follow the
+    /// mouse, and pushing them would enlarge the bounds that the section grows to fit, without end.
+    /// </summary>
+    internal void Engage(SymbolUi symbolUi, Section section, ISelection selector, HashSet<Guid> draggedIds)
     {
         Reset();
         SectionTree.CollectScopeBlocks(symbolUi, section, _blocks);
@@ -32,6 +36,11 @@ internal sealed class SectionPushPreview
             if (_blocks[blockIndex].Root is Section blockSection)
             {
                 SectionTree.CollectSectionContents(symbolUi, blockSection, allElements);
+                for (var i = allElements.Count - 1; i > firstIndex; i--)
+                {
+                    if (draggedIds.Contains(allElements[i].Id))
+                        allElements.RemoveAt(i);
+                }
             }
 
             for (var i = firstIndex; i < allElements.Count; i++)

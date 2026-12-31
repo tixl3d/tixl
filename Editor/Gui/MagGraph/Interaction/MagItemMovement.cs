@@ -85,7 +85,8 @@ internal sealed partial class MagItemMovement
     /// yielded, it follows the dragged ops continuously, so the growth is smooth instead
     /// of stuttering with the speed hovering around the threshold. Pulling the ops fully
     /// back inside (or holding Shift) releases the latch, and the next border contact
-    /// decides afresh. Disabled while the frame is selected, or when
+    /// decides afresh. Disabled while the frame is selected, when the dragged ops come from
+    /// different sections, or when
     /// <see cref="UserSettings.ConfigData.SectionSlowResizeSpeed"/> is 0.
     /// </summary>
     private void TrySlowGrowSection(GraphUiContext context)
@@ -155,7 +156,8 @@ internal sealed partial class MagItemMovement
         if (_slowGrowCommand == null)
         {
             _slowGrowCommand = new ModifyCanvasElementsCommand(symbolUi, [section], context.Selector);
-            _growPushPreview.Engage(symbolUi, section, context.Selector);
+            CollectDraggedIds();
+            _growPushPreview.Engage(symbolUi, section, context.Selector, _draggedIds);
         }
 
         _slowGrewX |= newMax.X > boundsMax.X;
@@ -225,19 +227,14 @@ internal sealed partial class MagItemMovement
         if (symbolUi.Sections.Count == 0)
             return;
 
-        _draggedChildIds.Clear();
-        foreach (var item in DraggedItems)
-        {
-            if (item.ChildUi != null)
-                _draggedChildIds.Add(item.ChildUi.Id);
-        }
+        CollectDraggedIds();
 
         foreach (var section in symbolUi.Sections.Values)
         {
             if (section.Collapsed || section.IsHiddenInCollapsedSection)
                 continue;
 
-            GrowSectionToFitContent(context, symbolUi, section, _draggedChildIds);
+            GrowSectionToFitContent(context, symbolUi, section, _draggedIds);
         }
     }
 
@@ -287,7 +284,51 @@ internal sealed partial class MagItemMovement
             SectionTree.ResolveBoundsExpansion(symbolUi, section, newBounds, Vector2.UnitX, context.MacroCommand, context.Selector);
     }
 
-    private static readonly HashSet<Guid> _draggedChildIds = [];
+    private void CollectDraggedIds()
+    {
+        _draggedIds.Clear();
+        foreach (var item in DraggedItems)
+        {
+            _draggedIds.Add(item.Selectable.Id);
+        }
+    }
+
+    /// <summary>
+    /// Returns the section that owns all dragged items, or an empty id if they come from different sections.
+    /// Growing one section to fit items of another would claim the area between them.
+    /// </summary>
+    private Guid FindSectionOwningAllDraggedItems(SymbolUi symbolUi)
+    {
+        var sectionId = Guid.Empty;
+        foreach (var item in DraggedItems)
+        {
+            if (item.ChildUi == null)
+                continue;
+
+            if (item.ChildUi.SectionId == Guid.Empty)
+                return Guid.Empty;
+
+            if (sectionId != Guid.Empty && item.ChildUi.SectionId != sectionId)
+                return Guid.Empty;
+
+            sectionId = item.ChildUi.SectionId;
+        }
+
+        if (!symbolUi.Sections.TryGetValue(sectionId, out var section))
+            return Guid.Empty;
+
+        // Symbol inputs and outputs have no stored owner
+        var sectionBounds = ImRect.RectWithSize(section.PosOnCanvas, section.Size);
+        foreach (var item in DraggedItems)
+        {
+            if (item.ChildUi == null && !sectionBounds.Contains(item.Area))
+                return Guid.Empty;
+        }
+
+        return sectionId;
+    }
+
+    private static readonly HashSet<Guid> _draggedIds = [];
 
     /// <summary>
     /// Reset to avoid accidental dragging of previous elements 
@@ -535,14 +576,7 @@ internal sealed partial class MagItemMovement
 
             if (!selectionIncludesSection)
             {
-                foreach (var item in DraggedItems)
-                {
-                    if (item.ChildUi == null || item.ChildUi.SectionId == Guid.Empty)
-                        continue;
-
-                    _slowGrowSectionId = item.ChildUi.SectionId;
-                    break;
-                }
+                _slowGrowSectionId = FindSectionOwningAllDraggedItems(context.CompositionInstance.GetSymbolUi());
             }
         }
 
