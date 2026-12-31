@@ -8,6 +8,8 @@ Dropping a **single folder** from your file manager onto the TiXL window opens t
 
 Dropping individual files copies them into the project, and they can be dropped straight onto the graph or timeline. The one exception is files that already sit inside a linked folder — see below.
 
+With *Cache Resources* off, [LoadImage] picks up saves to images in linked folders and images opened by absolute path outside the project. If an external image is missing but its folder exists, creating the file at the selected path also loads it.
+
 ## Pasting images
 
 Press <kbd>Ctrl</kbd>+<kbd>V</kbd> in the graph while the clipboard holds an image, for example a screenshot. TiXL saves it as a PNG into `Assets/images/pasted/`, named after the time of pasting (`pasted_2026-11-26_14-03-12.png`), and adds a [LoadImage] operator for it at the mouse position. **Paste** in the graph's context menu and the Edit menu works the same way.
@@ -35,6 +37,8 @@ To remove a link, right-click the linked folder in the Assets window and choose 
 ### Relinking a moved folder
 
 If the linked folder is missing — the usual reason is opening the project on a second machine where a synced folder sits under a different path — right-click it in the Assets window and choose **Relink...**. Paste the new location into the dialog and confirm.
+
+Operators using the linked address load the file at the same relative path in the new folder on their next evaluation.
 
 The quickest way to get the path: in the Windows Explorer right-click the folder, choose **Copy as path** (or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>), then paste it into the dialog.
 

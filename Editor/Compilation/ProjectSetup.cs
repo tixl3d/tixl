@@ -7,7 +7,6 @@ using T3.Core.Compilation;
 using T3.Core.Model;
 using T3.Core.Operator;
 using T3.Core.Resource;
-using T3.Core.Resource.Assets;
 using T3.Core.Settings;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.Migrations;
@@ -152,6 +151,8 @@ internal static partial class ProjectSetup
         var allPackages = SymbolPackage.AllPackages.ToArray();
         foreach (var package in allPackages)
             package.Dispose();
+
+        ResourcePackageManager.DisableExternalFileWatching();
     }
 
     internal static void UpdateSymbolPackage(EditorSymbolPackage package)

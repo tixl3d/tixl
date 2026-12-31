@@ -163,36 +163,15 @@ public sealed class Resource<T> : IDisposable, IResource
     /// <returns>True if we have a file resource</returns>
     private bool SetAddress(string? newAddress)
     {
-        // 1. Check if the address actually changed
-        if (_asset != null && _userPath == newAddress)
-            return true;
-
         ReleaseFileResource();
         _userPath = newAddress;
 
-        // 2. Use AssetRegistry as the primary lookup
-        if (!AssetRegistry.TryGetAsset(newAddress, out var asset))
-        {
-            // Fallback: If it's not in the registry, it might be an absolute path
-            // or a new file not yet indexed.
-            if (!FileResource.TryGetFileResource(newAddress, _owner, out var fileResource))
-                return false;
-            
-            _fileResource = fileResource;
-        }
-        else
-        {
-            _asset = asset;
-            // 3. Map the Asset to a FileResource for change tracking
-            if (!FileResource.TryGetFileResource(asset.Address, _owner, out var fileResource))
-                return false;
-                
-            _fileResource = fileResource;
-        }
+        if (!FileResource.TryGetFileResource(newAddress, _owner, out _fileResource, watchMissing: true))
+            return false;
 
         _fileResource.Claim(this);
         _fileResource.FileChanged += _onFileChanged;
-        return true;        
+        return true;
     }
 
     private void ReleaseFileResource()
@@ -206,8 +185,9 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private void OnFileUpdate(object? sender, WatcherChangeTypes changeTypes)
     {
-        //Log.Debug($"Resource file '{_fileResource!.AbsolutePath}' changed: {changeTypes}");
-        // change type-in value to the new path
+        if (sender != _fileResource)
+            return;
+
         if (changeTypes.WasMoved())
         {
             // We know the fileResource is not null because this is only called by the file resource
@@ -223,6 +203,9 @@ public sealed class Resource<T> : IDisposable, IResource
             if (_slot is { HasInputConnections: false })
                 _slot.SetTypedInputValue(newPath.ToForwardSlashes());
         }
+
+        if (_fileResource is { IsSuperseded: true })
+            ReleaseFileResource();
 
         MarkFileAsChanged();
     }
@@ -349,7 +332,6 @@ public sealed class Resource<T> : IDisposable, IResource
     private readonly EqualityComparer<T?> _equalityComparer;
 
     // file handling
-    private Asset? _asset; // New: Reference the Asset directly
     private FileResource? _fileResource; // We keep this for now to handle live hooks
     private readonly EventHandler<WatcherChangeTypes> _onFileChanged;
     private readonly IResourceConsumer? _owner;

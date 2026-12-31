@@ -26,6 +26,36 @@ public static class AssetRegistry
         return false;
     }
 
+    internal static Asset? GetMissingLinkedFile(string address)
+    {
+        var assets = _assetsByAddress.GetAlternateLookup<ReadOnlySpan<char>>();
+        var path = address.AsSpan();
+        for (var slash = path.LastIndexOf('/'); slash >= 0; slash = path.LastIndexOf('/'))
+        {
+            var part = path[(slash + 1)..];
+            if (part.IsEmpty || part is "." or ".." || part.Contains('\0'))
+                return null;
+
+            path = path[..slash];
+            if (!assets.TryGetValue(address.AsSpan(0, slash + 1), out var root) || !root.IsLinkMountRoot)
+                continue;
+
+            // An unresolved mount can only signal a relink. Otherwise watch the exact missing file.
+            if (root.LinkTargetMissing)
+                return root;
+
+            return new Asset(address)
+                       {
+                           Package = root.Package,
+                           PackageId = root.PackageId,
+                           FolderLinkMountId = root.FolderLinkMountId,
+                           FullPath = $"{root.FullPath.TrimEnd('/')}/{address.AsSpan(slash + 1)}",
+                       };
+        }
+
+        return null;
+    }
+
     public static bool TryResolveAddress(string? address,
                                          IResourceConsumer? consumer,
                                          out string absolutePath,
@@ -228,6 +258,10 @@ public static class AssetRegistry
                && _assetsByAddress.TryGetValue(address, out asset);
     }
 
+    internal static bool IsPathInDirectory(string path, string directory)
+        => path.StartsWith(directory, PathComparison)
+           && (path.Length == directory.Length || directory.EndsWith('/') || path[directory.Length] == '/');
+
     /// <summary>
     /// Tries to convert an absolute filepath into a relative package address.
     /// </summary>
@@ -240,7 +274,7 @@ public static class AssetRegistry
         foreach (var package in SymbolPackage.AllPackages)
         {
             var folder = package.AssetsFolder;
-            if (absolutePath.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+            if (IsPathInDirectory(absolutePath, folder))
             {
                 var dirSuffix = isFolder ? "/" : string.Empty;
                     
@@ -443,41 +477,37 @@ public static class AssetRegistry
         }
     }
 
+    // Registry addresses ignore case, but physical paths may refer to different files.
+    internal static StringComparison PathComparison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
     public static Asset GetOrRegisterExternalFileAsset(string absolutePath)
     {
-        // 1. Normalize the path to ensure consistent IDs
-        absolutePath.ToForwardSlashesUnsafe();
-    
-        // 2. If it's already registered (e.g. by another address), return the existing one
-        if (TryToGetAssetFromFilepath(absolutePath, false, out var existingAsset))
-        {
+        absolutePath = absolutePath.ToForwardSlashes();
+        if (TryGetAsset(absolutePath, out var existingAsset) || TryToGetAssetFromFilepath(absolutePath, false, out existingAsset))
             return existingAsset;
-        }
-        
-        // 3. Create a new Ad-hoc Asset
-        // For external files, the Address IS the absolute path
+
+        var asset = CreateExternalFileAsset(absolutePath);
+        _assetsByAddress[absolutePath] = asset;
+        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo!.Name, _ => []);
+        lock (list)
+            list.Add(asset);
+
+        return asset;
+    }
+
+    internal static Asset CreateExternalFileAsset(string absolutePath)
+    {
+        var info = new FileInfo(absolutePath);
         var asset = new Asset(absolutePath)
                         {
-                            PackageId = ExternalAssetsPackage.Id, // Use Empty if no package owns it
-                            FileSystemInfo = new FileInfo(absolutePath),
-                            FullPath = absolutePath,
+                            PackageId = ExternalAssetsPackage.Id,
+                            FileSystemInfo = info,
+                            FullPath = info.FullName.ToForwardSlashes(),
                             IsDirectory = false,
                             Package = ExternalAssetsPackage,
                         };
 
-        // 4. Determine AssetType for the UI/Compiler
-        AssetType.TryGetForFilePath(asset.FileSystemInfo.Name, out asset.AssetType, out asset.ExtensionId);
-
-        // 5. Register in the lookup dictionary
-        _assetsByAddress[absolutePath] = asset;
-    
-        // Also add to filename lookup for quick searches
-        var list = _assetsMatchingFilenames.GetOrAdd(asset.FileSystemInfo.Name, _ => []);
-        lock (list)
-        {
-            if (!list.Contains(asset)) list.Add(asset);
-        }
-
+        AssetType.TryGetForFilePath(info.Name, out asset.AssetType, out asset.ExtensionId);
         return asset;
     }
 

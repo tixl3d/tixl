@@ -3,7 +3,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using T3.Core.IO;
 using T3.Core.Logging;
@@ -18,10 +17,31 @@ namespace T3.Core.Resource;
 /// </summary>
 public sealed class ResourceFileWatcher : IDisposable
 {
-    public ResourceFileWatcher(string watchedFolder)
+    internal enum WatcherKinds { Project, Linked, External }
+
+    public ResourceFileWatcher(string watchedFolder) : this(watchedFolder, WatcherKinds.Project) { }
+
+    internal string? ExternalDirectory => _kind == WatcherKinds.External ? _watchedDirectory : null;
+
+    internal static ResourceFileWatcher? TryCreate(string folder, WatcherKinds kind)
     {
-        Directory.CreateDirectory(watchedFolder);
-        _watchedDirectory = watchedFolder;
+        try
+        {
+            return new ResourceFileWatcher(folder, kind);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or System.ComponentModel.Win32Exception)
+        {
+            Log.Warning($"Cannot watch '{folder}': {e.Message}");
+            return null;
+        }
+    }
+
+    private ResourceFileWatcher(string watchedFolder, WatcherKinds kind)
+    {
+        _kind = kind;
+        if (kind == WatcherKinds.Project)
+            Directory.CreateDirectory(watchedFolder);
+        _watchedDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(watchedFolder)).ToForwardSlashes();
 
         // Watch unconditionally (not only while file hooks exist): external changes to the
         // assets folder must keep the AssetRegistry and asset library in sync.
@@ -31,7 +51,8 @@ public sealed class ResourceFileWatcher : IDisposable
 
     public void Dispose()
     {
-        DisposeFileWatcher(ref _fsWatcher);
+        lock (_watcherLock)
+            DisposeFileWatcher(ref _fsWatcher);
 
         _fileChangeActions.Clear();
         ResourcePackageManager.UnregisterWatcher(this);
@@ -44,40 +65,22 @@ public sealed class ResourceFileWatcher : IDisposable
 
         ArgumentNullException.ThrowIfNull(action);
 
-        if (!FilepathStartsWith(filepath,_watchedDirectory))
+        if (!CanWatch(filepath))
         {
             Log.Error($"Cannot watch file outside of watched directory: \"{filepath}\" is not in \"{_watchedDirectory}\"");
             return;
         }
 
-        if (!_fileChangeActions.TryGetValue(filepath, out var existingActions))
-        {
-            existingActions = new List<FileWatcherAction>();
-            _fileChangeActions.TryAdd(filepath, existingActions);
-        }
-
-        existingActions.Add(action);
+        _fileChangeActions.GetOrAdd(filepath, static _ => []).Add(action);
     }
 
-    private bool FilepathStartsWith(string path, string start)
+    internal bool CanWatch(string absolutePath)
     {
-        if (path.Length < start.Length)
-            return false;
+        var path = absolutePath.ToForwardSlashes();
+        if (_kind == WatcherKinds.External)
+            return Path.GetDirectoryName(path.AsSpan()).Equals(_watchedDirectory, AssetRegistry.PathComparison);
 
-        for (var index = 0; index < start.Length; index++)
-        {
-            var cA = path[index];
-            var cB = start[index];
-            if (cA == cB)
-                continue;
-
-            if ((cA == '/' || cA == '\\') && (cB == '/' || cB == '\\'))
-                continue;
-
-            return false;
-        }
-
-        return true;
+        return AssetRegistry.IsPathInDirectory(path, _watchedDirectory);
     }
 
     internal void RemoveFileHook(string absolutePathFs, FileWatcherAction onResourceChanged)
@@ -90,6 +93,8 @@ public sealed class ResourceFileWatcher : IDisposable
             return;
 
         _fileChangeActions.Remove(absolutePathFs, out _);
+        if (_kind == WatcherKinds.External && _fileChangeActions.IsEmpty)
+            Dispose();
     }
 
     internal void RaiseQueuedFileChanges()
@@ -102,24 +107,32 @@ public sealed class ResourceFileWatcher : IDisposable
             if (_newFileEvents.Count == 0)
                 return;
 
-            var fileEvents = _newFileEvents.OrderBy(x => x.Value.TimeTicks).ToArray();
-            FileKey previous = default;
-
-            foreach (var (fileKey, details) in fileEvents)
+            _readyEvents.Clear();
+            foreach (var (key, details) in _newFileEvents)
             {
                 if (currentTime - details.TimeTicks < thresholdTicks)
-                    break;
-
-                _newFileEvents.Remove(fileKey);
-
-                if (fileKey == previous)
                     continue;
 
-                previous = fileKey;
-                var path = details.Args.FullPath.ToForwardSlashes();
+                _readyEvents.Add((key, details, _readyEvents.Count));
+                _newFileEvents.Remove(key);
+            }
+        }
+
+        if (_readyEvents.Count != 0)
+        {
+            // Preserve event order when several notifications share a clock tick.
+            _readyEvents.Sort(static (a, b) => (a.Details.TimeTicks, a.Order).CompareTo((b.Details.TimeTicks, b.Order)));
+            foreach (var (fileKey, details, _) in _readyEvents)
+            {
+                var path = fileKey.Path;
 
                 // 1. Synchronize the AssetRegistry
-                if (fileKey.IsRename && details.Args is RenamedEventArgs renamedArgs)
+                if (_kind != WatcherKinds.Project && details.Rename is { } replacement)
+                {
+                    FileRenamed?.Invoke(replacement.OldFullPath.ToForwardSlashes(), path);
+                    FileStateChangeCounter++;
+                }
+                else if (details.Rename is { } renamedArgs)
                 {
                     var renamedArgsOldFullPath = renamedArgs.OldFullPath.ToForwardSlashes();
                     if (_fileChangeActions.Remove(renamedArgsOldFullPath, out var actions1))
@@ -152,17 +165,23 @@ public sealed class ResourceFileWatcher : IDisposable
                     }
                     FileStateChangeCounter++;
                 }
+                else if (_kind == WatcherKinds.Project && AssetLinkFolders.HasLinkExtension(path)
+                         && AssetLinkFolders.TryGetMountForLinkFile(path, out var link))
+                {
+                    AssetLinkFolders.TryMount(path, link.Package);
+                }
 
                 // 2. Dispatch hooks to Resources/Operators
                 if (_fileChangeActions.TryGetValue(path, out var actions))
                 {
                     foreach (var action in actions)
                     {
-                        _queuedActions.Enqueue(new FileWatchQueuedAction(details.Args.ChangeType, path, action));
+                        _queuedActions.Enqueue(new FileWatchQueuedAction(fileKey.ChangeType, path, action));
                     }
                     FileStateChangeCounter++;
                 }
             }
+            _readyEvents.Clear();
         }
 
         // Process the actions outside the lock
@@ -170,7 +189,11 @@ public sealed class ResourceFileWatcher : IDisposable
         {
             try
             {
-                queuedAction.Action(queuedAction.ChangeType, queuedAction.FullPath);
+                // Replacing a linked or external file is a save, not a change to the selected address.
+                var change = _kind != WatcherKinds.Project && queuedAction.ChangeType.WasMoved()
+                                 ? WatcherChangeTypes.Changed
+                                 : queuedAction.ChangeType;
+                queuedAction.Action(change, queuedAction.FullPath);
             }
             catch (Exception exception)
             {
@@ -191,22 +214,34 @@ public sealed class ResourceFileWatcher : IDisposable
 
     private void OnFileChanged(object sender, FileSystemEventArgs e)
     {
+        e.FullPath.ToForwardSlashesUnsafe();
+        if (_kind != WatcherKinds.Project && e is RenamedEventArgs rename)
+        {
+            var oldPath = rename.OldFullPath.ToForwardSlashes();
+            if (!oldPath.Equals(e.FullPath, AssetRegistry.PathComparison))
+                InvalidateFile(oldPath);
+        }
+
+        if (_kind == WatcherKinds.External && !_fileChangeActions.ContainsKey(e.FullPath))
+            return;
+
         if(CoreSettings.Config.LogFileEvents)
             Log.Debug($"FileEvent(change) [{e.ChangeType}] {e.FullPath}");
         
-        e.FullPath.ToForwardSlashesUnsafe();
-        var isRenamed = false;
+        QueueFileChange(new FileKey(e.FullPath, e.ChangeType), e as RenamedEventArgs);
+    }
 
-        if (e is RenamedEventArgs renamedArgs)
-        {
-            renamedArgs.OldFullPath.ToForwardSlashesUnsafe();
-            isRenamed = true;
-        }
+    internal void InvalidateFile(string path)
+    {
+        if (_fileChangeActions.ContainsKey(path))
+            QueueFileChange(new FileKey(path, WatcherChangeTypes.Changed), null);
+    }
 
-        var fileKey = new FileKey(e.FullPath, e.ChangeType, isRenamed);
+    private void QueueFileChange(FileKey fileKey, RenamedEventArgs? rename)
+    {
         lock (_eventLock)
         {
-            _newFileEvents[fileKey] = new FileWatchDetails(DateTime.UtcNow.Ticks, e);
+            _newFileEvents[fileKey] = new FileWatchDetails(DateTime.UtcNow.Ticks, rename);
             FileStateChangeCounter++;
         }
     }
@@ -217,32 +252,29 @@ public sealed class ResourceFileWatcher : IDisposable
             Log.Error($"FileEvent(error): {e.GetException()}");
 
         // Runs on a thread-pool thread - an escaping exception would kill the process.
-        DisposeFileWatcher(ref _fsWatcher);
-        try
+        lock (_watcherLock)
         {
-            if (Directory.Exists(_watchedDirectory))
+            if (sender != _fsWatcher)
+                return;
+            DisposeFileWatcher(ref _fsWatcher);
+            try
             {
                 _fsWatcher = CreateFsWatcher();
+                return;
             }
-            else
+            catch (Exception exception)
             {
-                // The watched folder was deleted or renamed (e.g. the user removed the project
-                // while it was loaded). Recreating it would be wrong - stop watching instead.
-                Log.Warning($"Watched directory '{_watchedDirectory}' no longer exists - stopping file watcher.");
+                Log.Warning($"Failed to restart file watcher for '{_watchedDirectory}': {exception.Message}");
             }
         }
-        catch (Exception exception)
-        {
-            Log.Warning($"Failed to restart file watcher for '{_watchedDirectory}': {exception.Message}");
-        }
+        ResourcePackageManager.UnregisterWatcher(this);
     }
 
     private FileSystemWatcher CreateFsWatcher()
     {
         var fsWatcher = new FileSystemWatcher(_watchedDirectory)
                             {
-                                IncludeSubdirectories = true,
-                                EnableRaisingEvents = true,
+                                IncludeSubdirectories = _kind != WatcherKinds.External,
                                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.DirectoryName
                             };
 
@@ -250,6 +282,24 @@ public sealed class ResourceFileWatcher : IDisposable
         fsWatcher.Renamed += OnFileChanged;
         fsWatcher.Created += OnFileCreated;
         fsWatcher.Deleted += OnFileDeleted;
+        // Linux reports inotify_add_watch failures synchronously through Error.
+        Exception? startupError = null;
+        void CaptureError(object sender, ErrorEventArgs args) => startupError = args.GetException();
+        if (_kind == WatcherKinds.External)
+            fsWatcher.Error += CaptureError;
+        try
+        {
+            fsWatcher.EnableRaisingEvents = true;
+            if (startupError != null)
+                throw new IOException(startupError.Message, startupError);
+        }
+        catch
+        {
+            fsWatcher.Dispose();
+            throw;
+        }
+        if (_kind == WatcherKinds.External)
+            fsWatcher.Error -= CaptureError;
         fsWatcher.Error += OnError;
         return fsWatcher;
     }
@@ -271,18 +321,21 @@ public sealed class ResourceFileWatcher : IDisposable
         watcher = null;
     }
 
-    private record struct FileKey(string Path, WatcherChangeTypes ChangeType, bool IsRename);
+    private record struct FileKey(string Path, WatcherChangeTypes ChangeType);
 
-    private record struct FileWatchDetails(long TimeTicks, FileSystemEventArgs Args);
+    private record struct FileWatchDetails(long TimeTicks, RenamedEventArgs? Rename);
 
     private record struct FileWatchQueuedAction(WatcherChangeTypes ChangeType, string FullPath, FileWatcherAction Action);
 
     private readonly Dictionary<FileKey, FileWatchDetails> _newFileEvents = new();
+    private readonly List<(FileKey Key, FileWatchDetails Details, int Order)> _readyEvents = [];
     private readonly Lock _eventLock = new();
+    private readonly Lock _watcherLock = new();
+    private readonly WatcherKinds _kind;
     private readonly string _watchedDirectory;
     private FileSystemWatcher? _fsWatcher;
 
-    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new();
+    private readonly ConcurrentDictionary<string, List<FileWatcherAction>> _fileChangeActions = new(StringComparer.FromComparison(AssetRegistry.PathComparison));
     private readonly Queue<FileWatchQueuedAction> _queuedActions = new();
     public event EventHandler<string>? FileCreated;
     public event EventHandler<string>? FileDeleted;
