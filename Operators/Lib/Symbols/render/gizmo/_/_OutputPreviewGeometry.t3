@@ -327,6 +327,11 @@
           }
         },
         {
+          "Id": "76147372-f850-4aa3-ad3a-af4c374e1f2a"/*ShowVerticeSelection*/,
+          "Type": "System.Boolean",
+          "Value": true
+        },
+        {
           "Id": "c7887b49-a16e-4bf1-ada2-19b250972fb5"/*ShowIndices*/,
           "Type": "System.Boolean",
           "Value": false

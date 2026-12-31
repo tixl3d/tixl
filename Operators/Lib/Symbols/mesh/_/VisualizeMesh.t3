@@ -84,7 +84,7 @@
         {
           "Id": "40a04de8-54aa-4f66-acea-80ffc4dab7bd"/*PointSize*/,
           "Type": "System.Single",
-          "Value": 0.0006
+          "Value": 0.0004
         },
         {
           "Id": "8f72275d-d903-4372-852c-51c3db35fe90"/*ShowCenterPoints*/,
