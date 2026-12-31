@@ -1,0 +1,64 @@
+{
+  "FormatVersion": 3,
+  "Id": "9020d5b3-b99e-4f1a-bbb2-d5012c436ea1"/*RevolveCurves*/,
+  "Inputs": [
+    {
+      "Id": "341b4790-0c41-45c4-ba60-7f163dc2c566"/*SmoothAngle*/,
+      "DefaultValue": 40.0
+    },
+    {
+      "Id": "41f19274-4aef-4d26-9ce5-457d20376d16"/*StartAngle*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "4410f2c4-4cb7-4699-a01f-ed2ef6d7d8e6"/*Tolerance*/,
+      "DefaultValue": 0.002
+    },
+    {
+      "Id": "4a44e241-b8dd-49c2-8850-832271d0aa02"/*EvenOdd*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "60a978ca-1621-4587-95a5-1176bb62bada"/*SetEndCap*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "6df2484c-6e1a-4fd6-bb54-a7e689ca1fd9"/*EndAngle*/,
+      "DefaultValue": 360.0
+    },
+    {
+      "Id": "7171dd18-06d0-4902-8d51-54f1dc375b09"/*SetStartCap*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "7bcbe874-0a62-46d1-ae74-09ac6e75767f"/*Axis*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "888a1c89-e6d7-4f0d-9956-5f9a8db7d6e1"/*FlatShading*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "985f9ce5-553f-42c0-8059-cebaa8b9b156"/*Profile*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "9ee46e2f-5483-4613-96ae-b77e04703f75"/*SetSides*/,
+      "DefaultValue": "IsSide"
+    },
+    {
+      "Id": "ad3766bc-ef9c-40a8-9612-5b6867da667d"/*Radius*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "b1a07003-1c09-4f85-8f7a-23fe7d3c002f"/*Segments*/,
+      "DefaultValue": 48
+    },
+    {
+      "Id": "ed03d992-49cc-484d-8fd0-a7ac17ba47ad"/*Caps*/,
+      "DefaultValue": 1
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

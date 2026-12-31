@@ -16,11 +16,12 @@ internal static class GeometryElements
                        AttributeDomain.Vertex    => geometry.VertexCount,
                        AttributeDomain.Primitive => geometry.PrimitiveCount,
                        AttributeDomain.Part      => geometry.Parts.Length,
+                       AttributeDomain.Edge      => geometry.Edges.Edges.Length,
                        _                         => 0,
                    };
     }
 
-    /// <summary>Points: their position. Vertices: their point's. Primitives: the mean of their points. Parts: the pivot.</summary>
+    /// <summary>Points: their position. Vertices: their point's. Primitives: the mean of their points. Parts: the pivot. Edges: their middle.</summary>
     public static Vector3 GetPosition(Geometry geometry, AttributeDomain domain, int index)
     {
         switch (domain)
@@ -40,6 +41,9 @@ internal static class GeometryElements
                     sum += geometry.Positions[geometry.VertexPoints[vertex]];
 
                 return sum / (end - start);
+            case AttributeDomain.Edge:
+                var edge = geometry.Edges.Edges[index];
+                return (geometry.Positions[edge.PointA] + geometry.Positions[edge.PointB]) * 0.5f;
             default:
                 return geometry.Parts[index].Pivot;
         }
@@ -49,6 +53,8 @@ internal static class GeometryElements
     /// One weight per element of <paramref name="domain"/> from the named float attribute: taken directly when it is
     /// on the same domain, otherwise through its point weights (an element takes the largest weight of its points).
     /// Vertices take the weight of their primitive or part directly, so the selection doesn't reach neighboring faces.
+    /// Edges take the smaller weight of their two points, or the largest of the faces they belong to. Faces take the
+    /// largest weight of their edges.
     /// </summary>
     /// <param name="pointWeights">Scratch for the point weights, at least PointCount long.</param>
     /// <returns>False if no such attribute exists; the weights are then all zero.</returns>
@@ -63,6 +69,12 @@ internal static class GeometryElements
         }
 
         if (domain == AttributeDomain.Vertex && TrySpreadToVertices(geometry, name, weights))
+            return true;
+
+        if (domain == AttributeDomain.Edge && TrySpreadToEdges(geometry, name, weights))
+            return true;
+
+        if (domain is AttributeDomain.Primitive or AttributeDomain.Part && TryCollectFromEdges(geometry, domain, name, weights))
             return true;
 
         if (!geometry.TryGetPointWeights(name, pointWeights))
@@ -81,6 +93,12 @@ internal static class GeometryElements
             case AttributeDomain.Primitive:
                 for (var primitive = 0; primitive < count; primitive++)
                     weights[primitive] = GetPrimitiveWeight(geometry, primitive, pointWeights);
+
+                break;
+            case AttributeDomain.Edge:
+                var edges = geometry.Edges.Edges;
+                for (var edge = 0; edge < count; edge++)
+                    weights[edge] = MathF.Min(pointWeights[edges[edge].PointA], pointWeights[edges[edge].PointB]);
 
                 break;
             case AttributeDomain.Part:
@@ -123,6 +141,88 @@ internal static class GeometryElements
         }
 
         return true;
+    }
+
+    /// <returns>False if the attribute is on points or vertices, or on neither primitives nor parts.</returns>
+    private static bool TrySpreadToEdges(Geometry geometry, string name, float[] weights)
+    {
+        if (geometry.Attributes.TryGet<float>(name, AttributeDomain.Point, out _)
+            || geometry.Attributes.TryGet<float>(name, AttributeDomain.Vertex, out _))
+            return false;
+
+        if (geometry.Attributes.TryGet<float>(name, AttributeDomain.Primitive, out var primitiveWeights))
+        {
+            for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
+                RaiseEdgeWeights(geometry, primitive, primitiveWeights.Values[primitive], weights);
+
+            return true;
+        }
+
+        if (!geometry.Attributes.TryGet<float>(name, AttributeDomain.Part, out var partWeights))
+            return false;
+
+        for (var index = 0; index < geometry.Parts.Length; index++)
+        {
+            var part = geometry.Parts[index];
+            for (var primitive = part.PrimitiveStart; primitive < part.PrimitiveStart + part.PrimitiveCount; primitive++)
+                RaiseEdgeWeights(geometry, primitive, partWeights.Values[index], weights);
+        }
+
+        return true;
+    }
+
+    private static void RaiseEdgeWeights(Geometry geometry, int primitive, float weight, float[] weights)
+    {
+        var cornerEdges = geometry.Edges.CornerEdgeIndices;
+        for (var vertex = geometry.PrimitiveVertexOffsets[primitive]; vertex < geometry.PrimitiveVertexOffsets[primitive + 1]; vertex++)
+        {
+            var edge = cornerEdges[vertex];
+            if (edge >= 0)
+                weights[edge] = MathF.Max(weights[edge], weight);
+        }
+    }
+
+    /// <returns>False if the attribute isn't on edges only.</returns>
+    private static bool TryCollectFromEdges(Geometry geometry, AttributeDomain domain, string name, float[] weights)
+    {
+        var attributes = geometry.Attributes;
+        if (!attributes.TryGet<float>(name, AttributeDomain.Edge, out var edgeWeights)
+            || attributes.TryGet<float>(name, AttributeDomain.Point, out _)
+            || attributes.TryGet<float>(name, AttributeDomain.Vertex, out _)
+            || attributes.TryGet<float>(name, AttributeDomain.Primitive, out _)
+            || attributes.TryGet<float>(name, AttributeDomain.Part, out _))
+            return false;
+
+        if (domain == AttributeDomain.Primitive)
+        {
+            for (var primitive = 0; primitive < geometry.PrimitiveCount; primitive++)
+                weights[primitive] = GetLargestEdgeWeight(geometry, primitive, edgeWeights.Values);
+
+            return true;
+        }
+
+        for (var index = 0; index < geometry.Parts.Length; index++)
+        {
+            var part = geometry.Parts[index];
+            for (var primitive = part.PrimitiveStart; primitive < part.PrimitiveStart + part.PrimitiveCount; primitive++)
+                weights[index] = MathF.Max(weights[index], GetLargestEdgeWeight(geometry, primitive, edgeWeights.Values));
+        }
+
+        return true;
+    }
+
+    private static float GetLargestEdgeWeight(Geometry geometry, int primitive, float[] edgeWeights)
+    {
+        var weight = 0f;
+        var cornerEdges = geometry.Edges.CornerEdgeIndices;
+        for (var vertex = geometry.PrimitiveVertexOffsets[primitive]; vertex < geometry.PrimitiveVertexOffsets[primitive + 1]; vertex++)
+        {
+            var edge = cornerEdges[vertex];
+            if (edge >= 0 && edge < edgeWeights.Length)
+                weight = MathF.Max(weight, edgeWeights[edge]);
+        }
+
+        return weight;
     }
 
     private static float GetPrimitiveWeight(Geometry geometry, int primitive, float[] pointWeights)

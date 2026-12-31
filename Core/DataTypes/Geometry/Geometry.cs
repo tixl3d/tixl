@@ -84,8 +84,8 @@ public sealed class Geometry
     }
 
     /// <summary>
-    /// Fills one weight per point from the named float attribute, looked up on points, then vertices, primitives and
-    /// parts; an element's weight applies to all its points, the largest wins. Selections are stored this way.
+    /// Fills one weight per point from the named float attribute, looked up on points, then vertices, primitives,
+    /// parts and edges; an element's weight applies to all its points, the largest wins. Selections are stored this way.
     /// </summary>
     /// <param name="weights">At least PointCount long; cleared to zero first.</param>
     /// <returns>False if no such attribute exists; the weights are then all zero.</returns>
@@ -122,6 +122,18 @@ public sealed class Geometry
                 var range = Parts[part];
                 for (var primitive = range.PrimitiveStart; primitive < range.PrimitiveStart + range.PrimitiveCount; primitive++)
                     RaisePrimitiveWeights(weights, primitive, partValues.Values[part]);
+            }
+
+            return true;
+        }
+
+        if (Attributes.TryGet<float>(name, AttributeDomain.Edge, out var edgeValues))
+        {
+            var edges = Edges.Edges;
+            for (var edge = 0; edge < Math.Min(edges.Length, edgeValues.Values.Length); edge++)
+            {
+                RaiseWeight(weights, edges[edge].PointA, edgeValues.Values[edge]);
+                RaiseWeight(weights, edges[edge].PointB, edgeValues.Values[edge]);
             }
 
             return true;

@@ -1133,6 +1133,40 @@ public class VulkanBackendTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// An operator output can still hold a texture whose owner released it frames ago, e.g. a video clip whose decoder
+    /// was evicted. A view of it would point at a destroyed image, and drawing with that loses the GPU device.
+    /// </summary>
+    [Fact]
+    public void AViewOfAReleasedTextureStaysEmpty()
+    {
+        using var backend = TryCreateBackend();
+
+        if (backend == null)
+            return;
+
+        var device = new Device(backend);
+        var texture = new Texture2D(device, Describe(BindFlags.ShaderResource | BindFlags.RenderTarget | BindFlags.UnorderedAccess,
+                                                     ResourceUsage.Default));
+        texture.Dispose();
+
+        // Enough frames for the deferred destruction to happen.
+        for (var frameIndex = 0; frameIndex < 4; frameIndex++)
+        {
+            device.BeginFrame();
+            device.EndFrame();
+        }
+
+        using var shaderView = new ShaderResourceView(device, texture);
+        using var targetView = new RenderTargetView(device, texture);
+        using var unorderedView = new UnorderedAccessView(device, texture);
+
+        AssertValidationStayedQuiet();
+        Assert.True(shaderView.IsDisposed);
+        Assert.True(targetView.IsDisposed);
+        Assert.True(unorderedView.IsDisposed);
+    }
+
+    /// <summary>
     /// The validation layer reports through the backend's messenger, and the count is process-wide, so a
     /// test that pushes it up fails even if its own pixels looked right.
     /// </summary>

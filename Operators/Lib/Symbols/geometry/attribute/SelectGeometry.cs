@@ -10,7 +10,7 @@ namespace Lib.geometry.attribute;
 /// Within lets them pick from the elements that are already selected.
 /// </summary>
 [Guid("617dcaf4-4925-4ffe-acb2-c4438ec2453f")]
-internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider, IInputStatusProvider
+internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider, IInputStatusProvider, IGeometryElementPicker
 {
     [Output(Guid = "96253452-f00b-460c-9573-899675d5c2cc")]
     public readonly Slot<Geometry?> Result = new();
@@ -23,7 +23,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
     private void Update(EvaluationContext context)
     {
         var source = Geometry.GetValue(context);
-        var domain = (GeometrySelectionWriter.Domains)Domain.GetValue(context).Clamp(0, 3);
+        var domain = (GeometrySelectionWriter.Domains)Domain.GetValue(context).Clamp(0, 4);
         var mode = (Modes)Mode.GetValue(context).Clamp(0, 2);
         var start = Start.GetValue(context);
         var limit = Count.GetValue(context);
@@ -37,6 +37,10 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         var name = SetAttribute.GetValue(context);
         _patternError = string.Empty;
         _statusMessage = string.Empty;
+        PickedDomain = GeometrySelectionWriter.ToAttributeDomain(domain);
+        IsPickedByList = mode == Modes.Pattern;
+        PickVersion++;
+        _pickedCount = 0;
 
         if (source == null)
         {
@@ -46,7 +50,13 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
 
         var count = _writer.Begin(source, domain);
         if (count == 0 && domain == GeometrySelectionWriter.Domains.Parts)
+        {
             _statusMessage = "The geometry has no parts.";
+        }
+        else if (count == 0 && domain == GeometrySelectionWriter.Domains.Edges)
+        {
+            _statusMessage = "The geometry has no edges. Only polygons have them.";
+        }
 
         if (_isSelected.Length < count)
             _isSelected = new bool[count];
@@ -80,6 +90,8 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
             var candidate = scatter > 0 ? _order[place] : place;
             weights[isWithin ? _candidates[candidate] : candidate] = _isSelected[place] ? 1 : 0;
         }
+
+        _pickedCount = count;
 
         // Intersecting keeps soft weights, and inverts only among the elements selected before
         var combination = combine switch
@@ -172,6 +184,36 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
         return true;
     }
 
+    public AttributeDomain PickedDomain { get; private set; }
+    public int PickVersion { get; private set; }
+    public bool IsPickedByList { get; private set; }
+
+    bool IGeometryElementPicker.IsPicked(int element) => element < _pickedCount && _writer.Weights[element] > 0;
+
+    void IGeometryElementPicker.CollectPickChanges(AttributeDomain domain, ReadOnlySpan<int> elements, List<(IInputSlot Input, InputValue Value)> changes)
+    {
+        var domainIndex = 0;
+        while (GeometrySelectionWriter.ToAttributeDomain((GeometrySelectionWriter.Domains)domainIndex) != domain)
+            domainIndex++;
+
+        AddChange(Domain, domainIndex);
+        AddChange(Mode, (int)Modes.Pattern);
+        AddChange(Pattern, IndexPattern.Write(elements));
+
+        // With these, the pattern would not mean the elements themselves but places in another order
+        AddChange(Scatter, 0);
+        if (Combine.Value == (int)Combinations.Within)
+            AddChange(Combine, (int)Combinations.Intersect);
+
+        return;
+
+        void AddChange<T>(InputSlot<T> input, T value)
+        {
+            if (!Equals(input.Value, value))
+                changes.Add((input, new InputValue<T>(value)));
+        }
+    }
+
     private enum Modes
     {
         Range,
@@ -191,6 +233,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
 
     private readonly GeometrySelectionWriter _writer = new();
 
+    private int _pickedCount;
     private int[] _candidates = [];
     private int _candidateCount;
 

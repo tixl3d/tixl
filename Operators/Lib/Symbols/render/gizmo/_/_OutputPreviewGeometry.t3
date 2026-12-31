@@ -9,6 +9,13 @@
   ],
   "Children": [
     {
+      "Id": "002e88f3-0eb0-4558-8307-5ef34b27e0fa"/*_EdgeSelectionToCurves*/,
+      "SymbolId": "17391b84-3612-4738-a018-e7b5ad52e257",
+      "SymbolName": "Lib.render.gizmo._._EdgeSelectionToCurves",
+      "InputValues": [],
+      "Outputs": []
+    },
+    {
       "Id": "03b55e2e-58ae-46ac-840a-7bb71a8be60a"/*FilterGeometry*/,
       "SymbolId": "c8554f60-1c63-4d29-bea0-9f243e2044f9",
       "SymbolName": "Lib.geometry.modify.FilterGeometry",
@@ -516,6 +523,12 @@
     {
       "SourceParentOrChildId": "00000000-0000-0000-0000-000000000000",
       "SourceSlotId": "76e0cf44-0f1a-451f-a0ce-bd5a9c2fb5ff",
+      "TargetParentOrChildId": "002e88f3-0eb0-4558-8307-5ef34b27e0fa",
+      "TargetSlotId": "ca85d362-3a69-48e7-95ad-84598f730707"
+    },
+    {
+      "SourceParentOrChildId": "002e88f3-0eb0-4558-8307-5ef34b27e0fa",
+      "SourceSlotId": "cb24b9df-b5f5-4cd2-8d27-50292bfce39b",
       "TargetParentOrChildId": "03b55e2e-58ae-46ac-840a-7bb71a8be60a",
       "TargetSlotId": "561e6e45-b630-4d6a-9a90-09240385145f"
     },

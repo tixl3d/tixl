@@ -1,0 +1,103 @@
+{
+  "FormatVersion": 3,
+  "Id": "7cacd6ed-d1f6-4c87-a084-0d1ed88c2b3f"/*SweepCurves*/,
+  "Inputs": [
+    {
+      "Id": "00edcf9d-81ed-4966-b5ea-c8c244254f57"/*Twist*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "01597370-3827-48e7-806b-5d82209ea6f2"/*EvenOdd*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "042f8760-df7e-4ab5-8b84-52caa565dd61"/*Up*/,
+      "DefaultValue": {
+        "X": 0.0,
+        "Y": 1.0,
+        "Z": 0.0
+      }
+    },
+    {
+      "Id": "212d61d3-7a02-4092-8ac8-71779a18fbb2"/*SetStartCap*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "46bf6403-5aaf-4453-905e-bc04fa3a4419"/*ScaleCurve*/,
+      "DefaultValue": {
+        "Curve": {
+          "PreCurve": "Constant",
+          "PostCurve": "Constant",
+          "Keys": [
+            {
+              "Time": 0.0,
+              "Value": 1.0,
+              "InInterpolation": "Linear",
+              "OutInterpolation": "Linear",
+              "InTangentAngle": 0.0,
+              "OutTangentAngle": 3.141592653589793
+            },
+            {
+              "Time": 1.0,
+              "Value": 1.0,
+              "InInterpolation": "Linear",
+              "OutInterpolation": "Linear",
+              "InTangentAngle": 0.0,
+              "OutTangentAngle": 3.141592653589793
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Id": "51357aca-f4b4-471c-8362-049f84dced22"/*Segments*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "641bd4d7-edce-4f35-a0a8-47913a4d56ce"/*SmoothAngle*/,
+      "DefaultValue": 40.0
+    },
+    {
+      "Id": "6e607697-214a-460f-8e8d-14392d1d4d75"/*PartPer*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "7483f45f-57cb-41b4-9cb5-d876d8dcf750"/*Rotation*/,
+      "DefaultValue": 0.0
+    },
+    {
+      "Id": "74e96e74-8349-4037-b337-784440ea841f"/*SetEndCap*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "807f522b-1ad3-48ff-8d13-aa47b06d1b63"/*FlatShading*/,
+      "DefaultValue": false
+    },
+    {
+      "Id": "953c1db1-501f-462b-bdc3-a3d71354e224"/*SetSides*/,
+      "DefaultValue": "IsSide"
+    },
+    {
+      "Id": "a874fb99-cfdf-4399-9aa9-322cae556410"/*Path*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "b2967923-7462-45c5-bf9d-45606f1842f6"/*Tolerance*/,
+      "DefaultValue": 0.002
+    },
+    {
+      "Id": "cce3d81a-adc5-4baf-9c20-d8c8b4449f55"/*Caps*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "ec2a4b69-a2b3-461a-a480-55c52982f4f3"/*Profile*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "f3295ce2-d7bd-47ec-8e12-ccbe1266aaff"/*Scale*/,
+      "DefaultValue": 1.0
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

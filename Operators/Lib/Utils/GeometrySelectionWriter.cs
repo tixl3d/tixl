@@ -17,6 +17,7 @@ internal sealed class GeometrySelectionWriter
         Vertices,
         Primitives,
         Parts,
+        Edges,
     }
 
     public enum Combinations
@@ -34,19 +35,24 @@ internal sealed class GeometrySelectionWriter
     public int Begin(Geometry source, Domains domain)
     {
         _source = source;
-        _domain = domain switch
-                      {
-                          Domains.Points     => AttributeDomain.Point,
-                          Domains.Vertices   => AttributeDomain.Vertex,
-                          Domains.Primitives => AttributeDomain.Primitive,
-                          _                  => AttributeDomain.Part,
-                      };
-
+        _domain = ToAttributeDomain(domain);
         var count = GeometryElements.GetCount(source, _domain);
         if (Weights.Length < count)
             Weights = new float[count];
 
         return count;
+    }
+
+    public static AttributeDomain ToAttributeDomain(Domains domain)
+    {
+        return domain switch
+                   {
+                       Domains.Points     => AttributeDomain.Point,
+                       Domains.Vertices   => AttributeDomain.Vertex,
+                       Domains.Primitives => AttributeDomain.Primitive,
+                       Domains.Parts      => AttributeDomain.Part,
+                       _                  => AttributeDomain.Edge,
+                   };
     }
 
     public Vector3 GetPosition(int element) => GeometryElements.GetPosition(_source!, _domain, element);

@@ -29,7 +29,7 @@ internal sealed class SelectGeoByVolume : Instance<SelectGeoByVolume>, IStatusPr
     private void Update(EvaluationContext context)
     {
         var source = Geometry.GetValue(context);
-        var domain = (GeometrySelectionWriter.Domains)Domain.GetValue(context).Clamp(0, 3);
+        var domain = (GeometrySelectionWriter.Domains)Domain.GetValue(context).Clamp(0, 4);
         var shape = (Shapes)Shape.GetValue(context).Clamp(0, 2);
         var center = Center.GetValue(context);
         var size = Size.GetValue(context) * UniformScale.GetValue(context);
@@ -51,7 +51,13 @@ internal sealed class SelectGeoByVolume : Instance<SelectGeoByVolume>, IStatusPr
 
         var count = _writer.Begin(source, domain);
         if (count == 0 && domain == GeometrySelectionWriter.Domains.Parts)
+        {
             _statusMessage = "The geometry has no parts.";
+        }
+        else if (count == 0 && domain == GeometrySelectionWriter.Domains.Edges)
+        {
+            _statusMessage = "The geometry has no edges. Only polygons have them.";
+        }
 
         // A sphere or box reaches from -1 to 1 in its own space. A plane has no size, so its distances stay in scene units.
         var extent = shape == Shapes.Plane ? Vector3.One : size * 0.5f;

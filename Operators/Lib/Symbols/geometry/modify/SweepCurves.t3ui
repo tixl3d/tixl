@@ -1,0 +1,183 @@
+{
+  "FormatVersion": 3,
+  "Id": "7cacd6ed-d1f6-4c87-a084-0d1ed88c2b3f"/*SweepCurves*/,
+  "Description": "Sweeps a profile along a path, e.g. for tubes, cables, rails, frames and moldings.\n\nThe profile is drawn in the XY plane and stands across the path; along a path towards +Z it stays as it is drawn. Closed curves, including holes, become closed solids, open curves become ribbons. The profile follows bends without spinning, corners are mitered, and closed paths join without a seam. Every part of the profile, such as a letter, stays a part of its own, with its attributes. Texture coordinates run around the profile (U) and along the path (V).\n\nWhere a path bends more tightly than the profile is wide, or a corner is sharper than its pieces are long, the surface folds into itself.\n\nAKA: loft, pipe, tube, extrude along path, follow me, path extrude, wire, cable, SweepGeometry\n\nTips\n- Round the corners of a path or use a curve with handles to get a bend instead of a miter.\n- Animate Rotation for a continuous movement around a closed path. Twist jumps there from one full turn to the next.\n- Set a name for the caps to continue the surface with [ExtrudeFaces], or to color them.\n\nSee also: [RevolveCurves], [ExtrudeCurves], [NGonCurve], [SubdivideCurves], [ExtrudePointCurves]",
+  "InputUis": [
+    {
+      "InputId": "00edcf9d-81ed-4966-b5ea-c8c244254f57"/*Twist*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Rotation around the path that builds up from its start to its end. On closed paths it is rounded to full turns, because the ends have to meet. Straight pieces are split where the twist needs it.",
+      "Min": -360.0,
+      "Max": 360.0,
+      "Format": "{0:0.0}°"
+    },
+    {
+      "InputId": "01597370-3827-48e7-806b-5d82209ea6f2"/*EvenOdd*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 585.0
+      },
+      "Description": "Fills overlapping closed curves of the profile with the even-odd rule instead of non-zero."
+    },
+    {
+      "InputId": "042f8760-df7e-4ab5-8b84-52caa565dd61"/*Up*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 315.0
+      },
+      "Description": "Where the top of the profile points at the start of the path. From there on it turns with the path without spinning around it.",
+      "Min": -1.0,
+      "Max": 1.0
+    },
+    {
+      "InputId": "212d61d3-7a02-4092-8ac8-71779a18fbb2"/*SetStartCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 675.0
+      },
+      "Description": "Name of the primitive attribute that marks the caps at the start with 1. Empty marks nothing and passes an incoming selection on. The same name in several of these inputs marks all of them.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "46bf6403-5aaf-4453-905e-bc04fa3a4419"/*ScaleCurve*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 225.0
+      },
+      "Description": "Multiplies Scale along the path, from its start at 0 to its end at 1. Where it is 0 the surface ends in a point. Needs enough Segments to be followed on straight paths."
+    },
+    {
+      "InputId": "51357aca-f4b4-471c-8362-049f84dced22"/*Segments*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 270.0
+      },
+      "Description": "Splits straight pieces of the path so that no step is longer than the path divided by this number. Corners and curved pieces keep their points. For an even distribution, put [SubdivideCurves] with EvenSpacing in front of Path.",
+      "Min": 1.0,
+      "Max": 200.0,
+      "ClampMin": true
+    },
+    {
+      "InputId": "641bd4d7-edce-4f35-a0a8-47913a4d56ce"/*SmoothAngle*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 495.0
+      },
+      "Description": "Corners sharper than this angle (degrees) are shaded hard, around the profile as well as along the way.",
+      "Min": 0.0,
+      "Max": 180.0,
+      "ClampMin": true,
+      "ClampMax": true
+    },
+    {
+      "InputId": "6e607697-214a-460f-8e8d-14392d1d4d75"/*PartPer*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 405.0
+      },
+      "Description": "Profile: one part for every part of the profile on every path. Segment: also a separate, closed part for every piece between two points of the path, e.g. for [ExplodeGeometry] or [SetColorFromList].",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "7483f45f-57cb-41b4-9cb5-d876d8dcf750"/*Rotation*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "GroupTitle": "Along the Path",
+      "Description": "Rotates the profile around the path. Unlike Twist it can be animated freely on closed paths.",
+      "Min": -180.0,
+      "Max": 180.0,
+      "Format": "{0:0.0}°"
+    },
+    {
+      "InputId": "74e96e74-8349-4037-b337-784440ea841f"/*SetEndCap*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 720.0
+      },
+      "Description": "Name of the primitive attribute that marks the caps at the end with 1. Set it to Selection to select only these, e.g. for an [ExtrudeFaces] that continues from there; that works best with Caps set to Polygons.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "807f522b-1ad3-48ff-8d13-aa47b06d1b63"/*FlatShading*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 450.0
+      },
+      "GroupTitle": "Shading",
+      "Description": "Shades every wall flat."
+    },
+    {
+      "InputId": "953c1db1-501f-462b-bdc3-a3d71354e224"/*SetSides*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 630.0
+      },
+      "GroupTitle": "Set Attributes...",
+      "Description": "Name of the primitive attribute that marks the walls with 1. Use it in the Selection of a later operator, e.g. to color only the walls. Set it to Selection to select them. Leave empty to mark nothing.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "a874fb99-cfdf-4399-9aa9-322cae556410"/*Path*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      },
+      "Description": "The curves to follow, open or closed. The profile is swept along each of them. Polygons are ignored."
+    },
+    {
+      "InputId": "b2967923-7462-45c5-bf9d-45606f1842f6"/*Tolerance*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 540.0
+      },
+      "Description": "Maximum deviation when flattening the path and the profile. Smaller values give smoother results and more faces.",
+      "Min": 0.0001,
+      "Max": 0.05,
+      "ClampMin": true
+    },
+    {
+      "InputId": "cce3d81a-adc5-4baf-9c20-d8c8b4449f55"/*Caps*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 360.0
+      },
+      "GroupTitle": "Geometry",
+      "Description": "How the ends are closed. None: leaves them open. Triangles: fills them with triangles. Polygons: keeps each cap as one polygon per outline, as a starting point for further modelling with [BevelGeometry] or [ExtrudeFaces]. Holes are connected to their outline by zero-width slits, whose edges have the IsBridge attribute."
+    },
+    {
+      "InputId": "ec2a4b69-a2b3-461a-a480-55c52982f4f3"/*Profile*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "The cross-section, drawn in the XY plane. Its origin runs along the path. Closed curves make solids, open curves make surfaces. Polygons and the Z position are ignored."
+    },
+    {
+      "InputId": "f3295ce2-d7bd-47ec-8e12-ccbe1266aaff"/*Scale*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Size of the profile. 0 leaves nothing.",
+      "Min": 0.0,
+      "Max": 2.0
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "6eba3c76-65e9-4392-8c5b-18849d162fff"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "FormatVersion": 3,
+  "Id": "17391b84-3612-4738-a018-e7b5ad52e257"/*_EdgeSelectionToCurves*/,
+  "Inputs": [
+    {
+      "Id": "ca85d362-3a69-48e7-95ad-84598f730707"/*Geometry*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

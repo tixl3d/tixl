@@ -58,6 +58,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         public readonly GeometryStatsPanel Panel = new();
         public readonly UnifiedGeometryTableModel Model = new();
         public readonly GeometryTableView TableView = new();
+        public readonly GeometryElementPicking Picking = new();
         public readonly GeometryElementSubset SelectedSubset = new();
         public readonly GeometryElementSubset HoveredSubset = new();
         public readonly Func<int, bool> IsSelectedRow;
@@ -143,6 +144,9 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
         }
 
         var childId = slot.Parent.SymbolChildId;
+        if (view.Picking.TryFollowDomain(slot.Parent, view.IsInOutputWindow, out var pickedDomain) && TryGetDomain(view.Sidebar.Selected, out _))
+            _sidebarState.Selected = Array.IndexOf(SegmentDomains, pickedDomain);
+
         UpdateDomain(view, geometry, childId);
         var showsTable = view.Sidebar.IsOpen && TryGetDomain(view.Sidebar.Selected, out _);
         if (showsTable || view.TableView.SelectedCount > 0)
@@ -161,7 +165,12 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
             view.TableView.ClearHover();
             UpdateSummary(view);
             PreviewLayout.DrawSummary(view.Summary);
+            UpdateDomain(view, geometry, childId);
+            var closedDomain = SegmentDomains[view.Sidebar.Selected];
+            var closedCount = UnifiedGeometryTableModel.GetRowCount(geometry, view.Domain);
+            view.Picking.ReadPicks(view.TableView, closedDomain, closedCount);
             HandlePicking(view, geometry);
+            view.Picking.WritePicks(view.TableView, closedDomain, closedCount);
             return;
         }
 
@@ -170,6 +179,9 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
             view.Model.Update(geometry, view.Domain);
 
         showsTable = TryGetDomain(view.Sidebar.Selected, out _);
+        var shownDomain = SegmentDomains[view.Sidebar.Selected];
+        var elementCount = UnifiedGeometryTableModel.GetRowCount(geometry, view.Domain);
+        view.Picking.ReadPicks(view.TableView, shownDomain, elementCount);
         if (showsTable)
         {
             view.TableView.Draw(view.Model);
@@ -182,6 +194,7 @@ internal sealed class GeometryOutputUi : OutputUi<Geometry>
 
         view.Sidebar.End();
         HandlePicking(view, geometry);
+        view.Picking.WritePicks(view.TableView, shownDomain, elementCount);
     }
 
     /// <summary>

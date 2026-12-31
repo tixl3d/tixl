@@ -9,7 +9,7 @@ namespace T3.Editor.Gui.OutputUi.GeometryViews;
 
 /// <summary>
 /// Draws a <see cref="GeometryTableModel"/> as a table, styled like the buffer table, and keeps a row selection.
-/// The selection is editor state for inspecting the shown op; it is never written into the geometry.
+/// The selection is editor state for inspecting the shown op, unless <see cref="GeometryElementPicking"/> connects it to an op.
 /// </summary>
 internal sealed class GeometryTableView
 {
@@ -69,6 +69,9 @@ internal sealed class GeometryTableView
 
         _selectionRowLimit = rowCount;
     }
+
+    /// <summary>For selections that come from somewhere else than a click.</summary>
+    internal void SetSelected(int row, bool isSelected) => Select(row, isSelected);
 
     public void ClearSelection()
     {

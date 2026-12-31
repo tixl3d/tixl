@@ -14,6 +14,14 @@
   ],
   "SymbolChildUis": [
     {
+      "ChildId": "002e88f3-0eb0-4558-8307-5ef34b27e0fa",
+      "SymbolName": "Lib.render.gizmo._._EdgeSelectionToCurves",
+      "Position": {
+        "X": -325.40506,
+        "Y": 78.66885
+      }
+    },
+    {
       "ChildId": "03b55e2e-58ae-46ac-840a-7bb71a8be60a",
       "SymbolName": "Lib.geometry.modify.FilterGeometry",
       "Position": {

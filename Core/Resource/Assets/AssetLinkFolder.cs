@@ -159,7 +159,7 @@ public static class AssetLinkFolders
             mount.Watcher = new ResourceFileWatcher(targetRoot);
             mount.Watcher.FileCreated += (_, _) => Remount(mount);
             mount.Watcher.FileDeleted += (_, _) => Remount(mount);
-            mount.Watcher.FileRenamed += (_, _) => Remount(mount);
+            mount.Watcher.FileRenamed += (oldPath, newPath) => HandleRenamed(mount, oldPath, newPath);
         }
         else
         {
@@ -283,6 +283,24 @@ public static class AssetLinkFolders
         mount.Watcher = null;
         _mounts.Remove(mount);
         AssetRegistry.RemoveAssetsForLinkMount(mount.Id);
+    }
+
+    /// <summary> Lets operators follow the renamed file or folder. A remount alone would leave them with the old address. </summary>
+    private static void HandleRenamed(AssetLinkFolder mount, string oldPath, string newPath)
+    {
+        // A queued watcher event can still arrive after the mount was removed
+        if (!_mounts.Contains(mount))
+            return;
+
+        // Programs often save to a temporary file and rename it, which was never registered
+        var isDirectory = Directory.Exists(newPath);
+        if (AssetRegistry.TryToGetAssetFromFilepath(oldPath, isDirectory, out _))
+        {
+            AssetRegistry.UpdateMovedAsset(oldPath, newPath);
+            return;
+        }
+
+        Remount(mount);
     }
 
     private static void Remount(AssetLinkFolder mount)

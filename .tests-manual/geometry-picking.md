@@ -51,3 +51,34 @@ Switch to Orthographic Mode, look at the geometry from an angle, and move the mo
 **Expected:**
 - The highlight follows the element under the mouse and doesn't flicker.
 - With "Left Mouse Orbits", clicks don't select anything.
+
+## Step: Picking into [SelectGeometry]
+
+**Action:**
+Choose "Left Mouse Selects". Connect [CubeGeometry] -> [SelectGeometry] -> [BevelGeometry]. Select [SelectGeometry] and look at it in the
+Output Window. Choose Edges at the top left, click an edge, Ctrl+click two more, then undo and redo. Select [BevelGeometry].
+
+**Expected:**
+- The first click sets Domain to Edges, Mode to Pattern and Pattern to the index of the edge. A message tells that the operator now
+  selects what you pick.
+- Ctrl+click adds and removes edges in Pattern. Each click is one undo step, and the highlight follows.
+- [BevelGeometry] bevels only these edges.
+
+**Action:**
+Select [SelectGeometry] again, set Mode to Range and click next to the geometry. Then Ctrl+click a face with Domain at Primitives.
+
+**Expected:**
+- Selecting the operator or changing Domain switches the view to that domain.
+- The click next to the geometry doesn't change the range. With Mode at Pattern, it clears the pattern.
+- Ctrl+click keeps the faces of the range and adds the clicked one.
+- With something connected to Pattern, clicking only shows a message.
+- While another operator is selected, clicking doesn't change [SelectGeometry].
+
+## Step: Edges by volume
+
+**Action:**
+Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeoByVolume] with Domain at Edges and FallOff at 0.5. Then add a [TransformGeometry].
+
+**Expected:**
+- The selected edges are highlighted in the view, weakly selected ones more faintly.
+- [TransformGeometry] moves the points of the selected edges.

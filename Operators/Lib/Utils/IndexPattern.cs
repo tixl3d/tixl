@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Text;
 
 namespace Lib.Utils;
 
@@ -34,6 +35,40 @@ internal static class IndexPattern
         }
     }
 
+    /// <summary>The shortest way this syntax offers for listing some indices: evenly spaced ones become ranges.</summary>
+    /// <param name="indices">In ascending order.</param>
+    public static string Write(ReadOnlySpan<int> indices)
+    {
+        var text = new StringBuilder();
+        var position = 0;
+        while (position < indices.Length)
+        {
+            if (text.Length > 0)
+                text.Append(' ');
+
+            var end = position + 1;
+            var step = end < indices.Length ? indices[end] - indices[position] : 0;
+            while (end < indices.Length && indices[end] - indices[end - 1] == step)
+                end++;
+
+            // Steps are harder to read, so they have to save more
+            if (end - position < (step == 1 ? 3 : 4))
+            {
+                text.Append(indices[position]);
+                position++;
+                continue;
+            }
+
+            text.Append(indices[position]).Append('-').Append(indices[end - 1]);
+            if (step > 1)
+                text.Append(':').Append(step);
+
+            position = end;
+        }
+
+        return text.ToString();
+    }
+
     private static bool TryApply(ReadOnlySpan<char> term, bool[] isSelected, int count)
     {
         var operation = '+';
@@ -50,7 +85,11 @@ internal static class IndexPattern
         if (!TryParseRange(term, count, out var start, out var end, out var keep, out var step))
             return false;
 
-        for (var index = 0; index < count; index++)
+        // Terms that only add or remove their own range don't change anything outside of it
+        var isLimited = operation != '&' && !isInverted;
+        var first = isLimited ? start : 0;
+        var last = isLimited ? Math.Min(end, count - 1) : count - 1;
+        for (var index = first; index <= last; index++)
         {
             var isInTerm = index >= start && index <= end && (index - start) % step < keep;
             if (isInverted)

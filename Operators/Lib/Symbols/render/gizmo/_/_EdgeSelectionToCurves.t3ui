@@ -1,0 +1,25 @@
+{
+  "FormatVersion": 3,
+  "Id": "17391b84-3612-4738-a018-e7b5ad52e257"/*_EdgeSelectionToCurves*/,
+  "Description": "Internal helper. Turns the edges selected in a Geometry into curves with the same Selection weight, so the output preview can draw them. Without a selection on edges, the geometry is passed on unchanged.\n\nUsed by [_OutputPreviewGeometry].",
+  "SymbolTags": "16",
+  "InputUis": [
+    {
+      "InputId": "ca85d362-3a69-48e7-95ad-84598f730707"/*Geometry*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "cb24b9df-b5f5-4cd2-8d27-50292bfce39b"/*Result*/,
+      "Position": {
+        "X": 200.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}
