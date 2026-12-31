@@ -10,8 +10,8 @@
       "SymbolName": "Lib.image.generate.basic.LinearGradient",
       "SectionId": "374f4922-c82a-416b-86ec-7c52b7321fc4",
       "Position": {
-        "X": -573.9602,
-        "Y": 2199.3953
+        "X": -563.9602,
+        "Y": 2081.3953
       }
     },
     {
@@ -19,7 +19,7 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "374f4922-c82a-416b-86ec-7c52b7321fc4",
       "Position": {
-        "X": -573.9602,
+        "X": -563.9602,
         "Y": 2046.3953
       }
     },
@@ -28,8 +28,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Position": {
-        "X": -793.96643,
-        "Y": 78.25729
+        "X": -803.5697,
+        "Y": 202.65506
       }
     },
     {
@@ -37,8 +37,8 @@
       "SymbolName": "Lib.numbers.anim._obsolete._AnimValueOld",
       "SectionId": "6d0076de-13c0-4688-982d-c3cb67fe35de",
       "Position": {
-        "X": 635.0569,
-        "Y": 2133.5337
+        "X": 558.88574,
+        "Y": 1954.1636
       }
     },
     {
@@ -47,8 +47,8 @@
       "SectionId": "341cd5a9-322a-46b4-bfa9-864e6aad8dd4",
       "Comment": "Note:\n\n1. Image B is rendered on top.\n2. We multiply the color from the gradient, so adjust its color and opacity.\n3. The effect uses the \"auto resolution\" [0,0], which here uses the resolution of Image A.\n4. Image B gets \"stretched.\" If you want to avoid that, see the [Layer2d] example below.",
       "Position": {
-        "X": 755.9698,
-        "Y": 1389.9012
+        "X": 761.5152,
+        "Y": 1372.761
       }
     },
     {
@@ -66,8 +66,8 @@
       "SectionId": "5e8bd960-7a80-4d3b-9d1b-3ee52183a8fd",
       "Comment": "Note:\n\n1. The ScaleMode parameter is set to \"FitHeight.\" Feel free to experiment with the other modes.",
       "Position": {
-        "X": 770.1049,
-        "Y": 1621.6539
+        "X": 780.1049,
+        "Y": 1600.6539
       }
     },
     {
@@ -75,8 +75,8 @@
       "SymbolName": "Lib.image.fx.stylize.AsciiRender",
       "SectionId": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Position": {
-        "X": -487.41382,
-        "Y": 54.964844
+        "X": -384.9215,
+        "Y": 50.73741
       }
     },
     {
@@ -84,8 +84,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "ab3b2edb-7215-4bed-bfb8-cea5b6f5969e",
       "Position": {
-        "X": -766.5144,
-        "Y": 1894.6548
+        "X": -718.4139,
+        "Y": 1877.8949
       }
     },
     {
@@ -93,8 +93,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Position": {
-        "X": -781.48834,
-        "Y": 123.58789
+        "X": -803.5697,
+        "Y": 247.98563
       }
     },
     {
@@ -102,8 +102,8 @@
       "SymbolName": "Lib.image.fx.stylize.Steps",
       "SectionId": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Position": {
-        "X": -490.28662,
-        "Y": 332.83597
+        "X": -384.9215,
+        "Y": 328.60855
       }
     },
     {
@@ -111,8 +111,8 @@
       "SymbolName": "Lib.numbers.int.process.FloatToInt",
       "SectionId": "a35b622a-4f5c-4ee1-bf67-0c29c446415a",
       "Position": {
-        "X": 73.99475,
-        "Y": -127.86978
+        "X": 116.91443,
+        "Y": 143.81418
       }
     },
     {
@@ -120,17 +120,17 @@
       "SymbolName": "Lib.image.generate.pattern.Raster",
       "SectionId": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Position": {
-        "X": -484.1703,
-        "Y": -191.20844
+        "X": -384.9215,
+        "Y": -195.43587
       }
     },
     {
       "ChildId": "582bdcd1-f69d-428c-8f59-579553ff633d",
       "SymbolName": "Lib.numbers.anim.animators.OscillateVec2",
-      "SectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
+      "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -757.7623,
-        "Y": 936.28644
+        "X": -524.9215,
+        "Y": 957.015
       }
     },
     {
@@ -138,8 +138,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "e7d3314e-404f-47ba-96eb-ac6a1624f8cf",
       "Position": {
-        "X": -33.451904,
-        "Y": 1755.441
+        "X": -26.74591,
+        "Y": 1798.9392
       }
     },
     {
@@ -147,8 +147,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "eecc7921-23d8-4aa9-8e16-6d35fb2a816e",
       "Position": {
-        "X": -746.052,
-        "Y": 1426.823
+        "X": -765.0264,
+        "Y": 1449.4141
       }
     },
     {
@@ -166,7 +166,7 @@
       "SectionId": "341cd5a9-322a-46b4-bfa9-864e6aad8dd4",
       "Position": {
         "X": 567.1265,
-        "Y": 1404.0297
+        "Y": 1404.5338
       }
     },
     {
@@ -174,8 +174,8 @@
       "SymbolName": "Lib.image.fx.stylize.Dither",
       "SectionId": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Position": {
-        "X": -493.69778,
-        "Y": 198.64536
+        "X": -384.9215,
+        "Y": 194.41792
       }
     },
     {
@@ -183,8 +183,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "eecc7921-23d8-4aa9-8e16-6d35fb2a816e",
       "Position": {
-        "X": -746.052,
-        "Y": 1469.823
+        "X": -720.70905,
+        "Y": 1503.3744
       }
     },
     {
@@ -192,8 +192,8 @@
       "SymbolName": "Lib.numbers.anim._obsolete.Counter",
       "SectionId": "a35b622a-4f5c-4ee1-bf67-0c29c446415a",
       "Position": {
-        "X": -76.00525,
-        "Y": -127.86978
+        "X": -23.085571,
+        "Y": 143.81418
       }
     },
     {
@@ -201,8 +201,8 @@
       "SymbolName": "Lib.numbers.anim.animators.OscillateVec2",
       "SectionId": "7cf03de1-1d93-43f8-a91f-0d303e8fc2de",
       "Position": {
-        "X": -178.87439,
-        "Y": 1554.5905
+        "X": -162.1684,
+        "Y": 1515.0896
       }
     },
     {
@@ -210,8 +210,8 @@
       "SymbolName": "Lib.image.fx.distort.Displace",
       "SectionId": "ab3b2edb-7215-4bed-bfb8-cea5b6f5969e",
       "Position": {
-        "X": -435.11987,
-        "Y": 1764.3967
+        "X": -438.41388,
+        "Y": 1807.8949
       }
     },
     {
@@ -219,8 +219,8 @@
       "SymbolName": "Lib.image.fx.distort.EdgeRepeat",
       "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -495.78198,
-        "Y": 544.8115
+        "X": -384.9215,
+        "Y": 540.5841
       }
     },
     {
@@ -228,8 +228,8 @@
       "SymbolName": "Lib.numbers.anim._obsolete._AnimValueOld",
       "SectionId": "50b5afd1-0769-411f-b2e0-5bc37a2e664c",
       "Position": {
-        "X": 1417.63,
-        "Y": 1360.5756
+        "X": 1427.63,
+        "Y": 1352.5756
       }
     },
     {
@@ -237,8 +237,8 @@
       "SymbolName": "Lib.numbers.anim.animators.OscillateVec2",
       "SectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Position": {
-        "X": -796.2522,
-        "Y": -33.696136
+        "X": -803.5697,
+        "Y": 90.70154
       }
     },
     {
@@ -246,7 +246,7 @@
       "SymbolName": "Lib.render.basic.Layer2d",
       "SectionId": "5e8bd960-7a80-4d3b-9d1b-3ee52183a8fd",
       "Position": {
-        "X": 770.1049,
+        "X": 780.1049,
         "Y": 1565.6539
       }
     },
@@ -264,8 +264,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "6d0076de-13c0-4688-982d-c3cb67fe35de",
       "Position": {
-        "X": 783.7207,
-        "Y": 1870.238
+        "X": 698.88574,
+        "Y": 1849.1636
       }
     },
     {
@@ -273,8 +273,8 @@
       "SymbolName": "Lib.image.generate._obsolete._BlobOld",
       "SectionId": "7cf03de1-1d93-43f8-a91f-0d303e8fc2de",
       "Position": {
-        "X": -28.87439,
-        "Y": 1554.5905
+        "X": -22.168396,
+        "Y": 1480.0896
       }
     },
     {
@@ -282,8 +282,8 @@
       "SymbolName": "Lib.image.fx.stylize.FakeLight",
       "SectionId": "7cf03de1-1d93-43f8-a91f-0d303e8fc2de",
       "Position": {
-        "X": 121.12561,
-        "Y": 1401.5914
+        "X": 117.831604,
+        "Y": 1445.0896
       }
     },
     {
@@ -291,8 +291,8 @@
       "SymbolName": "Lib.image.transform.MirrorRepeat",
       "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -498.82513,
-        "Y": 796.5445
+        "X": -384.9215,
+        "Y": 792.317
       }
     },
     {
@@ -300,8 +300,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "e7d3314e-404f-47ba-96eb-ac6a1624f8cf",
       "Position": {
-        "X": -176.74231,
-        "Y": 1864.7
+        "X": -166.74591,
+        "Y": 1868.9392
       }
     },
     {
@@ -309,8 +309,8 @@
       "SymbolName": "Lib.image.fx.distort.BubbleZoom",
       "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -498.10532,
-        "Y": 923.2319
+        "X": -384.9215,
+        "Y": 922.015
       }
     },
     {
@@ -318,8 +318,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "7cf03de1-1d93-43f8-a91f-0d303e8fc2de",
       "Position": {
-        "X": -28.87439,
-        "Y": 1401.5914
+        "X": -22.168396,
+        "Y": 1445.0896
       }
     },
     {
@@ -327,8 +327,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "6d0076de-13c0-4688-982d-c3cb67fe35de",
       "Position": {
-        "X": 783.7207,
-        "Y": 2023.2385
+        "X": 698.88574,
+        "Y": 1884.1636
       }
     },
     {
@@ -336,8 +336,8 @@
       "SymbolName": "Lib.image.generate.basic.LinearGradient",
       "SectionId": "e7d3314e-404f-47ba-96eb-ac6a1624f8cf",
       "Position": {
-        "X": -26.74231,
-        "Y": 1864.7
+        "X": -26.74591,
+        "Y": 1833.9392
       }
     },
     {
@@ -354,8 +354,8 @@
       "SymbolName": "Lib.image.use.BlendWithMask",
       "SectionId": "6d0076de-13c0-4688-982d-c3cb67fe35de",
       "Position": {
-        "X": 933.7207,
-        "Y": 1870.238
+        "X": 838.88574,
+        "Y": 1849.1636
       }
     },
     {
@@ -372,8 +372,8 @@
       "SymbolName": "Lib.image.fx.stylize.DetectEdges",
       "SectionId": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Position": {
-        "X": -485.01575,
-        "Y": -53.355743
+        "X": -384.9215,
+        "Y": -57.583176
       }
     },
     {
@@ -390,8 +390,8 @@
       "SymbolName": "Lib.image.fx.distort.DistortAndShade",
       "SectionId": "e7d3314e-404f-47ba-96eb-ac6a1624f8cf",
       "Position": {
-        "X": 116.548096,
-        "Y": 1755.441
+        "X": 113.25409,
+        "Y": 1798.9392
       }
     },
     {
@@ -399,8 +399,8 @@
       "SymbolName": "Lib.image.generate._obsolete._FractalNoiseOld",
       "SectionId": "ab3b2edb-7215-4bed-bfb8-cea5b6f5969e",
       "Position": {
-        "X": -616.5144,
-        "Y": 1894.6548
+        "X": -578.4139,
+        "Y": 1842.8949
       }
     },
     {
@@ -408,8 +408,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "50b5afd1-0769-411f-b2e0-5bc37a2e664c",
       "Position": {
-        "X": 1421.9293,
-        "Y": 1577.1632
+        "X": 1430.8221,
+        "Y": 1547.1493
       }
     },
     {
@@ -417,7 +417,7 @@
       "SymbolName": "Lib.numbers.anim._obsolete._AnimValueOld",
       "SectionId": "341cd5a9-322a-46b4-bfa9-864e6aad8dd4",
       "Position": {
-        "X": 417.12656,
+        "X": 427.12656,
         "Y": 1600.0297
       }
     },
@@ -435,8 +435,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "374f4922-c82a-416b-86ec-7c52b7321fc4",
       "Position": {
-        "X": -723.9602,
-        "Y": 2199.3953
+        "X": -703.9602,
+        "Y": 2116.3953
       }
     },
     {
@@ -444,8 +444,8 @@
       "SymbolName": "Lib.image.fx.blur.DirectionalBlur",
       "SectionId": "eecc7921-23d8-4aa9-8e16-6d35fb2a816e",
       "Position": {
-        "X": -577.41504,
-        "Y": 1424.8762
+        "X": -580.70905,
+        "Y": 1468.3744
       }
     },
     {
@@ -453,8 +453,8 @@
       "SymbolName": "Lib.image.fx.distort.KochKaleidoskope",
       "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -495.94604,
-        "Y": 669.857
+        "X": -384.9215,
+        "Y": 665.6295
       }
     },
     {
@@ -471,8 +471,8 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "ab3b2edb-7215-4bed-bfb8-cea5b6f5969e",
       "Position": {
-        "X": -612.3684,
-        "Y": 1775.7988
+        "X": -578.4139,
+        "Y": 1807.8949
       }
     },
     {
@@ -480,7 +480,7 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "50b5afd1-0769-411f-b2e0-5bc37a2e664c",
       "Position": {
-        "X": 1417.63,
+        "X": 1427.63,
         "Y": 1317.5756
       }
     },
@@ -489,8 +489,8 @@
       "SymbolName": "Lib.image.generate.basic.LinearGradient",
       "SectionId": "6d0076de-13c0-4688-982d-c3cb67fe35de",
       "Position": {
-        "X": 785.0569,
-        "Y": 2133.5337
+        "X": 698.88574,
+        "Y": 1919.1636
       }
     },
     {
@@ -498,8 +498,8 @@
       "SymbolName": "Lib.image.fx.distort.ChromaticDistortion",
       "SectionId": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Position": {
-        "X": -498.65253,
-        "Y": 1046.5503
+        "X": -384.9215,
+        "Y": 1042.3228
       }
     },
     {
@@ -507,8 +507,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Position": {
-        "X": -781.48834,
-        "Y": 166.58789
+        "X": -803.5697,
+        "Y": 290.98563
       }
     },
     {
@@ -516,7 +516,7 @@
       "SymbolName": "Lib.image.generate.load.LoadImage",
       "SectionId": "50b5afd1-0769-411f-b2e0-5bc37a2e664c",
       "Position": {
-        "X": 1420.822,
+        "X": 1430.8221,
         "Y": 1512.1493
       }
     }
@@ -525,15 +525,16 @@
     {
       "OutputId": "30c39c3d-96cd-40ed-ae05-8b2a3eb6f177"/*Texture*/,
       "Position": {
-        "X": 888.86224,
-        "Y": -209.2998
+        "X": 474.9002,
+        "Y": -196.7555
       }
     }
   ],
   "Sections": [
     {
       "Id": "341cd5a9-322a-46b4-bfa9-864e6aad8dd4",
-      "Title": "Blend is the go-to operator to\ncombine image buffers. ",
+      "Title": "... is the go-to operator to\ncombine image buffers. ",
+      "Label": "[Blend]...",
       "ParentSectionId": "e6afb637-c33e-4b9d-9ebd-b4275a0b9b3d",
       "Color": {
         "X": 0.6,
@@ -546,13 +547,14 @@
         "Y": 1251.9377
       },
       "Size": {
-        "X": 833.9123,
-        "Y": 447.7344
+        "X": 876.4215,
+        "Y": 447.73438
       }
     },
     {
       "Id": "374f4922-c82a-416b-86ec-7c52b7321fc4",
       "Title": "Many effects use a second input\nas mask or effect input. Here are\nsome examples.",
+      "Label": "Effects with multiple Inputs",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -571,6 +573,7 @@
     {
       "Id": "50b5afd1-0769-411f-b2e0-5bc37a2e664c",
       "Title": "This is a nice example of the kind of effects that \ncan be achieved with compute shaders. ",
+      "Label": "Image effects with Compute Shaders",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -607,7 +610,8 @@
     },
     {
       "Id": "6d0076de-13c0-4688-982d-c3cb67fe35de",
-      "Title": "[BlendWithMask] uses a mask image to control the blending.",
+      "Title": "... uses a mask image to control the blending.",
+      "Label": "[BlendWithMask]...",
       "ParentSectionId": "e6afb637-c33e-4b9d-9ebd-b4275a0b9b3d",
       "Color": {
         "X": 0.6,
@@ -620,7 +624,7 @@
         "Y": 1718.022
       },
       "Size": {
-        "X": 832.5994,
+        "X": 878.0,
         "Y": 511.5363
       }
     },
@@ -635,8 +639,8 @@
         "W": 1.0
       },
       "Position": {
-        "X": -251.25378,
-        "Y": 1289.8778
+        "X": -254.54779,
+        "Y": 1333.376
       },
       "Size": {
         "X": 530.0,
@@ -646,6 +650,7 @@
     {
       "Id": "a35b622a-4f5c-4ee1-bf67-0c29c446415a",
       "Title": "This operator picks one of the incoming effects.\n\nYou can toggle the grid icon in the \nTime Controls to pause this.",
+      "Label": "Switching between effects",
       "ParentSectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Color": {
         "X": 0.6,
@@ -654,12 +659,12 @@
         "W": 1.0
       },
       "Position": {
-        "X": -132.89563,
+        "X": -88.092285,
         "Y": -304.53763
       },
       "Size": {
-        "X": 532.47034,
-        "Y": 288.19614
+        "X": 506.53162,
+        "Y": 509.8547
       }
     },
     {
@@ -673,8 +678,8 @@
         "W": 1.0
       },
       "Position": {
-        "X": -813.40344,
-        "Y": 1639.7155
+        "X": -816.69745,
+        "Y": 1683.2136
       },
       "Size": {
         "X": 562.1143,
@@ -684,6 +689,7 @@
     {
       "Id": "c57262d3-9928-48c2-ab08-eba3a204fcde",
       "Title": "Here are examples of effects that\ntransform or distort an image buffer.",
+      "Label": "Transform and Distort",
       "ParentSectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Color": {
         "X": 0.6,
@@ -692,17 +698,18 @@
         "W": 1.0
       },
       "Position": {
-        "X": -515.19543,
+        "X": -544.46545,
         "Y": 425.08694
       },
       "Size": {
-        "X": 317.46347,
+        "X": 346.7335,
         "Y": 684.47864
       }
     },
     {
       "Id": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Title": "Here are some basic image effects.\nAlso note that most operators\nhave presets you can explore.\n\nTIPP: Hold the ALT key while\nhovering over presets.",
+      "Label": "Basic Image Effects",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -715,12 +722,13 @@
       },
       "Size": {
         "X": 1469.0864,
-        "Y": 1476.9762
+        "Y": 1479.7423
       }
     },
     {
       "Id": "d05d3d5d-240b-4de8-a970-e881f43d4c02",
       "Title": "There are effects that use the incoming \nimage to generate patterns or shapes.",
+      "Label": "Creating Patterns",
       "ParentSectionId": "cc4c290c-294b-4d1d-bdcd-c58be4ad88d6",
       "Color": {
         "X": 0.6,
@@ -729,17 +737,17 @@
         "W": 1.0
       },
       "Position": {
-        "X": -509.0327,
+        "X": -544.46545,
         "Y": -307.52258
       },
       "Size": {
-        "X": 312.5988,
-        "Y": 710.97754
+        "X": 348.03152,
+        "Y": 725.3585
       }
     },
     {
       "Id": "e6afb637-c33e-4b9d-9ebd-b4275a0b9b3d",
-      "Title": "Blending",
+      "Label": "Blending",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -752,7 +760,7 @@
       },
       "Size": {
         "X": 939.9079,
-        "Y": 1075.8276
+        "Y": 1056.6511
       }
     },
     {
@@ -766,8 +774,8 @@
         "W": 1.0
       },
       "Position": {
-        "X": -241.50134,
-        "Y": 1640.6981
+        "X": -244.79535,
+        "Y": 1684.1963
       },
       "Size": {
         "X": 530.0001,
@@ -785,8 +793,8 @@
         "W": 1.0
       },
       "Position": {
-        "X": -809.7123,
-        "Y": 1293.0194
+        "X": -813.0063,
+        "Y": 1336.5176
       },
       "Size": {
         "X": 548.9582,

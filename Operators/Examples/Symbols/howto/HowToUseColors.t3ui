@@ -84,7 +84,7 @@
       "SectionId": "5bfded1d-9301-4435-bceb-952cdd1fe4af",
       "Position": {
         "X": 672.6467,
-        "Y": -221.12775
+        "Y": -186.12775
       }
     },
     {
@@ -221,8 +221,8 @@
       "SymbolName": "Lib.point.generate.PointTrail",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": 414.09796,
-        "Y": 832.9399
+        "X": 477.68225,
+        "Y": 815.42706
       }
     },
     {
@@ -313,8 +313,8 @@
       "SymbolName": "Lib.point.draw.DrawPoints",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": 414.09796,
-        "Y": 937.9399
+        "X": 477.68225,
+        "Y": 920.42706
       }
     },
     {
@@ -322,8 +322,8 @@
       "SymbolName": "Lib.numbers.vec2.Vec2ToVec3",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": 414.09796,
-        "Y": 762.93976
+        "X": 477.68225,
+        "Y": 745.42694
       }
     },
     {
@@ -533,8 +533,8 @@
       "SymbolName": "Lib.point.modify.MapPointAttributes",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": 414.09796,
-        "Y": 867.9399
+        "X": 477.68225,
+        "Y": 850.42706
       }
     },
     {
@@ -578,8 +578,8 @@
       "SymbolName": "Types.Values.Point",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": 414.09796,
-        "Y": 797.9398
+        "X": 477.68225,
+        "Y": 780.427
       }
     },
     {
@@ -812,8 +812,8 @@
       "SymbolName": "Lib.numbers.vec2.PerlinNoise2",
       "SectionId": "32f52bda-dd55-44d1-b35e-3844fc23c026",
       "Position": {
-        "X": -44.968155,
-        "Y": 724.7404
+        "X": -105.58949,
+        "Y": 761.1132
       }
     },
     {

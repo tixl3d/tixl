@@ -28,7 +28,7 @@
       "SymbolName": "Lib.point.combine.BlendPoints",
       "SectionId": "aa763b0b-105c-4484-a194-645027866b03",
       "Position": {
-        "X": -1690.477,
+        "X": -1692.6863,
         "Y": 544.81415
       }
     },
@@ -46,7 +46,7 @@
       "SymbolName": "Lib.point.generate.RepeatAtPoints",
       "SectionId": "aa763b0b-105c-4484-a194-645027866b03",
       "Position": {
-        "X": -1684.5863,
+        "X": -1692.6863,
         "Y": 900.8483
       }
     },
@@ -138,8 +138,8 @@
       "SymbolName": "Lib.point.sim.experimental.SimBlendTo",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1107.2926,
-        "Y": 494.66333
+        "X": -1078.3867,
+        "Y": 491.43567
       }
     },
     {
@@ -165,7 +165,7 @@
       "SymbolName": "Lib.point.modify.AddNoise",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
+        "X": -1490.5653,
         "Y": 496.5927
       }
     },
@@ -183,8 +183,8 @@
       "SymbolName": "Lib.point.sim.experimental.ApplyRandomWalk",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1112.8152,
-        "Y": 810.321
+        "X": -1078.3867,
+        "Y": 807.0933
       }
     },
     {
@@ -192,8 +192,8 @@
       "SymbolName": "Lib.point.sim._legacy.LegacyParticleSimulation",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1267.1106,
-        "Y": 596.75385
+        "X": -1257.2926,
+        "Y": 594.60205
       }
     },
     {
@@ -219,8 +219,8 @@
       "SymbolName": "Lib.point.sim.SimNoiseOffset",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1107.2926,
-        "Y": 756.16187
+        "X": -1078.3867,
+        "Y": 752.9342
       }
     },
     {
@@ -260,7 +260,7 @@
       "SymbolName": "Lib.point.modify.FilterPoints",
       "SectionId": "aa763b0b-105c-4484-a194-645027866b03",
       "Position": {
-        "X": -1690.477,
+        "X": -1692.6863,
         "Y": 793.3039
       }
     },
@@ -323,8 +323,8 @@
       "SymbolName": "Lib.point.sim.experimental.SimFollowMeshSurface",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1107.2926,
-        "Y": 592.27637
+        "X": -1078.3867,
+        "Y": 589.0487
       }
     },
     {
@@ -360,7 +360,7 @@
       "SymbolName": "Lib.point.combine.CombineBuffers",
       "SectionId": "aa763b0b-105c-4484-a194-645027866b03",
       "Position": {
-        "X": -1690.477,
+        "X": -1692.6863,
         "Y": 488.81412
       }
     },
@@ -414,8 +414,8 @@
       "SymbolName": "Lib.point.modify._RandomizePoints_Legacy1",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 946.7954
+        "X": -1490.5653,
+        "Y": 1014.66113
       }
     },
     {
@@ -450,8 +450,8 @@
       "SymbolName": "Lib.point.transform.SnapToPoints",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 608.5927
+        "X": -1490.5653,
+        "Y": 596.1403
       }
     },
     {
@@ -459,8 +459,8 @@
       "SymbolName": "Lib.point.sim._legacy._LegacySimForwardMovement",
       "SectionId": "2b385ae1-10e6-4178-b8ac-cba37ac4f4f2",
       "Position": {
-        "X": -1107.2926,
-        "Y": 697.0938
+        "X": -1078.3867,
+        "Y": 693.86615
       }
     },
     {
@@ -495,7 +495,7 @@
       "SymbolName": "Lib.point.combine.PairPointsForLines",
       "SectionId": "aa763b0b-105c-4484-a194-645027866b03",
       "Position": {
-        "X": -1690.477,
+        "X": -1692.6863,
         "Y": 633.22284
       }
     },
@@ -523,7 +523,7 @@
       "SectionId": "84e31cee-df94-4f80-8fa6-d6f8d8f81b33",
       "Position": {
         "X": -2582.5544,
-        "Y": -195.1997
+        "Y": -184.10184
       }
     },
     {
@@ -540,8 +540,8 @@
       "SymbolName": "Lib.point.modify.MapPointAttributes",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 677.5927
+        "X": -1490.5653,
+        "Y": 719.30835
       }
     },
     {
@@ -549,8 +549,8 @@
       "SymbolName": "Lib.point.modify.SelectPoints",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 552.5927
+        "X": -1490.5653,
+        "Y": 550.4689
       }
     },
     {
@@ -614,7 +614,7 @@
       "SectionId": "556dbc5f-4348-4a33-b5b0-e03b8dbefd83",
       "Position": {
         "X": -2587.0654,
-        "Y": -75.45717
+        "Y": -59.99617
       }
     },
     {
@@ -745,8 +745,8 @@
       "SymbolName": "Lib.point.sim.SimDisplacePoints2d",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 877.7954
+        "X": -1490.5653,
+        "Y": 923.8694
       }
     },
     {
@@ -763,8 +763,8 @@
       "SymbolName": "Lib.point.modify.SamplePointAttributes_v1",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 733.5927
+        "X": -1490.5653,
+        "Y": 779.6667
       }
     },
     {
@@ -823,8 +823,8 @@
       "SymbolName": "Lib.point.modify.PointAttributeFromNoise",
       "SectionId": "2c36f688-8733-41c5-b0f4-938ba39cb359",
       "Position": {
-        "X": -1486.8296,
-        "Y": 802.5927
+        "X": -1490.5653,
+        "Y": 848.6667
       }
     },
     {
@@ -894,7 +894,7 @@
   "Sections": [
     {
       "Id": "039a4b9b-2cb2-43b3-8c99-91a22807d920",
-      "Title": "A position XYZ:",
+      "Label": "A position XYZ:",
       "ParentSectionId": "3bb26659-1068-451b-9d15-cfdb43f6ee21",
       "Color": {
         "X": 0.6,
@@ -907,13 +907,13 @@
         "Y": -349.31442
       },
       "Size": {
-        "X": 214.15538,
-        "Y": 50.974754
+        "X": 262.0,
+        "Y": 57.79669
       }
     },
     {
       "Id": "0731a2ec-bb3c-4986-bf68-a4de4859a35f",
-      "Title": "Here are some more examples for how to use points.",
+      "Label": "Here are some more examples for how to use points.",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -967,7 +967,7 @@
     },
     {
       "Id": "2c36f688-8733-41c5-b0f4-938ba39cb359",
-      "Title": "Modifying",
+      "Label": "Modifying",
       "ParentSectionId": "e80e0d59-a953-4658-85f3-9cf519280745",
       "Color": {
         "X": 0.6,
@@ -986,7 +986,7 @@
     },
     {
       "Id": "3bb26659-1068-451b-9d15-cfdb43f6ee21",
-      "Title": "Here is a Point. It has...",
+      "Label": "Here is a Point. It has...",
       "ParentSectionId": "dc990361-035c-42c0-a86b-8f8b335772c7",
       "Color": {
         "X": 0.6,
@@ -999,8 +999,8 @@
         "Y": -384.99622
       },
       "Size": {
-        "X": 422.8791,
-        "Y": 375.30753
+        "X": 422.87915,
+        "Y": 386.6715
       }
     },
     {
@@ -1052,7 +1052,7 @@
       },
       "Position": {
         "X": -2648.2312,
-        "Y": -148.29138
+        "Y": -132.83038
       },
       "Size": {
         "X": 214.39908,
@@ -1061,7 +1061,7 @@
     },
     {
       "Id": "75f4dc3b-3942-4ebc-937a-cb57ff662c6a",
-      "Title": "Generating Points",
+      "Label": "Generating Points",
       "ParentSectionId": "e80e0d59-a953-4658-85f3-9cf519280745",
       "Color": {
         "X": 0.6,
@@ -1080,7 +1080,7 @@
     },
     {
       "Id": "812b2f92-a03e-4fbc-9550-bea6a9634fdc",
-      "Title": "Refine points",
+      "Label": "Refine points",
       "ParentSectionId": "e80e0d59-a953-4658-85f3-9cf519280745",
       "Color": {
         "X": 0.6,
@@ -1109,7 +1109,7 @@
       },
       "Position": {
         "X": -2646.7585,
-        "Y": -292.6156
+        "Y": -281.51773
       },
       "Size": {
         "X": 214.75826,
@@ -1118,7 +1118,7 @@
     },
     {
       "Id": "aa763b0b-105c-4484-a194-645027866b03",
-      "Title": "Combining and blending",
+      "Label": "Combining and blending",
       "ParentSectionId": "e80e0d59-a953-4658-85f3-9cf519280745",
       "Color": {
         "X": 0.6,
@@ -1137,7 +1137,8 @@
     },
     {
       "Id": "be3ffcbc-81c9-43e4-96a4-322a3ab5e96e",
-      "Title": "# Construction shapes\n\nWith [LinearPoints] and twist, we can create a surface of revolution.",
+      "Title": "With [LinearPoints] and twist, we can create a surface of revolution.",
+      "Label": "Construction shapes",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -1192,7 +1193,7 @@
     },
     {
       "Id": "dfa7dd0a-a43a-4fa2-b03f-e26be1dcf4a6",
-      "Title": "We can use this point's position to draw more points...",
+      "Label": "We can use this point's position to draw more points...",
       "ParentSectionId": "dc990361-035c-42c0-a86b-8f8b335772c7",
       "Color": {
         "X": 0.6,
@@ -1205,7 +1206,7 @@
         "Y": -200.97162
       },
       "Size": {
-        "X": 689.39496,
+        "X": 788.0,
         "Y": 151.25478
       }
     },

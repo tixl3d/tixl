@@ -19,8 +19,8 @@
       "SymbolName": "Lib.image.fx.stylize.AsciiRender",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 442.57318,
-        "Y": 854.7058
+        "X": 439.5006,
+        "Y": 937.05066
       }
     },
     {
@@ -38,8 +38,8 @@
       "SymbolName": "Lib.render.basic.Text",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 442.57318,
-        "Y": 749.7058
+        "X": 439.5006,
+        "Y": 832.05066
       }
     },
     {
@@ -47,8 +47,8 @@
       "SymbolName": "Lib.image.generate.basic.RenderTarget",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 442.57318,
-        "Y": 784.7058
+        "X": 439.5006,
+        "Y": 867.05066
       }
     },
     {
@@ -56,8 +56,8 @@
       "SymbolName": "Lib.image.fx.blur.Blur",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 442.57318,
-        "Y": 819.7058
+        "X": 439.5006,
+        "Y": 902.05066
       }
     },
     {
@@ -74,8 +74,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 302.57318,
-        "Y": 889.7058
+        "X": 299.5006,
+        "Y": 972.05066
       }
     },
     {
@@ -83,8 +83,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimVec2",
       "SectionId": "14288e8d-d885-4a09-a83d-2849fea72054",
       "Position": {
-        "X": 302.57318,
-        "Y": 924.7058
+        "X": 299.5006,
+        "Y": 1007.05066
       }
     }
   ],
@@ -92,8 +92,8 @@
     {
       "OutputId": "c301380c-8fe6-4e3d-af10-9cebd230b0e9"/*TextureOutput*/,
       "Position": {
-        "X": 442.57318,
-        "Y": 959.7058
+        "X": 439.5006,
+        "Y": 1042.0507
       }
     }
   ],
@@ -140,7 +140,8 @@
     },
     {
       "Id": "14288e8d-d885-4a09-a83d-2849fea72054",
-      "Label": "This is just another simple example that is connected to the operator output.",
+      "Title": "...that is connected to the operator output.",
+      "Label": "This is just another simple example...",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -148,31 +149,12 @@
         "W": 1.0
       },
       "Position": {
-        "X": -6.821739,
-        "Y": 712.0084
+        "X": -9.894287,
+        "Y": 794.3533
       },
       "Size": {
-        "X": 728.15894,
-        "Y": 294.46783
-      }
-    },
-    {
-      "Id": "1f963cbf-7a9d-4ffd-b881-a193e3ee1ce3",
-      "Title": "4. Click on a color to open the color picker.\n5. Drag a color vertically to adjust transparency or brightness.",
-      "ParentSectionId": "54456a70-93a3-4455-b1e1-a2731d03de39",
-      "Color": {
-        "X": 0.6,
-        "Y": 0.6,
-        "Z": 0.6,
-        "W": 1.0
-      },
-      "Position": {
-        "X": -6.421631,
-        "Y": 555.74744
-      },
-      "Size": {
-        "X": 495.52887,
-        "Y": 58.375904
+        "X": 728.7564,
+        "Y": 294.46777
       }
     },
     {
@@ -207,8 +189,8 @@
         "Y": 337.159
       },
       "Size": {
-        "X": 730.626,
-        "Y": 366.3865
+        "X": 728.7564,
+        "Y": 426.57935
       }
     },
     {
@@ -227,7 +209,7 @@
       },
       "Size": {
         "X": 493.12595,
-        "Y": 51.022743
+        "Y": 104.94211
       }
     },
     {
@@ -243,11 +225,11 @@
       },
       "Position": {
         "X": -4.627075,
-        "Y": -124.16031
+        "Y": -135.19565
       },
       "Size": {
         "X": 686.71625,
-        "Y": 84.591774
+        "Y": 168.29008
       }
     },
     {
@@ -282,35 +264,17 @@
       },
       "Position": {
         "X": -11.772705,
-        "Y": -214.91737
+        "Y": -279.12305
       },
       "Size": {
         "X": 729.9956,
-        "Y": 248.01181
-      }
-    },
-    {
-      "Id": "f083606b-1507-4ed9-a5e1-d41787afec99",
-      "Title": "6. Click on a parameter name, \"e.g. FillColor,\" to reset it to its default.",
-      "ParentSectionId": "54456a70-93a3-4455-b1e1-a2731d03de39",
-      "Color": {
-        "X": 0.6,
-        "Y": 0.6,
-        "Z": 0.6,
-        "W": 1.0
-      },
-      "Position": {
-        "X": -7.4015045,
-        "Y": 617.11487
-      },
-      "Size": {
-        "X": 495.7834,
-        "Y": 71.09724
+        "Y": 312.21747
       }
     },
     {
       "Id": "f5ee65c5-76e7-4242-bdb2-6e6c8ab1cc2a",
-      "Title": "You can...\n\n1. Drag values horizontally to change them.\n2. Click a value to type, e.g., values like \"2.1\" or formulas like \"1.4/3\"\n3. Hover over a value to use the mouse wheel. Try holding Shift (for finer) or ALT (for faster) changes.\n\n",
+      "Title": "\n1. Drag values horizontally to change them.\n2. Click a value to type, e.g., values like \"2.1\" or formulas like \"1.4/3\"\n3. Hover over a value to use the mouse wheel. Try holding Shift (for finer) or ALT (for faster) changes.\n\n4. Click on a color to open the color picker.\n5. Drag a color vertically to adjust transparency or brightness.\n\n6. Click on a parameter name, \"e.g. FillColor,\" to reset it to its default.\n\n",
+      "Label": "You can...",
       "ParentSectionId": "54456a70-93a3-4455-b1e1-a2731d03de39",
       "Color": {
         "X": 0.6,
@@ -320,11 +284,11 @@
       },
       "Position": {
         "X": -6.421631,
-        "Y": 424.1971
+        "Y": 490.0
       },
       "Size": {
         "X": 493.88586,
-        "Y": 128.77069
+        "Y": 273.73834
       }
     }
   ],

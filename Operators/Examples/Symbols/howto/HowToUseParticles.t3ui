@@ -10,8 +10,8 @@
       "SymbolName": "Lib.particle.ParticleSystem",
       "SectionId": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
       "Position": {
-        "X": 874.36475,
-        "Y": 391.20554
+        "X": 799.8644,
+        "Y": 446.55365
       }
     },
     {
@@ -20,8 +20,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "...40% of the particles are accelerated along the x, y, or z-axis.\n\nNotice the y-axis: \n- it's chosen only 5% of the time, but then with 4x the velocity.",
       "Position": {
-        "X": 752.1406,
-        "Y": 1554.8049
+        "X": 762.1406,
+        "Y": 1498.8049
       }
     },
     {
@@ -30,8 +30,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "On every beat...",
       "Position": {
-        "X": 598.9961,
-        "Y": 1564.3354
+        "X": 622.1406,
+        "Y": 1463.8049
       }
     },
     {
@@ -40,8 +40,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "We ignore the points for the lines.",
       "Position": {
-        "X": 1201.3545,
-        "Y": 1496.6941
+        "X": 1042.1406,
+        "Y": 1533.8049
       }
     },
     {
@@ -76,8 +76,8 @@
       "SymbolName": "Lib.mesh.generate.LoadObj",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 568.166,
-        "Y": -157.54547
+        "X": 588.1648,
+        "Y": -175.46777
       }
     },
     {
@@ -94,8 +94,8 @@
       "SymbolName": "Lib.render.basic.Text",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 569.6315,
-        "Y": 18.891968
+        "X": 588.1648,
+        "Y": -79.15338
       }
     },
     {
@@ -104,7 +104,7 @@
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
         "X": 1040.5278,
-        "Y": 750.0976
+        "Y": 808.08136
       }
     },
     {
@@ -112,8 +112,8 @@
       "SymbolName": "Lib.numbers.bool.logic.Trigger",
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Position": {
-        "X": 752.1406,
-        "Y": 1511.8049
+        "X": 622.1406,
+        "Y": 1568.5098
       }
     },
     {
@@ -122,8 +122,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "Uses draw the W attributes to highlight fast particles.\n\nThe Gradient uses HDR colors that spread nicely with [Glow].",
       "Position": {
-        "X": 1201.3545,
-        "Y": 1440.6941
+        "X": 1042.1406,
+        "Y": 1498.8049
       }
     },
     {
@@ -141,8 +141,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "This operator computes the size of each face to produce a uniform random distribution of points on the mesh surface. Note how these points are oriented with their normal pointing towards the mesh normal.",
       "Position": {
-        "X": 718.1648,
-        "Y": -157.54547
+        "X": 728.1648,
+        "Y": -175.46777
       }
     },
     {
@@ -187,8 +187,8 @@
       "SymbolName": "Lib.numbers.anim._obsolete._Time_old",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
-        "Y": -224.54547
+        "X": 728.1648,
+        "Y": -232.54547
       }
     },
     {
@@ -216,8 +216,8 @@
       "SymbolName": "Lib.particle.force.DirectionalForce",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 1072.6843,
-        "Y": -295.54547
+        "X": 1127.0836,
+        "Y": 54.88745
       }
     },
     {
@@ -225,8 +225,8 @@
       "SymbolName": "Lib.point.generate.RadialPoints",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 896.4121,
-        "Y": 599.0199
+        "X": 900.52783,
+        "Y": 653.29584
       }
     },
     {
@@ -236,7 +236,7 @@
       "Comment": "We randomly rotate the points. Notice how we change the transformation space to \"Point\" to rotate around each point's center instead of the object center.",
       "Position": {
         "X": 868.1648,
-        "Y": -157.54547
+        "Y": -175.46777
       }
     },
     {
@@ -245,8 +245,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "Switch between the different emit points on every bar.",
       "Position": {
-        "X": 1072.6843,
-        "Y": -442.54547
+        "X": 1267.0836,
+        "Y": -225.11255
       }
     },
     {
@@ -263,8 +263,8 @@
       "SymbolName": "Lib.render.camera.OrbitCamera",
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Position": {
-        "X": 1651.3545,
-        "Y": 1440.6941
+        "X": 1182.1406,
+        "Y": 1603.8049
       }
     },
     {
@@ -284,7 +284,7 @@
       "Comment": "We can also clone other points at the particles' positions.",
       "Position": {
         "X": 1040.5278,
-        "Y": 569.09753
+        "Y": 618.29584
       }
     },
     {
@@ -292,8 +292,8 @@
       "SymbolName": "Lib.numbers.int.logic.CountInt",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 1190.5278,
-        "Y": 761.0976
+        "X": 1180.5278,
+        "Y": 843.08136
       }
     },
     {
@@ -301,8 +301,8 @@
       "SymbolName": "Lib.point.modify._RandomizePoints_Legacy1",
       "SectionId": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
       "Position": {
-        "X": 724.36475,
-        "Y": 391.20554
+        "X": 799.8644,
+        "Y": 376.55365
       }
     },
     {
@@ -310,8 +310,8 @@
       "SymbolName": "Lib.particle.ParticleSystem",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 1225.043,
-        "Y": -350.55988
+        "X": 1267.0836,
+        "Y": 19.887451
       }
     },
     {
@@ -348,8 +348,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "Select and pin this operator to see the results.\n\nTIP: Don't forget to start playback or enable Idle motion in the toolbar below.",
       "Position": {
-        "X": 1672.5825,
-        "Y": -444.10205
+        "X": 1732.1632,
+        "Y": -229.03491
       }
     },
     {
@@ -357,8 +357,8 @@
       "SymbolName": "Lib.point.draw.DrawPoints",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 1190.5278,
-        "Y": 705.0976
+        "X": 1180.5278,
+        "Y": 752.08136
       }
     },
     {
@@ -377,8 +377,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "Visualize the used emit points with their position and index.",
       "Position": {
-        "X": 1372.5825,
-        "Y": -444.10205
+        "X": 1452.1632,
+        "Y": -229.03491
       }
     },
     {
@@ -387,8 +387,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "Similar to [PointsOnMesh], this generates random points depending on an image's brightness. This operation is VERY slow for large image resolutions. Unless the image is animated, the result of this computation is cached though.",
       "Position": {
-        "X": 869.6304,
-        "Y": 18.891968
+        "X": 868.1648,
+        "Y": -79.15338
       }
     },
     {
@@ -396,8 +396,8 @@
       "SymbolName": "Lib.point.generate.RadialPoints",
       "SectionId": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
       "Position": {
-        "X": 574.3639,
-        "Y": 391.20554
+        "X": 659.8644,
+        "Y": 376.55365
       }
     },
     {
@@ -415,7 +415,7 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
         "X": 868.1648,
-        "Y": 152.45453
+        "Y": 19.828674
       }
     },
     {
@@ -423,8 +423,8 @@
       "SymbolName": "Lib.render.shading.SetFog",
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Position": {
-        "X": 1501.3545,
-        "Y": 1440.6941
+        "X": 1182.1406,
+        "Y": 1568.8049
       }
     },
     {
@@ -432,8 +432,8 @@
       "SymbolName": "Lib.point.draw.DrawLines",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 1190.5278,
-        "Y": 569.09753
+        "X": 1180.5278,
+        "Y": 618.29584
       }
     },
     {
@@ -453,7 +453,7 @@
       "Comment": "A similar volume with a slow falloff can be used for \"selecting\" points.\nSelection in this case means setting the W attribute.\n\nBecause this is then used by [DrawPoints], it looks like the points are fading out.",
       "Position": {
         "X": 1040.5278,
-        "Y": 694.0976
+        "Y": 752.08136
       }
     },
     {
@@ -471,7 +471,7 @@
       "SectionId": "ebd1c21e-7ce2-4983-918a-c6d5ca391ea7",
       "Position": {
         "X": 560.299,
-        "Y": 1771.587
+        "Y": 1862.6254
       }
     },
     {
@@ -479,8 +479,8 @@
       "SymbolName": "Lib.image.generate.basic.RenderTarget",
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Position": {
-        "X": 1801.3549,
-        "Y": 1440.6941
+        "X": 1182.1406,
+        "Y": 1638.8049
       }
     },
     {
@@ -509,8 +509,8 @@
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Comment": "We can instantiate meshes at each point.",
       "Position": {
-        "X": 1049.3423,
-        "Y": 478.7386
+        "X": 1040.5278,
+        "Y": 531.45105
       }
     },
     {
@@ -536,8 +536,8 @@
       "SymbolName": "Lib.render.transform.Group",
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Position": {
-        "X": 1351.3545,
-        "Y": 1440.6941
+        "X": 1182.1406,
+        "Y": 1498.8049
       }
     },
     {
@@ -546,8 +546,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "Everything looks better with glow.",
       "Position": {
-        "X": 1951.3547,
-        "Y": 1440.6941
+        "X": 1182.1406,
+        "Y": 1673.8049
       }
     },
     {
@@ -555,8 +555,8 @@
       "SymbolName": "Lib.particle.force.DirectionalForce",
       "SectionId": "1ca566cf-83ad-41fa-90b7-7c34ba1debe1",
       "Position": {
-        "X": -252.22223,
-        "Y": 72.6615
+        "X": -255.06451,
+        "Y": 154.90158
       }
     },
     {
@@ -585,7 +585,7 @@
       "Comment": "We utilize this operator to pick only one of the [LinePoints] for emitting. The index is incremented every frame.",
       "Position": {
         "X": 868.1648,
-        "Y": -373.54547
+        "Y": -359.8402
       }
     },
     {
@@ -593,8 +593,8 @@
       "SymbolName": "Lib.numbers.anim._obsolete._Time_old",
       "SectionId": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
       "Position": {
-        "X": 574.3639,
-        "Y": 434.20554
+        "X": 659.8644,
+        "Y": 411.55365
       }
     },
     {
@@ -611,8 +611,8 @@
       "SymbolName": "Lib.numbers.vec3.PerlinNoise3",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 721.82886,
-        "Y": -100.02365
+        "X": 728.1648,
+        "Y": -140.46777
       }
     },
     {
@@ -639,7 +639,7 @@
       "SymbolName": "Lib.point.generate.RadialPoints",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
+        "X": 728.1648,
         "Y": -267.54547
       }
     },
@@ -658,7 +658,7 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "We constantly emit this one point in center, leading to a gradual increase in complexity.\n\nTip: Try using a [RadialPoint] op instead.",
       "Position": {
-        "X": 752.1406,
+        "X": 762.1406,
         "Y": 1428.8049
       }
     },
@@ -667,8 +667,8 @@
       "SymbolName": "Lib.point.draw.DrawPoints",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 1190.5278,
-        "Y": 649.09753
+        "X": 1180.5278,
+        "Y": 696.0813
       }
     },
     {
@@ -687,8 +687,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "This draws points as billboards with some shading.",
       "Position": {
-        "X": 1375.043,
-        "Y": -350.55988
+        "X": 1452.1632,
+        "Y": -194.03491
       }
     },
     {
@@ -706,8 +706,8 @@
       "SymbolName": "Lib.render.transform.Group",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 1522.5825,
-        "Y": -444.10205
+        "X": 1592.1632,
+        "Y": -229.03491
       }
     },
     {
@@ -716,8 +716,8 @@
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Comment": "Simple white points. Notice that the point's W attribute is used for scaling the points.",
       "Position": {
-        "X": 1046.8801,
-        "Y": 393.8699
+        "X": 1049.3423,
+        "Y": 377.17758
       }
     },
     {
@@ -725,8 +725,8 @@
       "SymbolName": "Types.Values.Point",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
-        "Y": -442.54547
+        "X": 728.1648,
+        "Y": -456.46048
       }
     },
     {
@@ -744,8 +744,8 @@
       "SectionId": "a8e9c5d5-dd2f-47bd-b2e2-f62b1898f57e",
       "Comment": "These are very long trails leading to roughly 10 million points connected by particles.\n\nNotice how we also insert separators if the distance between source points is too large.",
       "Position": {
-        "X": 1051.3545,
-        "Y": 1496.6941
+        "X": 902.1406,
+        "Y": 1533.8049
       }
     },
     {
@@ -753,8 +753,8 @@
       "SymbolName": "Lib.particle.force._.VolumeForce",
       "SectionId": "1ca566cf-83ad-41fa-90b7-7c34ba1debe1",
       "Position": {
-        "X": -252.22223,
-        "Y": 115.6615
+        "X": -255.06451,
+        "Y": 197.90158
       }
     },
     {
@@ -764,7 +764,7 @@
       "Comment": "This op uses a volume with a slow fall-off radius to define the strength of the transformation.\nThis can lead to very interesting results...",
       "Position": {
         "X": 1040.5278,
-        "Y": 638.09753
+        "Y": 696.0813
       }
     },
     {
@@ -782,8 +782,8 @@
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Comment": "Notice how we set a fixed resolution instead of using the requested output resolution.",
       "Position": {
-        "X": 719.6304,
-        "Y": 18.891968
+        "X": 728.1648,
+        "Y": -79.15338
       }
     },
     {
@@ -791,8 +791,8 @@
       "SymbolName": "Lib.numbers.int.logic.CountInt",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
-        "Y": -330.54547
+        "X": 728.1648,
+        "Y": -324.8402
       }
     },
     {
@@ -812,7 +812,7 @@
       "Comment": "This converts the point into a GPU buffer.",
       "Position": {
         "X": 868.1648,
-        "Y": -442.54547
+        "Y": -421.46048
       }
     },
     {
@@ -829,8 +829,8 @@
       "SymbolName": "Lib.point.generate.LinePoints",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
-        "Y": -373.54547
+        "X": 728.1648,
+        "Y": -359.8402
       }
     },
     {
@@ -838,8 +838,8 @@
       "SymbolName": "Lib.particle.force.DirectionalForce",
       "SectionId": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
       "Position": {
-        "X": 724.36475,
-        "Y": 460.20554
+        "X": 659.8644,
+        "Y": 481.55365
       }
     },
     {
@@ -847,8 +847,8 @@
       "SymbolName": "Lib.numbers.anim.animators.AnimValue",
       "SectionId": "aa50be31-ac57-4994-b957-de79ecdfdc6e",
       "Position": {
-        "X": 718.1648,
-        "Y": 152.45453
+        "X": 728.1648,
+        "Y": -15.171326
       }
     },
     {
@@ -856,8 +856,8 @@
       "SymbolName": "Lib.mesh.generate.CubeMesh",
       "SectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Position": {
-        "X": 909.08276,
-        "Y": 524.14215
+        "X": 900.52783,
+        "Y": 566.45105
       }
     }
   ],
@@ -882,17 +882,17 @@
         "W": 1.0
       },
       "Position": {
-        "X": -276.1158,
-        "Y": 28.144958
+        "X": -273.10114,
+        "Y": 82.564545
       },
       "Size": {
         "X": 278.2358,
-        "Y": 122.379944
+        "Y": 197.43546
       }
     },
     {
       "Id": "35f2d883-63f6-49b9-809d-cd9b9b19e94b",
-      "Title": "This is the simplest example of a particle system...",
+      "Label": "This is the simplest example of a particle system...",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -904,8 +904,8 @@
         "Y": -838.6223
       },
       "Size": {
-        "X": 718.71954,
-        "Y": 247.14935
+        "X": 736.0,
+        "Y": 252.64154
       }
     },
     {
@@ -943,7 +943,7 @@
       },
       "Size": {
         "X": 274.30304,
-        "Y": 117.7076
+        "Y": 175.93643
       }
     },
     {
@@ -998,7 +998,7 @@
       },
       "Size": {
         "X": 728.91956,
-        "Y": 311.02393
+        "Y": 484.0885
       }
     },
     {
@@ -1034,8 +1034,8 @@
         "Y": 1297.6697
       },
       "Size": {
-        "X": 1586.887,
-        "Y": 335.21014
+        "X": 1444.1866,
+        "Y": 426.13525
       }
     },
     {
@@ -1090,12 +1090,12 @@
       },
       "Size": {
         "X": 248.4091,
-        "Y": 100.15102
+        "Y": 100.67352
       }
     },
     {
       "Id": "ebd1c21e-7ce2-4983-918a-c6d5ca391ea7",
-      "Title": "Here are some more examples...",
+      "Label": "Here are some more examples...",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -1104,16 +1104,16 @@
       },
       "Position": {
         "X": 539.5684,
-        "Y": 1642.7666
+        "Y": 1733.8049
       },
       "Size": {
-        "X": 435.93167,
+        "X": 495.0,
         "Y": 178.5184
       }
     },
     {
       "Id": "ee30c5cf-c4ce-46da-8a73-58d3599733dc",
-      "Title": "A VERY simple particle effect.",
+      "Label": "A VERY simple particle effect.",
       "ParentSectionId": "5bdf284b-854d-4ca4-abb6-5cfb763f132b",
       "Color": {
         "X": 0.6,
@@ -1126,13 +1126,13 @@
         "Y": 328.1383
       },
       "Size": {
-        "X": 444.46442,
-        "Y": 175.29366
+        "X": 475.68256,
+        "Y": 222.73486
       }
     },
     {
       "Id": "f39ea71c-cb55-41d9-b75e-f823572ed031",
-      "Title": "A simple fire-like effect.",
+      "Label": "A simple fire-like effect.",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -1144,9 +1144,43 @@
         "Y": 904.99457
       },
       "Size": {
-        "X": 872.58496,
+        "X": 1436.8987,
         "Y": 377.8797
       }
     }
-  ]
+  ],
+  "Settings": {
+    "RenderExport": {
+  "TimeReference": "Bars",
+  "StartInBars": 0.0,
+  "EndInBars": 8.0,
+  "FrameRate": 60.0,
+  "OverrideMotionBlurSamples": -1,
+  "RenderMode": "Video",
+  "VideoCodec": "H264",
+  "Bitrate": 25000000,
+  "AutoIncrementVersionNumber": true,
+  "CreateSubFolder": true,
+  "AutoIncrementSubFolder": true,
+  "ExportAudio": true,
+  "FileFormat": "Png",
+  "TimeRange": "Custom",
+  "ContinuousClock": "Realtime",
+  "ContinuousFrameRate": "FixedFps",
+  "ResolutionFactor": 1.0,
+  "VideoFilePath": "./Render/render-v01.mp4",
+  "SequenceFilePath": "./ImageSequence/",
+  "SequenceFileName": "v01",
+  "SequencePrefix": "render"
+},
+    "Timeline": {
+  "ScaleX": 73.418724,
+  "ScrollX": -4.967324,
+  "Mode": "DopeView",
+  "TimelineHeight": -1,
+  "InlineDataClipEditEnabled": false,
+  "DetailsAreaHeight": 117.0,
+  "InlineDataClipStripHeight": null
+}
+  }
 }

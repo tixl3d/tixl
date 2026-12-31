@@ -634,7 +634,7 @@
     },
     {
       "Id": "3aae77b7-2887-4639-9066-9a6d724963f5",
-      "Title": "Values",
+      "Label": "Values",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.6,
@@ -653,7 +653,7 @@
     },
     {
       "Id": "54cb1d11-87a9-4a3e-9be8-bb675fffd24f",
-      "Title": "This example shows that graphs can form complex networks (but not cycles).",
+      "Label": "This example shows that graphs can form complex networks (but not cycles).",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -665,7 +665,7 @@
         "Y": 442.8679
       },
       "Size": {
-        "X": 993.81464,
+        "X": 1108.0,
         "Y": 269.58813
       }
     },
@@ -690,7 +690,7 @@
     },
     {
       "Id": "60143946-178c-46d0-87ad-42756155815b",
-      "Title": "Buffers / Data on GPU",
+      "Label": "Buffers / Data on GPU",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.53900707,
@@ -709,7 +709,7 @@
     },
     {
       "Id": "6294dc30-d1fe-48ea-9e9c-fba59643b5d3",
-      "Title": "Flow control",
+      "Label": "Flow control",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.3647059,
@@ -728,7 +728,7 @@
     },
     {
       "Id": "63c6b793-896f-4771-aa9b-5ecc42880619",
-      "Title": "Draw attributes",
+      "Label": "Draw attributes",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.36588952,
@@ -747,7 +747,7 @@
     },
     {
       "Id": "764be5c8-a525-4175-84e0-a6960d88ac14",
-      "Title": "Draw instructions",
+      "Label": "Draw instructions",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.3647059,
@@ -804,7 +804,7 @@
     },
     {
       "Id": "a6e72c0c-14d5-4534-9678-918b37541511",
-      "Title": "Render Targets",
+      "Label": "Render Targets",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.75886506,
@@ -879,7 +879,7 @@
     },
     {
       "Id": "cb85d1d8-9d77-4f0e-a427-b635818f6f62",
-      "Title": "Image Effects",
+      "Label": "Image Effects",
       "ParentSectionId": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
       "Color": {
         "X": 0.7607843,
@@ -934,7 +934,7 @@
     },
     {
       "Id": "f2ae8a9c-8d73-4698-9e04-e8fab0ac2797",
-      "Title": "Everything in TiXL is made out of operators. These operators can be structured into the following categories.",
+      "Label": "Everything in TiXL is made out of operators. These operators can be structured into the following categories.",
       "Color": {
         "X": 0.6,
         "Y": 0.6,
@@ -946,7 +946,7 @@
         "Y": -494.6598
       },
       "Size": {
-        "X": 1380.565,
+        "X": 1530.0,
         "Y": 581.8677
       }
     }

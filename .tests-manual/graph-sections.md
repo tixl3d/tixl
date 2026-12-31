@@ -204,6 +204,17 @@ fast. Also try the slow push while holding `Shift`.
 - With `Shift` held, the border never yields regardless of speed.
 - One `Ctrl+Z` reverts move, growth, and pushes together.
 
+## Step: Dragging operators of several sections never grows a frame
+
+**Action:**
+Place two sections below each other, each with a few operators. Select
+operators in both and drag them slowly to the right and down, across the
+borders.
+
+**Expected:**
+- Neither section changes its size or position.
+- The operators follow the mouse and leave their sections.
+
 ## Step: Resizing never moves anything else
 
 **Action:**

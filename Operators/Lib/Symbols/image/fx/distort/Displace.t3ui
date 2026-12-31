@@ -101,7 +101,6 @@
     },
     {
       "InputId": "d6d39a15-11ab-4adb-949b-c33b3f1347b8"/*Resolution*/,
-      "Relevancy": "Required",
       "Position": {
         "X": 333.24564,
         "Y": 753.5328
