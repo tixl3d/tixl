@@ -58,6 +58,9 @@ internal sealed class PlayVideo : Instance<PlayVideo>, IStatusProvider, IAudioSo
         if (!AssetRegistry.TryResolveAddress(relativePath, this, out var absolutePath, out _))
         {
             _statusMessage = "Can't find video " + relativePath;
+
+            // The engine evicts and disposes the texture of a stream nobody requests.
+            Texture.Value = null;
             return;
         }
 

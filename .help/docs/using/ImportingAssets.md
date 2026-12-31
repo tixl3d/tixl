@@ -32,6 +32,8 @@ If you do want a copy inside the project, copy the file into the `Assets/` folde
 
 To remove a link, right-click the linked folder in the Assets window and choose **Remove link** — this only deletes the `.tixlLink` file and never touches the linked content. Renaming a linked folder in the Assets window renames the link, not the source folder.
 
+When files or folders inside a linked folder are renamed or moved while TiXL is running, even with another program, the operators that use them follow to the new path.
+
 ### Relinking a moved folder
 
 If the linked folder is missing — the usual reason is opening the project on a second machine where a synced folder sits under a different path — right-click it in the Assets window and choose **Relink...**. Paste the new location into the dialog and confirm.

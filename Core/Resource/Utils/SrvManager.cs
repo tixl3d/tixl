@@ -19,7 +19,11 @@ public static class SrvManager
         {
             return srv;
         }
-            
+
+        // An operator output can outlive its texture; a new view would keep being recreated for nothing.
+        if (texture.IsDisposed)
+            return null;
+
         srv = CreateNewSrv(texture);
         if (srv == null)
             return null;
@@ -39,6 +43,9 @@ public static class SrvManager
         {
             return srv;
         }
+
+        if (texture.IsDisposed)
+            return null;
 
         try
         {

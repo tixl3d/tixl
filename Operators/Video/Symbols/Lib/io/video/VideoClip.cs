@@ -59,6 +59,9 @@ internal sealed class VideoClip : Instance<VideoClip>, IStatusProvider, IVideoCl
         if (!AssetRegistry.TryResolveAddress(relativePath, this, out var absolutePath, out _))
         {
             _statusMessage = "Can't find video " + relativePath;
+
+            // The engine evicts and disposes the texture of a stream nobody requests.
+            Texture.Value = null;
             Texture.DirtyFlag.Clear();
             return;
         }

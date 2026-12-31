@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using T3.Graphics;
 
 namespace T3.Graphics.Compat;
@@ -386,6 +387,16 @@ public abstract class ResourceView : Resource
     /// <summary>The resource this view points at. Operators read it back to compare identity.</summary>
     public Resource Resource { get; }
 
+    /// <summary>
+    /// False for buffers, and for a texture whose native object is already released: a view of that would point at
+    /// freed memory and lose the GPU device. Without a backend view it reports disposed and binds as null.
+    /// </summary>
+    protected static bool TryGetLiveTexture(Resource resource, [NotNullWhen(true)] out GpuTexture? texture)
+    {
+        texture = (resource as Texture)?.GpuTexture;
+        return texture is { IsDisposed: false };
+    }
+
     /// <summary>Gives up the share of the resource's lifetime this view claimed. Every view's Dispose calls it.</summary>
     protected void ReleaseResource() => Resource.ReleaseReference();
 }
@@ -402,7 +413,7 @@ public sealed class ShaderResourceView : ResourceView
     {
         Description = description;
 
-        if (resource is Texture { GpuTexture: { } texture })
+        if (TryGetLiveTexture(resource, out var texture))
             GpuView = device.Backend.CreateTextureView(texture, ViewDescriptions.ToTextureView(description));
 
         if (GpuView != null)
@@ -479,7 +490,7 @@ public sealed class RenderTargetView : ResourceView
     {
         Description = description;
 
-        if (resource is Texture { GpuTexture: { } texture })
+        if (TryGetLiveTexture(resource, out var texture))
             GpuView = device.Backend.CreateTextureView(texture, ViewDescriptions.ToTextureView(description));
     }
 
@@ -509,7 +520,7 @@ public sealed class DepthStencilView : ResourceView
     {
         Description = description;
 
-        if (resource is Texture { GpuTexture: { } texture })
+        if (TryGetLiveTexture(resource, out var texture))
             GpuView = device.Backend.CreateTextureView(texture, ViewDescriptions.ToTextureView(description));
     }
 
@@ -539,7 +550,7 @@ public sealed class UnorderedAccessView : ResourceView
     {
         Description = description;
 
-        if (resource is Texture { GpuTexture: { } texture })
+        if (TryGetLiveTexture(resource, out var texture))
             GpuView = device.Backend.CreateTextureView(texture, ViewDescriptions.ToTextureView(description));
     }
 
