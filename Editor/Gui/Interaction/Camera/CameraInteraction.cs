@@ -295,26 +295,34 @@ internal sealed class CameraInteraction
 
     /// <summary>
     /// Picks what a drag of the Select scheme does when its button goes down. It stays the same until the button is
-    /// released, even if a modifier is let go or the cursor leaves the view.
+    /// released, even if a modifier is let go or the cursor leaves the view. Panning is tracked separately, because it
+    /// interrupts the other drags while the middle button is held.
     /// </summary>
     private void UpdateViewDrag()
     {
         if (_viewDrag != ViewDrags.None && !ImGui.IsMouseDown(_viewDragButton))
             _viewDrag = ViewDrags.None;
 
-        if (_viewDrag != ViewDrags.None
-            || UserSettings.Config.CameraMouseScheme != UserSettings.CameraMouseSchemes.Select
-            || !IsViewHovered())
+        if (!ImGui.IsMouseDown(ImGuiMouseButton.Middle))
+            _isPanning = false;
+
+        if (UserSettings.Config.CameraMouseScheme != UserSettings.CameraMouseSchemes.Select)
+            return;
+
+        var isHovered = IsViewHovered();
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Middle) && (isHovered || _viewDrag != ViewDrags.None))
+        {
+            _isPanning = true;
+            _orbitVelocity = Vector2.Zero;
+        }
+
+        if (_viewDrag != ViewDrags.None || !isHovered)
             return;
 
         var isAltDown = ImGui.GetIO().KeyAlt;
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && isAltDown)
         {
             StartViewDrag(ViewDrags.Orbit, ImGuiMouseButton.Left);
-        }
-        else if (ImGui.IsMouseClicked(ImGuiMouseButton.Middle))
-        {
-            StartViewDrag(ViewDrags.Pan, ImGuiMouseButton.Middle);
         }
         else if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         {
@@ -336,22 +344,25 @@ internal sealed class CameraInteraction
 
     private bool HandleViewDrag()
     {
-        if (_viewDrag == ViewDrags.None || !ImGui.IsMouseDragging(_viewDragButton) || ScalableCanvas.IsAnyCanvasDragged)
+        var dragButton = _isPanning ? ImGuiMouseButton.Middle : _viewDragButton;
+        if ((!_isPanning && _viewDrag == ViewDrags.None) || !ImGui.IsMouseDragging(dragButton) || ScalableCanvas.IsAnyCanvasDragged)
             return false;
 
         var dragDelta = ImGui.GetIO().MouseDelta;
         if (dragDelta == Vector2.Zero)
             return false;
 
+        if (_isPanning)
+        {
+            PanByPixels(dragDelta);
+            return true;
+        }
+
         switch (_viewDrag)
         {
             case ViewDrags.Orbit:
             case ViewDrags.OrbitAndFly:
                 return OrbitByMouse();
-
-            case ViewDrags.Pan:
-                PanByPixels(dragDelta);
-                return true;
 
             case ViewDrags.Zoom:
                 ZoomByPixels(dragDelta.X - dragDelta.Y);
@@ -629,7 +640,6 @@ internal sealed class CameraInteraction
     {
         None,
         Orbit,
-        Pan,
         Zoom,
         LookAround,
 
@@ -689,6 +699,7 @@ internal sealed class CameraInteraction
 
     private ViewDrags _viewDrag;
     private ImGuiMouseButton _viewDragButton;
+    private bool _isPanning;
     private bool _isOrthographic;
     private float _deltaTime;
     private static int _frameMouseWasClaimedByPanel = -1;

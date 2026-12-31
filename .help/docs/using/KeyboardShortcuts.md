@@ -118,7 +118,7 @@ When a geometry is shown, **Left Mouse Selects** also lets you click its points,
 
 A right click without dragging opens a menu to reset the view or fit the image, together with the camera menu.
 
-With **Left Mouse Selects**, the keys for moving the camera only work while the right mouse button is held.
+With **Left Mouse Selects**, the keys for moving the camera only work while the right mouse button is held. Holding the middle button as well pans until you release it.
 
 **Orthographic Mode** under *View* in the camera menu shows the output window's own view without perspective. Moving forward and back zooms there. Looking along an axis, the grid is drawn behind everything. While a scene camera is shown, it switches to **Viewer** first, so the scene camera is not changed.
 

@@ -52,6 +52,7 @@ Drag with the right button, Alt+left drag, drag with the middle button, Alt+righ
 - Right drag and Alt+left drag orbit, the middle button pans, and Alt+right drag and the wheel zoom. Alt+right drag to the right or up moves closer.
 - Ctrl+right drag looks around from where the camera is.
 - Each drag continues until its button is released.
+- With the right and middle button held together, dragging pans, no matter which was pressed first. After releasing the middle button, it orbits again.
 
 ## Step: The context menu
 
