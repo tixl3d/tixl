@@ -27,7 +27,7 @@
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <PackageReference Include="NuGet.Configuration" Version="7.6.0" />
         <PackageReference Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
-        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" GeneratePathProperty="true" />
         <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0" />
         <PackageReference Include="SharpDX.Direct2D1" Version="4.2.0" />
         <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
@@ -46,6 +46,9 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Content Include="$(PkgMicrosoft_ML_OnnxRuntime)/LICENSE;$(PkgMicrosoft_ML_OnnxRuntime)/ThirdPartyNotices.txt"
+                 Link="licenses/OnnxRuntime/%(Filename)%(Extension)" CopyToPublishDirectory="IfDifferent" />
+
         <!-- Bar-phase estimation (DanceAi by Felix Niemeyer, MIT). Source package in Vendor/DanceAi. -->
         <Reference Include="DanceAi">
             <HintPath>..\Dependencies\DanceAi.dll</HintPath>

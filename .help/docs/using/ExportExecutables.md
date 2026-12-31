@@ -15,7 +15,7 @@ With v4.0.6 (2025-09-15)…
 
 ## Licenses of bundled libraries
 
-An exported executable includes third-party libraries, and their license texts are copied into the `licenses/` folder of every export. Most of them are open source.
+When sharing an export, keep `LICENSE.txt`, the `licenses/` folder and any `THIRD-PARTY-NOTICES.txt` file with the executable. The notices cover the full TiXL release, so they may list libraries your export doesn't use.
 
 ---
 

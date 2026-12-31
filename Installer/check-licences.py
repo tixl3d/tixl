@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Fails when a TiXL release would ship something under a licence outside the allowlist.
 
-Checks, for the Editor and every operator package with TixlDistribution=Bundled:
-  - the package's own PackageLicenseExpression (its code plus the natives in its dependencies/ folder),
-  - the licence of every NuGet package it restores, read from the package's .nuspec,
+Checks:
+  - each bundled operator package's PackageLicenseExpression (its code and native dependencies),
+  - the NuGet packages restored by the Editor, Player and bundled operator packages, via their .nuspec files,
   - every file in Dependencies/, which must be listed in Dependencies/third-party.json.
 Optional packages are installed on demand and not checked. Run after `dotnet restore t3.sln`.
 
 With --notices <file> --platform <rid>, a passing check also writes THIRD-PARTY-NOTICES.txt for that platform:
 the restored NuGet packages with licence, copyright and project URL, the files in Dependencies/, and what the
 release scripts add (installerAdditions in Dependencies/third-party.json). The release scripts put it next to
-the editor, where Help > Third-Party Licenses opens it.
+the editor, where Help > Third-Party Licenses opens it, and in Player/ for executable exports.
 """
 import argparse
 import glob
@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ElementTree
+from xml.sax.saxutils import unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -35,6 +36,7 @@ ALLOWED = {
 # NuGet packages whose .nuspec names a licence file or URL instead of an SPDX expression; checked by hand.
 NUGET_LICENCES_CHECKED_BY_HAND = {
     "Clipper2": "BSL-1.0",
+    "CommandLineParser": "MIT",
     "Microsoft.ML.OnnxRuntime": "MIT",
     "Microsoft.ML.OnnxRuntime.Managed": "MIT",
     "JeremyAnsel.Media.Dds": "MIT",
@@ -75,7 +77,10 @@ def main() -> int:
     shipped = {}
     nuget_root = os.environ.get("NUGET_PACKAGES") or os.path.join(os.path.expanduser("~"), ".nuget", "packages")
 
-    projects = [("Editor", os.path.join(ROOT, "Editor", "Editor.csproj"))]
+    projects = [
+        ("Editor", os.path.join(ROOT, "Editor", "Editor.csproj")),
+        ("Player", os.path.join(ROOT, "Player", "Player.csproj")),
+    ]
     for csproj in sorted(glob.glob(os.path.join(ROOT, "Operators", "*", "*.csproj"))):
         properties = read_properties(csproj)
         name = os.path.basename(os.path.dirname(csproj))
@@ -117,7 +122,7 @@ def main() -> int:
             print("  " + problem)
         return 1
 
-    print(f"Licence check passed: Editor and {len(projects) - 1} bundled operator packages.")
+    print(f"Licence check passed: Editor, Player and {len(projects) - 2} bundled operator packages.")
     if options.notices:
         write_notices(options.notices, options.platform, shipped, nuget_root)
         print(f"Wrote {options.notices} ({len(shipped)} NuGet packages).")
@@ -133,9 +138,9 @@ def write_notices(path, platform, shipped, nuget_root):
     lines = [
         f"TiXL {version} ({platform}): third-party notices",
         "",
-        "TiXL is licensed under the MIT licence (LICENSE.txt). It includes the components below, each under its",
-        "own licence. The licence texts are in the licenses folder next to this file and in the folders of the",
-        "components that bring their own.",
+        "TiXL is licensed under the MIT licence (LICENSE.txt). These notices cover the full TiXL release.",
+        "An exported Player may include only a subset of the components below. Paths refer to the full",
+        "installation. Keep the licenses folder and any notices supplied with individual components.",
         "",
     ]
 
@@ -189,7 +194,7 @@ def nuspec_metadata(nuget_root, package, version):
         for tag in ("copyright", "authors", "projectUrl"):
             match = re.search(rf"<{tag}>([^<]+)</{tag}>", text)
             if match:
-                metadata[tag] = " ".join(match.group(1).split())
+                metadata[tag] = unescape(" ".join(match.group(1).split()))
         match = re.search(r'<repository[^>]*\surl="([^"]+)"', text)
         if match:
             metadata["repository"] = match.group(1)

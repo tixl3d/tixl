@@ -94,8 +94,10 @@ foreach ($candidate in @("py", "python", "python3")) {
 
 if ($python) {
     # Next to the Editor, where Help > Third-Party Licenses looks for it.
-    & $python "$root/Installer/check-licences.py" --notices "$root/Editor/bin/Release/net10.0/THIRD-PARTY-NOTICES.txt" --platform win-x64
+    $payload = "$root/Editor/bin/Release/net10.0"
+    & $python "$root/Installer/check-licences.py" --notices "$payload/THIRD-PARTY-NOTICES.txt" --platform win-x64
     if ($LASTEXITCODE -ne 0) { throw "licence check failed" }
+    Copy-Item "$payload/THIRD-PARTY-NOTICES.txt" "$payload/Player/THIRD-PARTY-NOTICES.txt"
 
     $packArgs = @("$root/Installer/pack-extensions.py", $extensionsDir)
     if ($ExtensionVersion) { $packArgs += @("--version", $ExtensionVersion) }
