@@ -101,7 +101,7 @@ public abstract partial class ShaderCompiler
 
         // Kept for inspection: a generated shader has no file to open afterwards, and the assembled source is
         // the only place the offending line can be seen.
-        ShaderCompileFailures.Record(name, args.EntryPoint, reason, args.SourceCode, args.Owner, diagnostics);
+        ShaderCompileFailures.Record<TShader>(args, reason, diagnostics);
 
         reason = $"Failed to compile {name}: {reason}";
         shader = null;
