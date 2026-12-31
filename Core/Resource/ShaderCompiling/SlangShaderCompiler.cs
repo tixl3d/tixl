@@ -171,10 +171,8 @@ public sealed class SlangShaderCompiler : ShaderCompiler
         // Compiled from a file rather than stdin: slangc resolves includes relative to the source, and the
         // editor compiles unsaved buffers, so the text on disk is not necessarily what is being compiled.
         var baseName = Path.Combine(workingDirectory, $"{Path.GetFileNameWithoutExtension(args.Name)}.{args.EntryPoint}.{Environment.CurrentManagedThreadId}");
-        // slangc infers the language from the extension, and a shader compiled from an operator's inline
-        // source has no file name to take one from.
-        var extension = Path.GetExtension(args.Name);
-        var sourcePath = baseName + (string.IsNullOrEmpty(extension) ? ".hlsl" : extension);
+        // Slang infers the language case-sensitively, even with -allow-glsl.
+        var sourcePath = baseName + args.SourceExtension;
         var spirvPath = baseName + ".spv";
         var reflectionPath = baseName + ".json";
 
@@ -252,7 +250,7 @@ public sealed class SlangShaderCompiler : ShaderCompiler
                 "-reflection-json", reflectionPath,
             ];
 
-        if (IsGlslName(args.Name))
+        if (args.IsGlsl)
             arguments.Add("-allow-glsl");
 
         foreach (var directory in IncludeDirectories(args))

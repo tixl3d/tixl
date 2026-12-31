@@ -44,7 +44,7 @@ public abstract partial class ShaderCompiler
         if (string.IsNullOrWhiteSpace(args.EntryPoint))
             args.EntryPoint = "main";
 
-        var hash = ComputeStableHash(args.SourceCode, args.EntryPoint, typeof(TShader).Name);
+        var hash = Instance.ComputeStableHash(args, typeof(TShader).Name);
         hash = AddIncludedSourcesToHash(args.SourceCode, consumer, hash, []);
         bool success = false;
         bool loadedFromCache = false;
@@ -102,8 +102,7 @@ public abstract partial class ShaderCompiler
 
         // Kept for inspection: a generated shader has no file to open afterwards, and the assembled source is
         // the only place the offending line can be seen.
-        ShaderCompileFailures.Record(name, args.EntryPoint, reason, args.SourceCode, args.Owner, diagnostics);
-
+        ShaderCompileFailures.Record(args, reason, diagnostics);
         reason = $"Failed to compile {name}: {reason}";
         shader = null;
         return false;
@@ -191,8 +190,8 @@ public abstract partial class ShaderCompiler
     }
 
     /// <summary>Detects GLSL from the source or template file name.</summary>
-    internal static bool IsGlslName(string name) =>
-        Path.GetExtension(name).Equals(".glsl", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsGlslName(string? name) =>
+        name?.EndsWith(".glsl", StringComparison.OrdinalIgnoreCase) == true;
 
     internal record struct ShaderCompilationFileArgs(
         FileResource FileResource, 
@@ -214,7 +213,24 @@ public abstract partial class ShaderCompiler
         string EntryPoint, 
         IResourceConsumer? Owner, 
         string Name, 
-        byte[]? OldBytecode);
+        byte[]? OldBytecode)
+    {
+        internal bool IsGenerated { get; init; }
+        internal readonly bool IsGlsl => IsGlslName(Name);
+
+        // Only .glsl opts generated code out of HLSL. Preserve other file languages such as .slang.
+        internal readonly string SourceExtension
+        {
+            get
+            {
+                if (IsGenerated)
+                    return IsGlsl ? ".glsl" : ".hlsl";
+
+                var extension = Path.GetExtension(Name);
+                return string.IsNullOrEmpty(extension) ? ".hlsl" : extension.ToLowerInvariant();
+            }
+        }
+    }
 
     
     public sealed class ShaderResourcePackage : IResourcePackage

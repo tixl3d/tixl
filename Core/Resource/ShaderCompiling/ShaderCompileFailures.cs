@@ -75,11 +75,11 @@ public static class ShaderCompileFailures
             _failures.Clear();
     }
 
-    internal static void Record(string name, string entryPoint, string reason, string sourceCode, IResourceConsumer? owner,
-                                IReadOnlyList<Diagnostic> diagnostics)
+    internal static void Record(in ShaderCompiler.ShaderCompilationArgs args, string reason, IReadOnlyList<Diagnostic> diagnostics)
     {
+        var (sourceCode, entryPoint, owner, name, _) = args;
         var (ownerPath, ownerId) = DescribeOwner(owner);
-        var sourcePath = TryWriteSource(name, entryPoint, sourceCode);
+        var sourcePath = TryWriteSource(name, entryPoint, sourceCode, args.SourceExtension);
 
         var failure = new Failure(DateTime.UtcNow, name, entryPoint, reason, ownerPath, ownerId, sourcePath,
                                   CountLines(sourceCode), sourceCode, diagnostics);
@@ -116,7 +116,7 @@ public static class ShaderCompileFailures
     /// Writes the source so it can be compiled by hand. Failing to write must never mask the compile error
     /// that is being reported, so the path is simply left out.
     /// </summary>
-    private static string? TryWriteSource(string name, string entryPoint, string sourceCode)
+    private static string? TryWriteSource(string name, string entryPoint, string sourceCode, string extension)
     {
         try
         {
@@ -133,7 +133,7 @@ public static class ShaderCompileFailures
             // "PixelShader @psMain", and one overwriting the next would leave only the last one to look at.
             var safeName = string.Join("_", $"{name}_{entryPoint}".Split(Path.GetInvalidFileNameChars()));
             var index = Interlocked.Increment(ref _writeCounter);
-            var path = Path.Combine(folder, $"{safeName}.{index:00}.hlsl");
+            var path = Path.Combine(folder, $"{safeName}.{index:00}{extension}");
             File.WriteAllText(path, sourceCode);
             return path;
         }

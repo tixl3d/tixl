@@ -316,36 +316,63 @@ public class SlangShaderCompilerTests(ITestOutputHelper output)
         Assert.Contains("qRotateVec3", reason);
     }
 
-    [Fact]
-    public void GlslExtensionIsDetected()
+    [Theory]
+    [InlineData("file.slang", ".slang")]
+    [InlineData("file.hlsl", ".hlsl")]
+    [InlineData("file.HLSL", ".hlsl")]
+    [InlineData("file.glsl", ".glsl")]
+    [InlineData("file.GLSL", ".glsl")]
+    [InlineData("file", ".hlsl")]
+    public void ShaderLanguageFollowsTheExtension(string name, string expected)
     {
-        Assert.True(ShaderCompiler.IsGlslName("foo.glsl"));
-        Assert.True(ShaderCompiler.IsGlslName("FOO.GLSL"));
-        Assert.False(ShaderCompiler.IsGlslName("foo.hlsl"));
-        Assert.False(ShaderCompiler.IsGlslName("foo"));
+        var args = new ShaderCompiler.ShaderCompilationArgs("", "main", null, name, null);
+        Assert.Equal(expected == ".glsl", args.IsGlsl);
+        Assert.Equal(expected, args.SourceExtension);
     }
 
     [Fact]
-    public void AGlslExtensionPixelShaderCompiles()
+    public void ShaderCacheSeparatesLanguagesButNotDebugNames()
+    {
+        var compiler = new DX11ShaderCompiler();
+        var args = new ShaderCompiler.ShaderCompilationArgs("float4 psMain() : SV_Target { return 1; }", "psMain", null, "test.hlsl", null);
+        var hlsl = compiler.ComputeStableHash(args, nameof(PixelShader));
+        var glsl = compiler.ComputeStableHash(args with { Name = "test.glsl" }, nameof(PixelShader));
+
+        Assert.NotEqual(hlsl, glsl);
+        Assert.Equal(hlsl, compiler.ComputeStableHash(args with { Name = "Other" }, nameof(PixelShader)));
+        Assert.Equal(glsl, compiler.ComputeStableHash(args with { Name = "Lib:shaders/Other.GLSL" }, nameof(PixelShader)));
+    }
+
+    [Theory]
+    [InlineData("CustomImageShader-glsl-template.glsl", "test.glsl", "gl_FragColor = texture2D(ImageA, uv) * vec4(1.0, 0.5, 0.25, 1.0);")]
+    [InlineData("CustomImageShader-glsl-template.glsl", "test.GLSL", "vec4 color = texture(ImageA, uv); gl_FragColor = mix(color, vec4(uv, 0.0, 1.0), A);")]
+    [InlineData("CustomImageShader-template.hlsl", "test.hlsl", "c = ImageA.Sample(Sampler, uv) * SampleGradient(Biased(A));")]
+    [InlineData("CustomImageShader-template.hlsl", "test.HLSL", "c = ImageA.Sample(Sampler, uv);")]
+    [InlineData("CustomImageShader-template.hlsl", "test.txt", "c = ImageA.Sample(Sampler, uv);")]
+    public void CustomPixelShaderTemplateCompiles(string templateName, string sourceName, string body)
     {
         var shaders = RepositoryShaderFolder();
-        if (shaders == null || SlangShaderCompiler.FindCompiler() == null)
+        var slangc = SlangShaderCompiler.FindCompiler();
+        if (shaders == null || slangc == null)
         {
             output.WriteLine("Skipped: slangc or the shader folder was not found.");
             return;
         }
 
-        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", "CustomImageShader-glsl-template.glsl"));
+        var template = File.ReadAllText(Path.Combine(shaders, "img", "use", templateName));
         Assert.Contains("/*{method}*/", template);
         Assert.Contains("/*{defines}*/", template);
 
-        var source = template.Replace("/*{method}*/", "gl_FragColor = texture2D(ImageA, uv) * vec4(1.0, 0.5, 0.25, 1.0);")
-                             .Replace("/*{defines}*/", string.Empty);
+        var source = template.Replace("/*{method}*/", body).Replace("/*{defines}*/", string.Empty);
 
-        // Compile only; the backend is not needed to prove the in-process Slang session accepts GLSL.
+        var inProcess = SlangLibrary.TryLoad(slangc);
+        if (Environment.GetEnvironmentVariable("TIXL_SLANG_IN_PROCESS") != "0" && !SlangShaderCompiler.AcceptsUnpinnedVersion
+            && SlangLibrary.LibraryCandidates(slangc).Any(File.Exists))
+            Assert.True(inProcess, "The installed Slang library failed to initialize.");
+
+        output.WriteLine(inProcess ? "Using in-process Slang." : "Using the slangc process.");
         var compiler = new SlangShaderCompiler(null!);
-        var args = new ShaderCompiler.ShaderCompilationArgs(source, "psMain", new TestResourceConsumer(shaders),
-                                                            "CustomImageShader-glsl-template.glsl", null);
+        var args = new ShaderCompiler.ShaderCompilationArgs(source, "psMain", new TestResourceConsumer(shaders), sourceName, null) { IsGenerated = true };
 
         Assert.True(compiler.TryCompileSource<PixelShader>(args, out var blob, out var reason), reason);
         Assert.NotEmpty(blob);

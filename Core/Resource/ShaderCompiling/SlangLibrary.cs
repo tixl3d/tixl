@@ -21,17 +21,14 @@ namespace T3.Core.Resource.ShaderCompiling;
 /// </remarks>
 internal static unsafe class SlangLibrary
 {
-    /// <summary>Mirrors Slang's <c>SlangGlobalSessionDesc</c> so the session can opt into GLSL.</summary>
+    /// <summary>Mirrors <c>SlangGlobalSessionDesc</c> in Slang 2026.18's slang.h.</summary>
     [StructLayout(LayoutKind.Sequential)]
-    private unsafe struct GlobalSessionDesc
+    private struct GlobalSessionDesc
     {
         public uint StructureSize;
         public uint ApiVersion;
         public uint MinLanguageVersion;
-
-        [MarshalAs(UnmanagedType.U1)]
-        public bool EnableGLSL;
-
+        public byte EnableGLSL;
         public fixed uint Reserved[16];
     }
 
@@ -66,13 +63,12 @@ internal static unsafe class SlangLibrary
                     return false;
                 }
 
-                // The other fields keep the C++ defaults; only GLSL must be opted into.
                 var desc = new GlobalSessionDesc
-                {
-                    StructureSize = (uint)sizeof(GlobalSessionDesc),
-                    MinLanguageVersion = 2025,
-                    EnableGLSL = true,
-                };
+                               {
+                                   StructureSize = (uint)sizeof(GlobalSessionDesc),
+                                   MinLanguageVersion = SlangLanguageVersion2025,
+                                   EnableGLSL = 1,
+                               };
 
                 IntPtr session;
                 if (_createGlobalSession(&desc, &session) < 0 || session == IntPtr.Zero)
@@ -163,7 +159,7 @@ internal static unsafe class SlangLibrary
     /// Where a Slang release keeps the library relative to slangc: beside it on Windows, in <c>../lib</c>
     /// elsewhere. A symlinked slangc (distribution packages) is followed to its release folder first.
     /// </summary>
-    private static IEnumerable<string> LibraryCandidates(string compiler)
+    internal static IEnumerable<string> LibraryCandidates(string compiler)
     {
         var resolved = new FileInfo(compiler).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? compiler;
         var binFolder = Path.GetDirectoryName(Path.GetFullPath(resolved));
@@ -210,6 +206,7 @@ internal static unsafe class SlangLibrary
         return true;
     }
 
+    private const uint SlangLanguageVersion2025 = 2025;
     private static readonly object _lock = new();
     private static bool _loadAttempted;
 

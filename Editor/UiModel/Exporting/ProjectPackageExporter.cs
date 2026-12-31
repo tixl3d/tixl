@@ -375,7 +375,8 @@ internal static class ProjectPackageExporter
         }
 
         // Shaders pull in their includes (recursively, via the Add-guard above)
-        if (fullPath.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase))
+        if (fullPath.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase)
+            || fullPath.EndsWith(".glsl", StringComparison.OrdinalIgnoreCase))
         {
             MarkShaderIncludesAsReferenced(project, fullPath, referencedFiles);
         }

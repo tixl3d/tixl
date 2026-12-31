@@ -108,7 +108,14 @@ Additional inputs: use [FloatsToBuffer] / [IntsToBuffer] for extra constant buff
 
 Set `TemplateFile` to `Lib:shaders/img/use/CustomImageShader-glsl-template.glsl` to write the body of **CustomPixelShader** in GLSL instead of HLSL. The `.glsl` extension selects GLSL. The prepared variables and the result (`c`, `uv`, `PixelCoord`, `TargetSize`) stay the same, so the code can use GLSL types and functions such as `vec4`, `mix` and `fract`. `gl_FragColor` maps to `c`, and `texture2D` / `texture` map to the shader's sampler.
 
-GLSL needs the Vulkan backend: in the editor unset `TIXL_BACKEND=d3d11`, and run an exported Windows Player with `TIXL_BACKEND=vulkan`. The D3D11 fallback reports a clear error instead of compiling it.
+For example, use `A` to blend the input image with a UV gradient:
+
+```glsl
+vec4 color = texture(ImageA, uv);
+gl_FragColor = mix(color, vec4(uv, 0.0, 1.0), A);
+```
+
+Enter just the shader body, not a standalone shader or a Shadertoy `mainImage` function. GLSL requires Vulkan. If the editor or exported Windows Player is running on D3D11, restart it with `TIXL_BACKEND=vulkan`.
 
 ## CustomPointShader
 

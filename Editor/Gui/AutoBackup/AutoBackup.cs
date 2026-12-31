@@ -897,7 +897,7 @@ internal static class AutoBackup
 
     private static readonly HashSet<string> _minimalBackupExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".csproj", ".props", ".cs", ".t3", ".t3ui", ".hlsl", ".json", ".txt"
+        ".csproj", ".props", ".cs", ".t3", ".t3ui", ".hlsl", ".glsl", ".json", ".txt"
     };
 
     private static readonly Stopwatch _stopwatch = Stopwatch.StartNew();
