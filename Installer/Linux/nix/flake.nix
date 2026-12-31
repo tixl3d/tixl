@@ -76,6 +76,8 @@
         dotnet-runtime = dotnet_sdk;
 
         nugetDeps = ./deps.json;
+        # check-licences.py reads .nuspec files from the NuGet package root, not fallback folders.
+        linkNugetPackages = true;
 
         # CompilerSupport.targets looks for the reference pack in the NuGet package root, but nixpkgs' SDK
         # ships it (same version) in its packs folder and deps.json cannot list it, so point the targets there.
@@ -95,6 +97,7 @@
         nativeBuildInputs = [
           pkgs.autoPatchelfHook
           pkgs.file
+          pkgs.python3
         ];
 
         # For autoPatchelf; the same set lands on the wrapper's library path through runtimeDeps.

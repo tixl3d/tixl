@@ -9,22 +9,22 @@ TiXL uses the FFmpeg libraries for video decoding and playback:
     libavcodec, libavformat, libavutil, libavfilter, libavdevice,
     libswscale, libswresample
 
-These libraries are licensed under the GNU Lesser General Public License (LGPL)
-version 3. TiXL ships an LGPL FFmpeg build (the BtbN "lgpl-shared" Windows build,
-delivered via the FFmpeg.LGPL NuGet package), configured WITHOUT the "gpl" and
-"nonfree" options and without any GPL-only codecs such as libx264/libx265; at
-startup the editor verifies the build's configuration string and refuses to load a
-GPL or non-free build. The build enables FFmpeg's "version3" option, which makes
-the applicable license LGPL v3 (rather than v2.1). LGPL v3 incorporates the terms
-of the GNU General Public License version 3 by reference; that GPL v3 text is
-provided in this folder as GPL-v3-EmguCV.txt.
+The Video operator package uses different FFmpeg builds by platform:
+
+  Windows: BtbN's "lgpl-shared" build via the FFmpeg.LGPL NuGet package (LGPL v3).
+  Linux: TqkLibrary.FFmpeg.Lgpl3.Native.Linux.x64 (LGPL v3 or later), built at
+         https://github.com/tqk2811/FFmpegBuild.
+  macOS: TiXL's own build (LGPL v2.1 or later). See Operators/Video/licenses/ffmpeg/
+         for its license, source and build configuration.
+
+LGPL v3 incorporates the terms of the GNU General Public License version 3 by
+reference. The GPL v3 text is provided in this folder as GPL-v3.txt.
 
 The FFmpeg libraries are distributed as separate, dynamically-linked shared
-libraries (the av*/sw* DLLs alongside the application). As permitted and required
-by the LGPL, you may replace them with your own compatible build of the same
-FFmpeg major version.
+libraries. As permitted and required by the LGPL, you may replace them with your
+own compatible build of the same FFmpeg major version.
 
-This FFmpeg build statically links several third-party libraries under their own
+The Windows build statically links several third-party libraries under their own
 permissive or LGPL licenses, including (among others): dav1d, libaom, libvpx,
 libwebp, libopus, libvorbis, libtheora, libmp3lame, libass, FreeType, FriBidi,
 HarfBuzz, libxml2, zlib, libopenh264 and OpenJPEG. See the FFmpeg project and the
