@@ -55,8 +55,27 @@ jobs:
       - name: Build Tarball
         run: Installer/Linux/build-tarball.sh
 
-      - name: Check Licences
-        run: python3 Installer/check-licences.py
+      - name: Check Staged Player Licences
+        working-directory: Installer/Linux/Output/tixl-linux-x64/Player
+        shell: python3 {0}
+        run: |
+          import json
+          from pathlib import Path
+
+          for name in (
+              "LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "licenses/GPL-v3.txt", "licenses/LGPL-v3-FFmpeg.txt",
+              "licenses/CommandLineParser/License.md", "licenses/OnnxRuntime/LICENSE", "licenses/OnnxRuntime/ThirdPartyNotices.txt",
+              "licenses/dotnet/LICENSE.TXT", "licenses/dotnet/THIRD-PARTY-NOTICES.TXT",
+              "licenses/System.Drawing.Common/LICENSE.TXT", "licenses/System.Drawing.Common/THIRD-PARTY-NOTICES.TXT",
+          ):
+              if not Path(name).is_file() or not Path(name).stat().st_size:
+                  raise SystemExit(f"Missing or empty Player licence file: {name}")
+
+          notices = set(Path("THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8").splitlines())
+          libraries = json.loads(Path("Player.deps.json").read_bytes())["libraries"]
+          for name, info in libraries.items():
+              if info["type"] == "package" and name.replace("/", " ") not in notices:
+                  raise SystemExit(f"Missing Player package in THIRD-PARTY-NOTICES.txt: {name}")
 
       # The unit tests against this Release build. The Slang tests use the compiler the tarball bundles; tests
       # that need a GPU skip themselves in the container.
