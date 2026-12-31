@@ -1,0 +1,28 @@
+{
+  "FormatVersion": 3,
+  "Id": "d03e583a-97bf-4dda-987c-0cfacf90ed68"/*GrowSelection*/,
+  "Inputs": [
+    {
+      "Id": "1fb03a59-d0e4-48a7-a2f5-4fa2cdc6d8e3"/*SetAttribute*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "4b2332c1-ce21-4a97-b7be-c5492d3fa4ac"/*Selection*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "5c92af7e-b433-404c-a5b3-0fb535891b7c"/*Steps*/,
+      "DefaultValue": 1
+    },
+    {
+      "Id": "5db445ff-2e3d-4dbd-87d6-02a6e46eb725"/*Across*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "fd534ad0-a45e-442d-9112-b47fcda31b8a"/*Geometry*/,
+      "DefaultValue": null
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

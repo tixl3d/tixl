@@ -106,6 +106,8 @@ The first two can select points, vertices, primitives, parts or edges (**Domain*
 
 The first two can also add to, remove from or intersect an earlier selection (**Combine**). [SelectGeometry] can also pick **Within** it: after an [ExtrudeFaces], a **Percentage** of 0.5 then keeps exactly half of the moved faces selected.
 
+**Changing a selection.** [GrowSelection] adds rows of neighbors, or removes them from the border with negative **Steps**. [ConvertSelection] turns selected points, edges, faces or parts into another kind. **Include** decides what counts: everything `Touching` the selection, only what is `FullyInside`, or the `Border`. For example, a [ConvertSelection] with **Domain** at Edges and **Include** at Border, followed by a [BevelGeometry], bevels only the outline of the selected faces.
+
 **Selecting what an operator created.** Operators that add faces mark them with an attribute, which you can pick as the **Selection** of a later operator. The names are in their collapsed group **Set Attributes**: walls, also those of [SweepCurves] and [RevolveCurves], are `IsSide`, cuts of a [VoronoiFracture] `IsCut`, and the ring of a [FillCurves] inset `IsInset`. For the caps of these operators and the bevels of [BevelGeometry], enter a name first. Enter `Selection` to select the faces right away, or names like `Walls1` and `Walls2` to tell several operators apart.
 
 **Randomizing.** [RandomizeGeometry] adds random offsets to the points or to any other **Attribute**. **Domain** decides what gets its own random value: with Parts, every letter or fracture piece moves as a whole. **Range** limits the offsets to some axes. A new attribute name creates a random value per element, e.g. `Depth` for the **DepthFromAttribute** of [ExtrudeFaces].

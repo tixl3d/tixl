@@ -192,11 +192,7 @@ internal sealed class SelectGeometry : Instance<SelectGeometry>, IStatusProvider
 
     void IGeometryElementPicker.CollectPickChanges(AttributeDomain domain, ReadOnlySpan<int> elements, List<(IInputSlot Input, InputValue Value)> changes)
     {
-        var domainIndex = 0;
-        while (GeometrySelectionWriter.ToAttributeDomain((GeometrySelectionWriter.Domains)domainIndex) != domain)
-            domainIndex++;
-
-        AddChange(Domain, domainIndex);
+        AddChange(Domain, (int)GeometrySelectionWriter.ToDomain(domain));
         AddChange(Mode, (int)Modes.Pattern);
         AddChange(Pattern, IndexPattern.Write(elements));
 

@@ -1,0 +1,65 @@
+{
+  "FormatVersion": 3,
+  "Id": "d03e583a-97bf-4dda-987c-0cfacf90ed68"/*GrowSelection*/,
+  "Description": "Grows a selection to the neighbors of the selected points, vertices, edges or faces, step by step, or shrinks it.\n\nThe selection stays on its kind of elements. Partly selected elements keep their weight and pass it on. Shrinking starts where the selection ends, not at the open border of a surface. Curves grow along their points.\n\nAKA: expand selection, shrink selection, select more, select less, dilate, erode, group expand\n\nTips\n- After an [ExtrudeFaces], Steps -1 selects the inner faces for the next extrusion.\n- Use [ConvertSelection] to get the points or edges of the result.\n- Animate Steps to let an effect spread over the surface.",
+  "SmartTitle": {
+    "Template": "Grow by {5c92af7e-b433-404c-a5b3-0fb535891b7c}"
+  },
+  "InputUis": [
+    {
+      "InputId": "1fb03a59-d0e4-48a7-a2f5-4fa2cdc6d8e3"/*SetAttribute*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Name of the float attribute to write. Empty replaces the selection that was read. With another name, both are kept.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "4b2332c1-ce21-4a97-b7be-c5492d3fa4ac"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Which selection to read: the name of a float attribute on any domain. Empty uses `Selection`.",
+      "Usage": "CustomDropdown"
+    },
+    {
+      "InputId": "5c92af7e-b433-404c-a5b3-0fb535891b7c"/*Steps*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "How many rows of neighbors to add. Negative values shrink the selection from its border instead.",
+      "Min": -10.0,
+      "Max": 10.0
+    },
+    {
+      "InputId": "5db445ff-2e3d-4dbd-87d6-02a6e46eb725"/*Across*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "What connects neighbors. Edges: points joined by an edge, faces that share one, and edges that meet at a point. Corners: also points and edges anywhere on the same face, and faces that only share a corner.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "fd534ad0-a45e-442d-9112-b47fcda31b8a"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "81d83d14-1170-4fad-ba42-bf3f8fd6e954"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}

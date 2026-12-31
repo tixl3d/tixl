@@ -55,6 +55,18 @@ internal sealed class GeometrySelectionWriter
                    };
     }
 
+    public static Domains ToDomain(AttributeDomain domain)
+    {
+        return domain switch
+                   {
+                       AttributeDomain.Point     => Domains.Points,
+                       AttributeDomain.Vertex    => Domains.Vertices,
+                       AttributeDomain.Primitive => Domains.Primitives,
+                       AttributeDomain.Part      => Domains.Parts,
+                       _                         => Domains.Edges,
+                   };
+    }
+
     public Vector3 GetPosition(int element) => GeometryElements.GetPosition(_source!, _domain, element);
 
     /// <param name="name">Name of the attribute. Empty writes the default Selection.</param>

@@ -1,0 +1,28 @@
+{
+  "FormatVersion": 3,
+  "Id": "8c5a19cf-d83f-4cb2-829c-57ecd5c4cd69"/*ConvertSelection*/,
+  "Inputs": [
+    {
+      "Id": "6449ab70-43f3-420c-8201-003e5913575c"/*SetAttribute*/,
+      "DefaultValue": ""
+    },
+    {
+      "Id": "8e6f6bd4-9ca8-48c0-b31f-b13d2ee5fe53"/*Include*/,
+      "DefaultValue": 0
+    },
+    {
+      "Id": "b9987dee-6145-4b64-bb6d-4cd30121c7d5"/*Domain*/,
+      "DefaultValue": 4
+    },
+    {
+      "Id": "c142940c-6310-4f41-b07d-3fd5e085e0c0"/*Geometry*/,
+      "DefaultValue": null
+    },
+    {
+      "Id": "df555c62-fbb3-4ab8-b2f4-3e92617ad6b8"/*Selection*/,
+      "DefaultValue": ""
+    }
+  ],
+  "Children": [],
+  "Connections": []
+}

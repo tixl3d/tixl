@@ -82,3 +82,16 @@ Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeoByVolume] with Domain at 
 **Expected:**
 - The selected edges are highlighted in the view, weakly selected ones more faintly.
 - [TransformGeometry] moves the points of the selected edges.
+
+## Step: Growing and converting
+
+**Action:**
+Connect [CubeGeometry] (Segments 8, 8, 8) -> [SelectGeometry] -> [GrowSelection] -> [ConvertSelection] -> [BevelGeometry]. Pick a face in
+the middle of a side with [SelectGeometry]. Look at [GrowSelection] with Steps at 1, 2, 0 and -1, and with both options of Across. Then set
+Include of [ConvertSelection] to each option, with Domain at Edges and at Points.
+
+**Expected:**
+- Each step adds one row of faces. Across at Edges grows a diamond, at Corners a square. Steps -1 leaves nothing of a single face.
+- Border selects the outline of the selected faces, FullyInside only the edges or points inside of it, Touching both.
+- [BevelGeometry] bevels only the selected edges.
+- Without a selection before them, both operators show a warning and pass the geometry on.

@@ -1,0 +1,64 @@
+{
+  "FormatVersion": 3,
+  "Id": "8c5a19cf-d83f-4cb2-829c-57ecd5c4cd69"/*ConvertSelection*/,
+  "Description": "Turns a selection of points, vertices, edges, primitives or parts into one of another kind, e.g. selected faces into the edges around them.\n\nThe kind of the incoming selection is found automatically. Partly selected elements pass on their weight.\n\nAKA: group promote, select edges from faces, selection border, outline, boundary, points to faces, faces to points\n\nTips\n- Faces to Edges with Border, followed by [BevelGeometry], bevels only the outline of the selected faces.\n- With Domain at the kind that is already selected, Border keeps only the outermost selected elements.\n- Points to Primitives with FullyInside avoids that a selection reaches neighboring faces.\n- Use [GrowSelection] to add or remove rows of neighbors.",
+  "SmartTitle": {
+    "Template": "Selection to {b9987dee-6145-4b64-bb6d-4cd30121c7d5}"
+  },
+  "InputUis": [
+    {
+      "InputId": "6449ab70-43f3-420c-8201-003e5913575c"/*SetAttribute*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 180.0
+      },
+      "Description": "Name of the float attribute to write. Empty replaces the selection that was read. With another name, both are kept.",
+      "Usage": "Default"
+    },
+    {
+      "InputId": "8e6f6bd4-9ca8-48c0-b31f-b13d2ee5fe53"/*Include*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 90.0
+      },
+      "Description": "Touching: everything connected to a selected element. FullyInside: only what is connected to nothing else, e.g. faces with all points selected. Border: what is connected to both, e.g. the edges between selected and other faces. Selected faces also end at open edges.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "b9987dee-6145-4b64-bb6d-4cd30121c7d5"/*Domain*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 45.0
+      },
+      "Description": "What the result selects: points, vertices, primitives (polygons and curves), parts or edges.",
+      "DisplayAs": "SegmentedSwitch"
+    },
+    {
+      "InputId": "c142940c-6310-4f41-b07d-3fd5e085e0c0"/*Geometry*/,
+      "Relevancy": "Required",
+      "Position": {
+        "X": 0.0,
+        "Y": 0.0
+      }
+    },
+    {
+      "InputId": "df555c62-fbb3-4ab8-b2f4-3e92617ad6b8"/*Selection*/,
+      "Position": {
+        "X": 0.0,
+        "Y": 135.0
+      },
+      "Description": "Which selection to read: the name of a float attribute on any domain. Empty uses `Selection`.",
+      "Usage": "CustomDropdown"
+    }
+  ],
+  "SymbolChildUis": [],
+  "OutputUis": [
+    {
+      "OutputId": "2c391f83-42a5-4c17-8e19-3dc64d0be55b"/*Result*/,
+      "Position": {
+        "X": 300.0,
+        "Y": 0.0
+      }
+    }
+  ]
+}
