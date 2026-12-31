@@ -122,7 +122,7 @@ With **Left Mouse Selects**, the keys for moving the camera only work while the 
 
 **Orthographic Mode** under *View* in the camera menu shows the output window's own view without perspective. Moving forward and back zooms there. Looking along an axis, the grid is drawn behind everything. While a scene camera is shown, it switches to **Viewer** first, so the scene camera is not changed.
 
-The **view cube** in the top right corner shows how the view is turned. It is hidden while both gizmos and grid are off, and can be turned off with *View → View Cube* in the camera menu. Click a face, edge or corner to look from there, or drag it to orbit. Clicking the letter of the side you already look at straight on switches between perspective and orthographic. The letters are underlined while the view is orthographic. While a scene camera is shown and not selected, using the cube or a view bookmark switches the camera menu to **Viewer**, so the scene camera is not changed.
+The **view cube** in the top right corner shows how the view is turned. It can be turned off with *View → View Cube* in the camera menu. Click a face, edge or corner to look from there, or drag it to orbit. Clicking the letter of the side you already look at straight on switches between perspective and orthographic. The letters are underlined while the view is orthographic. While a scene camera is shown and not selected, using the cube or a view bookmark switches the camera menu to **Viewer**, so the scene camera is not changed.
 
 ### Bookmarks and Layouts
 

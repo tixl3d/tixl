@@ -210,7 +210,7 @@ internal sealed partial class OutputWindow : Window
                 {
                     var cubeTopRight = _lastScreenRectMin + new Vector2(_lastScreenRectMax.X - _lastScreenRectMin.X, 0)
                                        + new Vector2(-2, 42) * T3Ui.UiScaleFactor;
-                    var isCubeVisible = UserSettings.Config.ShowViewCube && (State.IsGridShown || State.ShowGizmos != GizmoVisibility.Off);
+                    var isCubeVisible = UserSettings.Config.ShowViewCube;
                     if (_camSelectionHandling.DrawViewCube(isCubeVisible, !isInputCapturedByOperator, cubeTopRight))
                         SaveStateToProject();
                 }

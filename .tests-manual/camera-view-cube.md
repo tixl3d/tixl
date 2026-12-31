@@ -48,8 +48,8 @@ Show the animated [Camera] with the camera mode "Auto". Click a corner of the cu
 ## Step: Hiding
 
 **Action:**
-Turn "View Cube" off and on under View in the camera menu. Turn gizmos and grid off with the toolbar button. Then show an image operator. Then show a geometry and maximize its table.
+Turn "View Cube" off and on under View in the camera menu. Then show an image operator. Then show a geometry and maximize its table.
 
 **Expected:**
 - There is no cube in any of these cases.
-- With only the gizmos or only the grid turned off, the cube stays.
+- With gizmos and grid turned off in the toolbar, the cube stays.
