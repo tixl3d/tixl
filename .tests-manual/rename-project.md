@@ -47,6 +47,7 @@ Make an unsaved change in `Alpha` (move an operator), then rename it to `AlphaRe
 - The Projects panel lists `AlphaRenamed` with the namespace `<user>.AlphaRenamed`; `Alpha` is gone.
 - On disk the folder is `AlphaRenamed/` with `AlphaRenamed.csproj` and `Symbols/AlphaRenamed.cs/.t3/.t3ui`.
 - Opening the project shows the moved operator where you left it, and all its own operators work.
+- Presets and output setups of the project still find their images.
 - The Symbol Library lists the project's operators under the new namespace.
 - Projects that use operators of the renamed project still show them (they are referenced by id).
 

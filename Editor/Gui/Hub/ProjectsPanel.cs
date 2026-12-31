@@ -208,7 +208,7 @@ internal static partial class ProjectsPanel
         else if (ProjectRenaming.GetPending(package.Folder) is { } pendingRename)
         {
             dl.AddText(Fonts.FontSmall, Fonts.FontSmall.FontSize, min + new Vector2(x, y),
-                       UiColors.StatusAttention, GetPendingRenameLabel(pendingRename.NewName));
+                       UiColors.StatusAttention, GetPendingRenameLabel(pendingRename.NewRootNamespace));
         }
         else if (dependencyProblems is { Count: > 0 })
         {

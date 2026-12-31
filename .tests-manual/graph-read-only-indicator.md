@@ -10,8 +10,8 @@ prerequisites:
   - The graph contains a library operator with a subgraph, e.g. [Blob].
 ---
 
-Checks that the graph of a read-only operator is clearly marked, and that the marking follows the composition and
-the theme.
+Checks that the graph of a read-only operator is clearly marked without making its sections harder to read, and that
+the marking follows the composition.
 
 ## Step: Entering a read-only operator
 
@@ -19,7 +19,7 @@ the theme.
 Note the graph background. Double-click the [Blob] to open its graph.
 
 **Expected:**
-- The background turns noticeably darker.
+- The background keeps its usual color, and sections stand out from it as in an editable graph.
 - A large, faint **READ ONLY** label sits centred behind the operators and connections, and the grid still draws on top of it.
 - Panning and zooming the graph doesn't move or scale the label.
 - Resizing the Graph Window keeps the label centred; a narrow window shrinks it.
@@ -30,7 +30,7 @@ Note the graph background. Double-click the [Blob] to open its graph.
 Click your project in the breadcrumbs to go back up.
 
 **Expected:**
-- The background returns to its usual color and the label is gone.
+- The label is gone.
 
 ## Step: Themes
 
@@ -38,5 +38,4 @@ Click your project in the breadcrumbs to go back up.
 Open **Settings → Theme**, switch to **Bright**, then **DarkContrast**, and open the [Blob] each time.
 
 **Expected:**
-- In every theme the read-only background differs visibly from the usual one, and the label stays faint but readable.
-- The Theme editor lists **Canvas Background (Read Only)** next to **Canvas / Editor Background**, and changing it updates the read-only graph immediately.
+- In every theme the label stays faint but readable, and the background matches the one of editable graphs.

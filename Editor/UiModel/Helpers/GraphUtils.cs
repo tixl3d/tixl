@@ -1,7 +1,6 @@
 ﻿#nullable enable
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using T3.Core.Model;
@@ -14,7 +13,7 @@ internal static partial class GraphUtils
     /// <summary>
     /// Shared warning for values that must be a single C# identifier, such as usernames, symbol names and fields.
     /// </summary>
-    public const string InvalidIdentifierWarning = "This name becomes a C# identifier. Use letters, numbers and underscores, and don't start with a number.";
+    public const string InvalidIdentifierWarning = "This name becomes a C# identifier. Use letters, numbers and underscores, and don't start with a number or use a reserved word.";
 
     public static SyntaxTree? GetSyntaxTree(Symbol symbol)
     {
@@ -191,7 +190,11 @@ internal static partial class GraphUtils
         return isEscaped || SyntaxFacts.GetKeywordKind(identifier) == SyntaxKind.None;
     }
 
-    public static bool IsValidProjectName(string userName) => IsIdentifierValid(userName);
+    /// <summary>
+    /// Usernames and project names become segments of the project's namespace, so they must also pass
+    /// <see cref="IsNamespaceValid"/>. Otherwise no operator could be created in the project later.
+    /// </summary>
+    public static bool IsValidProjectName(string name) => IsIdentifierValid(name) && IsNamespaceSegmentValid(name);
 
     public static bool IsNamespaceValid(string namespaceName, bool needsToBeUnique, out string[] namespaceComponents)
     {
@@ -201,18 +204,14 @@ internal static partial class GraphUtils
             return true;
         }
         namespaceComponents = namespaceName.Split('.');
-        return ValidTypeNameSpacePattern.IsMatch(namespaceName)
-               && !namespaceComponents.Any(x => x.Length == 0
-                                                || ReservedWords.Contains(x)
-                                           /* || char.IsLower(x[0])*/) // enforce PascalCase
+        return namespaceComponents.All(IsNamespaceSegmentValid)
                && (!needsToBeUnique
                    || !SymbolPackage.AllPackages.Any(x => x.OwnsNamespace(namespaceName) // namespace is already owned by another package
                                                           || x.RootNamespace.StartsWith(namespaceName))); // namespace is the name of a larger namespace the package owns a part of - this is not allowed
     }
 
-    private static readonly Regex ValidTypeNameSpacePattern = NamespaceRegex();
-    private static readonly string[] ReservedWords = new string[] { "value", "Var", "instance", "item", "Input", "slot" };
+    /** C# keywords are fine here: <see cref="TryConvertToValidCodeNamespace"/> escapes them in source code. */
+    private static bool IsNamespaceSegmentValid(string segment) => SyntaxFacts.IsValidIdentifier(segment) && !ReservedWords.Contains(segment);
 
-    [GeneratedRegex(@"^([A-Za-z][A-Za-z\d]*)(\.([A-Za-z_][A-Za-z_\d]*))*$")]
-    private static partial Regex NamespaceRegex();
+    private static readonly string[] ReservedWords = new string[] { "value", "Var", "instance", "item", "Input", "slot" };
 }

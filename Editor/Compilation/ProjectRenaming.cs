@@ -1,9 +1,11 @@
 #nullable enable
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using T3.Core.Model;
 using T3.Core.Settings;
+using T3.Editor.Gui.Interaction.Variations.Model;
 using T3.Editor.Gui.UiHelpers;
 using T3.Editor.UiModel;
 using T3.Editor.UiModel.Helpers;
@@ -12,6 +14,7 @@ namespace T3.Editor.Compilation;
 
 /// <summary>
 /// Renames a user project: the last segment of its root namespace, its .csproj, its home operator and its folder.
+/// Changing the username instead replaces the first segment of the root namespace and keeps the rest.
 /// A rename is only staged while the editor runs and applied at the next start, before any project loads: the
 /// running editor holds the project's assembly, file watchers and symbols under the old names, and a later save
 /// would write them back.
@@ -20,7 +23,11 @@ internal static class ProjectRenaming
 {
     private const string CapitalizationWarning = "Project names must start with a capital letter.";
 
-    internal sealed record PendingRename(string ProjectFolder, string OldRootNamespace, string NewName);
+    internal sealed record PendingRename(string ProjectFolder, string OldRootNamespace, string NewRootNamespace)
+    {
+        [JsonIgnore]
+        public string NewName { get; } = GetLastSegment(NewRootNamespace);
+    }
 
     /// <summary>The rename staged for the project in this folder, or null. Cached, so it is cheap to call per frame.</summary>
     public static PendingRename? GetPending(string projectFolder)
@@ -43,7 +50,7 @@ internal static class ProjectRenaming
         if (string.IsNullOrWhiteSpace(name))
             return "Name is required.";
 
-        if (!GraphUtils.IsIdentifierValid(name))
+        if (!GraphUtils.IsValidProjectName(name))
             return $"{GraphUtils.InvalidIdentifierWarning} {CapitalizationWarning}";
 
         if (name.Contains('.'))
@@ -82,16 +89,63 @@ internal static class ProjectRenaming
             }
         }
 
-        var tag = $"preRename{DateTime.Now:yyyyMMdd.HHmmss}";
-        if (!Gui.AutoBackup.AutoBackup.CreatePinnedBackup(folder, tag, out _))
+        var stagedNamespace = GetStagedRootNamespace(project);
+        var newRootNamespace = stagedNamespace[..(stagedNamespace.LastIndexOf('.') + 1)] + newName;
+        return TryStage([new PendingRename(folder, project.CsProjectFile.RootNamespace, newRootNamespace)], out error);
+    }
+
+    /// <summary>Collects the user's own projects whose namespace starts with the username.</summary>
+    public static void CollectProjectsOfUser(string userName, List<EditableSymbolProject> projects)
+    {
+        projects.Clear();
+        foreach (var project in EditableSymbolProject.AllProjects)
         {
-            error = "Could not back up the project, so the rename was not started. See the log for details.";
-            return false;
+            if (!project.IsBuiltIn && GetStagedRootNamespace(project).StartsWith(userName + ".", StringComparison.Ordinal))
+                projects.Add(project);
+        }
+    }
+
+    /// <summary>
+    /// Stages moving the projects from one username to another for the next start: all of them or, on failure, none.
+    /// Backs up each project first. The caller saves the projects before and restarts the editor after.
+    /// </summary>
+    public static bool TryStageUserNameChange(IReadOnlyList<EditableSymbolProject> projects, string oldUserName, string newUserName,
+                                              out string? error)
+    {
+        var renames = new List<PendingRename>(projects.Count);
+        foreach (var project in projects)
+        {
+            var newRootNamespace = newUserName + GetStagedRootNamespace(project)[oldUserName.Length..];
+            if (IsRootNamespaceTaken(newRootNamespace, project))
+            {
+                error = $"A project with the namespace '{newRootNamespace}' already exists.";
+                return false;
+            }
+
+            renames.Add(new PendingRename(project.Folder, project.CsProjectFile.RootNamespace, newRootNamespace));
         }
 
-        var pending = Pending;
-        pending.RemoveAll(rename => IsSameFolder(rename.ProjectFolder, folder));
-        pending.Add(new PendingRename(folder, project.CsProjectFile.RootNamespace, newName));
+        return TryStage(renames, out error);
+    }
+
+    private static bool TryStage(List<PendingRename> renames, out string? error)
+    {
+        var tag = $"preRename{DateTime.Now:yyyyMMdd.HHmmss}";
+        foreach (var rename in renames)
+        {
+            if (!Gui.AutoBackup.AutoBackup.CreatePinnedBackup(rename.ProjectFolder, tag, out _))
+            {
+                error = $"Could not back up '{rename.OldRootNamespace}', so nothing was renamed. See the log for details.";
+                return false;
+            }
+        }
+
+        var pending = new List<PendingRename>(Pending);
+        foreach (var rename in renames)
+        {
+            pending.RemoveAll(other => IsSameFolder(other.ProjectFolder, rename.ProjectFolder));
+            pending.Add(rename);
+        }
 
         try
         {
@@ -103,6 +157,8 @@ internal static class ProjectRenaming
             return false;
         }
 
+        _pending = pending;
+        error = null;
         return true;
     }
 
@@ -126,37 +182,66 @@ internal static class ProjectRenaming
             return;
         }
 
+        var applied = new List<(PendingRename Rename, string Folder)>(pending.Count);
         foreach (var rename in pending)
         {
             try
             {
-                Apply(rename);
+                if (TryApply(rename, out var newFolder))
+                    applied.Add((rename, newFolder));
             }
             catch (Exception e)
             {
-                Log.Error($"Renaming project '{rename.OldRootNamespace}' to '{rename.NewName}' failed: {e.Message}\n"
-                          + "Right-click the project and restore the 'preRename' backup to undo the partial rename.");
+                LogFailure(rename, e);
+            }
+        }
+
+        // Projects renamed together may use each other's assets, sources or packages
+        foreach (var (rename, folder) in applied)
+        {
+            try
+            {
+                foreach (var (other, otherFolder) in applied)
+                {
+                    if (other == rename)
+                        continue;
+
+                    RewriteNamespace(folder, other.OldRootNamespace, other.NewRootNamespace);
+                    RewriteDependency(folder, other, otherFolder);
+                }
+            }
+            catch (Exception e)
+            {
+                LogFailure(rename, e);
             }
         }
 
         pending.Clear();
+        return;
+
+        static void LogFailure(PendingRename rename, Exception e)
+        {
+            Log.Error($"Renaming project '{rename.OldRootNamespace}' to '{rename.NewRootNamespace}' failed: {e.Message}\n"
+                      + "Right-click the project and restore the 'preRename' backup to undo the partial rename.");
+        }
     }
 
-    private static void Apply(PendingRename rename)
+    private static bool TryApply(PendingRename rename, out string newFolder)
     {
         var folder = rename.ProjectFolder;
+        newFolder = folder;
         var oldNamespace = rename.OldRootNamespace;
         if (!Directory.Exists(folder))
         {
             Log.Warning($"Can't rename project '{oldNamespace}': its folder {folder} no longer exists.");
-            return;
+            return false;
         }
 
         var csProjFiles = Directory.GetFiles(folder, "*.csproj", SearchOption.TopDirectoryOnly);
         if (csProjFiles.Length != 1)
         {
             Log.Warning($"Can't rename project '{oldNamespace}': expected one .csproj in {folder}, found {csProjFiles.Length}.");
-            return;
+            return false;
         }
 
         var csProjPath = csProjFiles[0];
@@ -165,24 +250,41 @@ internal static class ProjectRenaming
         if (!csProjText.Contains(oldRootNamespaceElement, StringComparison.Ordinal))
         {
             Log.Warning($"Can't rename project '{oldNamespace}': its root namespace changed since the rename was requested.");
-            return;
+            return false;
         }
 
-        var lastDot = oldNamespace.LastIndexOf('.');
-        var oldName = oldNamespace[(lastDot + 1)..];
+        var oldName = GetLastSegment(oldNamespace);
         var newName = rename.NewName;
-        var newNamespace = oldNamespace[..(lastDot + 1)] + newName;
+        var newNamespace = rename.NewRootNamespace;
 
-        var symbolsFolder = Path.Combine(folder, FileLocations.SymbolsSubfolder);
-        var rewrittenFiles = RewriteNamespace(symbolsFolder, oldNamespace, newNamespace);
-        RenameHomeOperator(symbolsFolder, csProjText, oldName, newName);
+        var rewrittenFiles = RewriteNamespace(folder, oldNamespace, newNamespace);
 
-        // Rename the csproj and its IDE companions (.csproj.DotSettings, .csproj.user).
-        // Rewritten in place and then moved, so a case-only rename never writes the new name over the old file.
-        var oldCsProjName = Path.GetFileNameWithoutExtension(csProjPath);
+        // Rewritten in place and moved later, so a case-only rename never writes the new name over the old file.
         File.WriteAllText(csProjPath, csProjText.Replace(oldRootNamespaceElement,
                                                          $"<RootNamespace>{newNamespace}</RootNamespace>",
                                                          StringComparison.Ordinal));
+
+        // The assembly is named after the root namespace; stale output under the old name must not be loaded.
+        DeleteFolder(Path.Combine(folder, FileLocations.TempSubfolder, "bin"));
+        DeleteFolder(Path.Combine(folder, FileLocations.TempSubfolder, "obj"));
+        DeleteFolder(Path.Combine(folder, "bin"));
+        DeleteFolder(Path.Combine(folder, "obj"));
+
+        // A username change keeps the project's name, and with it all file and folder names
+        if (newName != oldName)
+        {
+            RenameHomeOperator(Path.Combine(folder, FileLocations.SymbolsSubfolder), csProjText, oldName, newName);
+            newFolder = RenameProjectFiles(folder, csProjPath, oldName, newName);
+        }
+
+        Log.Info($"Renamed project '{oldNamespace}' to '{newNamespace}' ({rewrittenFiles} files updated).");
+        return true;
+    }
+
+    /** Renames the .csproj with its IDE companions (.csproj.DotSettings, .csproj.user) and the folder. Returns the final folder. */
+    private static string RenameProjectFiles(string folder, string csProjPath, string oldName, string newName)
+    {
+        var oldCsProjName = Path.GetFileNameWithoutExtension(csProjPath);
         MoveFile(csProjPath, Path.Combine(folder, newName + ".csproj"));
 
         // Matched by exact prefix: a "Name.csproj.*" search pattern also matches "Name.csproj" itself.
@@ -196,12 +298,6 @@ internal static class ProjectRenaming
             MoveFile(companion, Path.Combine(folder, newName + ".csproj." + fileName[companionPrefix.Length..]));
         }
 
-        // The assembly is named after the root namespace; stale output under the old name must not be loaded.
-        DeleteFolder(Path.Combine(folder, FileLocations.TempSubfolder, "bin"));
-        DeleteFolder(Path.Combine(folder, FileLocations.TempSubfolder, "obj"));
-        DeleteFolder(Path.Combine(folder, "bin"));
-        DeleteFolder(Path.Combine(folder, "obj"));
-
         var newFolder = TryRenameFolder(folder, oldName, oldCsProjName, newName);
         if (IsSameFolder(UserSettings.Config.LastOpenProjectFolder, folder))
         {
@@ -209,28 +305,20 @@ internal static class ProjectRenaming
             UserSettings.Save();
         }
 
-        Log.Info($"Renamed project '{oldNamespace}' to '{newNamespace}' ({rewrittenFiles} files updated).");
+        return newFolder;
     }
 
-    /** Replaces the root namespace in operator sources and in type names inside symbol files. Returns the number of changed files. */
-    private static int RewriteNamespace(string symbolsFolder, string oldNamespace, string newNamespace)
+    /// <summary>
+    /// Replaces a root namespace in operator sources and symbol files, and in the asset addresses
+    /// ("User.Project:images/photo.png") of presets and output setups. Returns the number of changed files.
+    /// </summary>
+    private static int RewriteNamespace(string projectFolder, string oldNamespace, string newNamespace)
     {
-        if (!Directory.Exists(symbolsFolder))
-            return 0;
-
         // Whole namespace prefix only: not "Foo.User.Proj" and not "User.ProjExtras".
         var pattern = new Regex(@"(?<![\w.])" + Regex.Escape(oldNamespace) + @"(?!\w)");
         var count = 0;
-        foreach (var filePath in Directory.EnumerateFiles(symbolsFolder, "*", SearchOption.AllDirectories))
+        foreach (var filePath in EnumerateFilesWithNamespaces(projectFolder))
         {
-            var extension = Path.GetExtension(filePath);
-            if (!extension.Equals(EditorSymbolPackage.SourceCodeExtension, StringComparison.OrdinalIgnoreCase)
-                && !extension.Equals(SymbolPackage.SymbolExtension, StringComparison.OrdinalIgnoreCase)
-                && !extension.Equals(EditorSymbolPackage.SymbolUiExtension, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
             var text = File.ReadAllText(filePath);
             var replaced = pattern.Replace(text, newNamespace);
             if (replaced == text)
@@ -241,6 +329,42 @@ internal static class ProjectRenaming
         }
 
         return count;
+    }
+
+    /** Follows a renamed project in the declared dependencies. One with its own extension id keeps being found by that. */
+    private static void RewriteDependency(string projectFolder, PendingRename dependency, string dependencyFolder)
+    {
+        foreach (var filePath in Directory.GetFiles(dependencyFolder, "*.csproj", SearchOption.TopDirectoryOnly))
+        {
+            if (File.ReadAllText(filePath).Contains($"<{PropertyType.TixlExtensionId}>", StringComparison.Ordinal))
+                return;
+        }
+
+        foreach (var filePath in Directory.GetFiles(projectFolder, "*.csproj", SearchOption.TopDirectoryOnly))
+        {
+            var text = File.ReadAllText(filePath);
+            var replaced = text.Replace($"Include=\"{dependency.OldRootNamespace}\"",
+                                        $"Include=\"{dependency.NewRootNamespace}\"",
+                                        StringComparison.OrdinalIgnoreCase);
+            if (replaced != text)
+                File.WriteAllText(filePath, replaced);
+        }
+    }
+
+    private static IEnumerable<string> EnumerateFilesWithNamespaces(string projectFolder)
+    {
+        foreach (var subFolder in _subFoldersWithNamespaces)
+        {
+            var folder = Path.Combine(projectFolder, subFolder);
+            if (!Directory.Exists(folder))
+                continue;
+
+            foreach (var filePath in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            {
+                if (_extensionsWithNamespaces.Contains(Path.GetExtension(filePath)))
+                    yield return filePath;
+            }
+        }
     }
 
     /// <summary>
@@ -366,6 +490,29 @@ internal static class ProjectRenaming
         return false;
     }
 
+    private static bool IsRootNamespaceTaken(string rootNamespace, EditableSymbolProject renamedProject)
+    {
+        foreach (var package in SymbolPackage.AllPackages)
+        {
+            if (package == renamedProject)
+                continue;
+
+            var otherNamespace = package is EditableSymbolProject project ? GetStagedRootNamespace(project) : package.RootNamespace;
+            if (otherNamespace.Equals(rootNamespace, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    /** The root namespace the project will have after the next start. */
+    private static string GetStagedRootNamespace(EditableSymbolProject project)
+    {
+        return GetPending(project.Folder)?.NewRootNamespace ?? project.CsProjectFile.RootNamespace;
+    }
+
+    private static string GetLastSegment(string dottedName) => dottedName[(dottedName.LastIndexOf('.') + 1)..];
+
     private static bool IsLastSegment(string name, ReadOnlySpan<char> dottedName)
     {
         var lastDot = dottedName.LastIndexOf('.');
@@ -440,6 +587,24 @@ internal static class ProjectRenaming
     }
 
     private static string PendingPath => Path.Combine(FileLocations.SettingsDirectory, "pendingProjectRenames.json");
+
+    private static readonly string[] _subFoldersWithNamespaces =
+        [
+            FileLocations.SymbolsSubfolder,
+            Path.Combine(FileLocations.MetaSubFolder, SymbolVariationPool.VariationsSubFolder),
+            Path.Combine(FileLocations.MetaSubFolder, T3.Core.Output.Setup.FolderName),
+        ];
+
+    private static readonly HashSet<string> _extensionsWithNamespaces =
+        new(StringComparer.OrdinalIgnoreCase)
+            {
+                EditorSymbolPackage.SourceCodeExtension,
+                SymbolPackage.SymbolExtension,
+                EditorSymbolPackage.SymbolUiExtension,
+                ".var",
+                ".json",
+            };
+
     private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
     private static List<PendingRename>? _pending;
 }
