@@ -275,6 +275,10 @@ public abstract partial class Instance
 
     internal static bool SetBypassFor(Instance instance, bool shouldBypass, bool invalidate = true)
     {
+        // A rebuild must not stash the bypass action or its value as the original.
+        if (shouldBypass && (instance._status & InstanceStatus.Bypassed) != 0)
+            return true;
+
         var mainInputSlot = instance.Inputs[0];
         var mainOutputSlot = instance.Outputs[0];
 

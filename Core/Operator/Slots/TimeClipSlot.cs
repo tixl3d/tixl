@@ -132,6 +132,7 @@ public sealed class TimeClipSlot<T> : Slot<T>, ITimeClipProvider, IOutputDataUse
         LastUpdateStatus = UpdateStates.Active;
     }
 
+    internal override Action<EvaluationContext> UnwrappedUpdateAction => _baseUpdateAction;
     private Action<EvaluationContext> _baseUpdateAction;
 
     public enum UpdateStates

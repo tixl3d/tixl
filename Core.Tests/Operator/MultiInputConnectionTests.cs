@@ -134,6 +134,79 @@ public sealed class MultiInputConnectionTests
     }
 
     [Fact]
+    public void CompoundUpdateCanRunAfterItsLastWireIsRemoved()
+    {
+        var output = new Slot<float>();
+        output.UpdateAction = context =>
+                              {
+                                  output.Value = 7;
+                                  output.ConnectedUpdate(context);
+                              };
+        output.AddConnection(new Slot<float>(42));
+        Assert.Equal(42f, output.GetValue(null!));
+
+        output.RemoveConnection();
+        Assert.Equal(7f, output.GetValue(null!));
+    }
+
+    [Fact]
+    public void RebuildingAnUnwiredOutputPreservesItsPreBypassValue()
+    {
+        using var package = new Package();
+        using var node = package.CreateSymbol<Node>();
+        using var effect = package.CreateEffect(node);
+        using var graph = package.CreateSymbol<Graph>();
+        var child = graph.AddChild(effect, Guid.NewGuid());
+        Assert.True(graph.TryGetParentlessInstance(out var live));
+        var instance = (Effect)live.Children[child.Id];
+        instance.Result.Value = 42;
+        child.IsBypassed = true;
+        effect.RemoveConnection(effect.Connections.Single(c => c.IsConnectedToSymbolOutput));
+        var consumer = new InputSlot<float>();
+        consumer.AddConnection(instance.Result);
+        Assert.Equal(0f, consumer.GetValue(null!));
+
+        instance.Children.Values.Single().DisposePackage(null);
+        Assert.True(instance.NeedsInternalReconnections);
+        live.ReconnectChildren();
+        child.IsBypassed = false;
+        consumer.InvalidateGraph();
+        Assert.Equal(42f, consumer.GetValue(null!));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void DisconnectingWrappedOutputsPreservesActionAndTrigger(bool timeClip, bool bypass)
+    {
+        Slot<float> output = timeClip ? new TimeClipSlot<float>() : new TransformCallbackSlot<float>();
+        output.AddConnection(new Slot<float>());
+        output.RemoveConnection();
+        Assert.Null(output.UpdateAction);
+
+        Action<EvaluationContext> original = _ => output.Value = 42;
+        output.UpdateAction = original;
+        output.DirtyFlag.Trigger = DirtyFlagTrigger.Animated;
+        output.AddConnection(new Slot<float>());
+        if (bypass)
+            Assert.True(output.TrySetBypassToInput(new Slot<float>()));
+        else
+            output.IsDisabled = true;
+
+        output.RemoveConnection();
+        if (bypass)
+            output.RestoreUpdateAction();
+        else
+            output.IsDisabled = false;
+
+        // Invoking a wrapper that accidentally restored itself would overflow the stack.
+        Assert.Same(original, output.UnwrappedUpdateAction);
+        Assert.Equal(DirtyFlagTrigger.Animated, output.DirtyFlag.Trigger);
+    }
+
+    [Fact]
     public void BridgingDeletedCompositionPreservesMultiInputOrderAndMultiplicity()
     {
         using var package = new Package();
