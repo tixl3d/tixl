@@ -572,21 +572,29 @@ internal static class NodeActions
     {
         Log.Info($"Disconnecting {nodes.Count} nodes from their inputs and outputs");
         var removeCommands = new List<ICommand>();
-        var inputConnections = new List<(Symbol.Connection connection, Type connectionType, bool isMultiIndex, int multiInputIndex)>();
-        var outputConnections = new List<(Symbol.Connection connection, Type connectionType, bool isMultiIndex, int multiInputIndex)>();
+
+        // Count authored rows before filtering: a slot may be missing and equal wires can occupy different rows.
+        var counts = new Dictionary<(Guid, Guid), int>();
+        var rows = new List<(Symbol.Connection Connection, int Index)>(compositionOp.Symbol.Connections.Count);
+        foreach (var connection in compositionOp.Symbol.Connections)
+        {
+            var target = (connection.TargetParentOrChildId, connection.TargetSlotId);
+            counts.TryGetValue(target, out var index);
+            rows.Add((connection, index));
+            counts[target] = index + 1;
+        }
+        var inputConnections = new List<(Symbol.Connection connection, Type? connectionType, int multiInputIndex)>();
+        var outputConnections = new List<(Symbol.Connection connection, Type? connectionType, int multiInputIndex)>();
         foreach (var node in nodes)
         {
             // Symbol input/output nodes are not SymbolUi.Children - collect their
             // connections directly so they can be shaken off or disconnected too.
             if (node is IInputUi inputUi)
             {
-                foreach (var connection in compositionOp.Symbol.Connections.FindAll(c => c.IsConnectedToSymbolInput
-                                                                                         && c.SourceSlotId == inputUi.Id
-                                                                                         && nodes.All(c2 => c2.Id != c.TargetParentOrChildId)))
+                foreach (var (connection, index) in rows)
                 {
-                    var isMultiInput = compositionOp.Symbol.IsTargetMultiInput(connection);
-                    var multiInputIndex = isMultiInput ? compositionOp.Symbol.GetMultiInputIndexFor(connection) : 0;
-                    outputConnections.Add((connection, inputUi.Type, isMultiInput, multiInputIndex));
+                    if (connection.IsSourceOf(Guid.Empty, inputUi.Id) && nodes.All(n => n.Id != connection.TargetParentOrChildId))
+                        outputConnections.Add((connection, inputUi.Type, index));
                 }
 
                 continue;
@@ -594,11 +602,10 @@ internal static class NodeActions
 
             if (node is IOutputUi outputUi)
             {
-                foreach (var connection in compositionOp.Symbol.Connections.FindAll(c => c.IsConnectedToSymbolOutput
-                                                                                         && c.TargetSlotId == outputUi.Id
-                                                                                         && nodes.All(c2 => c2.Id != c.SourceParentOrChildId)))
+                foreach (var (connection, index) in rows)
                 {
-                    inputConnections.Add((connection, outputUi.Type, false, 0));
+                    if (connection.IsTargetOf(Guid.Empty, outputUi.Id) && nodes.All(n => n.Id != connection.SourceParentOrChildId))
+                        inputConnections.Add((connection, outputUi.Type, index));
                 }
 
                 continue;
@@ -607,42 +614,14 @@ internal static class NodeActions
             if (node is not SymbolUi.Child childUi)
                 continue;
 
-            if (!compositionOp.Children.TryGetChildInstance(childUi.Id, out var instance) || instance.Parent == null)
+            var child = compositionOp.Symbol.Children.GetValueOrDefault(childUi.Id);
+            foreach (var (connection, index) in rows)
             {
-                Log.Error("Can't disconnect missing instance");
-                continue;
-            }
+                if (connection.TargetParentOrChildId == childUi.Id && nodes.All(n => n.Id != connection.SourceParentOrChildId))
+                    inputConnections.Add((connection, child?.Inputs.GetValueOrDefault(connection.TargetSlotId)?.InputDefinition.ValueType, index));
 
-            // Get all input connections and
-            // relative index if they have multi-index inputs
-            var connectionsToInput = instance.Parent.Symbol.Connections.FindAll(c => c.TargetParentOrChildId == instance.SymbolChildId
-                                                                                     && nodes.All(c2 => c2.Id != c.SourceParentOrChildId));                
-            var inConnectionInputIndex = 0;
-            foreach (var connectionToInput in connectionsToInput)
-            {
-                bool isMultiInput = instance.Parent.Symbol.IsTargetMultiInput(connectionToInput);
-                if (isMultiInput)
-                {
-                    inConnectionInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(connectionToInput);
-                }
-                Type connectionType = instance.Inputs.Single(c => c.Id == connectionToInput.TargetSlotId).ValueType;
-                inputConnections.Add((connectionToInput, connectionType, isMultiInput, isMultiInput ? inConnectionInputIndex : 0));
-            }
-
-            // Get all output connections and
-            // relative index if they have multi-index inputs
-            var connectionsToOutput = instance.Parent.Symbol.Connections.FindAll(c => c.SourceParentOrChildId == instance.SymbolChildId
-                                                                                      && nodes.All(c2 => c2.Id != c.TargetParentOrChildId));
-            var outConnectionInputIndex = 0;
-            foreach (var connectionToOutput in connectionsToOutput)
-            {
-                bool isMultiInput = instance.Parent.Symbol.IsTargetMultiInput(connectionToOutput);
-                if (isMultiInput)
-                {
-                    outConnectionInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(connectionToOutput);
-                }
-                Type connectionType = instance.Outputs.Single(c => c.Id == connectionToOutput.SourceSlotId).ValueType;
-                outputConnections.Add((connectionToOutput, connectionType, isMultiInput, isMultiInput ? outConnectionInputIndex : 0));
+                if (connection.SourceParentOrChildId == childUi.Id && nodes.All(n => n.Id != connection.TargetParentOrChildId))
+                    outputConnections.Add((connection, child?.Outputs.GetValueOrDefault(connection.SourceSlotId)?.OutputDefinition.ValueType, index));
             }
         }
 
@@ -667,41 +646,27 @@ internal static class NodeActions
         // input is reused so a single source fans out to all targets the dragged nodes fed.
         outputConnections.Sort((x, y) => x.multiInputIndex.CompareTo(y.multiInputIndex));
         inputConnections.Sort((x, y) => x.multiInputIndex.CompareTo(y.multiInputIndex));
-        var unusedInputConnections = new List<(Symbol.Connection connection, Type connectionType, bool isMultiIndex, int multiInputIndex)>(inputConnections);
-        foreach (var itemOutputConnection in outputConnections)
+        inputConnections.RemoveAll(c => c.connectionType == null);
+        var unusedInputConnections = inputConnections.ToList();
+        var unbridgedRows = new Dictionary<(Guid, Guid), int>();
+        foreach (var (output, type, index) in outputConnections)
         {
-            (Symbol.Connection connection, Type connectionType, bool isMultiIndex, int multiInputIndex)? matchingInput = null;
-            foreach (var candidate in unusedInputConnections)
+            var match = unusedInputConnections.FindIndex(c => c.connectionType == type);
+            var input = match >= 0 ? unusedInputConnections[match].connection : inputConnections.Find(c => c.connectionType == type).connection;
+            if (match >= 0)
+                unusedInputConnections.RemoveAt(match);
+
+            // Each removed row without a replacement shifts later rows on this target up by one.
+            var target = (output.TargetParentOrChildId, output.TargetSlotId);
+            unbridgedRows.TryGetValue(target, out var skipped);
+            if (input == null)
             {
-                if (candidate.connectionType != itemOutputConnection.connectionType)
-                    continue;
-
-                matchingInput = candidate;
-                unusedInputConnections.Remove(candidate);
-                break;
-            }
-
-            if (matchingInput == null)
-            {
-                foreach (var candidate in inputConnections)
-                {
-                    if (candidate.connectionType != itemOutputConnection.connectionType)
-                        continue;
-
-                    matchingInput = candidate;
-                    break;
-                }
-            }
-
-            if (matchingInput == null)
+                unbridgedRows[target] = skipped + 1;
                 continue;
+            }
 
-            var newConnection = new Symbol.Connection(sourceParentOrChildId: matchingInput.Value.connection.SourceParentOrChildId,
-                                                      sourceSlotId: matchingInput.Value.connection.SourceSlotId,
-                                                      targetParentOrChildId: itemOutputConnection.connection.TargetParentOrChildId,
-                                                      targetSlotId: itemOutputConnection.connection.TargetSlotId);
-
-            removeCommands.Add(new AddConnectionCommand(compositionOp.Symbol, newConnection, itemOutputConnection.multiInputIndex));
+            var bridge = new Symbol.Connection(input.SourceParentOrChildId, input.SourceSlotId, output.TargetParentOrChildId, output.TargetSlotId);
+            removeCommands.Add(new AddConnectionCommand(compositionOp.Symbol, bridge, index - skipped));
         }
 
         if (removeCommands.Count > 0)

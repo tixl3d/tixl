@@ -1111,27 +1111,9 @@ internal sealed class GraphNode
                                        ColorVariations.OperatorBackgroundHover.Apply(colorForType)
                                       );
 
-                Symbol.Connection connection;
-                Symbol.Child sourceOp = null;
-                Symbol.Child.Output output = null;
                 ImGui.BeginTooltip();
                 {
                     DrawInputSources(targetUi, inputDef, instance);
-
-                        
-                    connection = parentSymbol.Connections.SingleOrDefault(c => c.TargetParentOrChildId == targetUi.Id
-                                                                               && c.TargetSlotId == inputDef.Id);
-                    if (connection != null)
-                    {
-                        if (parentSymbol.Children.TryGetValue(connection.SourceParentOrChildId, out sourceOp))
-                        {
-                            if (!sourceOp.Outputs.TryGetValue(connection.SourceSlotId, out output))
-                            {
-                                parentSymbol.Connections.Remove(connection);
-                            }
-                            //output = sourceOp.Outputs[connection.SourceSlotId];
-                        }
-                    }
 
                     ImGui.TextUnformatted($".{inputDef.Name}");
                     CustomComponents.StylizedText($"<{TypeNameRegistry.Entries[inputDef.DefaultValue.ValueType]}>", Fonts.FontSmall, UiColors.Gray);
@@ -1145,24 +1127,20 @@ internal sealed class GraphNode
 
                 if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
                 {
-                    var createCopy = ImGui.GetIO().KeyCtrl && connection != null;
-                    if (createCopy)
+                    var connection = ImGui.GetIO().KeyCtrl ? parentSymbol.Connections.Find(c => c.IsTargetOf(targetUi.Id, inputDef.Id)) : null;
+                    if (connection != null)
                     {
-                        if (sourceOp != null)
+                        if (connection.IsConnectedToSymbolInput)
                         {
-                            Log.Debug("Cloning connection from source op...");
-                            var sourceOpUi = parentSymbol.GetSymbolUi().ChildUis[sourceOp.Id]!;
-                            ConnectionMaker.StartFromOutputSlot(_view, _projectView.NodeSelection, sourceOpUi, output.OutputDefinition);
+                            var sourceInput = parentSymbol.InputDefinitions.Find(i => i.Id == connection.SourceSlotId);
+                            if (sourceInput != null)
+                                ConnectionMaker.StartFromInputNode(_view, sourceInput);
                         }
-                        else if (connection.IsConnectedToSymbolInput)
+                        else if (parentSymbol.Children.TryGetValue(connection.SourceParentOrChildId, out var source)
+                                 && source.Outputs.TryGetValue(connection.SourceSlotId, out var output)
+                                 && parentSymbol.GetSymbolUi().ChildUis.TryGetValue(source.Id, out var sourceUi))
                         {
-                            Log.Debug("Cloning connection from input node...");
-                            var inputDef2 = parentSymbol.InputDefinitions.Single(id => id.Id == connection.SourceSlotId);
-                            ConnectionMaker.StartFromInputNode(_view, inputDef2);
-                        }
-                        else
-                        {
-                            Log.Warning("This should not happen. Please contact customer support.");
+                            ConnectionMaker.StartFromOutputSlot(_view, _projectView.NodeSelection, sourceUi, output.OutputDefinition);
                         }
                     }
                     else
@@ -1286,7 +1264,7 @@ internal sealed class GraphNode
             var connectionSourceId = connection.SourceParentOrChildId;
 
             if (compositionUi.ChildUis.TryGetValue(connectionSourceId, out var connectionSourceUi) && 
-                compositionOp.Children.TryGetChildInstance(connectionSourceId, out var instance))
+                compositionOp.Children.TryGetChildInstance(connectionSourceId, out var instance, allowCreate: false))
             {
                 var outputDef = connectionSourceUi.SymbolChild.Symbol.OutputDefinitions.SingleOrDefault(outp => outp.Id == connection.SourceSlotId);
                 var output = instance.Outputs.SingleOrDefault(outp => outp.Id == connection.SourceSlotId);
@@ -1297,7 +1275,7 @@ internal sealed class GraphNode
                 sources.Insert(0, $"{connectionSourceUi?.SymbolChild.ReadableName} {outputName}  " + GetValueString(output));
             }
 
-            if (connectionSourceUi?.SymbolChild.Symbol.InputDefinitions.Count > 0)
+            if (connectionSourceUi?.SymbolChild?.Symbol.InputDefinitions.Count > 0)
             {
                 targetUi = connectionSourceUi;
                 inputDef = connectionSourceUi?.SymbolChild.Symbol.InputDefinitions[0]; // FIXME: this should pick the first connected.

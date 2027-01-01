@@ -79,6 +79,57 @@ public sealed class GraphAcceptanceTests(EditorFixture editor)
     }
 
     [Fact]
+    public void DisconnectSelection_RestoresRepeatedWiresInOrder()
+    {
+        var client = editor.Client;
+        var baseline = editor.OpenPlayground();
+        try
+        {
+            var a = client.AddOp("CheckerBoard");
+            var b = client.AddOp("RadialGradient", posY: 200);
+            var c = client.AddOp("NGon", posY: 400);
+            var mixer = client.AddOp("BlendImages", posX: 250);
+            Guid[] original = [a, b, c, b];
+            for (var i = 0; i < original.Length; i++)
+                client.Call("connect", new { sourceChildId = original[i], targetChildId = mixer, targetInput = "Input", multiInputIndex = i })
+                      .Require("connect");
+
+            editor.OpenPlayground();
+            client.Select(b);
+            client.PumpFrames(2);
+            AssertOrder(original);
+            client.Call("disconnectSelection").Require("disconnectSelection");
+            AssertOrder(a, c);
+            client.Undo();
+            AssertOrder(original);
+            client.Call("redo").Require("redo");
+            AssertOrder(a, c);
+            client.Undo();
+            AssertOrder(original);
+
+            void AssertOrder(params Guid[] expected)
+            {
+                var state = client.GetGraphState();
+                Assert.Equal(baseline.Children + 4, state["children"]!.Count());
+                var sources = state["connections"]!.Where(w => w["targetParentOrChildId"]!.Value<string>() == mixer.ToString())
+                                                   .Select(w => Guid.Parse(w["sourceParentOrChildId"]!.Value<string>()!));
+                Assert.Equal(expected, sources);
+            }
+        }
+        finally
+        {
+            var state = client.GetGraphState();
+            for (var i = 0; i < 9 && state["children"]!.Count() > baseline.Children; i++)
+            {
+                client.Undo();
+                state = client.GetGraphState();
+            }
+            Assert.Equal(baseline.Children, state["children"]!.Count());
+            Assert.Equal(baseline.Connections, state["connections"]!.Count());
+        }
+    }
+
+    [Fact]
     public void SetInput_ByName_IsCaseInsensitive()
     {
         var client = editor.Client;

@@ -86,11 +86,12 @@ internal static class InputPicking
             return;
         }
 
-        var inputConnectionCount = context.CompositionInstance.Symbol.Connections.Count(c => c.TargetParentOrChildId == context.ItemForInputSelection.Id
-                                                                                       && c.TargetSlotId == targetInputUi.Id);
+        var isMultiInput = targetInputUi.InputDefinition.IsMultiInput;
+        bool TargetsInput(Symbol.Connection c) => c.IsTargetOf(context.ItemForInputSelection.Id, targetInputUi.Id);
+        var inputConnectionCount = isMultiInput ? composition.Symbol.Connections.Count(TargetsInput) : 0;
 
         var addedCount = 0;
-        if (context.TempConnections.Count > 1 && targetInputUi.InputDefinition.IsMultiInput)
+        if (context.TempConnections.Count > 1 && isMultiInput)
         {
             // Connect all dragged connections to the picked multi-input...
             foreach (var tempConnection in context.TempConnections)
@@ -133,9 +134,10 @@ internal static class InputPicking
                 return;
             }
 
-            context.MacroCommand.AddAndExecCommand(new AddConnectionCommand(composition.Symbol,
-                                                                            connectionToAdd,
-                                                                            inputConnectionCount));
+            if (!isMultiInput && composition.Symbol.Connections.Find(TargetsInput) is { } existing)
+                context.MacroCommand.AddAndExecCommand(new DeleteConnectionCommand(composition.Symbol, existing, 0));
+
+            context.MacroCommand.AddAndExecCommand(new AddConnectionCommand(composition.Symbol, connectionToAdd, inputConnectionCount));
             MagItemMovement.MakeRoomForRevealedOutputRow(context, context.ActiveSourceItem, context.ActiveSourceOutputId);
             addedCount = 1;
         }

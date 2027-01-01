@@ -224,6 +224,7 @@ internal sealed class MagGraphItem : ISelectableCanvasObject, IValueSnapAttracto
         public IInputUi InputUi;
         public int VisibleIndex;
         public MagGraphConnection? ConnectionIn;
+        public Symbol.Connection? MultiInputConnection;
         public int MultiInputIndex;
         public InputLineStates ConnectionState;
         public MeasuredTextWidth MeasuredLabel;
