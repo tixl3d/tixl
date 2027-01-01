@@ -3,9 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
+using T3.Core.DataTypes;
 using T3.Core.Logging;
 using T3.Core.Operator;
+using T3.Core.Operator.Slots;
 using T3.Core.Settings;
 
 namespace T3.Core.Resource.ShaderCompiling;
@@ -50,7 +53,13 @@ public static class ShaderCompileFailures
         }
     }
 
-    /// <summary>The most recent failure of exactly this source, e.g. to list all problems of a shader whose op shows only the first.</summary>
+    /// <summary>Live diagnostics belong to a shader input, not to the text it may share with another operator.</summary>
+    public static IReadOnlyList<Diagnostic> GetDiagnostics(InputSlot<string> code)
+        => _byCode.TryGetValue(code, out var failure) && failure.SourceCode == code.Value ? failure.Diagnostics : [];
+
+    internal static void ClearDiagnostics(InputSlot<string> code) => _byCode.Remove(code);
+
+    /// <summary>The most recent historical failure of exactly this source.</summary>
     public static bool TryFindBySource(string sourceCode, [NotNullWhen(true)] out Failure? failure)
     {
         lock (_lock)
@@ -69,20 +78,23 @@ public static class ShaderCompileFailures
         return false;
     }
 
+    /// <summary>Clear the history without hiding problems on live shader inputs.</summary>
     public static void Clear()
     {
         lock (_lock)
             _failures.Clear();
     }
 
-    internal static void Record(string name, string entryPoint, string reason, string sourceCode, IResourceConsumer? owner,
-                                IReadOnlyList<Diagnostic> diagnostics)
+    internal static void Record<TShader>(ShaderCompiler.ShaderCompilationArgs args, string reason, IReadOnlyList<Diagnostic> diagnostics)
+        where TShader : AbstractShader
     {
-        var (ownerPath, ownerId) = DescribeOwner(owner);
-        var sourcePath = TryWriteSource(name, entryPoint, sourceCode);
+        var (ownerPath, ownerId) = DescribeOwner(args.Owner);
+        var sourcePath = TryWriteSource(args.Name, args.EntryPoint, args.SourceCode);
 
-        var failure = new Failure(DateTime.UtcNow, name, entryPoint, reason, ownerPath, ownerId, sourcePath,
-                                  CountLines(sourceCode), sourceCode, diagnostics);
+        var failure = new Failure(DateTime.UtcNow, args.Name, args.EntryPoint, reason, ownerPath, ownerId, sourcePath,
+                                  CountLines(args.SourceCode), args.SourceCode, diagnostics);
+        if (args.Owner is IShaderCodeOperator<TShader> op)
+            _byCode.AddOrUpdate(op.Code, failure);
 
         lock (_lock)
         {
@@ -165,4 +177,5 @@ public static class ShaderCompileFailures
     private static int _writeCounter;
     private static readonly Lock _lock = new();
     private static readonly List<Failure> _failures = [];
+    private static readonly ConditionalWeakTable<InputSlot<string>, Failure> _byCode = new();
 }

@@ -1,16 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text.RegularExpressions;
 using T3.Graphics.Compat;
 using SharpDX.D3DCompiler;
 using T3.Core.DataTypes;
 using T3.Core.IO;
-using T3.Core.Settings;
 using T3.Core.Logging;
-using T3.Core.Model;
-using T3.Core.Resource.Assets;
 using ComputeShader = T3.Graphics.Compat.ComputeShader;
 using GeometryShader = T3.Graphics.Compat.GeometryShader;
 using PixelShader = T3.Graphics.Compat.PixelShader;
@@ -44,13 +39,14 @@ public sealed partial class DX11ShaderCompiler : ShaderCompiler
             {
                 flags |= ShaderFlags.SkipOptimization;
             }
+            using var includes = new IncludeHandler();
             compilationResult = ShaderBytecode.Compile(args.SourceCode, 
                                                        args.EntryPoint, 
                                                        profile, 
                                                        flags, 
                                                        EffectFlags.None, 
                                                        null, 
-                                                       new IncludeHandler(args.Owner),
+                                                       includes,
                                                        // Named, so errors in the source itself can be told from errors in its includes.
                                                        args.Name);
 
@@ -103,45 +99,25 @@ public sealed partial class DX11ShaderCompiler : ShaderCompiler
                                                                                        { typeof(T3.Core.DataTypes.GeometryShader), "gs_5_0" },
                                                                                    };
 
-    private sealed class IncludeHandler : SharpDX.D3DCompiler.Include, IResourceConsumer
+    internal sealed class IncludeHandler : SharpDX.D3DCompiler.Include
     {
-        private StreamReader _streamReader;
-        private readonly IResourceConsumer _owner;
-        
-        public IncludeHandler(IResourceConsumer owner)
-        {
-            _owner = owner;
-        }
-
-        public void Dispose()
-        {
-            Disposing?.Invoke(this); // Notify subscribers
-            _streamReader?.Dispose();
-        }
-
         public IDisposable Shadow { get; set; }
+
+        public void Dispose() => Shadow?.Dispose();
 
         public Stream Open(IncludeType type, string sharedIncludeFileName, Stream parentStream)
         {
-            if(TryResolveSharedIncludeAsset(sharedIncludeFileName,  out var asset))
-            {
-                _streamReader = new StreamReader(asset.FullPath);
-                return _streamReader.BaseStream;
-            }
+            if (TryResolveSharedIncludeAsset(sharedIncludeFileName, out var asset))
+                return File.OpenRead(asset.FullPath);
 
             Log.Error($"Could not locate include file '{sharedIncludeFileName}'");
-            _streamReader = null;
             return null;
         }
 
         public void Close(Stream stream)
         {
-            _streamReader.Close();
+            // FXC can have several nested includes open at once.
+            stream.Dispose();
         }
-
-
-        public IReadOnlyList<IResourcePackage> AvailableResourcePackages { get; }
-        public SymbolPackage Package { get; }
-        public event Action<IResourceConsumer> Disposing;
     }
 }

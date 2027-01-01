@@ -46,38 +46,37 @@ internal static partial class CodeInputStatus
         compiledSource = string.Empty;
         firstLine = 0;
         diagnostics = [];
-        if (!TryGetText(instance, inputId, out var code))
+        if (instance.Children.Count == 0 || !TryGetText(instance, inputId, out var code))
             return false;
 
-        // The searches only run when the text or the compiled source changed, since the popup asks every frame.
-        var isCached = ReferenceEquals(code, _contextCode) && _contextSource != null && IsStillCompiledFrom(instance, _contextSource);
-        if (isCached)
+        Update(instance);
+        // Repeated snippets still belong to the failing shader, even when we can't map a line.
+        var cachedSource = ReferenceEquals(code, _contextCode) ? _contextSource : null;
+        if (_source != null && (ReferenceEquals(_source, cachedSource) || _source.Contains(code, StringComparison.Ordinal)))
         {
-            compiledSource = _contextSource!;
-            firstLine = _contextFirstLine;
-            diagnostics = _contextDiagnostics;
-            return true;
+            compiledSource = _source;
+            diagnostics = _diagnostics;
         }
-
-        if (!TryFindShaderError(instance, 0, out _, out var source) || source == null || FindUniqueStart(source, code) < 0)
+        else
         {
-            source = FindSourceContaining(instance, code, 0);
-            if (source == null)
+            var slot = FindSourceContaining(instance, code, cachedSource, 0);
+            if (slot?.Value == null)
                 return false;
+
+            compiledSource = slot.Value;
+            diagnostics = ShaderCompileFailures.GetDiagnostics(slot);
         }
 
-        if (!ReferenceEquals(source, _contextSource) || !ReferenceEquals(code, _contextCode))
+        // Only the line mapping depends on the text. Identical sources can have different compile results.
+        if (!ReferenceEquals(compiledSource, cachedSource))
         {
-            _contextSource = source;
+            _contextSource = compiledSource;
             _contextCode = code;
-            var start = FindUniqueStart(source, code);
-            _contextFirstLine = start < 0 ? 0 : CountLines(source, start) + 1;
-            _contextDiagnostics = ShaderCompileFailures.TryFindBySource(source, out var failure) ? failure.Diagnostics : [];
+            var start = FindUniqueStart(compiledSource, code);
+            _contextFirstLine = start < 0 ? 0 : CountLines(compiledSource, start) + 1;
         }
 
-        compiledSource = source;
         firstLine = _contextFirstLine;
-        diagnostics = _contextDiagnostics;
         return true;
     }
 
@@ -85,23 +84,32 @@ internal static partial class CodeInputStatus
     private static void Update(Instance instance)
     {
         var frame = ImGui.GetFrameCount();
-        if (ReferenceEquals(instance, _instance) && frame == _frame)
+        var sameInstance = ReferenceEquals(instance, _instance);
+        if (sameInstance && frame == _frame)
             return;
 
         _instance = instance;
         _frame = frame;
-        if (!TryFindShaderError(instance, 0, out var rawMessage, out var source))
+        string? rawMessage = null;
+        InputSlot<string>? slot = null;
+        _isError = FindShaderStatus(instance, 0, ref rawMessage, ref slot);
+        if (rawMessage == null)
         {
             _message = null;
+            _source = null;
+            _diagnostics = [];
             return;
         }
 
-        if (ReferenceEquals(rawMessage, _rawMessage) && ReferenceEquals(source, _source) && _message != null)
+        var source = slot?.Value;
+        var diagnostics = slot != null ? ShaderCompileFailures.GetDiagnostics(slot) : [];
+        if (sameInstance && ReferenceEquals(rawMessage, _rawMessage) && ReferenceEquals(source, _source)
+                         && ReferenceEquals(diagnostics, _diagnostics) && _message != null)
             return;
 
         _rawMessage = rawMessage;
         _source = source;
-        _isError = !rawMessage.StartsWith(IShaderCodeOperator<AbstractShader>.SlowCompilePrefix, StringComparison.Ordinal);
+        _diagnostics = diagnostics;
         MapToCodeInput(instance, rawMessage, source);
     }
 
@@ -112,7 +120,7 @@ internal static partial class CodeInputStatus
         _inputId = Guid.Empty;
 
         var lineMatch = LineRegex().Match(rawMessage);
-        var errorLine = lineMatch.Success && IsInCompiledSource(rawMessage, lineMatch, source) ? int.Parse(lineMatch.Groups[1].Value) : 0;
+        var errorLine = lineMatch.Success && IsInCompiledSource(rawMessage, lineMatch) ? int.Parse(lineMatch.Groups[1].Value) : 0;
         var symbolUi = instance.GetSymbolUi();
         foreach (var definition in instance.Symbol.InputDefinitions)
         {
@@ -156,15 +164,12 @@ internal static partial class CodeInputStatus
     /// Whether the reported line is in the compiled source and not in one of its includes. The kept diagnostics say so
     /// directly; without them, the compilers name the source "Failed to compile NAME: Line N: text", a blank line and NAME.
     /// </summary>
-    private static bool IsInCompiledSource(string rawMessage, Match lineMatch, string? source)
+    private static bool IsInCompiledSource(string rawMessage, Match lineMatch)
     {
-        if (source != null && ShaderCompileFailures.TryFindBySource(source, out var failure))
+        foreach (var diagnostic in _diagnostics)
         {
-            foreach (var diagnostic in failure.Diagnostics)
-            {
-                if (diagnostic.IsError)
-                    return diagnostic.File.Length == 0;
-            }
+            if (diagnostic.IsError)
+                return diagnostic.File.Length == 0;
         }
 
         const string prefix = "Failed to compile ";
@@ -193,40 +198,24 @@ internal static partial class CodeInputStatus
         return start;
     }
 
-    /** Whether a child shader op (up to two levels down) still holds exactly this source. */
-    private static bool IsStillCompiledFrom(Instance instance, string source, int depth = 0)
+    /** The code slot of a child shader op (up to two levels down) that contains the text, compiled or not. */
+    private static InputSlot<string>? FindSourceContaining(Instance instance, string code, string? cachedSource, int depth)
     {
         foreach (var child in instance.Children.Values)
         {
-            if (GetShaderCodeProperty(child.GetType())?.GetValue(child) is InputSlot<string> { Value: { } childSource }
-                && ReferenceEquals(childSource, source))
-                return true;
+            if (GetShaderCodeProperty(child.GetType())?.GetValue(child) is InputSlot<string> { Value: { } childSource } slot
+                && (ReferenceEquals(childSource, cachedSource) || childSource.Contains(code, StringComparison.Ordinal)))
+                return slot;
 
-            if (depth < MaxDepth && IsStillCompiledFrom(child, source, depth + 1))
-                return true;
-        }
-
-        return false;
-    }
-
-    /** The source of a child shader op (up to two levels down) that contains the text, compiled or not. */
-    private static string? FindSourceContaining(Instance instance, string code, int depth)
-    {
-        foreach (var child in instance.Children.Values)
-        {
-            if (GetShaderCodeProperty(child.GetType())?.GetValue(child) is InputSlot<string> { Value: { } childSource }
-                && childSource.Contains(code, StringComparison.Ordinal))
-                return childSource;
-
-            if (depth < MaxDepth && FindSourceContaining(child, code, depth + 1) is { } found)
+            if (depth < MaxDepth && FindSourceContaining(child, code, cachedSource, depth + 1) is { } found)
                 return found;
         }
 
         return null;
     }
 
-    /// <summary>A child shader op (up to two levels down) with a compile problem, and the source it compiled.</summary>
-    private static bool TryFindShaderError(Instance instance, int depth, out string message, out string? source)
+    /// <summary>Stop at the first error. Keep the first slow-compile note only if no child failed.</summary>
+    private static bool FindShaderStatus(Instance instance, int depth, ref string? message, ref InputSlot<string>? slot)
     {
         foreach (var child in instance.Children.Values)
         {
@@ -236,17 +225,21 @@ internal static partial class CodeInputStatus
                 && statusProvider.GetStatusLevel() >= IStatusProvider.StatusLevel.Warning
                 && statusProvider.GetStatusMessage() is { Length: > 0 } childMessage)
             {
-                message = childMessage;
-                source = (codeProperty.GetValue(child) as InputSlot<string>)?.Value;
-                return true;
+                var isNote = childMessage.StartsWith(IShaderCodeOperator<AbstractShader>.SlowCompilePrefix, StringComparison.Ordinal);
+                if (!isNote || message == null)
+                {
+                    message = childMessage;
+                    slot = codeProperty.GetValue(child) as InputSlot<string>;
+                }
+
+                if (!isNote)
+                    return true;
             }
 
-            if (depth < MaxDepth && TryFindShaderError(child, depth + 1, out message, out source))
+            if (depth < MaxDepth && FindShaderStatus(child, depth + 1, ref message, ref slot))
                 return true;
         }
 
-        message = string.Empty;
-        source = null;
         return false;
     }
 
@@ -306,6 +299,7 @@ internal static partial class CodeInputStatus
     private static int _frame;
     private static string? _rawMessage;
     private static string? _source;
+    private static IReadOnlyList<ShaderCompileFailures.Diagnostic> _diagnostics = [];
     private static string? _message;
     private static int _line;
     private static bool _isError;
@@ -314,5 +308,4 @@ internal static partial class CodeInputStatus
     private static string? _contextSource;
     private static string? _contextCode;
     private static int _contextFirstLine;
-    private static IReadOnlyList<ShaderCompileFailures.Diagnostic> _contextDiagnostics = [];
 }

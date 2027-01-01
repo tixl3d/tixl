@@ -5,6 +5,7 @@ using T3.Core.DataTypes;
 using T3.Core.Operator.Interfaces;
 using T3.Core.Operator.Slots;
 using T3.Core.Resource;
+using T3.Core.Resource.ShaderCompiling;
 using T3.Core.Stats;
 using T3.Core.Utils;
 using ShaderCompiler = T3.Core.Resource.ShaderCompiling.ShaderCompiler;
@@ -60,6 +61,8 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         var entryPoint = entryPointSlot.GetValue(context);
         var instance = sourceSlot.Parent;
 
+        // The next attempt may stop at input validation or succeed from the bytecode cache.
+        ShaderCompileFailures.ClearDiagnostics(sourceSlot);
         if (string.IsNullOrWhiteSpace(newSource))
         {
             SetWarning("Shader code is empty");
