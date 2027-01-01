@@ -125,19 +125,16 @@ internal static partial class PlayerExporter
                                                       absolutePathPng));
             }
 
-            // Search and include for shader includes
-            if (asset.Address.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase))
+            // Directory exports can queue a shader for copying without scanning its includes.
+            if ((asset.Address.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase)
+                 || asset.Address.EndsWith(".glsl", StringComparison.OrdinalIgnoreCase))
+                && _scannedShaderPaths.Add(asset.FullPath))
             {
                 var shaderText = File.ReadAllText(asset.FullPath);
                 foreach (var includePath in ShaderCompiler.GetIncludesFrom(shaderText))
                 {
-                    if (!ShaderCompiler.TryResolveSharedIncludeAsset(includePath, out var includeAsset))
-                        continue;
-
-                    var relativePathInResourceFolder2 = Path.GetRelativePath(includeAsset.Package.AssetsFolder, includeAsset.FullPath);
-                    TryAddExportAsset(new AssetExportItem(includeAsset.Package.RootNamespace,
-                                                          relativePathInResourceFolder2,
-                                                          includeAsset.FullPath));
+                    if (ShaderCompiler.TryResolveSharedIncludeAsset(includePath, out var includeAsset))
+                        TryAddSharedAsset(includeAsset);
                 }
             }
 
@@ -190,6 +187,7 @@ internal static partial class PlayerExporter
         private readonly Dictionary<SymbolPackage, List<Symbol>> _symbolPackages = new();
         private readonly Dictionary<Guid, HashSet<Guid>> _reachableChildIds = new();
         private readonly HashSet<AssetExportItem> _exportItems = [];
+        private readonly HashSet<string> _scannedShaderPaths = new(StringComparer.OrdinalIgnoreCase);
     }
 
     private sealed class AssetExportItem(string? packageRootNamespace, string relativePathInResourcesFolder, string absolutePath)

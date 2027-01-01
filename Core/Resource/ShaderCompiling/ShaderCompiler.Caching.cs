@@ -256,14 +256,17 @@ public abstract partial class ShaderCompiler
     /// Cache key for a compilation. Must be stable across processes: string.GetHashCode() is randomized
     /// per process and would make the on-disk cache miss on every launch.
     /// </summary>
-    private static ulong ComputeStableHash(string sourceCode, string entryPoint, string shaderTypeName)
+    internal ulong ComputeStableHash(in ShaderCompilationArgs args, string shaderTypeName)
     {
-        var hash = sourceCode.ComputeStableHash();
-        hash = entryPoint.ComputeStableHash(hash);
+        var hash = args.SourceCode.ComputeStableHash();
+        hash = args.EntryPoint.ComputeStableHash(hash);
         hash = shaderTypeName.ComputeStableHash(hash);
 
-        // Unsalted for FXC, so existing DXBC caches and those shipped with exports stay valid.
-        var target = Instance.CacheTarget;
+        // Only salt GLSL so existing HLSL caches and those shipped with exports stay valid.
+        if (args.IsGlsl)
+            hash = "-allow-glsl".ComputeStableHash(hash);
+
+        var target = CacheTarget;
         return target.Length == 0 ? hash : target.ComputeStableHash(hash);
     }
 

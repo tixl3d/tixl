@@ -18,8 +18,9 @@ namespace T3.Core.Resource.ShaderCompiling;
 public abstract partial class ShaderCompiler
 {
     /// <summary>
-    /// Compiles HLSL source with whichever compiler the platform uses. An operator passes itself as the owner so
-    /// its includes resolve against its package; shaders with no includes and no operator behind them - the
+    /// Compiles shader source with whichever compiler the platform uses. HLSL is the default; a `.glsl`
+    /// source or template name selects Slang's GLSL front end. An operator passes itself as the owner so its
+    /// includes resolve against its package; shaders with no includes and no operator behind them - the
     /// editor's own ImGui shaders - pass none.
     /// </summary>
     public static bool TryCompileShaderFromSource<TShader>(ShaderCompilationArgs args, bool useCache,
@@ -43,7 +44,7 @@ public abstract partial class ShaderCompiler
         if (string.IsNullOrWhiteSpace(args.EntryPoint))
             args.EntryPoint = "main";
 
-        var hash = ComputeStableHash(args.SourceCode, args.EntryPoint, typeof(TShader).Name);
+        var hash = Instance.ComputeStableHash(args, typeof(TShader).Name);
         hash = AddIncludedSourcesToHash(args.SourceCode, consumer, hash, []);
         bool success = false;
         bool loadedFromCache = false;
@@ -101,8 +102,7 @@ public abstract partial class ShaderCompiler
 
         // Kept for inspection: a generated shader has no file to open afterwards, and the assembled source is
         // the only place the offending line can be seen.
-        ShaderCompileFailures.Record(name, args.EntryPoint, reason, args.SourceCode, args.Owner, diagnostics);
-
+        ShaderCompileFailures.Record(args, reason, diagnostics);
         reason = $"Failed to compile {name}: {reason}";
         shader = null;
         return false;
@@ -189,6 +189,9 @@ public abstract partial class ShaderCompiler
                                  .Select(x => x[1]);
     }
 
+    internal static bool IsGlslName(string? name) =>
+        name?.EndsWith(".glsl", StringComparison.OrdinalIgnoreCase) == true;
+
     internal record struct ShaderCompilationFileArgs(
         FileResource FileResource, 
         string EntryPoint, 
@@ -209,7 +212,24 @@ public abstract partial class ShaderCompiler
         string EntryPoint, 
         IResourceConsumer? Owner, 
         string Name, 
-        byte[]? OldBytecode);
+        byte[]? OldBytecode)
+    {
+        internal bool IsGenerated { get; init; }
+        internal readonly bool IsGlsl => IsGlslName(Name);
+
+        // Only .glsl opts generated code out of HLSL. Preserve other file languages such as .slang.
+        internal readonly string SourceExtension
+        {
+            get
+            {
+                if (IsGenerated)
+                    return IsGlsl ? ".glsl" : ".hlsl";
+
+                var extension = Path.GetExtension(Name);
+                return string.IsNullOrEmpty(extension) ? ".hlsl" : extension.ToLowerInvariant();
+            }
+        }
+    }
 
     
     public sealed class ShaderResourcePackage : IResourcePackage

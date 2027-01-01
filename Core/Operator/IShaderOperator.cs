@@ -8,6 +8,7 @@ using T3.Core.Resource;
 using T3.Core.Stats;
 using T3.Core.Utils;
 using ShaderCompiler = T3.Core.Resource.ShaderCompiling.ShaderCompiler;
+using ShaderInputs = (string? Source, string? EntryPoint, bool IsGlsl);
 
 namespace T3.Core.Operator;
 
@@ -31,33 +32,29 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
         Action<EvaluationContext> invalidateShader = context => ShaderSlot.DirtyFlag.Invalidate();
         Code.UpdateAction += invalidateShader;
         EntryPoint.UpdateAction += invalidateShader;
-        ShaderSlot.UpdateAction += UpdateShader;
+        DebugName.UpdateAction += invalidateShader;
+
+        ShaderInputs previous = default;
+        ShaderSlot.UpdateAction += context => UpdateShader(context, ref previous);
     }
 
-    private void UpdateShader(EvaluationContext context)
+    private void UpdateShader(EvaluationContext context, ref ShaderInputs previous)
     {
-        // cache interface values to avoid additional virtual method calls
-        var sourceSlot = Code;
-        var entryPointSlot = EntryPoint;
-        var debugNameSlot = DebugName;
-
-        var debugName = debugNameSlot.GetValue(context);
+        var debugName = DebugName.GetValue(context);
         var shaderSlot = ShaderSlot;
         var currentShader = shaderSlot.Value;
         if (currentShader != null)
             currentShader.Name = debugName ?? string.Empty;
 
-        if (!sourceSlot.DirtyFlag.IsDirty && !entryPointSlot.DirtyFlag.IsDirty)
-        {
-            return;
-        }
-        
-        var previousSource = Code.Value;
+        // A template rename only affects compilation when it changes the language.
+        var sourceSlot = Code;
         var newSource = sourceSlot.GetValue(context);
-        if(previousSource==newSource)
+        var entryPoint = EntryPoint.GetValue(context);
+        var inputs = (newSource, entryPoint, ShaderCompiler.IsGlslName(debugName));
+        if (inputs == previous)
             return;
-        
-        var entryPoint = entryPointSlot.GetValue(context);
+
+        previous = inputs;
         var instance = sourceSlot.Parent;
 
         if (string.IsNullOrWhiteSpace(newSource))
@@ -72,21 +69,14 @@ public interface IShaderCodeOperator<T> where T : AbstractShader
             return;
         }
 
-        //Log.Debug($"Attempting to update shader \"{debugName}\" ({GetType().Name}) with entry point \"{entryPoint}\".");
-
         if (string.IsNullOrWhiteSpace(debugName))
-        {
-            debugName = $"{typeof(T).Name}";
-        }
+            debugName = typeof(T).Name;
 
-        var compilationArgs = new ShaderCompiler.ShaderCompilationArgs(
-                                                                       SourceCode: newSource,
-                                                                       EntryPoint: entryPoint,
-                                                                       Owner: instance,
-                                                                       Name: debugName,
-                                                                       OldBytecode: currentShader?.CompiledBytecode);
-        
-        // The cache key is the full source text, so a hit is always correct - no need to force recompilation.
+        var compilationArgs = new ShaderCompiler.ShaderCompilationArgs(newSource, entryPoint, instance, debugName, currentShader?.CompiledBytecode)
+                                  {
+                                      IsGenerated = true,
+                                  };
+
         var startTime = Stopwatch.GetTimestamp();
         var compiled = ShaderCompiler.TryCompileShaderFromSource(compilationArgs, useCache: true, forceRecompile: false, out currentShader, out var errorMessage);
         var compileMilliseconds = Stopwatch.GetElapsedTime(startTime).TotalMilliseconds;

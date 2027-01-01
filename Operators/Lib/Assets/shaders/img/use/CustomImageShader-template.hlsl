@@ -45,6 +45,7 @@ sampler CustomSampler : register(s2);
 float Biased(float f){return ApplyGainAndBias(f, GainAndBias);}
 float4 SampleGradient(float f){return Gradient.SampleLevel(ClampedSampler, float2(f, 0.5), 0);}
 
+#ifndef TIXL_CUSTOM_IMAGE_HEADER_ONLY
 float4 psMain(vsOutput input) : SV_TARGET
 {
 
@@ -64,3 +65,4 @@ float4 psMain(vsOutput input) : SV_TARGET
 
     return c;
 }
+#endif

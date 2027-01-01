@@ -75,14 +75,13 @@ public static class ShaderCompileFailures
             _failures.Clear();
     }
 
-    internal static void Record(string name, string entryPoint, string reason, string sourceCode, IResourceConsumer? owner,
-                                IReadOnlyList<Diagnostic> diagnostics)
+    internal static void Record(in ShaderCompiler.ShaderCompilationArgs args, string reason, IReadOnlyList<Diagnostic> diagnostics)
     {
-        var (ownerPath, ownerId) = DescribeOwner(owner);
-        var sourcePath = TryWriteSource(name, entryPoint, sourceCode);
+        var (ownerPath, ownerId) = DescribeOwner(args.Owner);
+        var sourcePath = TryWriteSource(args);
 
-        var failure = new Failure(DateTime.UtcNow, name, entryPoint, reason, ownerPath, ownerId, sourcePath,
-                                  CountLines(sourceCode), sourceCode, diagnostics);
+        var failure = new Failure(DateTime.UtcNow, args.Name, args.EntryPoint, reason, ownerPath, ownerId, sourcePath,
+                                  CountLines(args.SourceCode), args.SourceCode, diagnostics);
 
         lock (_lock)
         {
@@ -116,7 +115,7 @@ public static class ShaderCompileFailures
     /// Writes the source so it can be compiled by hand. Failing to write must never mask the compile error
     /// that is being reported, so the path is simply left out.
     /// </summary>
-    private static string? TryWriteSource(string name, string entryPoint, string sourceCode)
+    private static string? TryWriteSource(in ShaderCompiler.ShaderCompilationArgs args)
     {
         try
         {
@@ -131,15 +130,15 @@ public static class ShaderCompileFailures
 
             // Numbered, because the interesting names repeat: every generated pixel shader is called
             // "PixelShader @psMain", and one overwriting the next would leave only the last one to look at.
-            var safeName = string.Join("_", $"{name}_{entryPoint}".Split(Path.GetInvalidFileNameChars()));
+            var safeName = string.Join("_", $"{args.Name}_{args.EntryPoint}".Split(Path.GetInvalidFileNameChars()));
             var index = Interlocked.Increment(ref _writeCounter);
-            var path = Path.Combine(folder, $"{safeName}.{index:00}.hlsl");
-            File.WriteAllText(path, sourceCode);
+            var path = Path.Combine(folder, $"{safeName}.{index:00}{args.SourceExtension}");
+            File.WriteAllText(path, args.SourceCode);
             return path;
         }
         catch (Exception e)
         {
-            Log.Debug($"Could not keep a copy of the failed shader '{name}': {e.Message}");
+            Log.Debug($"Could not keep a copy of the failed shader '{args.Name}': {e.Message}");
             return null;
         }
     }

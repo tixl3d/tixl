@@ -134,7 +134,8 @@ internal static class AssetHandling
                                        Subfolders = ["midi", "music"],
                                    });
         AssetType.RegisterType(new AssetType("Shader", [
-                                       FileExtensionRegistry.GetUniqueId("hlsl")
+                                       FileExtensionRegistry.GetUniqueId("hlsl"),
+                                       FileExtensionRegistry.GetUniqueId("glsl"),
                                    ])
                                    {
                                        PrimaryOperators =

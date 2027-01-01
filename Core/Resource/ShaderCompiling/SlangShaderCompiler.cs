@@ -14,9 +14,8 @@ using T3.Graphics;
 namespace T3.Core.Resource.ShaderCompiling;
 
 /// <summary>
-/// Compiles TiXL's HLSL to SPIR-V with Slang, for the Vulkan backend. The shaders are not modified: Slang
-/// reads the same sources FXC does, and the register classes are mapped onto binding numbers by
-/// <see cref="ShaderSlots"/>, which the backend resolves them with.
+/// Compiles TiXL's shaders to SPIR-V with Slang for the Vulkan backend. The compiler and backend
+/// use <see cref="ShaderSlots"/> to map register classes to binding numbers.
 /// </summary>
 /// <remarks>
 /// Runs slangc's command line in-process through the libslang that ships beside slangc
@@ -171,10 +170,8 @@ public sealed class SlangShaderCompiler : ShaderCompiler
         // Compiled from a file rather than stdin: slangc resolves includes relative to the source, and the
         // editor compiles unsaved buffers, so the text on disk is not necessarily what is being compiled.
         var baseName = Path.Combine(workingDirectory, $"{Path.GetFileNameWithoutExtension(args.Name)}.{args.EntryPoint}.{Environment.CurrentManagedThreadId}");
-        // slangc infers the language from the extension, and a shader compiled from an operator's inline
-        // source has no file name to take one from.
-        var extension = Path.GetExtension(args.Name);
-        var sourcePath = baseName + (string.IsNullOrEmpty(extension) ? ".hlsl" : extension);
+        // Slang infers the language case-sensitively, even with -allow-glsl.
+        var sourcePath = baseName + args.SourceExtension;
         var spirvPath = baseName + ".spv";
         var reflectionPath = baseName + ".json";
 
@@ -251,6 +248,9 @@ public sealed class SlangShaderCompiler : ShaderCompiler
                 "-o", spirvPath,
                 "-reflection-json", reflectionPath,
             ];
+
+        if (args.IsGlsl)
+            arguments.Add("-allow-glsl");
 
         foreach (var directory in IncludeDirectories(args))
         {

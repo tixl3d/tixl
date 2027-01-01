@@ -14,11 +14,23 @@ namespace T3.Core.Resource.ShaderCompiling;
 /// </summary>
 /// <remarks>
 /// The request runs in Slang's command-line mode, so the arguments, the written SPIR-V and reflection JSON
-/// and the diagnostics are exactly slangc's (the SPIR-V is byte-identical). Set <c>TIXL_SLANG_IN_PROCESS=0</c>
-/// to go back to a process per shader, e.g. to rule this path out when chasing a compiler crash.
+/// and the diagnostics are exactly slangc's (the SPIR-V is byte-identical).
+/// <c>-allow-glsl</c> requires the GLSL module in the global session.
+/// Set <c>TIXL_SLANG_IN_PROCESS=0</c> to run slangc in a separate process per shader.
 /// </remarks>
 internal static unsafe class SlangLibrary
 {
+    /// <summary>Mirrors <c>SlangGlobalSessionDesc</c> in Slang 2026.18's slang.h.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct GlobalSessionDesc
+    {
+        public uint StructureSize;
+        public uint ApiVersion;
+        public uint MinLanguageVersion;
+        public byte EnableGLSL;
+        public fixed uint Reserved[16];
+    }
+
     /// <summary>
     /// Loads the library beside <paramref name="compiler"/> and creates the session on first use. False when
     /// the library or an export is missing, in which case shaders are compiled by the slangc process.
@@ -50,12 +62,21 @@ internal static unsafe class SlangLibrary
                     return false;
                 }
 
-                _session = _createSession(IntPtr.Zero);
-                if (_session == IntPtr.Zero)
+                var desc = new GlobalSessionDesc
+                               {
+                                   StructureSize = (uint)sizeof(GlobalSessionDesc),
+                                   MinLanguageVersion = SlangLanguageVersion2025,
+                                   EnableGLSL = 1,
+                               };
+
+                IntPtr session;
+                if (_createGlobalSession(&desc, &session) < 0 || session == IntPtr.Zero)
                 {
                     Log.Warning($"{candidate} could not create a session; compiling shaders with a slangc process instead.");
                     return false;
                 }
+
+                _session = session;
 
                 Log.Debug($"Compiling shaders in-process with {candidate}");
                 return true;
@@ -137,7 +158,7 @@ internal static unsafe class SlangLibrary
     /// Where a Slang release keeps the library relative to slangc: beside it on Windows, in <c>../lib</c>
     /// elsewhere. A symlinked slangc (distribution packages) is followed to its release folder first.
     /// </summary>
-    private static IEnumerable<string> LibraryCandidates(string compiler)
+    internal static IEnumerable<string> LibraryCandidates(string compiler)
     {
         var resolved = new FileInfo(compiler).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? compiler;
         var binFolder = Path.GetDirectoryName(Path.GetFullPath(resolved));
@@ -161,7 +182,7 @@ internal static unsafe class SlangLibrary
 
     private static bool TryBind(IntPtr library)
     {
-        if (!NativeLibrary.TryGetExport(library, "spCreateSession", out var createSession)
+        if (!NativeLibrary.TryGetExport(library, "slang_createGlobalSession2", out var createGlobalSession)
             || !NativeLibrary.TryGetExport(library, "spCreateCompileRequest", out var createCompileRequest)
             || !NativeLibrary.TryGetExport(library, "spDestroyCompileRequest", out var destroyCompileRequest)
             || !NativeLibrary.TryGetExport(library, "spProcessCommandLineArguments", out var processCommandLineArguments)
@@ -174,7 +195,7 @@ internal static unsafe class SlangLibrary
             && !NativeLibrary.TryGetExport(library, "?spSetCommandLineCompilerMode@@YAXPEAUICompileRequest@slang@@@Z", out setCommandLineCompilerMode))
             return false;
 
-        _createSession = (delegate* unmanaged<IntPtr, IntPtr>)createSession;
+        _createGlobalSession = (delegate* unmanaged<GlobalSessionDesc*, IntPtr*, int>)createGlobalSession;
         _createCompileRequest = (delegate* unmanaged<IntPtr, IntPtr>)createCompileRequest;
         _destroyCompileRequest = (delegate* unmanaged<IntPtr, void>)destroyCompileRequest;
         _processCommandLineArguments = (delegate* unmanaged<IntPtr, IntPtr*, int, int>)processCommandLineArguments;
@@ -184,13 +205,14 @@ internal static unsafe class SlangLibrary
         return true;
     }
 
+    private const uint SlangLanguageVersion2025 = 2025;
     private static readonly object _lock = new();
     private static bool _loadAttempted;
 
     /** Lives as long as the process: creating it is the cost this class exists to avoid. */
     private static IntPtr _session;
 
-    private static delegate* unmanaged<IntPtr, IntPtr> _createSession;
+    private static delegate* unmanaged<GlobalSessionDesc*, IntPtr*, int> _createGlobalSession;
     private static delegate* unmanaged<IntPtr, IntPtr> _createCompileRequest;
     private static delegate* unmanaged<IntPtr, void> _destroyCompileRequest;
     private static delegate* unmanaged<IntPtr, IntPtr*, int, int> _processCommandLineArguments;
