@@ -7,7 +7,7 @@ namespace Mediapipe.Tasks.Vision.PoseLandmarker;
 ///     The pose landmarks detection result from PoseLandmarker, where each vector element represents a single pose
 ///     detected in the image.
 /// </summary>
-public readonly struct PoseLandmarkerResult
+public readonly struct PoseLandmarkerResult : IDisposable
 {
     /// <summary>
     ///     Detected pose landmarks in normalized image coordinates.
@@ -39,6 +39,16 @@ public readonly struct PoseLandmarkerResult
         List<Landmarks> poseWorldLandmarks = new(capacity);
         List<Image>? segmentationMasks = outputSegmentationMasks ? new List<Image>(capacity) : null;
         return new PoseLandmarkerResult(poseLandmarks, poseWorldLandmarks, segmentationMasks);
+    }
+
+    public void Dispose()
+    {
+        if (SegmentationMasks == null)
+            return;
+
+        foreach (var mask in SegmentationMasks)
+            mask.Dispose();
+        SegmentationMasks.Clear();
     }
 
     /// <remarks>

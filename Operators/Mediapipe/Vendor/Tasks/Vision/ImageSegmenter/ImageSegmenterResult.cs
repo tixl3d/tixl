@@ -1,11 +1,12 @@
+using Mediapipe.Framework;
 using Mediapipe.Framework.Formats;
 
 namespace Mediapipe.Tasks.Vision.ImageSegmenter;
 
 /// <summary>
-///     Output result of ImageSegmenter.
+///     Dispose after reading the masks. Copies share the same native images.
 /// </summary>
-public readonly struct ImageSegmenterResult
+public readonly struct ImageSegmenterResult : IDisposable
 {
     /// <summary>
     ///     multiple masks of float image where, for each mask,
@@ -19,10 +20,11 @@ public readonly struct ImageSegmenterResult
     /// </summary>
     public readonly Image? CategoryMask;
 
-    internal ImageSegmenterResult(List<Image>? confidenceMasks, Image? categoryMask)
+    internal ImageSegmenterResult(List<Image>? confidenceMasks, Image? categoryMask, Packet<Image>? categoryPacket = null)
     {
         ConfidenceMasks = confidenceMasks;
         CategoryMask = categoryMask;
+        _categoryPacket = categoryPacket;
     }
 
     public static ImageSegmenterResult Alloc(bool outputConfidenceMasks = false)
@@ -31,6 +33,19 @@ public readonly struct ImageSegmenterResult
         return new ImageSegmenterResult(confidenceMasks, null);
     }
 
+    public void Dispose()
+    {
+        CategoryMask?.Dispose();
+        _categoryPacket?.Dispose();
+        if (ConfidenceMasks == null)
+            return;
+
+        foreach (var mask in ConfidenceMasks)
+            mask.Dispose();
+        ConfidenceMasks.Clear();
+    }
+
+    /// <summary>Copies the list, but shares the images and their lifetime with this result.</summary>
     public void CloneTo(ref ImageSegmenterResult destination)
     {
         List<Image>? dstConfidenceMasks = destination.ConfidenceMasks;
@@ -42,6 +57,9 @@ public readonly struct ImageSegmenterResult
             dstConfidenceMasks.AddRange(ConfidenceMasks);
         }
 
-        destination = new ImageSegmenterResult(dstConfidenceMasks, CategoryMask);
+        destination = new ImageSegmenterResult(dstConfidenceMasks, CategoryMask, _categoryPacket);
     }
+
+    /** Unlike the vector entries, CategoryMask borrows its image from the packet. */
+    private readonly Packet<Image>? _categoryPacket;
 }

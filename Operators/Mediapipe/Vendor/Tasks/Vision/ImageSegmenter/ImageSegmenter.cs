@@ -256,28 +256,32 @@ public sealed class ImageSegmenter : BaseVisionTaskApi
 
     private static bool TryBuildImageSegmenterResult(PacketMap outputPackets, ref ImageSegmenterResult result)
     {
-        bool found = false;
-        List<Image>? confidenceMasks = null;
-        if (outputPackets.TryGet<List<Image>>(_CONFIDENCE_MASKS_STREAM_NAME,
-                out Packet<List<Image>> confidenceMasksPacket))
-        {
-            found = true;
-            confidenceMasks = result.ConfidenceMasks ?? [];
-            confidenceMasksPacket.Get(confidenceMasks);
-            confidenceMasksPacket.Dispose();
-        }
+        using var confidencePacket = outputPackets.At<List<Image>>(_CONFIDENCE_MASKS_STREAM_NAME);
+        var categoryPacket = outputPackets.At<Image>(_CATEGORY_MASK_STREAM_NAME);
 
-        Image? categoryMask = null;
-        if (outputPackets.TryGet<Image>(_CATEGORY_MASK_STREAM_NAME, out Packet<Image> categoryMaskPacket))
+        try
         {
-            found = true;
-            categoryMask = categoryMaskPacket.Get();
-            categoryMaskPacket.Dispose();
-        }
+            var categoryMask = categoryPacket != null && !categoryPacket.IsEmpty() ? categoryPacket.Get() : null;
+            var hasConfidenceMasks = confidencePacket != null && !confidencePacket.IsEmpty();
+            if (categoryMask == null && !hasConfidenceMasks)
+                return false;
 
-        if (!found) return false;
-        result = new ImageSegmenterResult(confidenceMasks, categoryMask);
-        return true;
+            result.Dispose();
+            List<Image>? confidenceMasks = null;
+            if (hasConfidenceMasks)
+            {
+                confidenceMasks = result.ConfidenceMasks ?? [];
+                confidencePacket!.Get(confidenceMasks);
+            }
+
+            result = new ImageSegmenterResult(confidenceMasks, categoryMask, categoryPacket);
+            categoryPacket = null;
+            return true;
+        }
+        finally
+        {
+            categoryPacket?.Dispose();
+        }
     }
 
     private List<string> GetLabels()

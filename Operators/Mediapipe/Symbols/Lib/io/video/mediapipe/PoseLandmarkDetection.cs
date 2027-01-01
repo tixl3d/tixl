@@ -315,7 +315,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             landmarker = _poseLandmarker;
         }
 
-        var result = landmarker?.DetectForVideo(image, request.Timestamp);
+        using var result = landmarker?.DetectForVideo(image, request.Timestamp);
 
         if (result != null && result.Value.PoseLandmarks != null && result.Value.PoseLandmarks.Count > 0)
         {

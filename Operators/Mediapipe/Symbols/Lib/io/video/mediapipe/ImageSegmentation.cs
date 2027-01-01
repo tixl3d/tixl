@@ -303,7 +303,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
             segmenter = _imageSegmenter;
         }
 
-        var result = segmenter?.SegmentForVideo(image, request.Timestamp);
+        using var result = segmenter?.SegmentForVideo(image, request.Timestamp);
 
         if (result is { } validResult && validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
         {

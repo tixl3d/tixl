@@ -330,12 +330,20 @@ public static class PacketGetterExtension
     /// </exception>
     public static void Get(this Packet<List<Image>> packet, List<Image> value)
     {
-        UnsafeNativeMethods.mp_Packet__GetImageVector(packet.MpPtr, out ImageArray imageArray).Assert();
-
         foreach (Image image in value) image.Dispose();
         value.Clear();
 
-        foreach (IntPtr imagePtr in imageArray.AsReadOnlySpan()) value.Add(new Image(imagePtr));
+        UnsafeNativeMethods.mp_Packet__GetImageVector(packet.MpPtr, out ImageArray imageArray).Assert();
+        try
+        {
+            foreach (IntPtr imagePtr in imageArray.AsReadOnlySpan())
+                value.Add(new Image(imagePtr));
+        }
+        finally
+        {
+            // The array owns the pointer table, not the individual images.
+            imageArray.Dispose();
+        }
     }
 
     [Obsolete("Use Get instead")]
