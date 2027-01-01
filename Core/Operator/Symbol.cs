@@ -381,13 +381,15 @@ public sealed partial class Symbol : IDisposable, IResource
     /// </summary>
     public void InvalidateInputDefaultInInstances(IInputSlot inputSlot) => InvalidateInputDefaultInInstances(inputSlot.Id);
 
-    public void InvalidateInputDefaultInInstances(in Guid inputId)
+    public void InvalidateInputDefaultInInstances(in Guid inputId) => InvalidateInputDefaultInInstances(inputId, force: false);
+
+    internal void InvalidateInputDefaultInInstances(in Guid inputId, bool force)
     {
         lock (_creationLock)
         {
             foreach (var child in _childrenCreatedFromMe.Values)
             {
-                child.InvalidateInputDefaultInInstances(inputId);
+                child.InvalidateInputInInstances(inputId, isDefault: true, force: force);
             }
         }
     }

@@ -30,6 +30,7 @@ public sealed class Resource<T> : IDisposable, IResource
         : this(slot.Value, slot.Parent, tryGenerate, allowDisposal, comparer)
     {
         _slot = slot;
+        _slotPath = slot.Value;
     }
 
     internal Resource(string? address, IResourceConsumer? owner, TryGenerate<T> tryGenerate, 
@@ -49,7 +50,7 @@ public sealed class Resource<T> : IDisposable, IResource
         if (owner != null)
             owner.Disposing += _onDispose;
 
-        SetAddress(address);
+        SetAddress(address?.ToForwardSlashes());
         _lazyValue = new Lazy<T?>(_valueFactory, ThreadSafetyMode);
     }
     #endregion
@@ -71,7 +72,7 @@ public sealed class Resource<T> : IDisposable, IResource
 
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-            return _lazyValue.Value;
+            return GetCachedValue();
         }
     }
 
@@ -79,31 +80,31 @@ public sealed class Resource<T> : IDisposable, IResource
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        if (_slot is not { IsDirty: true })
-            return _lazyValue.Value;
+        if (_slot == null)
+            return GetCachedValue();
 
-        var oldValue = _slot.Value;
-        
-        var newAddress = _slot.GetValue(context);
-        var hasChanged = oldValue != newAddress;
-        
-        if(!hasChanged)
-            return _lazyValue.Value;
-        
-        if (!string.IsNullOrWhiteSpace(newAddress))
-        {
-            if (_slot.HasInputConnections)
-            {
-                newAddress = newAddress.ToForwardSlashes();
-            }
-            else
-            {
-                newAddress.ToForwardSlashesUnsafe();
-            }
-        }
+        // SetTypedInputValue can replace the slot value before we evaluate it.
+        var newAddress = _slot.IsDirty ? _slot.GetValue(context) : _slot.Value;
+        if (newAddress == _slotPath)
+            return GetCachedValue();
+
+        _slotPath = newAddress;
+        newAddress = newAddress?.ToForwardSlashes();
+        if (newAddress == _userPath)
+            return GetCachedValue();
 
         SetAddress(newAddress);
         MarkFileAsChanged();
+
+        return _lazyValue.Value;
+    }
+
+    private T? GetCachedValue()
+    {
+        // A missing file had no hook. Retry once the project watcher has indexed it.
+        if (_fileResource == null && _lazyValue.IsValueCreated && AssetRegistry.TryGetAsset(_userPath, out var asset)
+            && asset.Package != AssetRegistry.ExternalAssetsPackage && asset.FolderLinkMountId == Guid.Empty)
+            MarkFileAsChanged();
 
         return _lazyValue.Value;
     }
@@ -136,10 +137,8 @@ public sealed class Resource<T> : IDisposable, IResource
     public void MarkFileAsChanged()
     {
         ResetLazyValue();
-            
-        // force-invalidate all dependent slots
-        // it must be forced since this is called outside of the main invalidation loop
-        // this isn't the prettiest solution but it works for now. 
+
+        // Watcher callbacks run outside the graph invalidation pass.
         foreach (var slot in _dependentSlots)
             slot.DirtyFlag.ForceInvalidate();
 
@@ -163,36 +162,15 @@ public sealed class Resource<T> : IDisposable, IResource
     /// <returns>True if we have a file resource</returns>
     private bool SetAddress(string? newAddress)
     {
-        // 1. Check if the address actually changed
-        if (_asset != null && _userPath == newAddress)
-            return true;
-
         ReleaseFileResource();
         _userPath = newAddress;
 
-        // 2. Use AssetRegistry as the primary lookup
-        if (!AssetRegistry.TryGetAsset(newAddress, out var asset))
-        {
-            // Fallback: If it's not in the registry, it might be an absolute path
-            // or a new file not yet indexed.
-            if (!FileResource.TryGetFileResource(newAddress, _owner, out var fileResource))
-                return false;
-            
-            _fileResource = fileResource;
-        }
-        else
-        {
-            _asset = asset;
-            // 3. Map the Asset to a FileResource for change tracking
-            if (!FileResource.TryGetFileResource(asset.Address, _owner, out var fileResource))
-                return false;
-                
-            _fileResource = fileResource;
-        }
+        if (!FileResource.TryGetFileResource(newAddress, _owner, out _fileResource))
+            return false;
 
         _fileResource.Claim(this);
         _fileResource.FileChanged += _onFileChanged;
-        return true;        
+        return true;
     }
 
     private void ReleaseFileResource()
@@ -206,23 +184,9 @@ public sealed class Resource<T> : IDisposable, IResource
 
     private void OnFileUpdate(object? sender, WatcherChangeTypes changeTypes)
     {
-        //Log.Debug($"Resource file '{_fileResource!.AbsolutePath}' changed: {changeTypes}");
-        // change type-in value to the new path
-        if (changeTypes.WasMoved())
-        {
-            // We know the fileResource is not null because this is only called by the file resource
-            var newPath = _fileResource!.AbsolutePath;
-
-            if (AssetRegistry.TryConvertFilepathToAddress(newPath, false, out var relativePath, out _))
-            {
-                newPath = relativePath;
-            }
-                
-            _userPath = newPath;
-
-            if (_slot is { HasInputConnections: false })
-                _slot.SetTypedInputValue(newPath.ToForwardSlashes());
-        }
+        // AssetRegistry rewrites moved inputs before the watcher dispatches this callback.
+        if (changeTypes.WasMoved() && _slot is { HasInputConnections: false })
+            _slot.DirtyFlag.ForceInvalidate();
 
         MarkFileAsChanged();
     }
@@ -349,11 +313,11 @@ public sealed class Resource<T> : IDisposable, IResource
     private readonly EqualityComparer<T?> _equalityComparer;
 
     // file handling
-    private Asset? _asset; // New: Reference the Asset directly
     private FileResource? _fileResource; // We keep this for now to handle live hooks
     private readonly EventHandler<WatcherChangeTypes> _onFileChanged;
     private readonly IResourceConsumer? _owner;
-    private string? _userPath; // The address (e.g., "lib:shaders/test.hlsl")
+    private string? _slotPath;
+    private string? _userPath; // Slash-normalized address for lookup.
     private readonly InputSlot<string>? _slot;
 
     // Value handling

@@ -69,7 +69,26 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
 
     private void UpdateCached(EvaluationContext context)
     {
+        // A reload can dispose the previous image while we wait for GPU memory.
+        if (Texture.Value is { IsDisposed: true })
+            Texture.Value = null;
+
         var filePath = Path.GetValue(context);
+
+        // A rename can leave a disposed texture and its watcher under the old path.
+        if (_pruneCache)
+        {
+            _pruneCache = false;
+            foreach (var (path, image) in _cache)
+            {
+                if (path != filePath && image.Texture is { IsDisposed: true })
+                {
+                    _cache.Remove(path);
+                    image.Resource.Dispose();
+                }
+            }
+        }
+
         if (string.IsNullOrEmpty(filePath))
         {
             _allocationRetry.Reset();
@@ -102,6 +121,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
             ReleaseLeastRecentlyUsed(bytesOverLimit);
 
         var resource = ResourceManager.CreateTextureResource(filePath, this);
+        resource.Changed += OnCachedImageChanged;
         var texture = resource.Value;
         if (texture is { IsAllocated: true })
         {
@@ -128,6 +148,14 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
         }
 
         resource.Dispose();
+    }
+
+    private void OnCachedImageChanged()
+    {
+        _pruneCache = true;
+        // Resource<T> disposes the stale texture before raising Changed.
+        if (Texture.Value is { IsDisposed: true })
+            Texture.DirtyFlag.ForceInvalidate();
     }
 
     private void Show(CachedImage image)
@@ -245,6 +273,7 @@ internal sealed class LoadImage : Instance<LoadImage>, IDescriptiveFilename, ISt
     
     private readonly Dictionary<string, CachedImage> _cache = new();
     private long _useCounter;
+    private bool _pruneCache;
 
     private readonly GpuAllocationRetry _allocationRetry;
     private string _failedPath;
