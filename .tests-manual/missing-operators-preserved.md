@@ -93,3 +93,62 @@ start the editor again.
 - The operator is back at its original position with its parameters, connections and animation.
 - Multi-input connections that included the operator are in their original order.
 - No warning about unavailable operators is logged.
+
+## Step: Saving with an unavailable output
+
+**Action:**
+Close the editor. In a copy of the project, change one digit of the `SourceSlotId` of the middle
+wire on a three-wire multi-input in the `.t3` file. Leave the child IDs intact. Reopen the graph, change an
+unrelated parameter and save. Close the editor, restore the original digit and reopen the graph.
+
+**Expected:**
+- While the output is unavailable, the other wires still work in order.
+- The saved file keeps all three wires, including the edited `SourceSlotId`.
+- Restoring the ID reconnects the middle wire exactly once, in its original position.
+
+## Step: Disconnecting with an unavailable input
+
+**Action:**
+In a project copy, connect `[A, B, C, B]` to one multi-input. Close the editor and change all four
+`TargetSlotId` values to the same unused GUID. Reopen, select B, choose **Disconnect** from the context menu and save.
+Undo, redo, then undo again and save. Repeat with the target selected instead of B.
+
+**Expected:**
+- Disconnect removes both B wires when B is selected, or all four wires when the target is selected.
+- Undo restores `[A, B, C, B]` on the same target in both cases.
+
+## Step: Disconnecting a node with one missing output
+
+**Action:**
+Wire A through B to a multi-input twice. Make only the first B output wire unavailable as above.
+Disconnect B, undo, then redo.
+
+**Expected:**
+- Disconnect and redo leave one wire from A. Undo restores both B wires in order.
+
+## Step: Replacing an unbound single input
+
+**Action:**
+Make the source slot of a single input unavailable as above. Drop a different output on the node
+and pick that input from the hidden-input menu. Save, undo, save again, then redo.
+
+**Expected:**
+- Undo restores the original `SourceSlotId`. Redo leaves only the replacement wire.
+
+## Step: Duplicating a composition with repeated input wires
+
+**Action:**
+Wire `[A, B, A]` to a multi-input, where A is a composition input and B is a child output.
+Make B's output unavailable as above. From the parent graph, choose **Duplicate as New Type...** and save.
+
+**Expected:**
+- The duplicate's `.t3` file keeps `[A, B, A]`, including B's unavailable `SourceSlotId`.
+
+## Step: Duplicating with a missing child ID
+
+**Action:**
+In a project copy, change the `SourceParentOrChildId` of a wire feeding a composition output to an
+unused GUID. Reopen and try **Duplicate as New Type...** in the same project.
+
+**Expected:**
+- The dialog explains that a child is missing. No duplicate is created.

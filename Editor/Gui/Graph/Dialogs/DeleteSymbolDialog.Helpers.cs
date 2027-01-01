@@ -232,22 +232,6 @@ internal sealed partial class DeleteSymbolDialog
             if (childrenUsingSymbol.Count == 0)
                 continue;
 
-            // Remove all connections to/from those children
-            foreach (var child in childrenUsingSymbol)
-            {
-                var childId = child.Id;
-                var connections = dependingSymbol.Connections.ToList();
-                foreach (var c in connections)
-                {
-                    if (c.SourceParentOrChildId == childId ||
-                        c.TargetParentOrChildId == childId)
-                    {
-                        dependingSymbol.RemoveConnection(c);
-                    }
-                }
-            }
-
-            // Remove the children themselves → this clears instances via RemoveChild()
             foreach (var child in childrenUsingSymbol)
             {
                 dependingSymbol.RemoveChild(child.Id);

@@ -51,8 +51,7 @@ public sealed partial class Symbol
     public bool HasUnresolvedChildren => _unresolvedChildren.Count > 0;
 
     /// <summary>
-    /// Connections from or to <see cref="UnresolvedChildren"/>. Kept apart from <see cref="Connections"/>
-    /// because instances prune every connection they can't create.
+    /// Connections to or from <see cref="UnresolvedChildren"/>, kept out of runtime binding until their symbols are available.
     /// </summary>
     public IReadOnlyList<UnresolvedConnection> ConnectionsOfUnresolvedChildren => _unresolvedConnections;
 
@@ -144,6 +143,7 @@ public sealed partial class Symbol
     {
         _unresolvedChildren.Clear();
         _unresolvedConnections.Clear();
+        _loadedInputConflicts = null;
         _unresolvedAnimationJsons.Clear();
     }
 
@@ -152,8 +152,7 @@ public sealed partial class Symbol
     internal void AddUnresolvedAnimation(Guid childId, JToken json) => _unresolvedAnimationJsons.Add((childId, json));
 
     /// <summary>
-    /// Moves the connections touching unresolved children from <see cref="Connections"/> into their own
-    /// list. They can't be wired up, and instances delete every connection they fail to wire.
+    /// Preserve each unresolved wire's original position so saving can restore the full multi-input order.
     /// </summary>
     internal void MoveConnectionsOfUnresolvedChildrenToOwnList()
     {
@@ -161,6 +160,7 @@ public sealed partial class Symbol
             return;
 
         var countsByTarget = new Dictionary<(Guid, Guid), int>();
+        HashSet<(Guid, Guid)>? unresolvedSingleInputs = null;
         for (var index = 0; index < Connections.Count; index++)
         {
             var connection = Connections[index];
@@ -171,9 +171,22 @@ public sealed partial class Symbol
             if (!IsUnresolvedChild(connection.SourceParentOrChildId) && !IsUnresolvedChild(connection.TargetParentOrChildId))
                 continue;
 
+            if (GetTargetInput(connection) is { IsMultiInput: false })
+                (unresolvedSingleInputs ??= []).Add(target);
+
             _unresolvedConnections.Add(new UnresolvedConnection(connection, multiInputIndex));
             Connections.RemoveAt(index);
             index--;
+        }
+
+        if (unresolvedSingleInputs == null)
+            return;
+
+        // A wire loaded alongside a missing source isn't a replacement, even if Undo restores it as a clone.
+        foreach (var connection in Connections)
+        {
+            if (unresolvedSingleInputs.Contains((connection.TargetParentOrChildId, connection.TargetSlotId)))
+                (_loadedInputConflicts ??= []).Add(connection);
         }
     }
 
@@ -238,7 +251,8 @@ public sealed partial class Symbol
 
         foreach (var existing in Connections)
         {
-            if (existing.IsTargetOf(connection.TargetParentOrChildId, connection.TargetSlotId))
+            if (existing.IsTargetOf(connection.TargetParentOrChildId, connection.TargetSlotId)
+                && _loadedInputConflicts?.Contains(existing) != true)
                 return false;
         }
 
@@ -252,5 +266,6 @@ public sealed partial class Symbol
 
     private readonly List<UnresolvedChild> _unresolvedChildren = [];
     private readonly List<UnresolvedConnection> _unresolvedConnections = [];
+    private HashSet<Connection>? _loadedInputConflicts;
     private readonly List<(Guid ChildId, JToken Json)> _unresolvedAnimationJsons = [];
 }

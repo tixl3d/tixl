@@ -20,15 +20,13 @@ public sealed partial class Symbol
             }
 
             NeedsTypeUpdate = false;
-            UpdateSlotsAndConnectionsForType(out var oldInputDefinitions, out var oldOutputDefinitions);
-            
-            if(oldOutputDefinitions.Count == 0 && OutputDefinitions.Count == 0 || _childrenCreatedFromMe.Count == 0)
-            {
-                // if there are no outputs, we can skip the update
-                return true;
-            }
+            UpdateSlotsForType(out var removedInputs, out var removedOutputs);
+            RemoveSlotConnections(Guid.Empty, sources: removedInputs, targets: removedOutputs);
 
-            var slotChanges = new SlotChangeInfo(oldInputDefinitions, oldOutputDefinitions, InputDefinitions, OutputDefinitions);
+            if (_childrenCreatedFromMe.Count == 0)
+                return true;
+
+            var slotChanges = new SlotChangeInfo(removedInputs, removedOutputs, InputDefinitions, OutputDefinitions);
             
             foreach (var child in _childrenCreatedFromMe.Values)
             {
@@ -38,7 +36,7 @@ public sealed partial class Symbol
 
         return true;
 
-        void UpdateSlotsAndConnectionsForType(out List<InputDefinition> removedInputDefinitions, out List<OutputDefinition> removedOutputDefinitions)
+        void UpdateSlotsForType(out List<InputDefinition> removedInputDefinitions, out List<OutputDefinition> removedOutputDefinitions)
         {
             var operatorInfo = SymbolPackage.AssemblyInformation.OperatorTypeInfo[Id];
 
@@ -104,41 +102,6 @@ public sealed partial class Symbol
                 }
             }
 
-            var connectionsToRemoveWithinSymbol = new HashSet<ConnectionEntry>(); // prevents duplicates - is this necessary?
-            int existingConnectionCount = Connections.Count;
-            for (var i = 0; i < existingConnectionCount; i++)
-            {
-                var con = Connections[i];
-                var sourceSlotId = con.SourceSlotId;
-                var targetSlotId = con.TargetSlotId;
-
-                foreach (var input in removedInputDefinitions)
-                {
-                    if (sourceSlotId != input.Id)
-                        continue;
-
-                    // find the multi input index
-                    if (TryGetMultiInputIndexOf(con, out var connectionIndex, out var multiInputIndex))
-                    {
-                        connectionsToRemoveWithinSymbol.Add(new ConnectionEntry(con, multiInputIndex, connectionIndex));
-                    }
-                }
-
-                foreach (var output in removedOutputDefinitions)
-                {
-                    if (targetSlotId != output.Id)
-                        continue;
-
-                    // find the multi input index
-                    if (TryGetMultiInputIndexOf(con, out var connectionIndex, out var multiInputIndex))
-                    {
-                        connectionsToRemoveWithinSymbol.Add(new ConnectionEntry(con, multiInputIndex, connectionIndex));
-                    }
-                }
-            }
-
-            RemoveConnections(connectionsToRemoveWithinSymbol);
-
             return;
 
             static bool TryCreateInputDefinition(Guid id, string name, bool isMultiInput, Type valueType, Type instanceType, out InputDefinition inputDef)
@@ -172,23 +135,26 @@ public sealed partial class Symbol
     }
 
 
-    private void RemoveConnections(IEnumerable<ConnectionEntry> connectionsToRemoveWithinSymbol)
+    private void RemoveSlotConnections(Guid ownerId, IReadOnlyList<ISlotDefinition> sources, IReadOnlyList<ISlotDefinition> targets)
+    {
+        if (sources.Count == 0 && targets.Count == 0)
+            return;
+
+        RemoveConnections(c => c.SourceParentOrChildId == ownerId && sources.Any(s => s.Id == c.SourceSlotId)
+                               || c.TargetParentOrChildId == ownerId && targets.Any(t => t.Id == c.TargetSlotId));
+    }
+
+    private void RemoveConnections(Predicate<Connection> matches)
     {
         lock (_creationLock)
         {
-            foreach (var entry in connectionsToRemoveWithinSymbol.OrderByDescending(x => x.ConnectionIndex).ThenByDescending(x => x.MultiInputIndex))
+            // Equal wires always match together, even if the lookup finds an earlier occurrence.
+            for (var index = Connections.Count - 1; index >= 0; index--)
             {
-                RemoveConnectionEntry(entry);
+                var connection = Connections[index];
+                if (matches(connection) && TryGetMultiInputIndexOf(connection, out var connectionIndex, out var inputIndex))
+                    RemoveConnectionAt(connectionIndex, inputIndex);
             }
-        }
-    }
-
-    private void RemoveConnectionEntry(ConnectionEntry entry)
-    {
-        Connections.RemoveAt(entry.ConnectionIndex);
-        foreach (var child in _childrenCreatedFromMe.Values)
-        {
-            child.RemoveConnectionFromInstances(entry.Connection, entry.MultiInputIndex);
         }
     }
 
@@ -269,9 +235,6 @@ public sealed partial class Symbol
             childOutputDict[id] = output;
         }
     }
-
-    internal readonly record struct ConnectionEntry(Connection Connection, int MultiInputIndex, int ConnectionIndex);
-
 
     internal readonly record struct SlotChangeInfo(
         IReadOnlyList<InputDefinition> RemovedInputDefinitions,
