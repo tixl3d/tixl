@@ -33,6 +33,16 @@ In Windows Explorer, create a new subfolder inside `Assets/` and move the image 
 - The new folder appears in the Assets window tree.
 - The image is listed inside it; its previous top-level entry is gone.
 
+## Step: Replacing an image after renaming its folder
+
+**Action:**
+Load the image in [LoadImage] with _Cache Resources_ off. Rename its subfolder outside TiXL and check _Path_.
+Then save a visibly different image to a temporary file in that folder and rename it over the original in one operation.
+
+**Expected:**
+- _Path_ follows the folder rename and the original image stays visible.
+- The replacement appears without reselecting the file or changing _Path_.
+
 ## Step: Deleting a file externally
 
 **Action:**

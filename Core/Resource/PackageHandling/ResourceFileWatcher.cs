@@ -121,20 +121,28 @@ public sealed class ResourceFileWatcher : IDisposable
                 // 1. Synchronize the AssetRegistry
                 if (fileKey.IsRename && details.Args is RenamedEventArgs renamedArgs)
                 {
-                    var renamedArgsOldFullPath = renamedArgs.OldFullPath.ToForwardSlashes();
-                    if (_fileChangeActions.Remove(renamedArgsOldFullPath, out var actions1))
+                    var oldPath = renamedArgs.OldFullPath.ToForwardSlashes();
+                    var isDirectory = AssetRegistry.IsDirectoryMove(oldPath, path);
+                    FileRenamed?.Invoke(oldPath, path);
+
+                    // Notify both paths without moving hooks: resources unregister by their original path.
+                    if (oldPath != path && _fileChangeActions.TryGetValue(oldPath, out var oldActions))
+                        QueueHooks(oldActions, path);
+
+                    // A folder rename may be the only event for all files below it.
+                    if (isDirectory)
                     {
-                        if (_fileChangeActions.TryGetValue(path, out var previousActions))
+                        var oldPrefix = oldPath + "/";
+                        var newPrefix = path + "/";
+
+                        foreach (var (watchedPath, hooks) in _fileChangeActions)
                         {
-                            previousActions.AddRange(actions1);
-                        }
-                        else
-                        {
-                            _fileChangeActions.TryAdd(path, actions1);
+                            if (watchedPath.StartsWith(oldPrefix, AssetRegistry.PathComparison))
+                                QueueHooks(hooks, string.Concat(newPrefix, watchedPath.AsSpan(oldPrefix.Length)));
+                            else if (watchedPath.StartsWith(newPrefix, AssetRegistry.PathComparison))
+                                QueueHooks(hooks, watchedPath);
                         }
                     }
-
-                    FileRenamed?.Invoke(renamedArgsOldFullPath, renamedArgs.FullPath);
                     FileStateChangeCounter++;
                 }
                 else if (fileKey.ChangeType == WatcherChangeTypes.Deleted)
@@ -155,11 +163,12 @@ public sealed class ResourceFileWatcher : IDisposable
 
                 // 2. Dispatch hooks to Resources/Operators
                 if (_fileChangeActions.TryGetValue(path, out var actions))
+                    QueueHooks(actions, path);
+
+                void QueueHooks(List<FileWatcherAction> hooks, string destination)
                 {
-                    foreach (var action in actions)
-                    {
-                        _queuedActions.Enqueue(new FileWatchQueuedAction(details.Args.ChangeType, path, action));
-                    }
+                    foreach (var action in hooks)
+                        _queuedActions.Enqueue(new FileWatchQueuedAction(details.Args.ChangeType, destination, action));
                     FileStateChangeCounter++;
                 }
             }

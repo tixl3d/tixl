@@ -14,5 +14,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\TiXL.DebugClient\TiXL.DebugClient.csproj" />
+        <None Include="../../Operators/Lib/Assets/images/basic/white.png;../../Operators/Lib/Assets/images/font-6x6px.png"
+              Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 </Project>

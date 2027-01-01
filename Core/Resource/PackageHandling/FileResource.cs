@@ -38,12 +38,8 @@ public sealed class FileResource: IResource
     
     private void OnFileResourceChanged(WatcherChangeTypes changeTypes, string absolutePath)
     {
-        // todo - do we need to dispatch this to the main thread?
         if (changeTypes.WasMoved())
-        {
-            ChangeFilePath(absolutePath);
             FileMoved?.Invoke(this, absolutePath);
-        }
         else if (changeTypes.WasDeleted())
         {
             Log.Debug($"Resource {GetType().BaseType} deleted: \"{AbsolutePath}\"");
@@ -52,31 +48,7 @@ public sealed class FileResource: IResource
         
         FileChanged?.Invoke(this, changeTypes);
     }
-    
-    private void ChangeFilePath(string absolutePath)
-    {
-        Log.Warning($"FileResource.ChangeFilePath({absolutePath}) currently not implemented.");
-        // TODO: Check
-        // if (!_registered)
-        // {
-        //     AbsolutePath = absolutePath;
-        //     return;
-        // }
-        //
-        // // todo - packages should pre-load resources to manage them themselves? what about resources not owned by a package?
-        // // todo - check to see if owning package has changed
-        // // todo - adjust dependencies if owning package did change
-        //
-        // lock (CollectionLock)
-        // {
-        //     Unregister(this);
-        //     
-        //     AbsolutePath = absolutePath;
-        //     _fileInfo = null;
-        //     Register(this);
-        // }
-    }
-    
+
     internal void Claim(IResource owner)
     {
         lock (CollectionLock)
