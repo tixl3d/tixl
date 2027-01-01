@@ -155,9 +155,9 @@ internal static class ChangeSymbol
                 {
                     if (output.Value.OutputDefinition.ValueType == destOutput.Value.OutputDefinition.ValueType)
                     {
-                        // remove old connection from symbolChild
+                        if (!symbolChild.Parent.TryGetMultiInputIndexFor(connection, out var multiInputIndex))
+                            continue;
 
-                        var multiInputIndex = symbolChild.Parent.GetMultiInputIndexFor(connection);
                         var delCommand = new DeleteConnectionCommand(symbolChild.Parent, connection, multiInputIndex);
                         delCommand.Do();
                         executedCommands.Add(delCommand);

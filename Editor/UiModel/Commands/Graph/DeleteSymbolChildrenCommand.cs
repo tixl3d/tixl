@@ -84,10 +84,13 @@ public class DeleteSymbolChildrenCommand : ICommand
             connectionToRemove.Reverse();
             foreach (var con in connectionToRemove)
             {
+                if (!compositionSymbol.TryGetMultiInputIndexFor(con, out var multiInputIndex))
+                    continue;
+
                 var entry = new ConnectionEntry
                                 {
                                     Connection = con,
-                                    MultiInputIndex = compositionSymbol.GetMultiInputIndexFor(con)
+                                    MultiInputIndex = multiInputIndex
                                 };
                 _removedConnections.Add(entry);
                 compositionSymbol.RemoveConnection(con, entry.MultiInputIndex);

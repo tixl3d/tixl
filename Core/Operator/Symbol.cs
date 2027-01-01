@@ -137,13 +137,9 @@ public sealed partial class Symbol : IDisposable, IResource
         }
     }
 
-    public int GetMultiInputIndexFor(Connection con)
-    {
-        return Connections.FindAll(c => c.TargetParentOrChildId == con.TargetParentOrChildId
-                                        && c.TargetSlotId == con.TargetSlotId)
-                          .FindIndex(cc => cc == con); // todo: fix this mess! connection rework!
-    }
-
+    /// <summary>Finds the row of this exact wire. Equal endpoints can occur more than once.</summary>
+    public bool TryGetMultiInputIndexFor(Connection connection, out int index)
+        => TryGetMultiInputIndexOf(connection, out _, out index);
 
     public void SortInputSlotsByDefinitionOrder()
     {

@@ -194,27 +194,22 @@ public sealed partial class Symbol
 
     private bool TryGetMultiInputIndexOf(Connection con, out int foundAtConnectionIndex, out int multiInputIndex)
     {
-        multiInputIndex = 0;
-        foundAtConnectionIndex = -1;
-        var connectionCount = Connections.Count;
-        for (int i = 0; i < connectionCount; i++)
+        var slotIndex = 0;
+        for (var i = 0; i < Connections.Count; i++)
         {
             var other = Connections[i];
-            if (con.TargetParentOrChildId != other.TargetParentOrChildId || con.TargetSlotId != other.TargetSlotId)
-                continue;
-
-            if (other == con)
+            if (ReferenceEquals(other, con))
             {
                 foundAtConnectionIndex = i;
-                break;
+                multiInputIndex = slotIndex;
+                return true;
             }
 
-            multiInputIndex++;
+            if (other.IsTargetOf(con.TargetParentOrChildId, con.TargetSlotId))
+                slotIndex++;
         }
 
-        if (foundAtConnectionIndex != -1) return true;
-
-        Log.Error("Could not find connection in symbol");
+        foundAtConnectionIndex = multiInputIndex = default;
         return false;
     }
 

@@ -70,13 +70,6 @@ internal static class InputSnapper
 
         var targetParentOrChildId = BestInputMatch.Item.Variant == MagGraphItem.Variants.Output ? Guid.Empty : BestInputMatch.Item.Id;
 
-        var existingConnection = context.CompositionInstance.Symbol.Connections.FirstOrDefault(c => c.TargetParentOrChildId == targetParentOrChildId
-                                                                                                    && c.TargetSlotId == BestInputMatch.SlotId);
-        if (existingConnection != null && (BestInputMatch.InputSnapType == InputSnapTypes.Normal || BestInputMatch.InputSnapType == InputSnapTypes.ReplaceMultiInput))
-        {
-            context.MacroCommand?.AddAndExecCommand(new DeleteConnectionCommand(context.CompositionInstance.Symbol, existingConnection, BestInputMatch.MultiInputIndex));
-        }
-
         var multiInputIndex = BestInputMatch.MultiInputIndex;
         var adjustedMultiInputIndex = multiInputIndex + (BestInputMatch.InputSnapType == InputSnapTypes.InsertAfterMultiInput ? 1 : 0);
 
@@ -95,6 +88,15 @@ internal static class InputSnapper
             {
                 Log.Debug("This action is not allowed. This connection would create a cycle.");
                 continue;
+            }
+
+            if (addedCount == 0 && BestInputMatch.InputSnapType is InputSnapTypes.Normal or InputSnapTypes.ReplaceMultiInput)
+            {
+                var symbol = context.CompositionInstance.Symbol;
+                var existing = symbol.Connections.Where(c => c.IsTargetOf(targetParentOrChildId, BestInputMatch.SlotId))
+                                     .ElementAtOrDefault(multiInputIndex);
+                if (existing != null)
+                    context.MacroCommand!.AddAndExecCommand(new DeleteConnectionCommand(symbol, existing, multiInputIndex));
             }
 
             context.MacroCommand!.AddAndExecCommand(new AddConnectionCommand(context.CompositionInstance.Symbol,

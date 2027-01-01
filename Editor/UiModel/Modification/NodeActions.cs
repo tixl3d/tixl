@@ -585,7 +585,10 @@ internal static class NodeActions
                                                                                          && nodes.All(c2 => c2.Id != c.TargetParentOrChildId)))
                 {
                     var isMultiInput = compositionOp.Symbol.IsTargetMultiInput(connection);
-                    var multiInputIndex = isMultiInput ? compositionOp.Symbol.GetMultiInputIndexFor(connection) : 0;
+                    var multiInputIndex = 0;
+                    if (isMultiInput && !compositionOp.Symbol.TryGetMultiInputIndexFor(connection, out multiInputIndex))
+                        continue;
+
                     outputConnections.Add((connection, inputUi.Type, isMultiInput, multiInputIndex));
                 }
 
@@ -617,32 +620,30 @@ internal static class NodeActions
             // relative index if they have multi-index inputs
             var connectionsToInput = instance.Parent.Symbol.Connections.FindAll(c => c.TargetParentOrChildId == instance.SymbolChildId
                                                                                      && nodes.All(c2 => c2.Id != c.SourceParentOrChildId));                
-            var inConnectionInputIndex = 0;
             foreach (var connectionToInput in connectionsToInput)
             {
                 bool isMultiInput = instance.Parent.Symbol.IsTargetMultiInput(connectionToInput);
-                if (isMultiInput)
-                {
-                    inConnectionInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(connectionToInput);
-                }
+                var multiInputIndex = 0;
+                if (isMultiInput && !instance.Parent.Symbol.TryGetMultiInputIndexFor(connectionToInput, out multiInputIndex))
+                    continue;
+
                 Type connectionType = instance.Inputs.Single(c => c.Id == connectionToInput.TargetSlotId).ValueType;
-                inputConnections.Add((connectionToInput, connectionType, isMultiInput, isMultiInput ? inConnectionInputIndex : 0));
+                inputConnections.Add((connectionToInput, connectionType, isMultiInput, multiInputIndex));
             }
 
             // Get all output connections and
             // relative index if they have multi-index inputs
             var connectionsToOutput = instance.Parent.Symbol.Connections.FindAll(c => c.SourceParentOrChildId == instance.SymbolChildId
                                                                                       && nodes.All(c2 => c2.Id != c.TargetParentOrChildId));
-            var outConnectionInputIndex = 0;
             foreach (var connectionToOutput in connectionsToOutput)
             {
                 bool isMultiInput = instance.Parent.Symbol.IsTargetMultiInput(connectionToOutput);
-                if (isMultiInput)
-                {
-                    outConnectionInputIndex = instance.Parent.Symbol.GetMultiInputIndexFor(connectionToOutput);
-                }
+                var multiInputIndex = 0;
+                if (isMultiInput && !instance.Parent.Symbol.TryGetMultiInputIndexFor(connectionToOutput, out multiInputIndex))
+                    continue;
+
                 Type connectionType = instance.Outputs.Single(c => c.Id == connectionToOutput.SourceSlotId).ValueType;
-                outputConnections.Add((connectionToOutput, connectionType, isMultiInput, isMultiInput ? outConnectionInputIndex : 0));
+                outputConnections.Add((connectionToOutput, connectionType, isMultiInput, multiInputIndex));
             }
         }
 
