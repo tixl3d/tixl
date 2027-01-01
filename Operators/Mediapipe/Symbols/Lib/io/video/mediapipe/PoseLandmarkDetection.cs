@@ -1,4 +1,3 @@
-using System.Threading;
 using OpenCvSharp;
 using T3.Graphics.Compat;
 using Mediapipe;
@@ -81,14 +80,14 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         if (!enabled || inputTexture == null || inputTexture.IsDisposed)
         {
             OutputTexture.Value = inputTexture;
-            StopWorker(debug);
+            _worker.Stop();
             ClearOutputs();
             return;
         }
 
         OutputTexture.Value = inputTexture;
 
-        if (_processingTask == null || _processingTask.IsCompleted || _poseLandmarker == null ||
+        if (_worker.Current == null ||
             maxPoses != _activeMaxPoses ||
             Math.Abs(minPoseDetectionConfidence - _activeMinPoseDetectionConfidence) > 0.001f ||
             Math.Abs(minPosePresenceConfidence - _activeMinPosePresenceConfidence) > 0.001f ||
@@ -97,36 +96,28 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
             InitializeWorker(maxPoses, minPoseDetectionConfidence, minPosePresenceConfidence, minTrackingConfidence, debug);
         }
 
-        if (_poseLandmarker == null)
+        if (_worker.Current is not { } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (_inputQueue.Count < 1)
-        {
-            var request = CreateRequestFromTexture(inputTexture);
-            if (request != null)
-            {
-                _inputQueue.Enqueue(request);
-            }
-        }
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture));
 
-        while (_outputQueue.TryDequeue(out var result))
+        while (worker.Results.TryDequeue(out var result))
         {
             if (result.PoseCount > 0)
             {
                 if (_currentResult != null)
                 {
-                    ReturnPointArrayToPool(_currentResult.Landmarks);
-                    ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+                    ReleaseResult(_currentResult);
                 }
                 _currentResult = result;
             }
             else
             {
-                ReturnPointArrayToPool(result.Landmarks);
-                ReturnPointArrayToPool(result.WorldLandmarks);
+                ReleaseResult(result);
             }
         }
 
@@ -150,6 +141,13 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         }
     }
 
+    private void ReleaseResult(PoseLandmarkDetectionResultPacket? result)
+    {
+        if (result == null) return;
+        ReturnPointArrayToPool(result.Landmarks);
+        ReturnPointArrayToPool(result.WorldLandmarks);
+    }
+
     private void ClearOutputs()
     {
         PoseCount.Value = 0;
@@ -157,8 +155,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         
         if (_currentResult != null)
         {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
+            ReleaseResult(_currentResult);
             _currentResult = null;
         }
         
@@ -169,16 +166,11 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     }
 
     #region MediaPipe Integration
-    private PoseLandmarker? _poseLandmarker;
+    private readonly MediaPipeWorker<PoseLandmarkDetectionRequest, PoseLandmarkDetectionResultPacket> _worker = new();
     private Point[]? _landmarksArray;
     private long _frameTimestamp;
-    private readonly object _poseLandmarkerLock = new object();
     private readonly object _timestampLock = new object();
 
-    private Task? _processingTask;
-    private CancellationTokenSource? _cancellationTokenSource;
-    private readonly ConcurrentQueue<PoseLandmarkDetectionRequest> _inputQueue = new();
-    private readonly ConcurrentQueue<PoseLandmarkDetectionResultPacket> _outputQueue = new();
     private PoseLandmarkDetectionResultPacket? _currentResult;
     
     private int _activeMaxPoses = -1;
@@ -186,13 +178,12 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     private float _activeMinPosePresenceConfidence = -1f;
     private float _activeMinTrackingConfidence = -1f;
     
-    private readonly object _workerLock = new object();
     
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
     private readonly object _poolLock = new object();
 
@@ -201,7 +192,9 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     #region Worker Thread
     private void InitializeWorker(int maxPoses, float minPoseDetectionConfidence, float minPosePresenceConfidence, float minTrackingConfidence, bool debug)
     {
-        StopWorker(debug);
+        _worker.Stop();
+        if (_currentResult != null)
+            ClearOutputs();
         _activeMaxPoses = maxPoses;
         _activeMinPoseDetectionConfidence = minPoseDetectionConfidence;
         _activeMinPosePresenceConfidence = minPosePresenceConfidence;
@@ -209,177 +202,61 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
         try
         {
-            lock (_workerLock)
+            var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:pose_landmarker.task", this, out var fullPath, out _, logWarnings: true);
+            if (!modelFound)
             {
-                var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:pose_landmarker.task", this, out var fullPath, out _, logWarnings: true);
-                
-                //
-                // string modelPath = "../../../../Operators/Mediapipe/Resources/pose_landmarker.task";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                //
-                // string[] possibleModelPaths = {
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "pose_landmarker.task"),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "pose_landmarker.task"),
-                //     "../../Mediapipe-Sharp/src/Mediapipe/Models/pose_landmarker.task",
-                //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/pose_landmarker.task"
-                // };
-                //
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
-
-                if (!modelFound)
-                {
-                    if (debug) Log.Error($"[PoseLandmarkDetection] Model not found: {fullPath}", this);
-                    return;
-                }
-
-                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                    modelAssetPath: fullPath,
-                    delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                );
-
-                PoseLandmarkerOptions options = new(
-                    baseOptions,
-                    VisionRunningMode.VIDEO,
-                    maxPoses,
-                    minPoseDetectionConfidence,
-                    minPosePresenceConfidence,
-                    minTrackingConfidence,
-                    outputSegmentationMasks: true
-                );
-
-                lock (_poseLandmarkerLock)
-                {
-                    _poseLandmarker = PoseLandmarker.CreateFromOptions(options);
-                }
-                _cancellationTokenSource = new CancellationTokenSource();
-                var token = _cancellationTokenSource.Token;
-                _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                if (debug) Log.Error($"[PoseLandmarkDetection] Model not found: {fullPath}", this);
+                return;
             }
+
+            var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                modelAssetPath: fullPath,
+                delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+            );
+
+            PoseLandmarkerOptions options = new(
+                baseOptions,
+                VisionRunningMode.VIDEO,
+                maxPoses,
+                minPoseDetectionConfidence,
+                minPosePresenceConfidence,
+                minTrackingConfidence,
+                outputSegmentationMasks: true
+            );
+
+            _worker.Start(() => PoseLandmarker.CreateFromOptions(options),
+                          (detector, request) => ProcessFrame(detector, request, maxPoses),
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[PoseLandmarkDetection] Worker error: {ex.Message}", this); }, ReleaseResult);
         }
         catch (Exception ex)
         {
             if (debug) Log.Error($"[PoseLandmarkDetection] Init Failed: {ex.Message}", this);
-            lock (_poseLandmarkerLock)
-            {
-                _poseLandmarker = null;
-            }
         }
     }
 
-    private void WorkerLoop(CancellationToken token, bool debug)
-    {
-        while (!token.IsCancellationRequested)
-        {
-            if (_inputQueue.TryDequeue(out var request))
-            {
-                try
-                {
-                    if (_poseLandmarker != null && request.PixelData != null)
-                    {
-                        ProcessFrame(request, debug);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[PoseLandmarkDetection] Worker error: {ex.Message}", this);
-                }
-                finally
-                {
-                    ReturnBufferToPool(request.PixelData);
-                }
-            }
-            else
-            {
-                Thread.Sleep(1);
-            }
-        }
-    }
-
-    private void ProcessFrame(PoseLandmarkDetectionRequest request, bool debug)
+    private PoseLandmarkDetectionResultPacket ProcessFrame(PoseLandmarker landmarker, PoseLandmarkDetectionRequest request, int maxPoses)
     {
         using var image = new Image(ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
-        PoseLandmarker? landmarker;
-        lock (_poseLandmarkerLock)
-        {
-            landmarker = _poseLandmarker;
-        }
+        var result = landmarker.DetectForVideo(image, request.Timestamp);
 
-        var result = landmarker?.DetectForVideo(image, request.Timestamp);
-
-        if (result != null && result.Value.PoseLandmarks != null && result.Value.PoseLandmarks.Count > 0)
+        if (result.PoseLandmarks != null && result.PoseLandmarks.Count > 0)
         {
-            var landmarks = ConvertPoseLandmarkerResultToLandmarks(result.Value, _activeMaxPoses);
-            var worldLandmarks = ConvertPoseLandmarkerResultToWorldLandmarks(result.Value, _activeMaxPoses);
-            var segmentationMask = ConvertSegmentationMask(result.Value, request.Width, request.Height);
+            var landmarks = ConvertPoseLandmarkerResultToLandmarks(result, maxPoses);
+            var worldLandmarks = ConvertPoseLandmarkerResultToWorldLandmarks(result, maxPoses);
+            var segmentationMask = ConvertSegmentationMask(result, request.Width, request.Height);
             
-            var packet = new PoseLandmarkDetectionResultPacket
+            return new PoseLandmarkDetectionResultPacket
             {
                 Landmarks = landmarks,
                 PoseCount = landmarks != null ? landmarks.Length / 33 : 0,
                 WorldLandmarks = worldLandmarks,
                 SegmentationMask = segmentationMask
             };
-            _outputQueue.Enqueue(packet);
         }
-        else
-        {
-            _outputQueue.Enqueue(new PoseLandmarkDetectionResultPacket
-            {
-                Landmarks = null,
-                PoseCount = 0,
-                WorldLandmarks = null,
-                SegmentationMask = null
-            });
-        }
-    }
 
-    private void StopWorker(bool debug)
-    {
-        lock (_workerLock)
-        {
-            _cancellationTokenSource?.Cancel();
-            try
-            {
-                if (_processingTask != null && !_processingTask.IsCompleted)
-                {
-                    _processingTask.Wait(200);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[PoseLandmarkDetection] Error waiting for worker task: {ex.Message}", this);
-            }
-
-            try
-            {
-                lock (_poseLandmarkerLock)
-                {
-                    _poseLandmarker?.Close();
-                    _poseLandmarker = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[PoseLandmarkDetection] Error closing PoseLandmarker: {ex.Message}", this);
-            }
-
-            while (_inputQueue.TryDequeue(out var req))
-            {
-                ReturnBufferToPool(req.PixelData);
-            }
-            while (_outputQueue.TryDequeue(out _)) { }
-        }
+        return new PoseLandmarkDetectionResultPacket();
     }
 
     #endregion
@@ -407,17 +284,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         {
             _matPool.Add(mat);
         }
-    }
-    
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
     
     private Point[] GetPointArray(int size)
@@ -480,7 +346,7 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -906,17 +772,9 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
     {
         if (!isDisposing) return;
 
-        try
-        {
-            lock (_poseLandmarkerLock)
-            {
-                _poseLandmarker?.Close();
-                _poseLandmarker = null;
-            }
-        }
-        catch (Exception)
-        {
-        }
+        _worker.Dispose();
+        ReleaseResult(_currentResult);
+        _currentResult = null;
 
         _textureReader.Dispose();
 
@@ -932,13 +790,6 @@ public class PoseLandmarkDetection : Instance<PoseLandmarkDetection>
         lock (_poolLock)
         {
             _bufferPool.Clear();
-        }
-
-        if (_currentResult != null)
-        {
-            ReturnPointArrayToPool(_currentResult.Landmarks);
-            ReturnPointArrayToPool(_currentResult.WorldLandmarks);
-            _currentResult = null;
         }
 
         lock (_poolLock)

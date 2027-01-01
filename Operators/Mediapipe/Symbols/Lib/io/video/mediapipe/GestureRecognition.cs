@@ -2,8 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using OpenCvSharp;
 using T3.Graphics.Compat;
 using T3.Core.DataTypes;
@@ -112,37 +110,26 @@ public class GestureRecognition : Instance<GestureRecognition>
         if (!enabled || inputTexture == null || inputTexture.IsDisposed)
         {
             OutputTexture.Value = inputTexture!;
-            StopWorker(debug);
+            _worker.Stop();
             ClearOutputs();
             return;
         }
 
         OutputTexture.Value = inputTexture;
 
-        if (_processingTask == null || _processingTask.IsCompleted || _handLandmarker == null ||
-            maxHands != _activeMaxHands ||
-            Math.Abs(minHandDetectionConfidence - _activeMinHandDetectionConfidence) > 0.001f ||
-            Math.Abs(minHandPresenceConfidence - _activeMinHandPresenceConfidence) > 0.001f)
-        {
-            InitializeWorker(maxHands, minHandDetectionConfidence, minHandPresenceConfidence, debug);
-        }
+        if (_worker.Current == null || maxHands != _activeMaxHands)
+            InitializeWorker(maxHands, debug);
 
-        if (_handLandmarker == null)
+        if (_worker.Current is not { IsReady: true } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (_inputQueue.Count < 1)
-        {
-            var request = CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!);
-            if (request != null)
-            {
-                _inputQueue.Enqueue(request);
-            }
-        }
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, minHandDetectionConfidence, minHandPresenceConfidence, maxHands, categoryAllowlist!, categoryDenylist!));
 
-        while (_outputQueue.TryDequeue(out var result))
+        while (worker.Results.TryDequeue(out var result))
         {
             if (_currentResult != null)
             {
@@ -207,221 +194,95 @@ public class GestureRecognition : Instance<GestureRecognition>
     }
 
     #region MediaPipe Integration
-    private HandLandmarker? _handLandmarker;
+    private readonly MediaPipeWorker<GestureRecognitionRequest, GestureRecognitionResultPacket> _worker = new();
     private Point[]? _landmarksArray;
     private long _frameTimestamp;
-    private readonly object _handLandmarkerLock = new object();
     private readonly object _timestampLock = new object();
     private readonly object _landmarksLock = new object();
 
-    private Task? _processingTask;
-    private CancellationTokenSource? _cancellationTokenSource;
-    private readonly ConcurrentQueue<GestureRecognitionRequest> _inputQueue = new();
-    private readonly ConcurrentQueue<GestureRecognitionResultPacket> _outputQueue = new();
     private GestureRecognitionResultPacket? _currentResult;
     private int _activeMaxHands = -1;
-    private float _activeMinHandDetectionConfidence = -1f;
-    private float _activeMinHandPresenceConfidence = -1f;
-    private readonly object _workerLock = new object();
     
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Point[]>> _pointArrayPool = new();
     private readonly object _poolLock = new object();
 
     #endregion
     
     #region Worker Thread
-    private void InitializeWorker(int maxHands, float minHandDetectionConfidence, float minHandPresenceConfidence, bool debug)
+    private void InitializeWorker(int maxHands, bool debug)
     {
-        StopWorker(debug);
+        _worker.Stop();
+        if (_currentResult != null)
+            ClearOutputs();
         _activeMaxHands = maxHands;
-        _activeMinHandDetectionConfidence = minHandDetectionConfidence;
-        _activeMinHandPresenceConfidence = minHandPresenceConfidence;
 
         try
         {
-            lock (_workerLock)
+            var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
+            if (!modelFound)
             {
-                var modelFound = AssetRegistry.TryResolveAddress("Mediapipe:hand_landmarker.task", this, out var fullPath, out _, logWarnings:true);
-                
-                // string modelPath = "../../../../Operators/Mediapipe/Resources/hand_landmarker.task";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                //
-                // string[] possibleModelPaths = {
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", "hand_landmarker.task"),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", "hand_landmarker.task"),
-                //     "../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task",
-                //     "../../../Mediapipe-Sharp/src/Mediapipe/Models/hand_landmarker.task"
-                // };
-                //
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
+                if (debug) Log.Error($"[GestureRecognition] Model not found: {fullPath}", this);
+                return;
+            }
 
-                if (!modelFound)
-                {
-                    if (debug) Log.Error($"[GestureRecognition] Model not found: {fullPath}", this);
-                    return;
-                }
+            fullPath = fullPath.Replace("\\", "/");
 
-                fullPath = fullPath.Replace("\\", "/");
+            var fileInfo = new System.IO.FileInfo(fullPath);
+            if (fileInfo.Length == 0)
+            {
+                if (debug) Log.Error($"[GestureRecognition] Model file is empty (check Git LFS?): {fullPath}", this);
+                return;
+            }
 
-                var fileInfo = new System.IO.FileInfo(fullPath);
-                if (fileInfo.Length == 0)
-                {
-                    if (debug) Log.Error($"[GestureRecognition] Model file is empty (check Git LFS?): {fullPath}", this);
-                    return;
-                }
+            var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                modelAssetPath: fullPath,
+                delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+            );
 
-                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                    modelAssetPath: fullPath,
-                    delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                );
+            HandLandmarkerOptions options = new(
+                baseOptions,
+                VisionRunningMode.VIDEO,
+                maxHands
+            );
 
-                HandLandmarkerOptions options = new(
-                    baseOptions,
-                    VisionRunningMode.VIDEO,
-                    maxHands
-                );
-
-                lock (_handLandmarkerLock)
-                {
-                    _handLandmarker = HandLandmarker.CreateFromOptions(options);
-                }
-                _cancellationTokenSource = new CancellationTokenSource();
-                var token = _cancellationTokenSource.Token;
-                _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
-        }
+            _worker.Start(() => HandLandmarker.CreateFromOptions(options),
+                          (detector, request) => ProcessFrame(detector, request, debug),
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[GestureRecognition] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
             if (debug) Log.Error($"[GestureRecognition] Init Failed: {ex.Message}", this);
-            lock (_handLandmarkerLock)
-            {
-                _handLandmarker = null;
-            }
         }
     }
 
-    private void WorkerLoop(CancellationToken token, bool debug)
-    {
-        while (!token.IsCancellationRequested)
-        {
-            if (_inputQueue.TryDequeue(out var request))
-            {
-                try
-                {
-                    if (_handLandmarker != null && request.PixelData != null)
-                    {
-                        ProcessFrame(request, debug);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[GestureRecognition] Worker error: {ex.Message}", this);
-                }
-                finally
-                {
-                    ReturnBufferToPool(request.PixelData);
-                }
-            }
-            else
-            {
-                Thread.Sleep(1);
-            }
-        }
-    }
-
-    private void ProcessFrame(GestureRecognitionRequest request, bool debug)
+    private GestureRecognitionResultPacket ProcessFrame(HandLandmarker landmarker, GestureRecognitionRequest request, bool debug)
     {
         using var image = new Image(ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
-        HandLandmarker? landmarker;
-        lock (_handLandmarkerLock)
-        {
-            landmarker = _handLandmarker;
-        }
+        var result = landmarker.DetectForVideo(image, request.Timestamp);
 
-        var result = landmarker?.DetectForVideo(image, request.Timestamp);
-
-        if (result != null && result.Value.HandLandmarks != null && result.Value.HandLandmarks.Count > 0)
+        if (result.HandLandmarks != null && result.HandLandmarks.Count > 0)
         {
-            var landmarks = ConvertHandLandmarkerResultToLandmarks(result.Value, request.MinHandDetectionConfidence, request.MinHandPresenceConfidence, request.MaxHands, request.Width, request.Height, debug);
-            var worldLandmarks = ConvertHandLandmarkerResultToWorldLandmarks(result.Value, request.MaxHands, debug);
-            var handedness = ConvertHandedness(result.Value);
+            var landmarks = ConvertHandLandmarkerResultToLandmarks(result, request.MinHandDetectionConfidence, request.MinHandPresenceConfidence, request.MaxHands, request.Width, request.Height, debug);
+            var worldLandmarks = ConvertHandLandmarkerResultToWorldLandmarks(result, request.MaxHands, debug);
+            var handedness = ConvertHandedness(result);
             
-            var packet = new GestureRecognitionResultPacket
+            return new GestureRecognitionResultPacket
             {
                 Landmarks = landmarks,
                 HandCount = landmarks != null ? landmarks.Length / 21 : 0,
                 Handedness = handedness,
                 WorldLandmarks = worldLandmarks
             };
-            _outputQueue.Enqueue(packet);
         }
-        else
-        {
-            _outputQueue.Enqueue(new GestureRecognitionResultPacket
-            {
-                Landmarks = null,
-                HandCount = 0,
-                Handedness = null,
-                WorldLandmarks = null
-            });
-        }
-    }
 
-    private void StopWorker(bool debug)
-    {
-        lock (_workerLock)
-        {
-            _cancellationTokenSource?.Cancel();
-            try
-            {
-                if (_processingTask != null && !_processingTask.IsCompleted)
-                {
-                    if (!_processingTask.Wait(1000))
-                    {
-                        if (debug) Log.Warning("[GestureRecognition] THREAD SAFETY: Worker task did not complete within timeout", this);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[GestureRecognition] THREAD SAFETY: Error waiting for worker task: {ex.Message}", this);
-            }
-
-            try
-            {
-                lock (_handLandmarkerLock)
-                {
-                    _handLandmarker?.Close();
-                    _handLandmarker = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[GestureRecognition] RESOURCE MANAGEMENT: Error closing HandLandmarker: {ex.Message}", this);
-            }
-
-            while (_inputQueue.TryDequeue(out var req))
-            {
-                ReturnBufferToPool(req.PixelData);
-            }
-            while (_outputQueue.TryDequeue(out _)) { }
-        }
+        return new GestureRecognitionResultPacket();
     }
 
     #endregion
@@ -449,17 +310,6 @@ public class GestureRecognition : Instance<GestureRecognition>
         {
             _matPool.Add(mat);
         }
-    }
-    
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
     
     private Point[] GetPointArray(int size)
@@ -522,7 +372,7 @@ public class GestureRecognition : Instance<GestureRecognition>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -1136,17 +986,7 @@ public class GestureRecognition : Instance<GestureRecognition>
     {
         if (!isDisposing) return;
 
-        try
-        {
-            lock (_handLandmarkerLock)
-            {
-                _handLandmarker?.Close();
-                _handLandmarker = null;
-            }
-        }
-        catch (Exception)
-        {
-        }
+        _worker.Dispose();
 
         lock (_aiTextureLock)
         {

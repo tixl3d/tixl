@@ -1,4 +1,3 @@
-using System.Threading;
 using OpenCvSharp;
 using T3.Graphics.Compat;
 #nullable enable
@@ -81,34 +80,28 @@ public class ImageSegmentation : Instance<ImageSegmentation>
         if (!enabled || inputTexture == null || inputTexture.IsDisposed)
         {
             OutputTexture.Value = inputTexture;
-            StopWorker(debug);
+            _worker.Stop();
             ClearOutputs();
             return;
         }
 
         OutputTexture.Value = inputTexture;
 
-        if (_processingTask == null || _processingTask.IsCompleted || _imageSegmenter == null || model != _activeModel)
+        if (_worker.Current == null || model != _activeModel)
         {
             InitializeWorker(debug, model);
         }
 
-        if (_imageSegmenter == null)
+        if (_worker.Current is not { } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (_inputQueue.Count < 1)
-        {
-            var request = CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!);
-            if (request != null)
-            {
-                _inputQueue.Enqueue(request);
-            }
-        }
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, selectedCategories, categoryAllowlist!));
 
-        while (_outputQueue.TryDequeue(out var result))
+        while (worker.Results.TryDequeue(out var result))
         {
             if (result.MaskData != null)
             {
@@ -152,25 +145,19 @@ public class ImageSegmentation : Instance<ImageSegmentation>
     }
 
     #region MediaPipe Integration
-    private ImageSegmenter? _imageSegmenter;
+    private readonly MediaPipeWorker<ImageSegmentationRequest, ImageSegmentationResultPacket> _worker = new();
     private byte[]? _maskData;
     private long _frameTimestamp;
-    private readonly object _imageSegmenterLock = new object();
     private readonly object _timestampLock = new object();
 
-    private Task? _processingTask;
-    private CancellationTokenSource? _cancellationTokenSource;
-    private readonly ConcurrentQueue<ImageSegmentationRequest> _inputQueue = new();
-    private readonly ConcurrentQueue<ImageSegmentationResultPacket> _outputQueue = new();
     private ImageSegmentationResultPacket? _currentResult;
-    private readonly object _workerLock = new object();
     private SegmentationModel _activeModel;
     
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
     
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly object _poolLock = new object();
 
     #endregion
@@ -178,215 +165,101 @@ public class ImageSegmentation : Instance<ImageSegmentation>
     #region Worker Thread
     private void InitializeWorker(bool debug, SegmentationModel model)
     {
-        StopWorker(debug);
+        _worker.Stop();
+        _currentResult = null;
         _activeModel = model;
 
         try
         {
-            lock (_workerLock)
+            var modelName = "";
+            switch (model)
             {
-                var modelName = "";
-                switch (model)
-                {
-                    case SegmentationModel.SelfieMulticlass:
-                        modelName = "selfie_multiclass_256x256.tflite";
-                        break;
-                    case SegmentationModel.DeepLabV3:
-                        modelName = "deeplabv3.tflite";
-                        break;
-                    case SegmentationModel.MaskRCNN:
-                        modelName = "mask_rcnn_inception_resnet_v2_atrous_coco.tflite";
-                        break;
-                    case SegmentationModel.SelfieSegmenter:
-                    default:
-                        modelName = "selfie_segmenter.tflite";
-                        break;
-                }
-                
-                var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings:true);
-                
-                // string modelPath = $"../../../../Operators/Mediapipe/Resources/{modelName}";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                //
-                // string[] possibleModelPaths = {
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", modelName),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", modelName),
-                //     $"../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}",
-                //     $"../../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}"
-                // };
-                //
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
-
-                if (!modelFound)
-                {
-                    if (debug) Log.Error($"[ImageSegmentation] Model not found: {fullPath}", this);
-                    return;
-                }
-
-                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                    modelAssetPath: fullPath,
-                    delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                );
-
-                ImageSegmenterOptions options = new(
-                    baseOptions,
-                    VisionRunningMode.VIDEO,
-                    outputCategoryMask: true,
-                    outputConfidenceMasks: true
-                );
-
-                lock (_imageSegmenterLock)
-                {
-                    _imageSegmenter = ImageSegmenter.CreateFromOptions(options);
-                }
-                _cancellationTokenSource = new CancellationTokenSource();
-                var token = _cancellationTokenSource.Token;
-                _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                case SegmentationModel.SelfieMulticlass:
+                    modelName = "selfie_multiclass_256x256.tflite";
+                    break;
+                case SegmentationModel.DeepLabV3:
+                    modelName = "deeplabv3.tflite";
+                    break;
+                case SegmentationModel.MaskRCNN:
+                    modelName = "mask_rcnn_inception_resnet_v2_atrous_coco.tflite";
+                    break;
+                case SegmentationModel.SelfieSegmenter:
+                default:
+                    modelName = "selfie_segmenter.tflite";
+                    break;
             }
+
+            var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings:true);
+            if (!modelFound)
+            {
+                if (debug) Log.Error($"[ImageSegmentation] Model not found: {fullPath}", this);
+                return;
+            }
+
+            var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                modelAssetPath: fullPath,
+                delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+            );
+
+            ImageSegmenterOptions options = new(
+                baseOptions,
+                VisionRunningMode.VIDEO,
+                outputCategoryMask: true,
+                outputConfidenceMasks: true
+            );
+
+            _worker.Start(() => ImageSegmenter.CreateFromOptions(options),
+                          (detector, request) => ProcessFrame(detector, request, debug),
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[ImageSegmentation] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
             if (debug) Log.Error($"[ImageSegmentation] Init Failed: {ex.Message}", this);
-            lock (_imageSegmenterLock)
-            {
-                _imageSegmenter = null;
-            }
         }
     }
 
-    private void WorkerLoop(CancellationToken token, bool debug)
-    {
-        while (!token.IsCancellationRequested)
-        {
-            if (_inputQueue.TryDequeue(out var request))
-            {
-                try
-                {
-                    if (_imageSegmenter != null && request.PixelData != null)
-                    {
-                        ProcessFrame(request, debug);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[ImageSegmentation] Worker error: {ex.Message}", this);
-                }
-                finally
-                {
-                    ReturnBufferToPool(request.PixelData);
-                }
-            }
-            else
-            {
-                Thread.Sleep(1);
-            }
-        }
-    }
-
-    private void ProcessFrame(ImageSegmentationRequest request, bool debug)
+    private ImageSegmentationResultPacket ProcessFrame(ImageSegmenter segmenter, ImageSegmentationRequest request, bool debug)
     {
         using var image = new Image(Mediapipe.ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
-        ImageSegmenter? segmenter;
-        lock (_imageSegmenterLock)
-        {
-            segmenter = _imageSegmenter;
-        }
+        var result = segmenter.SegmentForVideo(image, request.Timestamp);
 
-        var result = segmenter?.SegmentForVideo(image, request.Timestamp);
-
-        if (result is { } validResult && validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
+        if (result.ConfidenceMasks != null && result.ConfidenceMasks.Count > 0)
         {
-            var firstMask = validResult.ConfidenceMasks[0];
+            var firstMask = result.ConfidenceMasks[0];
             int maskWidth = firstMask.Width();
             int maskHeight = firstMask.Height();
 
-            var maskData = ConvertSegmentationResultToMask(validResult, maskWidth, maskHeight, request.SelectedCategories, debug);
+            var maskData = ConvertSegmentationResultToMask(result, maskWidth, maskHeight, request.SelectedCategories, debug);
             
             byte[]? categoryMaskData = null;
             float[]? confidenceMaskData = null;
             
-            if (validResult.CategoryMask != null)
+            if (result.CategoryMask != null)
             {
-                categoryMaskData = ConvertCategoryMask(validResult, maskWidth, maskHeight, debug);
+                categoryMaskData = ConvertCategoryMask(result, maskWidth, maskHeight, debug);
             }
             
-            if (validResult.ConfidenceMasks != null && validResult.ConfidenceMasks.Count > 0)
+            if (result.ConfidenceMasks != null && result.ConfidenceMasks.Count > 0)
             {
-                confidenceMaskData = ConvertConfidenceMask(validResult, maskWidth, maskHeight, debug);
+                confidenceMaskData = ConvertConfidenceMask(result, maskWidth, maskHeight, debug);
             }
             
-            var packet = new ImageSegmentationResultPacket
-                             {
-                                 MaskData = maskData,
-                                 Width = maskWidth,
-                                 Height = maskHeight,
-                                 Confidence = 1.0f,
-                                 CategoryMaskData = categoryMaskData,
-                                 ConfidenceMaskData = confidenceMaskData
-                             };
-            _outputQueue.Enqueue(packet);
-        }
-        else
-        {
-            _outputQueue.Enqueue(new ImageSegmentationResultPacket
+            return new ImageSegmentationResultPacket
             {
-                MaskData = null,
-                Width = request.Width,
-                Height = request.Height,
-                Confidence = 0.0f
-            });
+                MaskData = maskData,
+                Width = maskWidth,
+                Height = maskHeight,
+                Confidence = 1.0f,
+                CategoryMaskData = categoryMaskData,
+                ConfidenceMaskData = confidenceMaskData
+            };
         }
+
+        return new ImageSegmentationResultPacket { Width = request.Width, Height = request.Height };
     }
 
-    private void StopWorker(bool debug)
-    {
-        lock (_workerLock)
-        {
-            _cancellationTokenSource?.Cancel();
-            try
-            {
-                if (_processingTask != null && !_processingTask.IsCompleted)
-                {
-                    _processingTask.Wait(200);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[ImageSegmentation] THREAD SAFETY: Error waiting for worker task: {ex.Message}", this);
-            }
-
-            try
-            {
-                lock (_imageSegmenterLock)
-                {
-                    _imageSegmenter?.Close();
-                    _imageSegmenter = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[ImageSegmentation] RESOURCE MANAGEMENT: Error closing ImageSegmenter: {ex.Message}", this);
-            }
-
-            while (_inputQueue.TryDequeue(out var req))
-            {
-                ReturnBufferToPool(req.PixelData);
-            }
-            while (_outputQueue.TryDequeue(out _)) { }
-        }
-    }
-    
     #endregion
 
     #region Memory Management
@@ -414,17 +287,6 @@ public class ImageSegmentation : Instance<ImageSegmentation>
         }
     }
     
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
-    }
-
     private ImageSegmentationRequest? CreateRequestFromTexture(Texture2D texture, string? selectedCategories, string categoryAllowlist)
     {
         var device = ResourceManager.Device;
@@ -443,7 +305,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -904,17 +766,7 @@ public class ImageSegmentation : Instance<ImageSegmentation>
     {
         if (!isDisposing) return;
 
-        try
-        {
-            lock (_imageSegmenterLock)
-            {
-                _imageSegmenter?.Close();
-                _imageSegmenter = null;
-            }
-        }
-        catch (Exception)
-        {
-        }
+        _worker.Dispose();
 
         _maskTexture?.Dispose();
         _maskTexture = null;

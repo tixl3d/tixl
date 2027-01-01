@@ -2,8 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using OpenCvSharp;
 using T3.Graphics.Compat;
 using T3.Core.DataTypes;
@@ -96,7 +94,7 @@ public class ObjectDetection : Instance<ObjectDetection>
         if (!enabled || inputTexture == null || inputTexture.IsDisposed)
         {
             OutputTexture.Value = inputTexture;
-            StopWorker(debug);
+            _worker.Stop();
             ClearOutputs();
             return;
         }
@@ -104,33 +102,25 @@ public class ObjectDetection : Instance<ObjectDetection>
         OutputTexture.Value = inputTexture;
 
         bool paramsChanged = maxObjects != _activeMaxObjects || Math.Abs(minDetectionConfidence - _activeMinDetectionConfidence) > 0.001f;
-        bool taskDead = _processingTask == null || _processingTask.IsCompleted;
-        bool detectorMissing = _objectDetector == null;
         bool modelChanged = model != _activeModel;
         bool allowlistChanged = categoryAllowlist != _activeCategoryAllowlist;
         bool denylistChanged = categoryDenylist != _activeCategoryDenylist;
 
-        if (taskDead || detectorMissing || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
+        if (_worker.Current == null || paramsChanged || modelChanged || allowlistChanged || denylistChanged)
         {
             InitializeWorker(maxObjects, minDetectionConfidence, debug, model, categoryAllowlist!, categoryDenylist!);
         }
 
-        if (_objectDetector == null)
+        if (_worker.Current is not { } worker)
         {
             ClearOutputs();
             return;
         }
 
-        if (_inputQueue.Count < 1)
-        {
-            var request = CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!);
-            if (request != null)
-            {
-                _inputQueue.Enqueue(request);
-            }
-        }
+        if (worker.CanSubmit)
+            worker.Submit(CreateRequestFromTexture(inputTexture, minDetectionConfidence, maxObjects, categoryAllowlist!, categoryDenylist!));
 
-        while (_outputQueue.TryDequeue(out var result))
+        while (worker.Results.TryDequeue(out var result))
         {
             if (result.ObjectCount > 0)
             {
@@ -174,29 +164,23 @@ public class ObjectDetection : Instance<ObjectDetection>
     }
 
     #region MediaPipe Integration
-    private ObjectDetector? _objectDetector;
+    private readonly MediaPipeWorker<ObjectDetectionRequest, ObjectDetectionResultPacket> _worker = new();
     private Detection[]? _detectionsArray;
     private long _frameTimestamp;
-    private readonly object _objectDetectorLock = new object();
     private readonly object _timestampLock = new object();
 
-    private Task? _processingTask;
-    private CancellationTokenSource? _cancellationTokenSource;
-    private readonly ConcurrentQueue<ObjectDetectionRequest> _inputQueue = new();
-    private readonly ConcurrentQueue<ObjectDetectionResultPacket> _outputQueue = new();
     private ObjectDetectionResultPacket? _currentResult;
     private int _activeMaxObjects = -1;
     private float _activeMinDetectionConfidence = -1f;
     private DetectionModel _activeModel;
     private string _activeCategoryAllowlist = "";
     private string _activeCategoryDenylist = "";
-    private readonly object _workerLock = new object();
 
     /** MediaPipe expects 8-bit pixels, but image operators mostly output 16-bit float textures. */
     private readonly TextureBgraReadAccess _textureReader = new(useImmediateReadback: true);
 
     private readonly ConcurrentBag<Mat> _matPool = new();
-    private readonly ConcurrentBag<byte[]> _bufferPool = new();
+    private readonly MediaPipePixelBufferPool _bufferPool = new();
     private readonly ConcurrentDictionary<int, ConcurrentBag<Detection[]>> _detectionArrayPool = new();
     private readonly object _poolLock = new object();
     #endregion
@@ -205,7 +189,8 @@ public class ObjectDetection : Instance<ObjectDetection>
     private void InitializeWorker(int maxObjects, float minDetectionConfidence, bool debug, DetectionModel model, string categoryAllowlist,
                                   string categoryDenylist)
     {
-        StopWorker(debug);
+        _worker.Stop();
+        _currentResult = null;
         _activeMaxObjects = maxObjects;
         _activeMinDetectionConfidence = minDetectionConfidence;
         _activeModel = model;
@@ -214,190 +199,70 @@ public class ObjectDetection : Instance<ObjectDetection>
 
         try
         {
-            lock (_workerLock)
+            string modelName = model == DetectionModel.EfficientDetLite2
+                                   ? "efficientdet_lite2.tflite"
+                                   : "efficientdet_lite0.tflite";
+
+            var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings: true);
+            if (!modelFound)
             {
-                string modelName = model == DetectionModel.EfficientDetLite2
-                                       ? "efficientdet_lite2.tflite"
-                                       : "efficientdet_lite0.tflite";
-
-                var modelFound = AssetRegistry.TryResolveAddress($"Mediapipe:{modelName}", this, out var fullPath, out _, logWarnings: true);
-
-                // string modelPath = $"../../../../Operators/Mediapipe/Resources/{modelName}";
-                // string fullPath = System.IO.Path.GetFullPath(modelPath);
-                //
-                // string[] possibleModelPaths = {
-                //     fullPath,
-                //     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Models", modelName),
-                //     System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Models", modelName),
-                //     $"../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}",
-                //     $"../../../Mediapipe-Sharp/src/Mediapipe/Models/{modelName}"
-                // };
-                //
-                // bool modelFound = false;
-                // foreach (string path in possibleModelPaths)
-                // {
-                //     if (System.IO.File.Exists(path))
-                //     {
-                //         fullPath = System.IO.Path.GetFullPath(path);
-                //         modelFound = true;
-                //         break;
-                //     }
-                // }
-
-                if (!modelFound)
-                {
-                    if (debug) Log.Error($"[ObjectDetection] Model not found: {fullPath}", this);
-                    return;
-                }
-
-                var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
-                                                                           modelAssetPath: fullPath,
-                                                                           delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
-                                                                          );
-
-                var allowList = string.IsNullOrEmpty(categoryAllowlist)
-                                    ? null
-                                    : categoryAllowlist.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
-                var denyList = string.IsNullOrEmpty(categoryDenylist)
-                                   ? null
-                                   : categoryDenylist.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
-
-                ObjectDetectorOptions options = new(
-                                                    baseOptions,
-                                                    VisionRunningMode.VIDEO,
-                                                    maxResults: maxObjects,
-                                                    scoreThreshold: minDetectionConfidence,
-                                                    categoryAllowList: allowList,
-                                                    categoryDenyList: denyList
-                                                   );
-
-                lock (_objectDetectorLock)
-                {
-                    _objectDetector = ObjectDetector.CreateFromOptions(options);
-                }
-
-                _cancellationTokenSource = new CancellationTokenSource();
-                var token = _cancellationTokenSource.Token;
-                _processingTask = Task.Run(() => WorkerLoop(token, debug), token);
+                if (debug) Log.Error($"[ObjectDetection] Model not found: {fullPath}", this);
+                return;
             }
+
+            var baseOptions = new Mediapipe.Tasks.Core.CoreBaseOptions(
+                                                                       modelAssetPath: fullPath,
+                                                                       delegateCase: Mediapipe.Tasks.Core.CoreBaseOptions.Delegate.CPU
+                                                                      );
+
+            var allowList = string.IsNullOrEmpty(categoryAllowlist)
+                                ? null
+                                : categoryAllowlist.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+            var denyList = string.IsNullOrEmpty(categoryDenylist)
+                               ? null
+                               : categoryDenylist.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+
+            ObjectDetectorOptions options = new(
+                                                baseOptions,
+                                                VisionRunningMode.VIDEO,
+                                                maxResults: maxObjects,
+                                                scoreThreshold: minDetectionConfidence,
+                                                categoryAllowList: allowList,
+                                                categoryDenyList: denyList
+                                               );
+
+            _worker.Start(() => ObjectDetector.CreateFromOptions(options),
+                          (detector, request) => ProcessFrame(detector, request, debug),
+                          request => _bufferPool.Return(request.PixelData),
+                          ex => { if (debug) Log.Error($"[ObjectDetection] Worker error: {ex.Message}", this); });
         }
         catch (Exception ex)
         {
             if (debug) Log.Error($"[ObjectDetection] Init Failed: {ex.Message}", this);
-            lock (_objectDetectorLock)
-            {
-                _objectDetector = null;
-            }
         }
     }
 
-    private void WorkerLoop(CancellationToken token, bool debug)
-    {
-        while (!token.IsCancellationRequested)
-        {
-            if (_inputQueue.TryDequeue(out var request))
-            {
-                try
-                {
-                    if (_objectDetector != null && request.PixelData != null)
-                    {
-                        ProcessFrame(request, debug);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (debug) Log.Error($"[ObjectDetection] Worker error: {ex.Message}", this);
-                }
-                finally
-                {
-                    ReturnBufferToPool(request.PixelData);
-                }
-            }
-            else
-            {
-                Thread.Sleep(1);
-            }
-        }
-    }
-
-    private void ProcessFrame(ObjectDetectionRequest request, bool debug)
+    private ObjectDetectionResultPacket ProcessFrame(ObjectDetector detector, ObjectDetectionRequest request, bool debug)
     {
         using var image = new Image(Mediapipe.ImageFormat.Types.Format.Srgb, request.Width, request.Height, request.Width * 3, request.PixelData!);
 
-        ObjectDetector? detector;
-        lock (_objectDetectorLock)
+        var result = detector.DetectForVideo(image, request.Timestamp);
+
+        if (result.Detections != null && result.Detections.Count > 0)
         {
-            detector = _objectDetector;
+            var detections = ConvertDetectionResultToDetections(result, request.MinDetectionConfidence, request.MaxObjects, debug);
+            return new ObjectDetectionResultPacket
+            {
+                Detections = detections,
+                ObjectCount = detections != null ? detections.Length : 0,
+                ImageWidth = request.Width,
+                ImageHeight = request.Height
+            };
         }
 
-        var result = detector?.DetectForVideo(image, request.Timestamp);
-
-        if (result != null && result.Value.Detections != null && result.Value.Detections.Count > 0)
-        {
-            var detections = ConvertDetectionResultToDetections(result.Value, request.MinDetectionConfidence, request.MaxObjects, debug);
-            var packet = new ObjectDetectionResultPacket
-                             {
-                                 Detections = detections,
-                                 ObjectCount = detections != null ? detections.Length : 0,
-                                 ImageWidth = request.Width,
-                                 ImageHeight = request.Height
-                             };
-            _outputQueue.Enqueue(packet);
-        }
-        else
-        {
-            _outputQueue.Enqueue(new ObjectDetectionResultPacket
-                                     {
-                                         Detections = null,
-                                         ObjectCount = 0,
-                                         ImageWidth = request.Width,
-                                         ImageHeight = request.Height
-                                     });
-        }
+        return new ObjectDetectionResultPacket { ImageWidth = request.Width, ImageHeight = request.Height };
     }
 
-    private void StopWorker(bool debug)
-    {
-        lock (_workerLock)
-        {
-            if (_objectDetector == null && (_processingTask == null || _processingTask.IsCompleted)) return;
-
-            _cancellationTokenSource?.Cancel();
-            try
-            {
-                if (_processingTask != null && !_processingTask.IsCompleted)
-                {
-                    _processingTask.Wait(200);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[ObjectDetection] THREAD SAFETY: Error waiting for worker task: {ex.Message}", this);
-            }
-
-            try
-            {
-                lock (_objectDetectorLock)
-                {
-                    _objectDetector?.Close();
-                    _objectDetector = null;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (debug) Log.Error($"[ObjectDetection] RESOURCE MANAGEMENT: Error closing ObjectDetector: {ex.Message}", this);
-            }
-
-            while (_inputQueue.TryDequeue(out var req))
-            {
-                ReturnBufferToPool(req.PixelData);
-            }
-
-            while (_outputQueue.TryDequeue(out _))
-            {
-            }
-        }
-    }
     #endregion Worker Thread
 
     #region Memory Management
@@ -424,17 +289,6 @@ public class ObjectDetection : Instance<ObjectDetection>
         {
             _matPool.Add(mat);
         }
-    }
-
-    private byte[] GetBuffer(int size)
-    {
-        if (_bufferPool.TryTake(out var b) && b.Length == size) return b;
-        return new byte[size];
-    }
-
-    private void ReturnBufferToPool(byte[]? b)
-    {
-        if (b != null) _bufferPool.Add(b);
     }
 
     private Detection[] GetDetectionArray(int size)
@@ -501,7 +355,7 @@ public class ObjectDetection : Instance<ObjectDetection>
 
         try
         {
-            byte[] buffer = GetBuffer(width * height * 3);
+            byte[] buffer = _bufferPool.Rent(width * height * 3);
             unsafe
             {
                 IntPtr srcPtr = dataBox.DataPointer;
@@ -790,17 +644,7 @@ public class ObjectDetection : Instance<ObjectDetection>
     {
         if (!isDisposing) return;
 
-        try
-        {
-            lock (_objectDetectorLock)
-            {
-                _objectDetector?.Close();
-                _objectDetector = null;
-            }
-        }
-        catch (Exception)
-        {
-        }
+        _worker.Dispose();
 
         _textureReader.Dispose();
 

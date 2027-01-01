@@ -1,0 +1,33 @@
+name: MediaPipe Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths: &mediapipe-paths
+      - 'Operators/Mediapipe/**'
+      - 'Tests/Mediapipe.Tests/**'
+      - 'Tixl.props'
+      - 'Directory.Build.*'
+      - '.github/workflows/mediapipe-tests.yml'
+  pull_request:
+    paths: *mediapipe-paths
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run worker tests and Windows native smoke test
+        run: dotnet test Tests/Mediapipe.Tests/Mediapipe.Tests.csproj --logger "console;verbosity=normal"

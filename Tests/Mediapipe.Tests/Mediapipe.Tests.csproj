@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(SolutionDir)/Tixl.props" />
+  <PropertyGroup>
+    <TargetFramework>$(TixlNetFrameworkVersion)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TestMediaPipeNative Condition="'$(TestMediaPipeNative)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</TestMediaPipeNative>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="NativeDetectorTests.cs" Condition="'$(TestMediaPipeNative)' != 'true'" />
+    <ProjectReference Include="../../Operators/Mediapipe/Mediapipe.csproj" />
+    <ProjectReference Include="../../Core/Core.csproj" />
+    <ProjectReference Include="../../Graphics/Graphics.csproj" />
+    <ProjectReference Include="../../Graphics.Compat/Graphics.Compat.csproj" />
+    <ProjectReference Include="../../Logging/Logging.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestMediaPipeNative)' == 'true'">
+    <None Include="../../Operators/Mediapipe/Assets/blaze_face_short_range.tflite" Link="blaze_face_short_range.tflite" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

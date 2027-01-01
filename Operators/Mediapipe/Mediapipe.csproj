@@ -111,6 +111,7 @@
     <Using Alias="SampleDescription" Include="T3.Graphics.SampleDescription" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Mediapipe.Tests" />
     <ProjectReference Include="../../Core/Core.csproj" Private="false" PrivateAssets="all" />
     <ProjectReference Include="../../Graphics\Graphics.csproj" Private="false" PrivateAssets="all" />
     <ProjectReference Include="../../Graphics.Compat\Graphics.Compat.csproj" Private="false" PrivateAssets="all" />

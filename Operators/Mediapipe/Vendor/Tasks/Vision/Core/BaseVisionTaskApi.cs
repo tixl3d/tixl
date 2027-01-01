@@ -65,8 +65,12 @@ public class BaseVisionTaskApi : IDisposable
 
     void IDisposable.Dispose()
     {
-        if (!_isClosed) Close();
-        _taskRunner.Dispose();
+        if (_taskRunner.IsDisposed) return;
+
+        using (_taskRunner)
+        {
+            if (!_isClosed) Close();
+        }
     }
 
     /// <summary>
