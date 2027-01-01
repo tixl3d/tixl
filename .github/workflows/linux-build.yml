@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     # Ubuntu 22.04's glibc (2.35) keeps everything built here portable; the prebuilt libcimgui.so from
     # ImGui.NET still raises the tarball's minimum to glibc 2.38.
-    container: ubuntu:22.04
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
     permissions:
       contents: write
     defaults:
@@ -31,6 +31,8 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Fails in seconds when the tag, Tixl.props and the Linux metainfo disagree (Installer/RELEASING.md)
       - name: Check Release Version
@@ -91,7 +93,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08@sha256:67306e5eeee1fe07cc389f03e725f5080aee8286cc1848f30b9f79210ee7087c
       # flatpak-builder sandboxes every build step, which needs a privileged container.
       # The volume takes the preinstalled SDK off the image's overlay filesystem, where flatpak can't update it.
       options: --privileged -v /var/lib/flatpak
@@ -103,6 +105,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download Tarball
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

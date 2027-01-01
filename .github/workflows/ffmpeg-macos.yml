@@ -28,13 +28,17 @@ jobs:
   macos:
     runs-on: macos-15
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     defaults:
       run:
         shell: bash
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build FFmpeg
         id: build
@@ -51,21 +55,37 @@ jobs:
           # Already compressed.
           compression-level: 0
 
+  # On its own, so the compile above never holds a token that can write releases.
+  publish:
+    needs: macos
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download Archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ffmpeg-lgpl-macos-arm64
+          path: Native/FFmpeg/Output
+
       # A published version is never replaced: a DMG built later must get the same bytes. Rebuilding with
       # different flags needs a new version in the script, or the old release deleted by hand.
       - name: Publish Release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.build.outputs.version }}
+          VERSION: ${{ needs.macos.outputs.version }}
         run: |
           tag="deps-ffmpeg-$VERSION"
-          if gh release view "$tag" > /dev/null 2>&1; then
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "Release $tag already exists." >&2
             exit 1
           fi
           # A pre-release that is never "Latest", so it doesn't get in the way of TiXL's own releases.
           gh release create "$tag" Native/FFmpeg/Output/ffmpeg-$VERSION-lgpl-macos-arm64.tar.gz* \
-            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "FFmpeg $VERSION LGPL for macOS (build dependency)" \
             --notes "Shared FFmpeg $VERSION libraries for Apple Silicon, LGPL-2.1-or-later, built by Native/FFmpeg/build-macos.sh. Installer/macOS/build-dmg.sh bundles them. Not a TiXL release. SOURCE.txt inside the archive names the exact source and configure flags."

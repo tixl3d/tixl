@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Fails in seconds when the tag, Tixl.props and the Linux metainfo disagree (Installer/RELEASING.md)
       - name: Check Release Version
@@ -52,7 +54,7 @@ jobs:
           restore-keys: nuget-windows-
 
       - name: Build Native Audio Library
-        uses: ./.github/actions/build-audio-dll
+        uses: $/.github/actions/build-audio-dll
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

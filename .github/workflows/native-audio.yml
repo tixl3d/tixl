@@ -20,11 +20,14 @@ on:
       - '.github/actions/build-audio-dll/**'
       - '.github/workflows/native-audio.yml'
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     runs-on: ubuntu-latest
     # The same container as the release build, so the library's glibc requirement matches what ships.
-    container: ubuntu:22.04
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
     defaults:
       run:
         shell: bash
@@ -36,6 +39,8 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
         run: Native/TixlAudio/build.sh
@@ -52,9 +57,11 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
-        uses: ./.github/actions/build-audio-dll
+        uses: $/.github/actions/build-audio-dll
 
       - name: Upload Library
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -71,6 +78,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Library
         run: Native/TixlAudio/build-macos.sh

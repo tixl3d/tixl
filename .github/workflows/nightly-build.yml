@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '0 1 * * *'  # Runs at 1:00 AM UTC every day
 
+permissions:
+  contents: read
+
 jobs:
   check-commits:
     runs-on: windows-latest
@@ -13,6 +16,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Check for commits in last 24h
         id: check

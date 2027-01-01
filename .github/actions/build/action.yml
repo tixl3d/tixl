@@ -22,7 +22,7 @@ runs:
         type ./global.json # Or 'cat ./global.json' on Linux runners 
 
     - name: Build Native Audio Library
-      uses: ./.github/actions/build-audio-dll
+      uses: $/.github/actions/build-audio-dll
 
     - name: Restore dependencies
       shell: pwsh
