@@ -13,6 +13,8 @@ public sealed class ReloadTests(EditorFixture editor)
     [Fact]
     public void Reload_BrokenSourceReportsErrors_FixedSourceSucceeds()
     {
+        // Wait for startup compilation before modifying project sources.
+        editor.Client.Ping().Require("ping");
         var sourcePath = EditorFixture.FindPlaygroundSourceFile();
         var original = File.ReadAllText(sourcePath);
         try
