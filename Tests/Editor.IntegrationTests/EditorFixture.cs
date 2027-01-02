@@ -43,7 +43,6 @@ public sealed class EditorFixture : IDisposable
         }
 
         Client = client!;
-        Client.PumpFrames(30); // let startup settle
     }
 
     /// <summary>Opens the playground and returns its baseline child/connection counts.</summary>

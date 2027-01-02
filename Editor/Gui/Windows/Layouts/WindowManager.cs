@@ -20,6 +20,8 @@ namespace T3.Editor.Gui.Windows.Layouts;
 
 internal static partial class WindowManager
 {
+    internal static bool IsInitialized => _hasBeenInitialized;
+
     internal static void Draw()
     {
         TryToInitialize(); // We have to keep initializing until window sizes are initialized

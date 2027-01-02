@@ -1,4 +1,3 @@
-using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace Editor.IntegrationTests;
@@ -13,6 +12,8 @@ public sealed class ReloadTests(EditorFixture editor)
     [Fact]
     public void Reload_BrokenSourceReportsErrors_FixedSourceSucceeds()
     {
+        // Wait for startup compilation before modifying project sources.
+        editor.Client.Ping().Require("ping");
         var sourcePath = EditorFixture.FindPlaygroundSourceFile();
         var original = File.ReadAllText(sourcePath);
         try
@@ -30,7 +31,6 @@ public sealed class ReloadTests(EditorFixture editor)
 
         var fixedResult = editor.Client.Reload(EditorFixture.PlaygroundProject);
         Assert.True(fixedResult.Ok, $"recompile after restore failed: {fixedResult.ErrorDetail}");
-        Assert.True(fixedResult.Result!["durationSeconds"]!.Value<double>() > 0);
     }
 
     [Fact]

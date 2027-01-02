@@ -34,7 +34,8 @@ public static partial class T3Ui
     internal static void ProcessFrame()
     {
         Profiling.KeepFrameData();
-        App.DebugProtocol.DebugServer.ProcessMainThreadQueue();
+        if (WindowManager.IsInitialized && _lastProjectReopened)
+            App.DebugProtocol.DebugServer.ProcessMainThreadQueue();
         Windows.Analyze.Benchmark.BenchmarkRunner.Update();
         //ImGui.PushStyleColor(ImGuiCol.Text, UiColors.Text.Rgba);
         DragAndDropHandling.Update();
