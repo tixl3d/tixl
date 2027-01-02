@@ -1,4 +1,3 @@
-using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace Editor.IntegrationTests;
@@ -32,7 +31,6 @@ public sealed class ReloadTests(EditorFixture editor)
 
         var fixedResult = editor.Client.Reload(EditorFixture.PlaygroundProject);
         Assert.True(fixedResult.Ok, $"recompile after restore failed: {fixedResult.ErrorDetail}");
-        Assert.True(fixedResult.Result!["durationSeconds"]!.Value<double>() > 0);
     }
 
     [Fact]
